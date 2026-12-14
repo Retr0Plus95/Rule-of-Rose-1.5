@@ -1,0 +1,4 @@
+# Game version this folder's modules are written for.
+serial=SLUS-21448
+crc=F3FD313E
+gametitle=Rule of Rose (NTSC-U) (SLUS-21448)

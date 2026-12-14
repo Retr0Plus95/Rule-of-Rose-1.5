@@ -1,0 +1,43 @@
+name: Reverse-engineering finding
+description: You found an address, struct field, function or timing.
+labels: ["re", "phase-1"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Please **don't paste decompiled code or disassembly** from the game. Describe it in your own words.
+  - type: dropdown
+    id: version
+    attributes:
+      label: Game version
+      options: ["SLUS-21448 (NTSC-U, CRC F3FD313E)", "SLES-54218 (PAL, CRC 52585249)", "SCPS-15093 (NTSC-J, CRC 72588D1A)", "Other (say below)"]
+    validations: { required: true }
+  - type: input
+    id: address
+    attributes:
+      label: Address(es)
+      description: "Absolute address, or base + offset for struct fields."
+      placeholder: "0x0012ABCD  or  JenniferActor + 0x40"
+    validations: { required: true }
+  - type: input
+    id: type
+    attributes:
+      label: Data type / kind
+      placeholder: "f32 / u32 / function / struct"
+  - type: textarea
+    id: meaning
+    attributes:
+      label: What it does
+    validations: { required: true }
+  - type: textarea
+    id: how
+    attributes:
+      label: How you found and tested it
+      description: "Memory search steps, breakpoints, strings, save state used…"
+    validations: { required: true }
+  - type: dropdown
+    id: confidence
+    attributes:
+      label: Confidence
+      options: ["guess", "likely", "verified"]
+    validations: { required: true }

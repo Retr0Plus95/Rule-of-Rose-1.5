@@ -1,0 +1,29 @@
+name: Bug report
+description: A patch, tool or build step doesn't work.
+labels: ["bug"]
+body:
+  - type: input
+    id: what
+    attributes:
+      label: Which patch module, tool or step?
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Game version and CRC
+      placeholder: "SLUS-21448 / F3FD313E (run tools/pcsx2_crc.py)"
+    validations: { required: true }
+  - type: input
+    id: pcsx2
+    attributes:
+      label: PCSX2 version and renderer (if relevant)
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations: { required: true }

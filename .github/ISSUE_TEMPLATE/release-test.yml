@@ -1,0 +1,25 @@
+name: Release test report
+description: Full playthrough report for a release candidate.
+labels: ["testing"]
+body:
+  - type: input
+    id: release
+    attributes:
+      label: Release candidate
+      placeholder: "v0.1.0-lite-rc1"
+    validations: { required: true }
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist (docs/09-testing.md)
+      options:
+        - label: Every chapter completed
+        - label: Every boss defeated
+        - label: Both endings reached
+        - label: Optional content (trades, extra weapons, Brown finds) checked
+        - label: No soft-locks
+        - label: All modules on / only combat / only movement tested
+  - type: textarea
+    id: notes
+    attributes:
+      label: Problems found

@@ -1,0 +1,31 @@
+name: Gameplay or graphics idea
+description: Suggest a change for 1.5. Please read design/vision.md first.
+labels: ["idea"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: ["Combat", "Movement", "Aiming", "Brown", "Weapons", "Graphics", "Options / accessibility", "Other"]
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: Which problem in the original does it solve?
+    validations: { required: true }
+  - type: checkboxes
+    id: pillars
+    attributes:
+      label: Vision check
+      options:
+        - label: It doesn't change the story, script, cutscenes or music
+          required: true
+        - label: It makes the game fairer or clearer without making Jennifer powerful
+          required: true
+        - label: It can be switched off
+          required: true

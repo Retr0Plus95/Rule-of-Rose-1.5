@@ -1,0 +1,43 @@
+# --- Never commit game data (see LEGAL.md) ---
+*.iso
+*.bin
+*.img
+*.cso
+*.zso
+*.chd
+*.mdf
+*.mds
+*.nrg
+*.elf
+*.irx
+*.p2s
+*.ps2
+*.mcd
+SL??_???.??
+SC??_???.??
+textures/
+dumps/
+replacements/
+iso/
+
+# --- Build output ---
+dist/
+build/
+recomp/build/
+recomp/config/rule-of-rose.toml
+
+# --- Ghidra projects (contain the whole game) ---
+*.gpr
+*.rep/
+*.lock
+*.lock~
+
+# --- Python / editors / OS ---
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

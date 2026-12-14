@@ -1,0 +1,23 @@
+# PS2Recomp config for Rule of Rose (NTSC-U, SLUS-21448), TEMPLATE.
+# Copy to rule-of-rose.toml (git-ignored) and point the paths at YOUR files.
+# Key names follow the PS2Recomp README. Check them against upstream, since the project moves fast.
+
+[general]
+input = "/path/to/your/SLUS_214.48"                 # the executable from your own disc
+ghidra_output = "recomp/build/ghidra/functions.csv" # from ExportPS2Functions.java
+output = "recomp/build/generated"                   # generated C++ (never commit)
+single_file_output = false
+low_memory_mode = false
+patch_syscalls = false                              # upstream recommends false
+patch_cop0 = true
+patch_cache = true
+
+# Functions to force as runtime stubs. Stripped games can bind an address: "name@0x00123456".
+stubs = []
+
+# Functions not to recompile (they become explicit TODO wrappers).
+skip = []
+
+# Raw instruction replacements by address: see the upstream README for the exact table format.
+# [patches]
+# instructions = []

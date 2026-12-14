@@ -1,0 +1,14 @@
+// Copy this file to patches/<SERIAL>/<category>/<short-name>.pnach and fill it in.
+// The builder skips folders that start with "_", so this template is never built.
+//
+// @id: combat.example-module
+// @name: Example module
+// @category: Combat
+// @author: your-github-name
+// @status: experimental
+// @description: One sentence that tells players what this changes.
+// @conflicts:
+// @requires:
+
+// What this line changes, and the ORIGINAL value so anyone can revert it:
+patch=1,EE,00000000,word,00000000   // placeholder: example only, not a real address
