@@ -4,7 +4,7 @@
 
 Keep the story, the music and the atmosphere exactly as they are. Fix how the game *plays*.
 
-> **Status:** Phase 0, planning and tooling. Nothing is playable yet.
+> **Status:** the foundation is done and the native build (Phase 4) has started: PS2Recomp is in the repo and builds. Nothing is playable yet.
 > Read the [Roadmap](ROADMAP.md) to see where things stand, then jump in.
 
 > **No game files are in this repository, and none ever will be.**
