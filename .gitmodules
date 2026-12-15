@@ -1,0 +1,4 @@
+[submodule "recomp/external/PS2Recomp"]
+	path = recomp/external/PS2Recomp
+	url = https://github.com/ran-j/PS2Recomp
+	shallow = true

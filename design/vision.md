@@ -2,6 +2,8 @@
 
 > *Rule of Rose* should play as well as it looks, sounds and feels.
 
+For priorities, quality-of-life features and what ships in which phase, see [2027-vision.md](2027-vision.md).
+
 ## Pillars
 
 1. **Untouchable story.** Nothing in 1.5 changes what happens, what is said, or how scenes are staged.

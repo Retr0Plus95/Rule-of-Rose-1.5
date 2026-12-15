@@ -76,7 +76,8 @@ Real hardware isn't supported at this stage (see the [FAQ](docs/faq.md)). Every 
 
 ## Phase 4: Native boot (PS2Recomp)
 
-- [ ] Add PS2Recomp as a submodule in `recomp/external/`
+- [x] Add PS2Recomp as a submodule in `recomp/external/` (pinned to `a25c97a`)
+- [x] Build PS2Recomp on Linux and pass its tests (544/544 on Ubuntu 24.04, GCC 13)
 - [ ] Export the function list from Ghidra with PS2Recomp's `ExportPS2Functions.java`
 - [ ] Write `recomp/config/rule-of-rose.toml`, with the first stubs and skips
 - [ ] Boot to the title screen
@@ -95,6 +96,7 @@ Each item replaces a game function with new C++ through a PS2Recomp game overrid
 - [ ] Brown: Bite-and-hold, Guard, Bark-interrupt, Fetch, smarter following ([design/brown.md](design/brown.md))
 - [ ] Weapons: a moveset for each weapon class, quick switching, restored and new weapons ([design/weapons.md](design/weapons.md))
 - [ ] Damage feedback: optional health vignette, controller rumble, clearer hurt animations
+- [ ] Brown extras from the [2027 vision](design/2027-vision.md): petting, a warning growl before off-screen enemies, and an optional "find what we need" hint command
 
 ## Phase 6: Native graphics
 
@@ -108,7 +110,9 @@ Each item replaces a game function with new C++ through a PS2Recomp game overrid
 
 - [ ] An options menu with **Original / 1.5 / Custom** presets ([design/options.md](design/options.md))
 - [ ] Controller remapping, keyboard and mouse support
-- [ ] Difficulty options and accessibility options (subtitle size, colourblind-safe UI, toggles instead of holds)
+- [ ] Difficulty options, including a **Story** difficulty with light combat, and accessibility options (subtitle size, colourblind-safe UI, toggles instead of holds)
+- [ ] Quality of life: autosave on room and chapter changes, a map, an objective journal in the picture-book style, chapter select after finishing
+- [ ] A **PS2 / CRT** look preset, photo mode, and a collection of the picture books, letters and drawings
 - [ ] A one-step build: point it at your disc image, get the game
 - [ ] Release `v1.0`
 

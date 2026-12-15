@@ -94,7 +94,7 @@ Run `python tools/pcsx2_crc.py <your ELF>` to check which version you have. See 
 
 You can also read the [Glossary](docs/glossary.md), the [FAQ](docs/faq.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Design documents:** [vision](design/vision.md) · [combat](design/combat.md) · [movement](design/movement.md) · [aiming](design/aiming.md) · [Brown](design/brown.md) · [weapons](design/weapons.md) · [graphics](design/graphics.md) · [options menu](design/options.md)
+**Design documents:** [2027 vision: what to fix first](design/2027-vision.md) · [vision](design/vision.md) · [combat](design/combat.md) · [movement](design/movement.md) · [aiming](design/aiming.md) · [Brown](design/brown.md) · [weapons](design/weapons.md) · [graphics](design/graphics.md) · [options menu](design/options.md)
 
 ---
 

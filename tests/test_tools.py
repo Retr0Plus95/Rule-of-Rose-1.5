@@ -7,6 +7,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
@@ -49,6 +50,22 @@ class Pcsx2CrcTests(unittest.TestCase):
             info = pcsx2_crc.identify(path)
             self.assertEqual(info["is_elf"], "yes")
             self.assertEqual(info["serial"], "unknown")
+
+    def test_recomp_identity(self):
+        # A minimal 32-bit little-endian ELF header with entry point 0x00100008.
+        header = bytearray(0x34)
+        header[:4] = b"\x7fELF"
+        header[4], header[5] = 1, 1
+        struct.pack_into("<I", header, 0x18, 0x00100008)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "FAKE.ELF"
+            path.write_bytes(bytes(header))
+            info = pcsx2_crc.identify(path)
+            self.assertEqual(info["elf_entry"], "0x00100008")
+            self.assertEqual(info["file_crc32"], f"0x{zlib.crc32(bytes(header)):08X}")
+
+    def test_entry_not_elf(self):
+        self.assertEqual(pcsx2_crc.elf_entry(b"not an elf at all, just text"), "n/a")
 
     def test_identify_known_versions(self):
         expected = {"F3FD313E": "SLUS-21448", "52585249": "SLES-54218", "72588D1A": "SCPS-15093"}

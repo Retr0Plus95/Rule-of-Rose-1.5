@@ -11,13 +11,13 @@
 
 For retail games without symbols, like ours, the recommended route is the **Ghidra workflow**.
 
-## Planned folder layout
+## Folder layout
 
 ```
 recomp/
-├─ external/PS2Recomp/          git submodule (added in Phase 4)
+├─ external/PS2Recomp/          git submodule, pinned to a tested commit
 ├─ config/
-│  └─ rule-of-rose.toml         our recompiler config (an example is committed now)
+│  └─ rule-of-rose.toml         our recompiler config (an example is committed)
 ├─ src/
 │  └─ overrides/                our C++ that replaces game functions (the 1.5 code)
 └─ build/                       generated C++ and binaries, git-ignored and never committed
@@ -25,19 +25,50 @@ recomp/
 
 ## Step by step (Phase 4)
 
-### 1. Add PS2Recomp
+### 1. Get PS2Recomp
+
+PS2Recomp is already a submodule of this repository, pinned to a commit we've built and tested. After cloning this repo, run:
 
 ```bash
-git submodule add https://github.com/ran-j/PS2Recomp recomp/external/PS2Recomp
-git submodule update --init --recursive
+git submodule update --init --depth 1 recomp/external/PS2Recomp
 ```
 
-### 2. Build the recompiler
+When we move to a newer PS2Recomp, we rebuild, rerun its tests, and only then update the pin.
+
+### 2. Build the recompiler and the runtime
+
+**Tested:** Ubuntu 24.04, GCC 13, CMake 3.28, PS2Recomp commit `a25c97a` (December 2026). Everything builds in about 2 minutes on 4 cores, and all 544 of PS2Recomp's own tests pass. Upstream tests mainly with Visual Studio on Windows, so Windows works too.
+
+On Ubuntu or Debian, install the build dependencies first:
 
 ```bash
-cmake -S recomp/external/PS2Recomp -B recomp/build/ps2recomp
-cmake --build recomp/build/ps2recomp --config Release
+sudo apt install build-essential cmake ninja-build pkg-config libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libxkbcommon-dev libwayland-dev libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev
 ```
+
+Then build. `PS2X_BUILD_STUDIO=OFF` skips PS2Recomp's GUI editor, which we don't need:
+
+```bash
+cmake -S recomp/external/PS2Recomp -B recomp/build/ps2recomp -G Ninja -DCMAKE_BUILD_TYPE=Release -DPS2X_BUILD_STUDIO=OFF
+```
+
+```bash
+cmake --build recomp/build/ps2recomp -j
+```
+
+Check that it works by running PS2Recomp's tests:
+
+```bash
+recomp/build/ps2recomp/ps2xTest/ps2x_tests
+```
+
+You now have these programs in `recomp/build/ps2recomp/`:
+
+| Program | What it does |
+|---|---|
+| `ps2xRecomp/ps2_recomp` | The recompiler: config plus ELF in, C++ out |
+| `ps2xAnalyzer/ps2_analyzer` | Quick function finder, a fallback when you have no Ghidra export |
+| `ps2xRuntime/ps2EntryRunner` | The runtime that runs the recompiled game |
+| `ps2xTest/ps2x_tests` | PS2Recomp's own tests |
 
 ### 3. Export the function list from Ghidra
 
@@ -61,11 +92,29 @@ Copy `recomp/config/rule-of-rose.toml.example` to `recomp/config/rule-of-rose.to
 
 ### 5. Recompile and build
 
+Run the recompiler on your config:
+
 ```bash
-recomp/build/ps2recomp/<path-to>/ps2_recomp recomp/config/rule-of-rose.toml
+recomp/build/ps2recomp/ps2xRecomp/ps2_recomp recomp/config/rule-of-rose.toml
 ```
 
-Then build the generated output together with `ps2xRuntime`. The exact CMake steps will live in `tools/build/` once the first boot works.
+This writes C++ to `recomp/build/generated/`. PS2Recomp's runtime compiles every `.cpp` file in its `ps2xRuntime/src/runner/` folder into `ps2EntryRunner`, so copy the generated files there and rebuild:
+
+```bash
+cp recomp/build/generated/*.cpp recomp/external/PS2Recomp/ps2xRuntime/src/runner/
+```
+
+```bash
+cmake --build recomp/build/ps2recomp -j --target ps2EntryRunner
+```
+
+Then start it with **your** executable:
+
+```bash
+recomp/build/ps2recomp/ps2xRuntime/ps2EntryRunner /path/to/your/SLUS_214.48
+```
+
+> **The generated C++ is made from the game's code.** It must never be committed, neither here nor inside the submodule. `recomp/build/` is git-ignored; files you copy into the submodule only live on your machine. A script that does this step for you will come once the first boot works.
 
 ### 6. Iterate to a boot
 
@@ -75,7 +124,7 @@ Run it, see where it crashes, and fix the cause: stub a function, skip one, or f
 
 Game overrides are how 1.5 replaces the original combat, movement, Brown and camera logic. In PS2Recomp they're runtime-side modules. They run while the ELF loads, and they rebind game functions by address for one specific build:
 
-- `PS2_REGISTER_GAME_OVERRIDE(name, elfName, entry, crc32, applyFn)` registers an override module for one exact ELF.
+- `PS2_REGISTER_GAME_OVERRIDE(name, elfName, entry, crc32, applyFn)` registers an override module for one exact ELF. `entry` is the ELF entry point and `crc32` is the CRC32 of the whole ELF file. `python tools/pcsx2_crc.py SLUS_214.48` prints both, as `elf_entry` and `file_crc32`.
 - `ps2_game_overrides::bindAddressHandler(runtime, addr, "handler")` points a game function's address at our handler.
 - Both are declared in `ps2xRuntime/include/game_overrides.h` upstream.
 

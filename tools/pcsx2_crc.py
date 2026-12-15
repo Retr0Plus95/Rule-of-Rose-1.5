@@ -5,6 +5,10 @@ Prints the CRC that PCSX2 uses to identify the game (the XOR of every 32-bit
 little-endian word in the executable) and a SHA-256 hash. Nothing is uploaded
 or written anywhere.
 
+It also prints the two values PS2Recomp uses to match a game override to one
+exact build: the whole-file CRC32 (the zlib/PNG polynomial) and the ELF entry
+point. Copy them into PS2_REGISTER_GAME_OVERRIDE (see docs/07-recompilation.md).
+
 Usage:
     python tools/pcsx2_crc.py path/to/SLUS_214.48
 """
@@ -15,6 +19,7 @@ import argparse
 import hashlib
 import struct
 import sys
+import zlib
 from pathlib import Path
 
 # CRC -> (serial, region). These match the file names in PCSX2's patch database
@@ -37,6 +42,14 @@ def pcsx2_crc(data: bytes) -> str:
     return f"{crc:08X}"
 
 
+def elf_entry(data: bytes) -> str:
+    """Return the entry point of a 32-bit little-endian ELF (e_entry), or 'n/a'."""
+    if data[:4] != ELF_MAGIC or len(data) < 0x1C or data[4] != 1 or data[5] != 1:
+        return "n/a"
+    (entry,) = struct.unpack_from("<I", data, 0x18)
+    return f"0x{entry:08X}"
+
+
 def identify(path: Path) -> dict[str, str]:
     data = path.read_bytes()
     crc = pcsx2_crc(data)
@@ -49,6 +62,8 @@ def identify(path: Path) -> dict[str, str]:
         "sha256": hashlib.sha256(data).hexdigest(),
         "serial": serial,
         "region": region,
+        "file_crc32": f"0x{zlib.crc32(data) & 0xFFFFFFFF:08X}",
+        "elf_entry": elf_entry(data),
     }
 
 
