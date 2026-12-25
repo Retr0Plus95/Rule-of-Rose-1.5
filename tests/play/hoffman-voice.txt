@@ -20,9 +20,8 @@ her life 3000
 her unhurt on
 enemy part 3
 until boss.does is seeks within 10
-expect said has Hoffman: "
-expect said has ?"      # his words aren't written here (LEGAL.md): what he says when the light goes ends with this
+expect said has Hoffman: "Jennifer?"
 until boss.does is hunts within 60
-expect said has !"      # and what he says when he has found her with this, no other line until then does
+expect said has Hoffman: "Why, you!"
 until boss.does is strikes within 20
 expect said has Hoffman warns: heavy blow
