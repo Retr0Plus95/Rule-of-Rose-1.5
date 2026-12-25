@@ -3,6 +3,7 @@
 import contextlib
 import importlib.util
 import io
+import re
 import shutil
 import subprocess
 import sys
@@ -93,9 +94,29 @@ class Site(unittest.TestCase):
             self.assertNotIn("<base ", (out / "index.html").read_text(encoding="utf-8"))
             first = out / "index.html"
             self.assertIn("Built on", first.read_text(encoding="utf-8"))
+            for file, address in ((first, ""), (out / "diary/2026-12-25.html", "diary/2026-12-25.html")):     # what a link to us shows elsewhere
+                text = file.read_text(encoding="utf-8")
+                self.assertIn(f'<meta property="og:url" content="{site.SITE}{address}">', text)
+                self.assertIn(f'<meta property="og:image" content="{site.SITE}pictures/social-preview.png">', text)
+            self.assertTrue((out / "pictures/social-preview.png").is_file())
+            shots = re.findall(r'<a class="bigger" href="(pictures/shots/[^"]+)"><img [^>]*></a>', first.read_text(encoding="utf-8"))
+            self.assertEqual(len(shots), len(list((ROOT / "pictures/shots").glob("*.jpg"))))                   # each can be made bigger
+            self.assertEqual(first.read_text(encoding="utf-8").count(' loading="lazy"'), len(shots))           # and comes only when it is near
+            self.assertIn('src="bigger.js"', first.read_text(encoding="utf-8"))
+            self.assertNotIn("bigger.js", (out / "credits.html").read_text(encoding="utf-8"))
             self.assertTrue((out / "diary/2026-12-25.html").is_file())
             first.write_text(first.read_text(encoding="utf-8") + '<a href="nowhere.html">x</a>', encoding="utf-8")
             self.assertEqual(site.broken(out), 1)
+
+
+    def test_the_room_for_a_picture_is_kept(self):
+        spec = importlib.util.spec_from_file_location("our_site", ROOT / "page/site.py")
+        site = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(site)
+        self.assertEqual(site.size(ROOT / "pictures/shots/app.jpg"), (1600, 900))
+        body = site.bigger('<img alt="The app" src="../pictures/shots/app.jpg" width="800"> <img alt="A rose" src="pictures/rose-light.svg">')
+        self.assertIn('width="800" height="450" loading="lazy"', body)                              # so nothing jumps when it comes
+        self.assertIn('<img alt="A rose" src="pictures/rose-light.svg">', body)
 
 
 class Pages(Folder):

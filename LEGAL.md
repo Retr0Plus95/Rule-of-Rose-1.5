@@ -13,13 +13,14 @@ To play 1.5 you will need **your own original disc** of *Rule of Rose*. Nothing 
 - Our own source code, tools and tests
 - Our own models, made by hand or from free ones, and our own drawings
 - Papers about the design, a diary, and this page
+- Two short lines the first boss speaks, quoted in one test ([hoffman-voice.txt](tests/play/hoffman-voice.txt)) so that it knows which of them was said. They belong to the makers of the game too
 - A few screenshots in `pictures/shots` that show what 1.5 changes. What can be seen in them belongs to the makers of the game; our licence does not cover them
 
 ## What is not in it, and never will be
 
 - Images of the disc, the game's program, or any other file from it
 - Decompiled or disassembled code of the game
-- The game's art, textures (upscaled ones too), models, sound, music, films or story texts, as files. The screenshots are pictures of the running game, nothing taken from the disc
+- The game's art, textures (upscaled ones too), models, sound, music, films or story texts, as files (the two short lines named above are quoted in a test). The screenshots are pictures of the running game, nothing taken from the disc
 - BIOS files and save states
 - Links to places where any of this can be downloaded
 

@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
 HOME = "https://github.com/Retr0Plus95/Rule-of-Rose-1.5"
 BASE = f"/{HOME.rpartition('/')[2]}/"                                    # the folder GitHub Pages puts the site in
+SITE = f"https://retr0plus95.github.io{BASE}"
 NAV = (("index.html", "Home"), ("roadmap.html", "Roadmap"), ("diary/index.html", "Diary"), ("credits.html", "Credits"))
 ABOUT = "A free fan mod for Rule of Rose (2006): the same story, a better way through it. Built on RosePan by wagrenier."
 
@@ -195,9 +196,36 @@ li.done, li.open { list-style: none; position: relative; margin-left: -.9rem; pa
 li.done .box { background: var(--rose); border-color: var(--rose); opacity: 1; }
 li.done .box::after { content: ""; position: absolute; left: .24em; top: .02em; width: .24em; height: .5em; border: solid var(--paper); border-width: 0 .15em .15em 0; transform: rotate(40deg); }
 .draft { background: var(--rose); color: var(--paper); padding: .5rem 1rem; border-radius: 6px; }
+.bigger { display: block; margin: .6rem 0; cursor: zoom-in; } .bigger img { display: block; }
+.big { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; cursor: zoom-out; }
+.big::backdrop { background: rgb(12 9 7 / .92); }
+.big div { display: flex; width: 100%%; height: 100%%; overflow: auto; }
+.big img { flex: none; margin: auto; max-width: 96vw; max-height: 92vh; }
+.big button { position: fixed; top: .6rem; right: .6rem; min-height: 44px; padding: 0 1.1rem; font: 1.3rem/1 "Patrick Hand", cursive; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+@media (orientation: portrait) { .big img { max-width: none; height: 62vh; } }
 footer { padding-top: 1.4rem; padding-bottom: 2.5rem; font-size: .92rem; color: var(--ink); }
 @media (max-width: 40rem) { main { padding: 1rem 1.1rem 2rem; border-radius: 0; border-width: 1px 0; } nav, footer { padding-left: 1.1rem; padding-right: 1.1rem; } nav a:last-child { margin-left: 0; }
   h1 { font-size: 2.2rem; } h2 { font-size: 1.7rem; } }
+"""
+SCRIPT = """// A tap on a screenshot shows it big; on a phone held upright it is pushed along with a finger. Without this script the tap opens the picture itself.
+const box = document.createElement("dialog"), room = document.createElement("div"), shut = document.createElement("button"), picture = new Image();
+box.className = "big";
+shut.textContent = "Close";
+room.append(picture);
+box.append(shut, room);
+document.body.append(box);
+box.addEventListener("click", () => box.close());
+for (const link of document.querySelectorAll("a.bigger")) {
+  link.addEventListener("click", (event) => {
+    if (!box.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    picture.src = link.href;
+    picture.alt = link.querySelector("img").alt;
+    box.setAttribute("aria-label", picture.alt);
+    box.showModal();
+    room.scrollTo(0, 0);
+  });
+}
 """
 PAGE = """<!DOCTYPE html>
 <html lang="en">
@@ -208,6 +236,13 @@ PAGE = """<!DOCTYPE html>
 <meta name="description" content="{about}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{about}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{address}">
+<meta property="og:image" content="{site}pictures/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="An open picture book: a girl with a lantern and her dog before an old house, and the title Rule of Rose 1.5">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{up}style.css">
 <link rel="icon" href="{up}pictures/icon.svg">
 </head>
@@ -216,7 +251,7 @@ PAGE = """<!DOCTYPE html>
 <main>
 {body}
 </main>
-<footer>An unofficial fan project, made for free. Not connected to Punchline, Sony Interactive Entertainment, Atlus, 505 Games or any other owner of the game. You need your own disc.</footer>
+<footer>An unofficial fan project, made for free. Not connected to Punchline, Sony Interactive Entertainment, Atlus, 505 Games or any other owner of the game. You need your own disc.</footer>{script}
 </body>
 </html>
 """
@@ -250,14 +285,36 @@ def turned(body: str, name: str, at: str, pages: dict[str, str]) -> str:
     return re.sub(r"\b(href|src|srcset)=\"([^\"]+)\"", one, body)
 
 
+def size(file: Path) -> tuple[int, int]:
+    """How wide and high a JPEG is."""
+    data, at = file.read_bytes(), 2
+    while data[at] == 0xff:
+        if data[at + 1] in (0xc0, 0xc1, 0xc2):
+            return int.from_bytes(data[at + 7:at + 9], "big"), int.from_bytes(data[at + 5:at + 7], "big")
+        at += 2 + int.from_bytes(data[at + 2:at + 4], "big")
+    raise ValueError(f"{file.name}: no size in it")
+
+
+def bigger(body: str) -> str:
+    """Screenshots come only when they are near, their room is kept free until then, and a tap makes them big."""
+    def one(m: re.Match) -> str:
+        wide, high = size(ROOT / "pictures/shots" / m["file"])
+        shown = int((re.search(r'\bwidth="(\d+)"', m[0]) or [0, wide])[1])
+        tag = re.sub(r'\s(?:width|height)="\d+"', "", m[0])[:-1].rstrip()
+        return f"<a class=\"bigger\" href=\"{m['src']}\">{tag} width=\"{shown}\" height=\"{round(shown * high / wide)}\" loading=\"lazy\"></a>"
+    return re.sub(r'<img\b[^>]*\bsrc="(?P<src>[^"]*pictures/shots/(?P<file>[^"/]+\.jpg))"[^>]*>', one, body)
+
+
 def page(name: str, text: str, pages: dict[str, str], at: str = "", base: str = "") -> str:
     at = at or pages[name]
     up = "../" * at.count("/")
     head = re.search(r"^# (.+)$", text, re.M)
     title = re.sub(r"[*`]", "", head[1]) if head and name != "README.md" else "Rule of Rose 1.5"
     nav = "".join(f"<a href=\"{up}{to}\"{' aria-current=\"page\"' if to == at or (to.startswith('diary') and at.startswith('diary')) else ''}>{words}</a>" for to, words in NAV)
-    body = turned(markdown(text), name, at, pages)
-    return PAGE.format(title=html.escape(title if title == "Rule of Rose 1.5" else f"{title} · Rule of Rose 1.5"), about=html.escape(ABOUT), up=up, nav=nav, home=HOME, body=body,
+    body = bigger(turned(markdown(text), name, at, pages))
+    script = f"\n<script src=\"{up}bigger.js\" defer></script>" if 'class="bigger"' in body else ""
+    return PAGE.format(title=html.escape(title if title == "Rule of Rose 1.5" else f"{title} · Rule of Rose 1.5"), about=html.escape(ABOUT), up=up, nav=nav, home=HOME, body=body, script=script,
+                       site=SITE, address=SITE + ("" if at == "index.html" else at),
                        base=f"\n<base href=\"{base}\">" if base else "")
 
 
@@ -270,6 +327,7 @@ def build(out: Path = OUT) -> int:
     shutil.copytree(ROOT / "pictures", out / "pictures")
     shutil.copytree(ROOT / "fonts", out / "fonts")
     (out / "style.css").write_text(STYLE % colours(), encoding="utf-8")
+    (out / "bigger.js").write_text(SCRIPT, encoding="utf-8")
     for name, at in pages.items():
         (out / at).parent.mkdir(parents=True, exist_ok=True)
         (out / at).write_text(page(name, (ROOT / name).read_text(encoding="utf-8"), pages), encoding="utf-8")
