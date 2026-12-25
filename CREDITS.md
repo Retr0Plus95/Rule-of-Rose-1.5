@@ -1,5 +1,12 @@
 # Credits
 
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="pictures/thanks-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="pictures/thanks-phone-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/thanks-dark.svg">
+  <img alt="A stage with red curtains. A sign says: Thank you. Below it a girl holds out a rose, her dog has one in his mouth, and more roses lie on the floor." src="pictures/thanks-light.svg" width="830">
+</picture>
+
 ## RosePan, by wagrenier
 
 **<https://github.com/wagrenier/RosePan>**
@@ -17,6 +24,11 @@ RosePan is *Rule of Rose* rebuilt, function by function, as a real PC program. R
 ## Built with Claude
 
 A person decides, plays and judges. Claude, an AI made by Anthropic, writes most of the code and drew the pictures on this page.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/divider-dark.svg">
+  <img alt="" src="pictures/divider-light.svg" width="830">
+</picture>
 
 ## Also used
 

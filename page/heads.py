@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""Draws the pictures that stand at the top of single pages: the questions, and the guide to the code. Wide ones, and narrow ones for phones.
+"""Draws the pictures that stand at the top of single pages: the questions, the guide to the code, the credits, and how to help. Wide ones, and narrow ones for phones.
 
     python3 page/heads.py
 """
 
 from __future__ import annotations
 
-from draw import framed
+import math
+
+from draw import framed, house
 from ink import *
 
 # A dog that sits, his paws at 0,0. He looks to the right.
 SITS = ("M-16 0 C-23 -4 -21 -16 -13 -24 C-7 -31 0 -34 3 -39 C5 -47 11 -51 17 -50 C22 -49 25 -45 32 -43 C33 -39 28 -38 23 -38 C18 -36 16 -32 15 -27 C16 -18 14 -8 14 -2 L18 0 L9 0 L8 -14 C6 -10 6 -6 5 -3 L8 0 Z"
         "M-13 -1 C-22 0 -30 -3 -35 -10 C-29 -6 -23 -6 -15 -8 Z")
 SITS_EAR = "M13 -49 C8 -46 7 -39 9 -35 C13 -37 16 -42 16 -47 Z"
+# Other children, as big as the girl: one with braids, one with a cap. Each part is a shape of its own.
+ARMS = ("M3 -42 L16 -35 L18 -36 L18 -33 L15 -32 L2 -37 Z", "M-6 -42 L-12 -30 L-10 -28 L-4 -36 Z")
+BRAIDS = (GIRL, "M-8 -54 C-15 -52 -17 -43 -15 -36 L-11 -37 C-12 -43 -11 -47 -6 -50 Z")
+CAP = ("M-4 -45 C-10 -47 -11 -54 -10 -58 C-8 -65 5 -66 8 -60 C10 -55 9 -48 5 -45 Z", "M5 -61 L15 -58 L15 -56 L5 -56 Z", "M-5 -46 C-8 -42 -9 -32 -9 -20 L8 -20 C8 -32 7 -42 3 -46 Z",
+       "M-9 -22 L-10 -11 L-2 -11 L0 -18 L2 -11 L9 -11 L8 -22 Z", "M-8 -12 L-8 -2 L-10 0 L-3 0 L-3 -12 Z", "M3 -12 L5 -2 L4 0 L11 0 L9 -2 L8 -12 Z", *ARMS)
 
 
 def girl(c, x, y, size, flip=False):
@@ -88,10 +95,102 @@ def code(c, wide, high, tags):
     return picture(wide, high, framed(h, x, y, w, hh, c, "".join(inside), "frame", 70), "A girl with a lantern stands before shelves full of books", defs(c) + night)
 
 
+def small_rose(h, x, y, size, c, turn):
+    """A cut rose that lies or is held: a stem away from the flower, and one leaf."""
+    ex, ey = x + math.cos(turn) * size * 3.2, y + math.sin(turn) * size * 3.2
+    a, _ = h.leaf(x + math.cos(turn) * size * 1.7, y + math.sin(turn) * size * 1.7, size * 1.3, turn - .8, 4)
+    return stroke(h.line(f"M{x} {y} L{ex} {ey}", .5, 4), c["green"], max(1.4, size * .22)) + fill(a, c["green"]) + rose(h, x, y, size, c)
+
+
+def curtain(c, x, y, wide, tall, side):
+    """Half a curtain, tied back. side 1 hangs on the left, -1 on the right."""
+    out, folds, tie = [], 7, .60
+    at = lambda part, room: x + side * wide * part * room
+    for i in range(folds):
+        a, b = i / folds, (i + 1) / folds + .01
+        d = (f"M{n(at(a, 1))} {y} C{n(at(a, 1))} {n(y + tall * .3)} {n(at(a, .5))} {n(y + tall * .4)} {n(at(a, .42))} {n(y + tall * tie)} C{n(at(a, .5))} {n(y + tall * .75)} {n(at(a, .56))} {n(y + tall * .9)} {n(at(a, .56))} {n(y + tall)}"
+             f"L{n(at(b, .56))} {n(y + tall)} C{n(at(b, .56))} {n(y + tall * .9)} {n(at(b, .5))} {n(y + tall * .75)} {n(at(b, .42))} {n(y + tall * tie)} C{n(at(b, .5))} {n(y + tall * .4)} {n(at(b, 1))} {n(y + tall * .3)} {n(at(b, 1))} {y}Z")
+        out.append(fill(d, c["red"] if i % 2 else c["red2"]))
+    ty = y + tall * tie
+    return "".join(out) + stroke(f"M{x} {n(ty - 5)} Q{n(at(.5, .42))} {n(ty + 9)} {n(at(1.03, .42))} {n(ty - 3)}", c["window"], 5)
+
+
+def thanks(c, wide, high):
+    """The last picture of a play: she holds out a rose, the dog has one too, and roses lie on the stage."""
+    h = Hand(33)
+    x, y, w, hh = 14, 14, wide - 28, high - 28
+    m, big = x + w / 2, wide > 600
+    floor_, front = y + hh - 74, y + hh - 24
+    inside = [f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" fill="url(#sky)"/>']
+    inside.append(fill(f"M{x} {floor_ - 34}C{n(x + w * .3)} {floor_ - 62} {n(x + w * .6)} {floor_ - 14} {x + w} {floor_ - 44}L{x + w} {floor_ + 4}L{x} {floor_ + 4}Z", c["far"]))
+    inside.append(f'<rect x="{x}" y="{floor_}" width="{w}" height="{front - floor_}" fill="{c["mid"]}"/>')
+    inside.append(stroke("".join(f"M{n(m + (i - 8) * w / 17)} {floor_}L{n(m + (i - 8) * w / 13)} {front}" for i in range(17)) + f"M{x} {floor_}L{x + w} {floor_}", c["near"], 1.2, 'opacity=".6"'))
+    inside.append(f'<circle cx="{n(m)}" cy="{floor_ - 44}" r="92" fill="{c["lamp"]}" opacity=".62"/><ellipse cx="{n(m)}" cy="{floor_ + 26}" rx="112" ry="17" fill="{c["lamp"]}" opacity=".5"/>')
+    wing = w * (.26 if big else .24)
+    inside += [curtain(c, x, y, wing, front - y, 1), curtain(c, x + w, y, wing, front - y, -1)]
+    many = 9 if big else 5                                          # the short curtain above
+    for i in range(many):
+        a, b = x + w * i / many, x + w * (i + 1) / many
+        d = f"M{n(a)} {y} L{n(a)} {y + 30} Q{n((a + b) / 2)} {y + 62} {n(b)} {y + 30} L{n(b)} {y}Z"
+        inside.append(fill(d, c["red2"] if i % 2 else c["red"]) + stroke(f"M{n(a)} {y + 30} Q{n((a + b) / 2)} {y + 62} {n(b)} {y + 30}", c["window"], 2.6))
+    long = FONT.length("Thank you", 30) + 40
+    inside.append(stroke(f"M{n(m - long * .36)} {y + 30} V{y + 62} M{n(m + long * .36)} {y + 30} V{y + 62}", c["near"], 1.8))
+    inside.append(f'<path d="{h.shape(f"M{m - long / 2} {y + 58} L{m + long / 2} {y + 58} L{m + long / 2} {y + 98} L{m - long / 2} {y + 98} Z", .8)}" fill="{LIGHT["page"]}" stroke="{c["near"]}" stroke-width="1.8"/>' + text("Thank you", m, y + 87, 30, LIGHT["red"], middle=True))
+    size, gx, dx = 1.45, m + 34, m - 58
+    inside.append(fill(place(SITS, dx, floor_ + 28, 1.3), c["near"]) + fill(place(SITS_EAR, dx, floor_ + 28, 1.3), c["mid"]) + small_rose(h, dx + 43, floor_ - 26, 7, c, 2.6))
+    inside.append(fill(place(GIRL, gx, floor_ + 28, size), c["near"]) + small_rose(h, gx + 27, floor_ + 28 - 47 * size, 9, c, 1.75))
+    spots = ((-.29, 14, .3), (-.21, 28, 2.8), (.19, 14, .2), (.25, 30, 2.9), (.32, 16, 3.4), (-.34, 30, -.1)) if big else ((-.36, 14, .5), (.36, 12, 2.7))
+    inside += [small_rose(h, m + v * w, floor_ + up, h.r.uniform(7, 9), c, turn) for v, up, turn in spots]
+    inside.append(f'<rect x="{x}" y="{front}" width="{w}" height="{y + hh - front}" fill="{c["near"]}"/>')
+    for i in range(many + 2):                                       # the lamps along the edge
+        a = x + w * (i + .5) / (many + 2)
+        inside.append(f'<circle cx="{n(a)}" cy="{front + 1}" r="15" fill="{c["lamp"]}" opacity=".25"/>' + fill(f"M{n(a - 7)} {front + 4} A7 7 0 0 1 {n(a + 7)} {front + 4}Z", c["lamp"]))
+    return picture(wide, high, framed(h, x, y, w, hh, c, "".join(inside), "frame", 70), "A girl on a stage holds out a rose, a dog beside her", defs(c))
+
+
+def helpers(c, wide, high):
+    """Others come up the hill to her, and everybody brings something else."""
+    h = Hand(34)
+    x, y, w, hh = 14, 14, wide - 28, high - 28
+    big = wide > 600
+    X, Y = lambda v: x + v * w, lambda v: y + hh - v
+    way = lambda v: 38 + 24 * v + 4 * math.sin(v * 7)               # how high the hill is there
+    inside = [f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" fill="url(#sky)"/>']
+    inside += [f'<circle cx="{n(X(.36))}" cy="{n(Y(168))}" r="{r}" fill="{c["sun"]}" opacity="{o}"/>' for r, o in ((82, .13), (58, .95))]
+    inside.append(fill(f"M{x} {Y(74)}C{n(X(.25))} {Y(112)} {n(X(.45))} {Y(70)} {n(X(.68))} {Y(98)}C{n(X(.8))} {Y(112)} {n(X(.92))} {Y(104)} {x + w} {Y(98)}L{x + w} {y + hh}L{x} {y + hh}Z", c["far"]))
+    for at, foot, tall, lean in ((.04, 50, 205, .07), (.60, 84, 105, -.05), (.985, 70, 190, -.1)) if big else ((.03, 50, 160, .02),):
+        inside.append(fill(h.tree(X(at), Y(foot), tall, lean, 6), c["mid"]))
+    inside.append(house(X(.87), Y(98), .78, c, (1, 3, 4, 6, 7, 9)) if big else house(X(.82), Y(98), .62, c | dict(near=c["mid"], mid=c["far"]), (1, 3, 4, 6, 7, 9)))
+    inside.append(fill(f"M{x} {y + hh}" + "".join(f"L{n(X(i / 40))} {n(Y(way(i / 40)))}" for i in range(41)) + f"L{x + w} {y + hh}Z", c["near"]))
+    size = 1.45 if big else 1.2
+
+    def comes(at, parts, thing):
+        px, py, s = X(at), Y(way(at)) + 3, size * h.r.uniform(.88, 1.0)
+        on = lambda d, colour, more="": fill(place(d, px, py, s), colour, more)
+        hx, hy, line = px + 18 * s, py - 34 * s, f'stroke="{c["near"]}" stroke-width="{n(1.1 * s)}"'
+        body = "".join(on(d, c["near"]) for d in parts)
+        if thing == "pencil":                                       # as long as he is tall, held upright
+            return on("M15 -4 L21 -4 L21 -64 L15 -64 Z", c["red"], line) + on("M15 -64 L21 -64 L18 -75 Z", LIGHT["page"], line) + on("M17 -71 L19 -71 L18 -75 Z", c["near"]) + on("M15 -4 L21 -4 L21 1 L15 1 Z", c["red3"], line) + body
+        if thing == "glass":
+            return body + stroke(f"M{n(hx)} {n(hy + 4 * s)} L{n(hx + 5 * s)} {n(hy - 11 * s)}", c["near"], 3 * s) + f'<circle cx="{n(hx + 8 * s)}" cy="{n(hy - 19 * s)}" r="{n(9 * s)}" fill="{c["sun"]}" fill-opacity=".7" stroke="{c["near"]}" stroke-width="{n(2.4 * s)}"/>'
+        if thing == "book":
+            return on("M12 -47 L29 -44 L27 -26 L10 -29 Z", c["red"], line) + on("M27 -44 L29 -44 L27 -26 L25 -27 Z", LIGHT["page"], line) + body
+        return girl(c, px, py, s) + body
+
+    line_up = ((.13, BRAIDS, "lantern"), (.25, CAP, "pencil"), (.37, BRAIDS, "book"), (.49, CAP, "glass")) if big else ((.12, CAP, "pencil"), (.31, BRAIDS, "book"), (.49, CAP, "glass"))
+    inside += [comes(*one) for one in line_up]
+    gx, dx = (.665, .75) if big else (.71, .87)
+    inside.append(girl(c, X(gx), Y(way(gx)) + 3, size, True))
+    inside.append(fill(place(SITS, X(dx), Y(way(dx)) + 3, size * .9, True), c["near"]) + fill(place(SITS_EAR, X(dx), Y(way(dx)) + 3, size * .9, True), c["mid"]))
+    return picture(wide, high, framed(h, x, y, w, hh, c, "".join(inside), "frame", 70), "Children come up a hill to a girl with a lantern, and bring things", defs(c))
+
+
 SHELVES = [["Combat", "Movement", "Enemies", "Doors", "Models", "Tools"], [""] * 6]
 HEADS = {
     "questions": lambda c: questions(c, 830, 290), "questions-phone": lambda c: questions(c, 390, 300),
     "code": lambda c: code(c, 830, 290, SHELVES), "code-phone": lambda c: code(c, 390, 320, [["Combat", "Movement", "Doors"], ["Enemies", "Models", "Tools"], [""] * 3]),
+    "thanks": lambda c: thanks(c, 830, 290), "thanks-phone": lambda c: thanks(c, 390, 300),
+    "helpers": lambda c: helpers(c, 830, 290), "helpers-phone": lambda c: helpers(c, 390, 300),
 }
 
 

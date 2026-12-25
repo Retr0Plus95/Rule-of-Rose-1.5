@@ -1,5 +1,12 @@
 # Helping with 1.5
 
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="pictures/helpers-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="pictures/helpers-phone-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/helpers-dark.svg">
+  <img alt="Children come up a hill to a girl with a lantern and her dog. One brings a big pencil, one a book, one a magnifying glass. Behind them stands a house with light in its windows." src="pictures/helpers-light.svg" width="830">
+</picture>
+
 You don't have to be an expert, and you don't have to write code. Telling us what felt wrong is already a real help.
 
 ## What you can and can't do here yet
@@ -23,6 +30,11 @@ Open an issue with **An idea**. Three questions decide about every change:
 3. Can it be switched off?
 
 What we are aiming for is in [design/vision.md](design/vision.md), and what comes next is in the [roadmap](ROADMAP.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/divider-dark.svg">
+  <img alt="" src="pictures/divider-light.svg" width="830">
+</picture>
 
 ## If you write code
 
