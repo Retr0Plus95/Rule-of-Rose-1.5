@@ -109,6 +109,13 @@ class Site(unittest.TestCase):
             self.assertEqual(site.broken(out), 1)
 
 
+    def test_a_bare_address_is_a_link(self):
+        spec = importlib.util.spec_from_file_location("our_site", ROOT / "page/site.py")
+        site = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(site)
+        self.assertEqual(site.inline("**<https://example.org/a>**"), '<strong><a href="https://example.org/a">https://example.org/a</a></strong>')
+        self.assertEqual(site.inline("a <br> b<!-- c -->"), "a <br> b")
+
     def test_the_room_for_a_picture_is_kept(self):
         spec = importlib.util.spec_from_file_location("our_site", ROOT / "page/site.py")
         site = importlib.util.module_from_spec(spec)

@@ -43,7 +43,7 @@ def places(root: Path) -> dict[str, str]:
 
 # ---- Markdown, as much of it as we write ----
 
-INLINE = re.compile(r"(?P<code>`[^`\n]+`)|(?P<tag><!--.*?-->|</?[a-zA-Z][^<>]*>)|(?P<web><https?://[^\s<>]+>)|"
+INLINE = re.compile(r"(?P<code>`[^`\n]+`)|(?P<web><https?://[^\s<>]+>)|(?P<tag><!--.*?-->|</?[a-zA-Z][^<>]*>)|"
                     r"!\[(?P<alt>[^\]]*)\]\((?P<src>[^)\s]+)\)|\[(?P<text>(?:[^\[\]]|\[[^\]]*\])*)\]\((?P<to>[^)\s]+)\)|"
                     r"\*\*\*(?P<both>.+?)\*\*\*|\*\*(?P<bold>.+?)\*\*|(?<![\w*])\*(?P<thin>[^*\s](?:[^*]*[^*\s])?)\*(?!\w)", re.S)
 
