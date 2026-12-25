@@ -4,7 +4,7 @@
     python3 page/board.py            draw it anew
     python3 page/board.py say        what the board says, in words
 
-A step is a heading "## 1. Words", a detail a line "- [ ] words" or "- [x] words"; the one being worked on begins with "**Now:**".
+A part is a heading "## 1. Words" (at most nine of them; the number is only for links and stays off the board), a detail a line "- [ ] words" or "- [x] words"; the one being worked on begins with "**Now:**".
 Nothing here ever ticks anything: that is done in ROADMAP.md, by whoever finished it.
 """
 
@@ -60,24 +60,20 @@ def read(text: str) -> list[Step]:
 def in_words(steps: list[Step]) -> str:
     """The whole board for those who can't see it."""
     lower = lambda w: w[0].lower() + w[1:]
-    return "The roadmap on a school slate, in steps. " + " ".join(
-        f"{s.number}. {s.head}, {s.done} of {len(s.items)} done: " + "; ".join(("done, " if i.done else "now, " if i.now else "") + lower(i.words) for i in s.items) + "." for s in steps)
+    return "The roadmap on a school slate, sorted by what it is about. " + " ".join(
+        f"{s.head}, {s.done} of {len(s.items)} done: " + "; ".join(("done, " if i.done else "now, " if i.now else "") + lower(i.words) for i in s.items) + "." for s in steps)
 
 
 def draw_step(h, c, step, x, y, room, size=17, big=25):
-    """One step of the roadmap: heading, a line that fills up, its details. Returns (chalk, clean lines, y below it).
+    """One part of the roadmap: heading, a line that fills up, its details. Returns (chalk, clean lines, y below it).
     c: chalk, dim, now (colour), hot (colour of what is being worked on)."""
     head, items = step.head, [(i.done, i.now, i.words) for i in step.items]
     done, out = step.done, []
     busy = any(w for _, w, _ in items)
-    first = f"{step.number}. "
-    ind = FONT.length(first, big)
-    for k, line in enumerate(FONT.wrap(head, big, room - ind - (62 if busy else 0))):
-        if k == 0 and first:
-            out.append(text(first, x, y, big, c["hot"] if busy else c["chalk"]))
-        out.append(text(line, x + ind, y, big, c["chalk"]))
+    for k, line in enumerate(FONT.wrap(head, big, room - (62 if busy else 0))):
+        out.append(text(line, x, y, big, c["chalk"]))
         if k == 0 and busy:                                          # "now" in a ring, beside the heading
-            nx = x + ind + FONT.length(line, big) + 34
+            nx = x + FONT.length(line, big) + 34
             out.append(text("now", nx, y - 2, size + 2, c["hot"], middle=True))
             out.append(stroke(h.line(f"M{nx - 24} {y - 8} C{nx - 24} {y - 26} {nx + 26} {y - 26} {nx + 25} {y - 7} C{nx + 24} {y + 9} {nx - 26} {y + 9} {nx - 22} {y - 13}", .8, 5), c["hot"], 1.8))
         y += big * 1.12

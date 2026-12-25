@@ -86,7 +86,7 @@ def draw(day: str, text: str, up: str) -> tuple[str, str]:
 
 
 def finished(day: str, up: str) -> str:
-    out = [f"- [Roadmap, step {s.number}]({up}ROADMAP.md#{anchor(f'{s.number}. {s.head}')}): {i.words}"
+    out = [f"- [Roadmap: {s.head}]({up}ROADMAP.md#{anchor(f'{s.number}. {s.head}')}): {i.words}"
            for s in board.read(board.SOURCE.read_text(encoding="utf-8")) for i in s.items if i.done and i.day == day]
     return "Finished on this day:\n\n" + "\n".join(out) if out else ""
 

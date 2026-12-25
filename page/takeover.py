@@ -92,6 +92,13 @@ def plain(words: str) -> str:
     return re.sub(r"\W+", " ", words).strip().lower()
 
 
+# The PC's list of keys names our lines as they were first. These have other words since the roadmap is sorted by what it is about.
+SAID_ANEW = {
+    "Our test program gets through each chapter, from start to end": "Our test program gets through chapters 1 to 3, each from start to end",
+    "Fair fights up to there, the first boss too": "Fair fights in chapters 1 to 3, the first boss too",
+}
+
+
 def carry(text: str, theirs: str, keys: str) -> tuple[str, list[str]]:
     """Our roadmap with their ticks and their "Now". What changed, in words."""
     state = []                                                          # its words, done, whether it is what goes on now
@@ -102,6 +109,7 @@ def carry(text: str, theirs: str, keys: str) -> tuple[str, list[str]]:
         if not line.strip() or line.startswith("#"):
             continue
         ours, _, begins = line.partition("\t")
+        ours = next((new for old, new in SAID_ANEW.items() if ours and old.startswith(ours) and new in text), ours)
         here = re.search(rf"^- \[([ x])\] (\*\*Now:\*\* )?({re.escape(ours)}.*)$", text, re.M)
         there = [(done, now) for words, done, now in state if words.startswith(plain(begins))]
         if here is None or len(there) != 1 or not plain(begins):

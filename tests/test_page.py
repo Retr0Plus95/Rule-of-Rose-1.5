@@ -162,6 +162,14 @@ class Board(unittest.TestCase):
         step, = board.read(self.ROADMAP)
         self.assertEqual([(i.words, i.done, i.now) for i in step.items], [("One thing", True, False), ("Another", False, True)])
 
+    def test_the_parts_fit_the_tools(self):
+        """The tool that writes the diary knows a part by one figure."""
+        parts = board.read((ROOT / "ROADMAP.md").read_text(encoding="utf-8"))
+        self.assertEqual([p.number for p in parts], list(range(1, len(parts) + 1)))
+        self.assertLess(len(parts), 10)
+        self.assertEqual(sum(i.now for p in parts for i in p.items), 1)
+        self.assertNotRegex(board.in_words(parts), r"\b1\. ")
+
     def test_a_tick_changes_the_picture(self):
         """In a copy of the page: one more tick, and the board is another one. Drawn again without a change, it stays the same to the last byte."""
         folder = Path(tempfile.mkdtemp())
@@ -201,6 +209,13 @@ class Takeover(Folder):
         self.assertEqual(len(said), 2)
         with self.assertRaises(ValueError):
             takeover.carry(ours, "- [x] Something else\n", keys)
+
+    def test_lines_with_new_words_are_still_found_by_their_old_ones(self):
+        text = (ROOT / "ROADMAP.md").read_text(encoding="utf-8")
+        for old, new in takeover.SAID_ANEW.items():
+            self.assertIn(new, text)
+            for key in (old, old[:22]):
+                self.assertIn(f"- [x] {new}", takeover.carry(text, "- [x] The same there\n", f"{key}\tThe same\n")[0])
 
     def test_stops_at_a_private_word_and_changes_nothing(self):
         """The whole script, on a copy of this folder's scripts and a small game folder with one bad line."""

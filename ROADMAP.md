@@ -1,7 +1,7 @@
 # Roadmap
 
-Six steps, one after the other. First come chapters 1 to 5, and chapter 1 before all others; the rest of the game waits.
-The story stays untouched, and what 1.5 changes can be switched off.
+Sorted by what it is about, not by when. Chapters 1 to 3 come first, and chapter 1 before all others; then 4 and 5. The rest of the game waits. **Now** stands before what is being worked on.
+A tick means that it runs in our own version today; it may still be tuned. The story stays untouched, and what 1.5 changes can be switched off.
 
 This file is the only source of the board on the [front page](README.md): whoever finishes something ticks it here, and the board is drawn anew.
 
@@ -10,57 +10,75 @@ This file is the only source of the board on the [front page](README.md): whoeve
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="pictures/board-phone-dark.svg">
   <source media="(max-width: 600px)" srcset="pictures/board-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="pictures/board-dark.svg">
-  <img alt="The roadmap on a school slate, in steps. 1. You can play chapters 1 to 3, 3 of 8 done: done, our test program gets through each chapter, from start to end; done, it gets through all three in one single game, without help; done, it finds no more traps on the main way; now, everything new in one version, at 60 pictures a second; the side rooms, and every scene seen to its end; fair fights up to there, the first boss too; a list of buttons that light up as you press them; a person plays it from start to end; what feels wrong is mended first. 2. We show it to the author of RosePan, 1 of 4 done: done, wagrenier has seen it and said yes; what helps RosePan goes back to it, as a pull request; the best pictures and a short film, before and now; a page in the game that says who made RosePan. 3. Fights and her body feel right, 0 of 7 done: every blow has weight and answers at once; every big blow is heard before it lands; weapons differ, wear out and can be mended; injuries you can see, and bandaging by hand; new hands for her, then hair and dress; small rooms and tight turns without snags; brown helps with tricks of his own. 4. The house is alive, 0 of 7 done: enemies hear, see, search and come back; doors to listen at, and places to hide; chapter 1 first: dark, alive, made for sneaking; outfits and weapons behind puzzles; bag, chest and map that are easy to use; the closed rooms of chapter 1 open; small new rooms and side stories. 5. The rest of the game, 0 of 3 done: chapters 4 and 5, with their bosses; later: chapters 6 to 8 and all endings; a reason to play it again. 6. The release of 1.5, 0 of 4 done: menus in the game's style, with help for everyone; better light, surfaces and sound; it installs in one step from your own disc; mods by others: our tools explained." src="pictures/board-light.svg" width="830">
+  <img alt="The roadmap on a school slate, sorted by what it is about. Chapters, 3 of 9 done: done, our test program gets through chapters 1 to 3, each from start to end; done, it gets through all three in one single game, without help; done, it finds no more traps on the main way; now, everything new in one version, at 60 pictures a second; the side rooms, and every scene seen to its end; a person plays it from start to end; what feels wrong is mended first; chapters 4 and 5, with their bosses; later: chapters 6 to 8 and all endings; a reason to play it again. Combat, 1 of 6 done: done, she blocks, steps aside and pushes, and her bare hands count; fair fights in chapters 1 to 3, the first boss too; every blow has weight and answers at once; every big blow is heard before it lands; weapons differ, wear out and can be mended; brown helps with tricks of his own. Movement, 2 of 3 done: done, she walks, runs and turns faster, and she can sprint; done, three views: the cameras of 2006, from behind, and through her own eyes; small rooms and tight turns without snags. Enemies, 2 of 3 done: done, they take turns instead of striking all together; done, killed enemies stay dead; enemies hear, see, search and come back. Doors and rooms, 2 of 8 done: done, in chapter 1 she walks through the doors, and the picture stays; done, the game saves at every door, and dying takes her back there; the last two doors in the kitchen, and the doors of the other chapters; doors to listen at, and places to hide; chapter 1 first: dark, alive, made for sneaking; the closed rooms of chapter 1 open; small new rooms and side stories; outfits and weapons behind puzzles. Models, light and sound, 0 of 3 done: new hands for her, then hair and dress; injuries you can see, and bandaging by hand; better light, surfaces and sound. Bag, map and menus, 1 of 3 done: done, with a full bag she swaps one thing for another on the spot; bag, chest and map that are easy to use; menus in the game's style, with help for everyone. Tools, 0 of 2 done: a list of buttons that light up as you press them; mods by others: our tools explained. RosePan and the release, 1 of 5 done: done, wagrenier has seen it and said yes; what helps RosePan goes back to it, as a pull request; a page in the game that says who made RosePan; the best pictures and a short film, before and now; it installs in one step from your own disc." src="pictures/board-light.svg" width="830">
 </picture>
 <!-- board: end -->
 
-## 1. You can play chapters 1 to 3
+## 1. Chapters
 
-- [x] Our test program gets through each chapter, from start to end · [25 December](docs/diary/2026-12-25.md)
+- [x] Our test program gets through chapters 1 to 3, each from start to end · [25 December](docs/diary/2026-12-25.md)
 - [x] It gets through all three in one single game, without help · [25 December](docs/diary/2026-12-25.md)
 - [x] It finds no more traps on the main way · [25 December](docs/diary/2026-12-25.md)
 - [ ] **Now:** Everything new in one version, at 60 pictures a second
 - [ ] The side rooms, and every scene seen to its end
-- [ ] Fair fights up to there, the first boss too
-- [ ] A list of buttons that light up as you press them
 - [ ] A person plays it from start to end; what feels wrong is mended first
-
-## 2. We show it to the author of RosePan
-
-- [x] wagrenier has seen it and said yes · [25 December](docs/diary/2026-12-25.md)
-- [ ] What helps RosePan goes back to it, as a pull request
-- [ ] The best pictures and a short film, before and now
-- [ ] A page in the game that says who made RosePan
-
-## 3. Fights and her body feel right
-
-- [ ] Every blow has weight and answers at once
-- [ ] Every big blow is heard before it lands
-- [ ] Weapons differ, wear out and can be mended
-- [ ] Injuries you can see, and bandaging by hand
-- [ ] New hands for her, then hair and dress
-- [ ] Small rooms and tight turns without snags
-- [ ] Brown helps with tricks of his own
-
-## 4. The house is alive
-
-- [ ] Enemies hear, see, search and come back
-- [ ] Doors to listen at, and places to hide
-- [ ] Chapter 1 first: dark, alive, made for sneaking
-- [ ] Outfits and weapons behind puzzles
-- [ ] Bag, chest and map that are easy to use
-- [ ] The closed rooms of chapter 1 open
-- [ ] Small new rooms and side stories
-
-## 5. The rest of the game
-
 - [ ] Chapters 4 and 5, with their bosses
 - [ ] Later: chapters 6 to 8 and all endings
 - [ ] A reason to play it again
 
-## 6. The release of 1.5
+## 2. Combat
 
-- [ ] Menus in the game's style, with help for everyone
+- [x] She blocks, steps aside and pushes, and her bare hands count
+- [ ] Fair fights in chapters 1 to 3, the first boss too
+- [ ] Every blow has weight and answers at once
+- [ ] Every big blow is heard before it lands
+- [ ] Weapons differ, wear out and can be mended
+- [ ] Brown helps with tricks of his own
+
+## 3. Movement
+
+- [x] She walks, runs and turns faster, and she can sprint · [23 December](docs/diary/2026-12-23.md)
+- [x] Three views: the cameras of 2006, from behind, and through her own eyes · [23 December](docs/diary/2026-12-23.md)
+- [ ] Small rooms and tight turns without snags
+
+## 4. Enemies
+
+- [x] They take turns instead of striking all together
+- [x] Killed enemies stay dead · [24 December](docs/diary/2026-12-24.md)
+- [ ] Enemies hear, see, search and come back
+
+## 5. Doors and rooms
+
+- [x] In chapter 1 she walks through the doors, and the picture stays · [25 December](docs/diary/2026-12-25.md)
+- [x] The game saves at every door, and dying takes her back there · [24 December](docs/diary/2026-12-24.md)
+- [ ] The last two doors in the kitchen, and the doors of the other chapters
+- [ ] Doors to listen at, and places to hide
+- [ ] Chapter 1 first: dark, alive, made for sneaking
+- [ ] The closed rooms of chapter 1 open
+- [ ] Small new rooms and side stories
+- [ ] Outfits and weapons behind puzzles
+
+## 6. Models, light and sound
+
+- [ ] New hands for her, then hair and dress
+- [ ] Injuries you can see, and bandaging by hand
 - [ ] Better light, surfaces and sound
-- [ ] It installs in one step from your own disc
+
+## 7. Bag, map and menus
+
+- [x] With a full bag she swaps one thing for another on the spot
+- [ ] Bag, chest and map that are easy to use
+- [ ] Menus in the game's style, with help for everyone
+
+## 8. Tools
+
+- [ ] A list of buttons that light up as you press them
 - [ ] Mods by others: our tools explained
+
+## 9. RosePan and the release
+
+- [x] wagrenier has seen it and said yes · [25 December](docs/diary/2026-12-25.md)
+- [ ] What helps RosePan goes back to it, as a pull request
+- [ ] A page in the game that says who made RosePan
+- [ ] The best pictures and a short film, before and now
+- [ ] It installs in one step from your own disc
