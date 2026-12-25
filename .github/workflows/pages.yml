@@ -1,5 +1,5 @@
-# The site on GitHub Pages. It sleeps until Pages is switched on (Settings, Pages, Source: GitHub Actions) and the variable PAGES is "on"
-# (Settings, Secrets and variables, Actions, Variables).
+# The site on GitHub Pages. It sleeps until Pages is switched on (Settings, Pages, Source: GitHub Actions). From then on every push to main
+# renews it; "Run workflow" on its page under Actions starts it by hand.
 name: pages
 on:
   push:
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   site:
-    if: vars.PAGES == 'on'
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.has_pages
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
