@@ -24,7 +24,7 @@ Nothing of this can be downloaded yet. Every change can be switched off, and the
 
 ### Doors and rooms
 
-- No more black screen between two rooms: she opens the door and walks through.
+- In chapter 1 there is no black screen between two rooms any more: she opens the door and walks through. Two doors in the kitchen still work the old way.
 - Enemies can follow her through a door, and she can hold it shut.
 - Killed enemies stay dead.
 
