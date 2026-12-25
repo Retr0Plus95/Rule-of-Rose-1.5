@@ -1,0 +1,20 @@
+# Through her eyes she goes sideways and back without turning, and stops softly.
+room 1 168
+set view = eyes
+her at 300 1500 facing 1600 1500
+wait 1
+mark
+hold LSLEFT
+wait 1
+expect her.moved > 120
+expect her.turn > 84
+expect her.turn < 96
+mark
+hold LSDOWN
+wait 1
+expect her.moved > 90
+expect her.turn > 84
+expect her.turn < 96
+let go
+wait 0.5
+expect her.pace < 0.5

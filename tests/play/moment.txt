@@ -1,0 +1,26 @@
+# A save of a moment brings back the very place, her life, and who was in the room.
+room 1 173
+set stealth = 0
+her at 100 0 facing 250 0
+enemy 1 imp at -200 0
+enemy life 300
+wait 1
+moment keep here
+mark
+her at -100 60 facing -250 0
+enemy life 77
+wait 0.5
+moment go here
+expect room is 173
+expect her.x > 90
+expect her.x < 110
+expect her.z < 10
+expect enemies is 1
+expect enemy.life is 300
+# and after another room too
+room 1 168
+wait 0.5
+moment go here
+expect room is 173
+expect her.x > 90
+expect enemies is 1

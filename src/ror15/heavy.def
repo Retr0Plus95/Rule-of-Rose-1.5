@@ -1,0 +1,42 @@
+/* What makes her blows heavy, and still answer at once. One line each: change a number, build, try.
+ *
+ *     WEIGHT(item, "name", stands, pulls, jolts, buzzes)
+ *         stands   steps (1/30 of a second) the world stands still when it lands. A killing blow one more, a full charge two more
+ *         pulls    cm it pulls her along after it has swung, hit or miss
+ *         jolts    how much the camera feels it, 1 as before
+ *         buzzes   how long the controller shakes
+ *     The last line is for everything that isn't in the list. Item 1: her bare hands
+ *
+ *     PART(name, number, "what it means") */
+
+WEIGHT(0xa41, "fork",           1, 3.0f,  0.4f, 2)
+WEIGHT(0xa40, "ice pick",       1, 3.0f,  0.4f, 2)
+WEIGHT(0xa2d, "rusty scissors", 1, 3.0f,  0.4f, 2)
+WEIGHT(0xa2e, "scissors",       1, 3.0f,  0.4f, 2)
+WEIGHT(0xa36, "knife",          1, 4.0f,  0.4f, 2)
+WEIGHT(0xa37, "small knife",    1, 3.0f,  0.4f, 2)
+WEIGHT(0xa38, "knife",          1, 4.0f,  0.5f, 2)
+WEIGHT(0xa2f, "sickle",         1, 6.0f,  0.6f, 3)
+WEIGHT(0xa34, "sickle",         1, 6.0f,  0.6f, 3)
+WEIGHT(0xa3b, "rapier",         1, 8.0f,  0.5f, 3)
+WEIGHT(0xa27, "brush",          2, 6.0f,  0.6f, 3)
+WEIGHT(0xa26, "broom",          2, 8.0f,  0.6f, 3)
+WEIGHT(0xa25, "mop",            2, 8.0f,  0.6f, 3)
+WEIGHT(0xa3d, "stick",          2, 8.0f,  0.8f, 4)
+WEIGHT(0xa39, "iron pipe",      3, 12.0f, 1.0f, 5)
+WEIGHT(0xa2a, "saw",            2, 10.0f, 0.8f, 4)
+WEIGHT(0xa28, "hammer",         4, 12.0f, 1.3f, 6)
+WEIGHT(0xa3a, "shovel",         4, 18.0f, 1.4f, 7)
+WEIGHT(0xa29, "ax",             4, 18.0f, 1.4f, 7)
+WEIGHT(0xa3c, "ax",             4, 20.0f, 1.5f, 7)
+WEIGHT(0xa44, "big hammer",     5, 24.0f, 1.8f, 8)
+WEIGHT(1,     "bare hands",     1, 0.0f,  0.4f, 2)
+WEIGHT(0,     "anything else",  2, 8.0f,  0.8f, 4)
+
+PART(SWINGS,     1.0f, "frames of the blow (60 a second) before it can touch anybody the weapon swings forward. From there on she finishes it; until there block and step break it off")
+PART(DEEP,       0.62f, "how deep the second sound under a hit is: 1 would be the hit's own again")
+PART(DEEP_LOUD, 80.0f, "how loud it is, of 100, for a weapon that jolts 1. Light ones less, heavy ones more")
+PART(DEEP_KILLS, 1.3f, "times, when the blow kills or is a full charge")
+PART(THUD,       0.55f, "how deep the dull thud is that heavy weapons (they jolt 1 or more), killing blows and full charges have on top")
+PART(THUD_LOUD, 70.0f, "how loud that is")
+PART(PULL_LASTS, 6.0f, "steps the weapon pulls her")

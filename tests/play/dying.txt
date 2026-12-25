@@ -1,0 +1,24 @@
+# Dying takes her back to the door; the pipe lies where she fell, and she takes it up again.
+room 1 168
+her holds iron pipe
+wait 0.5
+reload                  # so she had it when she came in
+until loads is 1
+free
+expect her.holds is iron pipe
+mark
+walk to 700 1400
+wait 0.5
+die
+until loads is 2
+free
+wait 1
+expect her.life > 0
+expect her.moved < 60
+expect her.holds isn't iron pipe
+expect lost is 1
+walk to lost
+wait 0.3
+press CROSS
+until lost is 0 within 3
+expect her.holds is iron pipe

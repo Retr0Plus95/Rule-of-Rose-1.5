@@ -1,0 +1,54 @@
+# A full bag, and she presses Cross at a thing while she walks or runs. Nothing in it that she could leave: she is told, and the game goes
+# on. With a weapon in it she is asked first, and only the second press leaves it there.
+room 3 5 step 3021
+wait 1
+her has a69
+her has a6a
+her has a6b
+her has a6c
+her has a6d
+her has a6e
+her has a6f
+her has a70
+her has a71
+her has a72
+her has a74
+her has a75
+her at -330 -728 facing -366 -705
+hold toward -366 -705
+wait 0.1
+expect her.move has walk
+press CROSS 3
+let go
+wait 0.5
+expect words has bag is full
+expect moves is 1
+# the same with a weapon in the bag
+room 3 5 step 3021
+wait 1
+her has a69
+her has a6a
+her has a6b
+her has a6c
+her has a6d
+her has a6e
+her has a6f
+her has a70
+her has a71
+her has a72
+her has a74
+her holds knife
+her at -330 -728 facing -366 -705
+hold toward -366 -705
+wait 0.1
+expect her.move has walk
+press CROSS 3
+let go
+wait 0.5
+expect words has No room
+expect bag has knife
+press CROSS 3
+wait 1.5
+on skip
+expect bag has iron pipe
+expect moves is 1

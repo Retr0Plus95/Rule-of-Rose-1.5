@@ -1,0 +1,41 @@
+# Her bag open for a while in between, and an imp in the room while somebody writes: what she did before is kept.
+room 1 171
+her at -200 0 facing 0 0
+moment forget
+wait 1
+hold LSUP
+wait 1
+let go
+wait 0.5
+press TRIANGLE 3
+wait 30
+press CIRCLE 3
+wait 1.5
+hold LSRIGHT
+wait 1
+let go
+wait 1
+mark
+wait 30
+moment wrong bag
+moment play bag
+expect her.moved < 10
+expect again.most < 10
+room 1 173
+set stealth = 0
+her unhurt on
+her at 100 0 facing -250 0
+enemy 1 imp at -200 0
+moment forget
+wait 1
+hold LSLEFT
+wait 0.5
+let go
+press CROSS 3
+wait 40
+expect mark.seconds < 25
+expect room is 173
+moment wrong imp
+moment play imp
+expect room is 173
+expect again.most < 200

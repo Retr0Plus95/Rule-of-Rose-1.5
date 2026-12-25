@@ -1,0 +1,14 @@
+# From the corridor 1:180 into the yard 1:189: the corridor has a ground outside of its own, for the view out of its windows, and while the door stood open it flickered in patches through the
+# ground of the yard. A piece that begins at the wall with the door ends there now. Flag 192: the story has unlocked this door.
+room 1 180
+flag 192 on
+set stealth = 0
+set view = behind
+her unhurt on
+wait 0.2
+mark
+door to 189 run
+free
+wait 1
+expect room is 189
+expect door.over < 100

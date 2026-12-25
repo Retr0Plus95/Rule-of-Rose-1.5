@@ -1,0 +1,332 @@
+# More than twenty seconds of play: the mark begins in the middle of it, where she last stood still before that, as tired as she was then. In every view she goes
+# the same way again, to the centimetre.
+room 1 171
+set view = behind
+her at -200 0 facing 0 0
+moment forget
+wait 1
+hold LSUP
+look 12
+wait 0.8
+look 14 2
+wait 0.5
+hold LSUP+LSLEFT
+wait 0.6
+let go
+wait 0.7
+press L1 3
+wait 1
+hold LSDOWN
+look -40
+wait 1.1
+press CIRCLE 2
+wait 0.4
+let go
+wait 0.8
+hold LSRIGHT
+wait 0.9
+look 30
+wait 0.6
+let go
+wait 1.2
+hold LSUP
+look 12
+wait 0.8
+look 14 2
+wait 0.5
+hold LSUP+LSLEFT
+wait 0.6
+let go
+wait 0.7
+press L1 3
+wait 1
+hold LSDOWN
+look -40
+wait 1.1
+press CIRCLE 2
+wait 0.4
+let go
+wait 0.8
+hold LSRIGHT
+wait 0.9
+look 30
+wait 0.6
+let go
+wait 1.2
+hold LSUP
+look 12
+wait 0.8
+look 14 2
+wait 0.5
+hold LSUP+LSLEFT
+wait 0.6
+let go
+wait 0.7
+press L1 3
+wait 1
+hold LSDOWN
+look -40
+wait 1.1
+press CIRCLE 2
+wait 0.4
+let go
+wait 0.8
+hold LSRIGHT
+wait 0.9
+look 30
+wait 0.6
+let go
+wait 1.2
+hold LSUP
+look 12
+wait 0.8
+look 14 2
+wait 0.5
+hold LSUP+LSLEFT
+wait 0.6
+let go
+wait 0.7
+press L1 3
+wait 1
+hold LSDOWN
+look -40
+wait 1.1
+press CIRCLE 2
+wait 0.4
+let go
+wait 0.8
+hold LSRIGHT
+wait 0.9
+look 30
+wait 0.6
+let go
+wait 1.2
+mark
+wait 30
+expect mark.seconds > 18
+expect mark.seconds < 47
+moment wrong behind
+moment play behind
+expect room is 171
+expect again.most < 10
+expect her.moved < 10
+room 1 171
+set view = eyes
+her at -200 0 facing 0 0
+moment forget
+wait 1
+hold LSUP
+look 12
+wait 0.8
+look 14 2
+wait 0.5
+hold LSUP+LSLEFT
+wait 0.6
+let go
+wait 0.7
+press L1 3
+wait 1
+hold LSDOWN
+look -40
+wait 1.1
+press CIRCLE 2
+wait 0.4
+let go
+wait 0.8
+hold LSRIGHT
+wait 0.9
+look 30
+wait 0.6
+let go
+wait 1.2
+hold LSUP
+look 12
+wait 0.8
+look 14 2
+wait 0.5
+hold LSUP+LSLEFT
+wait 0.6
+let go
+wait 0.7
+press L1 3
+wait 1
+hold LSDOWN
+look -40
+wait 1.1
+press CIRCLE 2
+wait 0.4
+let go
+wait 0.8
+hold LSRIGHT
+wait 0.9
+look 30
+wait 0.6
+let go
+wait 1.2
+hold LSUP
+look 12
+wait 0.8
+look 14 2
+wait 0.5
+hold LSUP+LSLEFT
+wait 0.6
+let go
+wait 0.7
+press L1 3
+wait 1
+hold LSDOWN
+look -40
+wait 1.1
+press CIRCLE 2
+wait 0.4
+let go
+wait 0.8
+hold LSRIGHT
+wait 0.9
+look 30
+wait 0.6
+let go
+wait 1.2
+hold LSUP
+look 12
+wait 0.8
+look 14 2
+wait 0.5
+hold LSUP+LSLEFT
+wait 0.6
+let go
+wait 0.7
+press L1 3
+wait 1
+hold LSDOWN
+look -40
+wait 1.1
+press CIRCLE 2
+wait 0.4
+let go
+wait 0.8
+hold LSRIGHT
+wait 0.9
+look 30
+wait 0.6
+let go
+wait 1.2
+mark
+wait 30
+expect mark.seconds > 18
+expect mark.seconds < 47
+moment wrong eyes
+moment play eyes
+expect room is 171
+expect again.most < 10
+expect her.moved < 10
+room 1 171
+set view = original
+her at -200 0 facing 0 0
+moment forget
+wait 1
+hold LSUP
+look 12
+wait 0.8
+look 14 2
+wait 0.5
+hold LSUP+LSLEFT
+wait 0.6
+let go
+wait 0.7
+press L1 3
+wait 1
+hold LSDOWN
+look -40
+wait 1.1
+press CIRCLE 2
+wait 0.4
+let go
+wait 0.8
+hold LSRIGHT
+wait 0.9
+look 30
+wait 0.6
+let go
+wait 1.2
+hold LSUP
+look 12
+wait 0.8
+look 14 2
+wait 0.5
+hold LSUP+LSLEFT
+wait 0.6
+let go
+wait 0.7
+press L1 3
+wait 1
+hold LSDOWN
+look -40
+wait 1.1
+press CIRCLE 2
+wait 0.4
+let go
+wait 0.8
+hold LSRIGHT
+wait 0.9
+look 30
+wait 0.6
+let go
+wait 1.2
+hold LSUP
+look 12
+wait 0.8
+look 14 2
+wait 0.5
+hold LSUP+LSLEFT
+wait 0.6
+let go
+wait 0.7
+press L1 3
+wait 1
+hold LSDOWN
+look -40
+wait 1.1
+press CIRCLE 2
+wait 0.4
+let go
+wait 0.8
+hold LSRIGHT
+wait 0.9
+look 30
+wait 0.6
+let go
+wait 1.2
+hold LSUP
+look 12
+wait 0.8
+look 14 2
+wait 0.5
+hold LSUP+LSLEFT
+wait 0.6
+let go
+wait 0.7
+press L1 3
+wait 1
+hold LSDOWN
+look -40
+wait 1.1
+press CIRCLE 2
+wait 0.4
+let go
+wait 0.8
+hold LSRIGHT
+wait 0.9
+look 30
+wait 0.6
+let go
+wait 1.2
+mark
+wait 30
+expect mark.seconds > 18
+expect mark.seconds < 47
+moment wrong original
+moment play original
+expect room is 171
+expect again.most < 10
+expect her.moved < 10

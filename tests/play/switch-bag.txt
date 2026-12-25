@@ -1,0 +1,98 @@
+# long
+# 2:7, the switch behind the peephole: after its scene Start opens her bag again. It darkened the picture with "The story waits", because
+# the script never gives back one of its signs there.
+chapter 2
+on skip
+expect step is 2003
+door to 3
+on skip
+door to 3
+on skip
+door to 8
+on skip
+door to 54
+on skip
+touch d754
+on skip
+expect step is 2004
+touch db60
+on skip 5
+expect step is 2006
+door to 8
+on skip
+door to 8
+on skip
+door to 3
+on skip
+expect step is 2007
+touch 97b0
+on skip
+expect step is 2008
+door to 10
+on skip
+door to 16
+on skip
+door to 16
+on skip
+door to 32
+on skip
+door to 64
+on skip
+touch a408
+on skip
+touch a408
+on skip
+expect step is 2009
+touch d074
+on skip
+door to 32
+on skip
+door to 16
+on skip
+door to 10
+on skip
+door to 3
+on skip
+door to 8
+on skip
+door to 8
+on skip
+door to 54
+on skip
+touch d908
+until asks is 1 within 30
+wait 1
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press CROSS 3
+wait 3
+press RIGHT 3
+wait 1
+press CROSS 3
+wait 2
+press CROSS 3
+wait 3
+on skip 5
+expect step is 2011
+door to 8
+on skip
+expect step is 2012
+door to 3
+on skip
+touch 9980
+on skip
+expect step is 2013
+door to 7
+on skip
+touch 89ac
+on skip
+expect scene is 0
+expect paused is 0
+press START 4
+wait 2
+expect scene is 0
+expect waits is 0

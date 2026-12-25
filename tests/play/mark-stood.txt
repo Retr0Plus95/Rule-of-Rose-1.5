@@ -1,0 +1,36 @@
+# Presses, and then forty seconds of standing and writing: the mark keeps the presses, and played again she goes the same way.
+room 1 171
+her at -200 0 facing 0 0
+moment forget
+wait 3
+hold LSUP
+wait 2
+hold LSUP+LSRIGHT
+wait 1
+let go
+wait 0.5
+press L1 3
+wait 1
+hold LSRIGHT
+wait 1.5
+let go
+wait 1
+mark
+wait 40
+expect mark.seconds > 4
+expect mark.seconds < 16
+moment wrong stood
+moment play stood
+expect room is 171
+expect her.moved < 10
+expect again.most < 10
+expect again.parts < 0
+# she stands again for five minutes: nothing grows, and it costs next to nothing
+hold LSLEFT
+wait 1
+let go
+wait 300
+expect mark.seconds < 5
+expect mark.size < 1000
+expect mark.cost < 20
+expect mark.save < 1

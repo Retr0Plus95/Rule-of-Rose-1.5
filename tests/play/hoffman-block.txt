@@ -1,0 +1,41 @@
+# Hoffman against her weapon: held, part of his blow gets through. Pressed just before it lands he staggers, and that is an opening. He is too big to push.
+room 3 36 step 3022
+wait 1
+her at -208 109
+wait 0.3
+hold toward -283 -120 run
+until scene is 1 within 6
+let go
+wait 3
+hold START
+wait 5
+let go
+wait 1
+press CROSS
+until enemies is 1 within 20
+free
+her holds iron pipe
+enemy part 1
+her life 3000
+hold R1
+until boss.does is strikes within 20
+wait 0.66
+hold R1+CIRCLE
+until said has turns it aside within 1
+wait 0.1
+expect her.life is 3000
+expect boss.does is rests
+expect boss.balance > 0.2
+hold R1
+# held all the time
+until boss.does is strikes within 20
+hold R1+CIRCLE
+until said has blocks within 4
+expect her.life < 2900
+expect her.life > 2300
+wait 0.4
+# he doesn't move an inch, she does
+press R1+CIRCLE+CROSS 2
+wait 0.6
+expect said has too big to push
+let go

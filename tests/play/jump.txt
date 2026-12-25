@@ -1,0 +1,34 @@
+# Two jumps with L1: out of a run, long and on in the run; and where she stands, small, with both knees.
+room 1 168
+set view = behind
+her at -300 1500 facing 1600 1500
+wait 0.5
+hold LSUP
+wait 0.8
+expect her.state is 3
+mark
+press L1+LSUP 1
+hold LSUP
+until her.lift > 18 within 0.5
+expect her.act is jump
+until her.lift < 1 within 0.6
+expect her.moved > 120
+expect her.moved < 230
+expect her.breath > 0.8
+until her.state is 3 within 0.2
+expect her.slid < 8
+let go
+wait 1
+expect her.state is 1
+# where she stands
+mark
+press L1 1
+until her.lift > 15 within 0.5
+expect her.act is hop
+until her.lift < 1 within 0.5
+until her.act is no within 0.5
+expect her.moved > 25
+expect her.moved < 80
+expect her.slid < 5
+expect her.state is 1
+expect her.floor is yes

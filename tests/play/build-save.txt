@@ -1,0 +1,19 @@
+# A save made with our things in the room: they stand there again after loading. Loaded with the switch off: the room of 2006, and the save works.
+room 1 189
+build folder /tmp/ror15-rooms-test
+build put chest 104 -90
+build keep
+reload
+expect build.stands is 1
+moment keep withthings
+set own_rooms = 0
+moment go withthings
+wait 0.5
+expect build.things is 0
+go to 104 -90
+set own_rooms = 1
+moment go withthings
+wait 0.5
+expect build.stands is 1
+build 2006
+build keep

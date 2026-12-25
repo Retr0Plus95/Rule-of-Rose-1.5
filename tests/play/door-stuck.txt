@@ -1,0 +1,12 @@
+# A door that gives only a crack throws her back, also when she comes running: she must not end up on the other side of it.
+room 1 206
+her at -50 250 facing -50 400
+wait 0.5
+hold toward -50 400 sprint
+until her.z > 325 within 5
+press CROSS 1
+wait 0.2
+let go
+free
+expect room is 206
+expect her.z < 380

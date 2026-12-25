@@ -1,0 +1,12 @@
+title The sign for the shove
+about It hangs before whoever stands right in front of her, as long as a push would work. The first four times it stays through her blows too.
+about For this picture the sign was called up by itself, without anybody there.
+room 1:171
+size 1600x900
+seconds 40
+set hints 0
+env ROR15_BUTTONS=shove
+key F3
+wait 6000
+wait 1500
+show The shove, on the keyboard

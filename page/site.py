@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""The small site: the same files as on GitHub, as pages of a storybook. Everything lands in _site/, nothing is fetched from anywhere.
+
+    python3 page/site.py             write _site/
+    python3 page/site.py show        write it and show it at http://127.0.0.1:8000 (only on this PC, until Ctrl+C)
+
+README.md becomes the first page, ROADMAP.md the roadmap, docs/diary the diary, CREDITS.md the credits; the other papers come along because
+these link to them. A link to a file that is no page goes to GitHub.
+"""
+
+from __future__ import annotations
+
+import html
+import os
+import re
+import shutil
+import sys
+from pathlib import Path, PurePosixPath
+
+from blocks import anchor
+from ink import DARK, LIGHT
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "_site"
+HOME = "https://github.com/Retr0Plus95/Rule-of-Rose-1.5"
+NAV = (("index.html", "Home"), ("roadmap.html", "Roadmap"), ("diary/index.html", "Diary"), ("credits.html", "Credits"))
+ABOUT = "A free fan mod for Rule of Rose (2006): the same story, a better way through it. Built on RosePan by wagrenier."
+
+
+def places(root: Path) -> dict[str, str]:
+    """Our file: its page on the site."""
+    found = {"README.md": "index.html"}
+    for file in sorted([*root.glob("*.md"), *(root / "docs").rglob("*.md"), *(root / "design").rglob("*.md")]):
+        name = file.relative_to(root).as_posix()
+        if name in found:
+            continue
+        way = PurePosixPath(name.removeprefix("docs/").lower())
+        found[name] = str(way.with_name("index.html") if way.name == "readme.md" else way.with_suffix(".html"))
+    return found
+
+
+# ---- Markdown, as much of it as we write ----
+
+INLINE = re.compile(r"(?P<code>`[^`\n]+`)|(?P<tag><!--.*?-->|</?[a-zA-Z][^<>]*>)|(?P<web><https?://[^\s<>]+>)|"
+                    r"!\[(?P<alt>[^\]]*)\]\((?P<src>[^)\s]+)\)|\[(?P<text>(?:[^\[\]]|\[[^\]]*\])*)\]\((?P<to>[^)\s]+)\)|"
+                    r"\*\*\*(?P<both>.+?)\*\*\*|\*\*(?P<bold>.+?)\*\*|(?<![\w*])\*(?P<thin>[^*\s](?:[^*]*[^*\s])?)\*(?!\w)", re.S)
+
+
+def inline(text: str) -> str:
+    out, at = [], 0
+    for m in INLINE.finditer(text):
+        out.append(html.escape(text[at:m.start()], quote=False).replace("&amp;", "&amp;"))
+        at = m.end()
+        if m["code"]:
+            out.append(f"<code>{html.escape(m['code'][1:-1], quote=False)}</code>")
+        elif m["web"]:
+            out.append(f"<a href=\"{html.escape(m['web'][1:-1])}\">{html.escape(m['web'][1:-1])}</a>")
+        elif m["tag"]:
+            out.append("" if m["tag"].startswith("<!--") else m["tag"])
+        elif m["src"]:
+            out.append(f"<img alt=\"{html.escape(m['alt'])}\" src=\"{html.escape(m['src'])}\">")
+        elif m["to"]:
+            out.append(f"<a href=\"{html.escape(m['to'])}\">{inline(m['text'])}</a>")
+        elif m["both"]:
+            out.append(f"<strong><em>{inline(m['both'])}</em></strong>")
+        elif m["bold"]:
+            out.append(f"<strong>{inline(m['bold'])}</strong>")
+        else:
+            out.append(f"<em>{inline(m['thin'])}</em>")
+    out.append(html.escape(text[at:], quote=False))
+    return "".join(out)
+
+
+def cells(line: str) -> list[str]:
+    return [inline(c.strip()) for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+
+
+def listed(lines: list[str]) -> str:
+    """One list; what is further in belongs to the point before."""
+    first = re.match(r"(\s*)([-*]|\d+\.) ", lines[0])
+    deep, kind = len(first[1]), "ul" if first[2] in "-*" else "ol"
+    points: list[list[str]] = []
+    for line in lines:
+        m = re.match(r"(\s*)([-*]|\d+\.) (.*)", line)
+        if m and len(m[1]) <= deep:
+            points.append([m[3]])
+        else:
+            points[-1].append(line[min(len(line) - len(line.lstrip()), deep + len(first[2]) + 1):])
+    out = []
+    for point in points:
+        box = re.match(r"\[([ xX])\] (.*)", point[0])
+        head = point[1:] if box else point
+        inner = markdown("\n".join([box[2], *head] if box else point))
+        inner = re.sub(r"^<p>(.*?)</p>", r"\1", inner, count=1, flags=re.S)
+        out.append(f"<li class=\"{'done' if box[1] != ' ' else 'open'}\"><span class=\"box\" role=\"img\" aria-label=\"{'done' if box[1] != ' ' else 'open'}\"></span>{inner}</li>" if box else f"<li>{inner}</li>")
+    return f"<{kind}>\n" + "\n".join(out) + f"\n</{kind}>"
+
+
+def markdown(text: str) -> str:
+    text = re.sub(r"<!--.*?-->\n?", "", text, flags=re.S)
+    lines, out, k, used = text.splitlines(), [], 0, {}
+    while k < len(lines):
+        line = lines[k]
+        if not line.strip():
+            k += 1
+        elif m := re.match(r"\s*(```|~~~)(.*)", line):
+            end = next((i for i in range(k + 1, len(lines)) if lines[i].strip().startswith(m[1])), len(lines))
+            cut = len(line) - len(line.lstrip())
+            out.append("<pre><code>" + html.escape("\n".join(l[cut:] for l in lines[k + 1:end]), quote=False) + "</code></pre>")
+            k = end + 1
+        elif m := re.match(r"(#{1,6}) (.+?)\s*#*$", line):
+            name = anchor(re.sub(r"[*`]", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", m[2])))
+            used[name] = used.get(name, -1) + 1
+            name += f"-{used[name]}" if used[name] else ""
+            out.append(f"<h{len(m[1])} id=\"{name}\">{inline(m[2])}</h{len(m[1])}>")
+            k += 1
+        elif re.fullmatch(r"\s*(-{3,}|\*{3,})\s*", line):
+            out.append("<hr>")
+            k += 1
+        elif line.startswith(">"):
+            end = k
+            while end < len(lines) and lines[end].startswith(">"):
+                end += 1
+            out.append("<blockquote>" + markdown("\n".join(re.sub(r"^> ?", "", l) for l in lines[k:end])) + "</blockquote>")
+            k = end
+        elif re.match(r"\s*([-*]|\d+\.) ", line):
+            end = k + 1
+            while end < len(lines) and (lines[end].startswith("  ") or re.match(r"\s*([-*]|\d+\.) ", lines[end]) or
+                                        (not lines[end].strip() and end + 1 < len(lines) and re.match(r"  +\S|\s*([-*]|\d+\.) ", lines[end + 1]))):
+                end += 1
+            out.append(listed(lines[k:end]))
+            k = end
+        elif line.lstrip().startswith("|") and k + 1 < len(lines) and re.fullmatch(r"\s*\|?[\s:|-]+\|?\s*", lines[k + 1]):
+            end = k + 2
+            while end < len(lines) and lines[end].lstrip().startswith("|"):
+                end += 1
+            head = "".join(f"<th>{c}</th>" for c in cells(line))
+            body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in cells(l)) + "</tr>\n" for l in lines[k + 2:end])
+            out.append(f"<div class=\"wide\"><table>\n<thead><tr>{head}</tr></thead>\n<tbody>\n{body}</tbody></table></div>")
+            k = end
+        elif re.match(r"\s*</?(picture|source|img|p|div|br|table|tr|td|th|details|summary|a|h\d)\b", line, re.I):
+            end = k
+            while end < len(lines) and lines[end].strip():
+                end += 1
+            out.append("\n".join(lines[k:end]))
+            k = end
+        else:
+            end = k
+            while end < len(lines) and lines[end].strip() and not re.match(r"#{1,6} |>|\s*(```|~~~)|\s*[-*] |\|", lines[end]):
+                end += 1
+            end = max(end, k + 1)
+            out.append("<p>" + inline("\n".join(lines[k:end])) + "</p>")
+            k = end
+    return "\n".join(out)
+
+
+# ---- the pages ----
+
+STYLE = """@font-face { font-family: "Patrick Hand"; src: url("fonts/PatrickHand-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "Noto Sans"; src: url("fonts/NotoSans-Regular.ttf"); font-display: swap; }
+:root { color-scheme: light dark; %(light)s }
+@media (prefers-color-scheme: dark) { :root { %(dark)s } }
+* { box-sizing: border-box; }
+html { background: var(--desk); }
+body { margin: 0; color: var(--ink); font: 17px/1.65 "Noto Sans", sans-serif; }
+main, nav, footer { max-width: 60rem; margin: 0 auto; padding: 0 2rem; }
+main { background: var(--paper); padding: 1.6rem 3rem 3rem; border: 1px solid var(--line); border-radius: 3px 10px 6px 12px / 10px 4px 12px 5px; box-shadow: 0 2px 14px rgb(0 0 0 / .14); }
+nav { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; padding-top: 1rem; padding-bottom: .8rem; font: 1.35rem/1.4 "Patrick Hand", cursive; }
+nav a { color: var(--ink); text-decoration: none; padding: .2rem 0; border-bottom: 3px solid transparent; }
+nav a:hover, nav a:focus-visible { border-color: var(--line); }
+nav a[aria-current] { border-color: var(--rose); }
+nav a:last-child { margin-left: auto; }
+h1, h2, h3, h4 { font-family: "Patrick Hand", cursive; font-weight: 400; line-height: 1.2; color: var(--ink); text-wrap: balance; }
+h1 { font-size: 2.7rem; margin: .6rem 0 .5rem; } h2 { font-size: 2rem; margin: 2.2rem 0 .5rem; } h3 { font-size: 1.6rem; margin: 1.8rem 0 .4rem; }
+p, ul, ol, blockquote, .wide, pre { margin: 0 0 1rem; }
+p, li, blockquote { max-width: 44rem; }
+a { color: var(--link); text-underline-offset: .18em; }
+a:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+img { max-width: 100%%; height: auto; }
+img[align="left"] { margin: .3rem 1.4rem .6rem 0; }
+img[align="right"] { margin: .3rem 0 .6rem 1.4rem; }
+picture { display: block; margin: .6rem 0; }
+blockquote { border-left: 4px solid var(--rose); padding: .1rem 0 .1rem 1.1rem; }
+blockquote p { margin: .4rem 0; }
+.wide { overflow-x: auto; }
+table { border-collapse: collapse; min-width: 20rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem 1rem .5rem .3rem; border-bottom: 1px solid var(--line); }
+th { font: 1.2rem/1.3 "Patrick Hand", cursive; }
+code { font-size: .92em; background: var(--soft); padding: .08em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--soft); padding: .8rem 1rem; overflow-x: auto; border-radius: 6px; } pre code { background: none; padding: 0; }
+li { margin: .25rem 0; }
+li.done, li.open { list-style: none; position: relative; margin-left: -.9rem; padding-left: 1.6rem; }
+.box { position: absolute; left: 0; top: .42em; width: 1em; height: 1em; border: 2px solid var(--ink); border-radius: 4px 2px 5px 3px; opacity: .75; }
+li.done .box { background: var(--rose); border-color: var(--rose); opacity: 1; }
+li.done .box::after { content: ""; position: absolute; left: .24em; top: .02em; width: .24em; height: .5em; border: solid var(--paper); border-width: 0 .15em .15em 0; transform: rotate(40deg); }
+.draft { background: var(--rose); color: var(--paper); padding: .5rem 1rem; border-radius: 6px; }
+footer { padding-top: 1.4rem; padding-bottom: 2.5rem; font-size: .92rem; color: var(--ink); }
+@media (max-width: 40rem) { main { padding: 1rem 1.1rem 2rem; border-radius: 0; border-width: 1px 0; } nav, footer { padding-left: 1.1rem; padding-right: 1.1rem; } nav a:last-child { margin-left: 0; }
+  h1 { font-size: 2.2rem; } h2 { font-size: 1.7rem; } }
+"""
+PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{about}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{about}">
+<link rel="stylesheet" href="{up}style.css">
+<link rel="icon" href="{up}pictures/icon.svg">
+</head>
+<body>
+<nav aria-label="Pages">{nav}<a href="{home}">GitHub</a></nav>
+<main>
+{body}
+</main>
+<footer>An unofficial fan project, made for free. Not connected to Punchline, Sony Interactive Entertainment, Atlus, 505 Games or any other owner of the game. You need your own disc.</footer>
+</body>
+</html>
+"""
+
+
+def colours() -> dict[str, str]:
+    say = lambda c, desk, soft: f"--paper: {c['paper']}; --ink: {c['ink']}; --rose: {c['rose']}; --line: {c['line']}; --link: {c['link']}; --desk: {desk}; --soft: {soft};"
+    return {"light": say(DAY, "#d9cdb6", "#eadfc9"), "dark": say(NIGHT, "#14110f", "#322b26")}
+
+
+DAY = dict(paper="#f6eedd", ink="#33291f", rose="#a03c3c", line="#c6b596", link="#7d2f2f")
+NIGHT = dict(paper="#231e1a", ink="#eee4d2", rose="#cf6a62", line="#54483c", link="#eaa79c")
+
+
+def turned(body: str, name: str, at: str, pages: dict[str, str]) -> str:
+    """The links of a page: ours lead to the site's pages, pictures into the site, other files to GitHub."""
+    def one(m: re.Match) -> str:
+        to = html.unescape(m[2])
+        if re.match(r"[a-z][a-z0-9+.-]*:|#", to):
+            return m[0]
+        path, _, head = to.partition("#")
+        goal = os.path.normpath(PurePosixPath(name).parent / path) if path else name
+        head = f"#{head}" if head else ""
+        if goal in pages:
+            new = os.path.relpath(pages[goal], PurePosixPath(at).parent) + head
+        elif goal.startswith("pictures/") or goal.startswith("fonts/"):
+            new = os.path.relpath(goal, PurePosixPath(at).parent)
+        else:
+            new = f"{HOME}/{'tree' if (ROOT / goal).is_dir() else 'blob'}/main/{goal}{head}"
+        return f"{m[1]}=\"{html.escape(new)}\""
+    return re.sub(r"\b(href|src|srcset)=\"([^\"]+)\"", one, body)
+
+
+def page(name: str, text: str, pages: dict[str, str], at: str = "") -> str:
+    at = at or pages[name]
+    up = "../" * at.count("/")
+    head = re.search(r"^# (.+)$", text, re.M)
+    title = re.sub(r"[*`]", "", head[1]) if head and name != "README.md" else "Rule of Rose 1.5"
+    nav = "".join(f"<a href=\"{up}{to}\"{' aria-current=\"page\"' if to == at or (to.startswith('diary') and at.startswith('diary')) else ''}>{words}</a>" for to, words in NAV)
+    body = turned(markdown(text), name, at, pages)
+    return PAGE.format(title=html.escape(title if title == "Rule of Rose 1.5" else f"{title} · Rule of Rose 1.5"), about=html.escape(ABOUT), up=up, nav=nav, home=HOME, body=body)
+
+
+def build(out: Path = OUT) -> int:
+    if out.exists():
+        if not (out / "style.css").is_file():
+            sys.exit(f"{out} is there already and isn't ours")
+        shutil.rmtree(out)
+    pages = places(ROOT)
+    shutil.copytree(ROOT / "pictures", out / "pictures")
+    shutil.copytree(ROOT / "fonts", out / "fonts")
+    (out / "style.css").write_text(STYLE % colours(), encoding="utf-8")
+    for name, at in pages.items():
+        (out / at).parent.mkdir(parents=True, exist_ok=True)
+        (out / at).write_text(page(name, (ROOT / name).read_text(encoding="utf-8"), pages), encoding="utf-8")
+    (out / "404.html").write_text(page("README.md", "# This page isn't here\n\nMaybe a door has closed. [Back to the beginning](README.md)\n", pages, "404.html"), encoding="utf-8")
+    return broken(out)
+
+
+def broken(out: Path) -> int:
+    """Every link inside the site leads to something."""
+    bad = 0
+    for file in out.rglob("*.html"):
+        text = file.read_text(encoding="utf-8")
+        for to in re.findall(r"\b(?:href|src|srcset)=\"([^\"]+)\"", text):
+            if to.startswith("https://"):
+                continue
+            path, _, head = html.unescape(to).partition("#")
+            goal = (file.parent / path) if path else file
+            if not goal.is_file() or (head and f'id="{head}"' not in goal.read_text(encoding="utf-8")):
+                print(f"{file.relative_to(out)}: there is no {to}")
+                bad += 1
+    print(f"{len(list(out.rglob('*.html')))} pages in {out.name}/, {bad} links that lead nowhere")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    wrong = build()
+    if sys.argv[1:] == ["show"]:
+        import functools
+        import http.server
+        print("http://127.0.0.1:8000 (Ctrl+C ends it)")
+        http.server.ThreadingHTTPServer(("127.0.0.1", 8000), functools.partial(http.server.SimpleHTTPRequestHandler, directory=OUT)).serve_forever()
+    sys.exit(wrong)

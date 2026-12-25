@@ -1,0 +1,36 @@
+# The site on GitHub Pages. It sleeps until Pages is switched on (Settings, Pages, Source: GitHub Actions) and the variable PAGES is "on"
+# (Settings, Secrets and variables, Actions, Variables).
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [draw]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  site:
+    if: vars.PAGES == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 page/check.py
+      - run: python3 page/site.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

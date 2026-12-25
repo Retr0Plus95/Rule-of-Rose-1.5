@@ -1,0 +1,21 @@
+# A tag like v1.5.0 makes a release that is still a draft, with its notes from CHANGELOG.md. A person looks at it and publishes it.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 page/check.py
+      - run: python3 page/notes.py "$TAG" > notes.md
+        env:
+          TAG: ${{ github.ref_name }}
+      - run: gh release create "$TAG" --draft --verify-tag --title "Rule of Rose 1.5, $TAG" --notes-file notes.md
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

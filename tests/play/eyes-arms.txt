@@ -1,0 +1,42 @@
+# Through her eyes: no sleeve ends in the picture, and the view goes evenly, whatever she does.
+room 1 168
+set stealth = 0
+set view = eyes
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+her unhurt on
+wait 0.8
+mark
+hold LSUP
+wait 1
+let go
+wait 0.5
+expect eyes.jolt < 4
+hold R1
+wait 1
+press R1+CROSS 2
+wait 1.2
+let go
+wait 0.8
+expect eyes.jolt < 6
+# whole arms however far up, down or round she looks
+hold R1
+wait 0.6
+look 0 80
+wait 0.3
+press R1+CROSS 2
+wait 1
+look 0 -160
+wait 0.3
+press R1+CROSS 2
+wait 1
+look 150 80
+wait 0.5
+let go
+wait 0.5
+expect eyes.open is 0
+mark
+press L1+LSLEFT 3
+wait 0.8
+expect eyes.jolt < 7
+expect eyes.open is 0

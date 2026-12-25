@@ -1,0 +1,37 @@
+# With the weapon up a foot that stands on the ground stays there, whichever way she walks, when she stops, and after a blow.
+# Without the switch it slides over a metre in this time.
+room 1 168
+set view = behind
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+hold R1
+wait 0.8
+mark
+hold R1+LSDOWN
+wait 1.4
+expect her.moved > 80
+expect her.slid < 8
+mark
+hold R1+LSLEFT
+wait 1.4
+expect her.moved > 80
+expect her.slid < 10
+mark
+hold R1+LSRIGHT
+wait 1.4
+expect her.moved > 80
+expect her.slid < 8
+mark
+hold R1+LSUP
+wait 1.4
+expect her.moved > 80
+expect her.slid < 8
+mark
+hold R1
+wait 0.6
+expect her.slid < 8
+mark
+press R1+CROSS 2
+hold R1
+wait 1
+expect her.slid < 8

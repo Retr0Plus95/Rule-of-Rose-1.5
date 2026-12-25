@@ -1,0 +1,13 @@
+# She comes into the big hall with its eight imps: for the first second nobody strikes, unless she does
+room 3 7 step 3016
+set safe_time = 1
+wait 0.5
+her at 100 -300 facing 100 -350
+wait 0.3
+press CROSS 2
+until room is 3 within 4
+until her.safe > 25 within 2
+expect enemies > 6
+wait 1.3
+expect her.safe is 0
+expect her.life is 3000

@@ -1,0 +1,14 @@
+# Some seconds back: where she was then.
+room 1 173
+her at 0 0 facing 250 0
+wait 6
+her at 200 0 facing 250 0
+wait 4
+expect her.x > 190
+moment back 6
+expect room is 173
+expect her.x < 20
+wait 4
+# and once more from there: further back, not forward
+moment back 3
+expect her.x < 20

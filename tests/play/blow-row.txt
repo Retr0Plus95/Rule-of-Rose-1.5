@@ -1,0 +1,33 @@
+# Raised and pressed in the same instant is a blow. Three quick presses are three blows, narrow all the way: down, across, down. In 2006 the second was lost,
+# because only the last third of a blow listened.
+room 1 168
+her holds iron pipe
+her at 900 1700 facing 900 1900
+press R1+CROSS 4
+hold R1
+until her.move has atk1 within 0.4
+wait 1.2
+press R1+CROSS 1
+wait 0.13
+press R1+CROSS 1
+until her.move has atk2 within 0.6
+press R1+CROSS 1
+until her.move has atk1 within 0.8
+wait 1.5
+expect her.move is pc_ax_wait
+# without the new blows the third is the wide swing of 2006
+set new_blows = 0
+press R1+CROSS 1
+wait 0.13
+press R1+CROSS 1
+until her.move has atk2 within 0.6
+press R1+CROSS 1
+until her.move has atk3 within 0.8
+wait 2.5
+set quick_blows = 0
+press R1+CROSS 1
+wait 0.13
+press R1+CROSS 1
+wait 0.6
+expect her.move is pc_ax_wait
+let go

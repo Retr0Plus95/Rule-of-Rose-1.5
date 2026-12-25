@@ -1,0 +1,33 @@
+# A full bag never holds up the story: what she has finished with longest goes to the storage chest when the story has a new thing for her.
+# Switched off she cannot take it, as in 2006.
+chapter 3
+on skip
+touch 8d58
+on skip
+her has a17
+her has a5d
+her has a62
+her has a63
+her has a64
+her has a65
+her has a66
+her has a67
+her has a68
+her has a6a
+her has a6b
+her has a6d
+set story_room = 0
+her at -214 26 facing -200 0
+press CROSS 3
+wait 1
+expect words has bag is full
+expect bag has ehon
+expect bag isn't letteram
+set story_room = 1
+take 2674
+on skip
+expect bag has letteram
+expect bag has keyofglass
+wait 0.7
+expect words has storage chest
+expect step is 3005

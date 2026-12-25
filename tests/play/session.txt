@@ -1,0 +1,23 @@
+# A session writes down what happened, with a start for every room she stands in.
+room 1 168
+set record_sessions = 1
+her at 900 2050 facing 900 1500
+wait 1
+expect session has room 1:168
+expect session has start
+press L1 3
+wait 1
+expect session has did HOP
+press CROSS 3
+wait 1.5
+expect session has nothing USE
+her has a69
+wait 0.3
+expect session has took a69
+her life 50
+wait 0.3
+expect session has hit
+room 1 171
+set record_sessions = 1
+wait 1
+expect session has room 1:171

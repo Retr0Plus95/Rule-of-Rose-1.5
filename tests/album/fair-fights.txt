@@ -1,0 +1,23 @@
+title Fair fights
+about At most two attack at once, the others circle her and one keeps its distance. After a blow nothing touches her for a moment.
+about In 2006 everyone attacked together, so one blow led to the next.
+puppet still
+set hints 0
+env ROR15_ENEMIES=4 imp
+key F3
+when has to wait
+show Two attack, this one has to wait
+wait 1200
+show The others stay around her, like a ring in a playground game
+when ror15hurt
+show One hits her
+wait 500
+show A moment in which nothing can touch her
+when steps back
+wait 500
+show Whoever has hit her steps back
+when its turn
+wait 700
+show And the next one gets its turn
+wait 2500
+show The fight goes on in turns

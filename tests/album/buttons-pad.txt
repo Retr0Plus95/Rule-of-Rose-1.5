@@ -1,0 +1,17 @@
+title Buttons, drawn (controller)
+about A small crayon drawing says which button works right now, only when it helps, and less often once she knows it. Keyboard or controller: whichever was used last.
+about These pictures show each of them in turn; in the game only the right one comes.
+room 1:171
+size 1600x900
+seconds 60
+set hints 0
+env ROR15_BUTTONS=all
+env ROR15_DEVICE=pad
+key F3
+wait 6000
+wait 2500
+show A thing to pick up
+wait 2500
+show Something to look at
+wait 2500
+show The finishing blow

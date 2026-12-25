@@ -1,0 +1,48 @@
+# Until the weapon swings forward, step and block break a blow off at once. Once it swings she finishes it, and the step comes right after.
+room 1 168
+set stealth = 0
+set attack_turns = 4
+her at 900 1700 facing 900 1500
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.6
+# drawn back, then the block
+hold R1+CROSS
+wait 0.4
+expect her.state is 10
+hold R1+CROSS+CIRCLE
+wait 0.07
+expect her.state is 6
+expect her.move has ax_atk2
+hold R1
+wait 0.6
+# drawn back, then a step
+hold R1+CROSS
+wait 0.4
+expect her.state is 10
+mark
+press R1+CROSS+L1+LSLEFT 2
+hold R1
+wait 0.07
+expect her.act is step
+wait 0.5
+expect her.moved > 80
+# in the middle of the swing: it hits all the same, then she is at his side
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+her unhurt on
+enemy 1 imp at 900 1610
+hold R1
+wait 0.6
+mark
+press R1+CROSS 1
+wait 0.1
+press R1+L1+LSLEFT 1
+wait 0.6
+expect enemy.life < 810
+expect her.moved > 50
+expect her.move isn't pc_atk_walk_b__x
+let go

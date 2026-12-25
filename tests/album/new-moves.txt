@@ -1,0 +1,34 @@
+title Drawings of new moves
+about Each new move is shown once, as a child's drawing with its button, at the moment it helps. Once she has done it, it never comes back.
+about The button has the name it has on the pad that is plugged in, else the key.
+puppet still
+seconds 100
+env ROR15_HINTS=all
+key F3
+when shows loose$
+wait 700
+show Held: any button, quickly
+when shows hands$
+wait 700
+show Three blows without a weapon
+when shows dodge$
+wait 700
+show A step aside
+when shows breath$
+wait 700
+show Out of breath
+when shows sprint$
+wait 700
+show Sprinting
+when shows weapon$
+wait 700
+show The next weapon
+when shows turn$
+wait 700
+show Turning round on the spot
+when shows hands$
+wait 1900
+show The drawings move: the kick
+when shows dodge$
+wait 1300
+show And the step

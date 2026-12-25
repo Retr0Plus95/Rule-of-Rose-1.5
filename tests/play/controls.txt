@@ -1,0 +1,80 @@
+# The list of controls (F9): what is pressed lights up, what the game has done gets its tick, and a press for nothing says so.
+room 1 168
+set stealth = 0
+set controls = 1
+her at 900 2050 facing 900 1500
+wait 0.5
+expect controls.lit is none
+hold LSUP
+wait 0.4
+expect controls.lit is RUN
+expect controls.done has RUN
+hold LSUP+L3
+wait 0.3
+expect controls.lit has SPRINT
+expect controls.done has SPRINT
+let go
+wait 1.5
+expect controls.done is none
+press L1 3
+wait 0.3
+expect controls.done has HOP
+wait 1.5
+press CROSS 3
+wait 1
+expect controls.nothing has USE
+wait 1.5
+expect controls.nothing is none
+her holds iron pipe
+hold R1
+wait 0.5
+expect controls.done has RAISE
+press R1+CROSS 3
+hold R1
+wait 0.3
+expect controls.done has BLOW
+let go
+wait 1.5
+hold R1+CIRCLE
+wait 0.5
+expect controls.lit has BLOCK
+expect controls.done has BLOCK
+let go
+wait 1
+press START 3
+wait 1
+expect controls.done has BAG
+wait 0.5
+press START 3
+wait 1.5
+enemy 1 imp at 900 1650
+her at 900 1720 facing 900 1500
+wait 0.4
+press TRIANGLE 3
+wait 0.3
+expect controls.done has PUSH
+# While she runs, a press for nothing says so too
+room 1 168
+set stealth = 0
+set controls = 1
+her at 900 2050 facing 900 1500
+wait 0.5
+hold LSUP
+wait 0.4
+press LSUP+CROSS 3
+hold LSUP
+wait 0.9
+expect controls.nothing has USE
+expect controls.done has RUN
+expect controls.done is RUN
+let go
+# and with her weapon up
+her holds iron pipe
+hold R1
+wait 0.5
+press R1+CROSS 3
+hold R1
+wait 0.3
+expect controls.done has BLOW
+expect controls.nothing is none
+let go

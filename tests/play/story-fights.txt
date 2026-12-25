@@ -1,0 +1,119 @@
+# The fights the story waits for end as before, whatever ends them: a kick, a stomp, a punch. What waits for it: python3 tools/story.py 2 fights
+# the first imp of all, in the hall: a kick ends it
+# its flags are set back first: a room is set up by them
+flag 7488 off
+wait 0.1
+flag 7489 off
+wait 0.1
+room 2 3 step 2009
+wait 0.3
+touch a13c
+on skip
+her unhurt on
+set stealth = 0
+flag 7489
+expect flag is 0
+enemy life 1
+hold R1
+until enemy.away < 105 within 15
+press SQUARE 1
+until enemies is 0 within 2
+until flag is 1 within 8
+let go
+free
+# a stomp on the floor ends it; the kick before it doesn't
+# its flags are set back first: a room is set up by them
+flag 7488 off
+wait 0.1
+flag 7489 off
+wait 0.1
+room 2 3 step 2009
+wait 0.3
+touch a13c
+on skip
+her unhurt on
+set stealth = 0
+flag 7489
+enemy life 400
+hold R1
+until enemy.away < 105 within 15
+press SQUARE 1
+until enemy.move has lie within 1
+expect enemies is 1
+expect flag is 0
+enemy life 1
+wait 0.2
+press SQUARE 1
+until enemies is 0 within 2
+until flag is 1 within 8
+let go
+free
+# three imps in room 35 of chapter 3: the doors open again when the last one lies there
+room 3 35 step 3018
+her unhurt on
+flag 7963
+expect flag is 0
+enemy life 1
+hold R1
+wait 0.3
+press SQUARE 1
+wait 1
+press SQUARE 1
+wait 1
+let go
+lead fight
+until enemies is 0 within 40
+lead off
+until flag is 1 within 20
+on skip
+door to 32
+on skip
+expect room is 32
+# the push hurts nobody: one who has hardly any life left is still there after it, and she can end it
+# its flags are set back first: a room is set up by them
+flag 7488 off
+wait 0.1
+flag 7489 off
+wait 0.1
+room 2 3 step 2009
+wait 0.3
+touch a13c
+on skip
+her unhurt on
+set stealth = 0
+flag 7489
+hold R1
+until enemy.away < 95 within 15
+enemy life 1
+press TRIANGLE 1
+wait 0.3
+expect enemy.move has dmg
+wait 0.9
+expect enemies is 1
+expect enemy.life is 1
+expect flag is 0
+until enemy.away < 105 within 15
+press CROSS 1
+until enemies is 0 within 2
+until flag is 1 within 8
+let go
+# five at the statue in chapter 2: some of them ended by a kick, then the butterfly and the way out
+room 2 64 step 2023
+wait 0.5
+touch a210
+on skip
+expect step is 2025
+her unhurt on
+enemy life 1
+hold R1
+wait 0.4
+press SQUARE 1
+wait 1
+press SQUARE 1
+wait 1
+let go
+take 2665
+on skip
+door to 32
+on skip
+expect room is 32

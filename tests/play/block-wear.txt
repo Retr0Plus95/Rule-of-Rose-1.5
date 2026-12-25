@@ -1,0 +1,14 @@
+# Blows wear the weapon: a fork is worn after eight, and badly worn after eight more. It never breaks.
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+set endless_breath = 1
+her holds stick
+her unhurt on
+enemy 1 imp at 900 1450
+hold R1
+wait 0.5
+hold R1+CIRCLE
+until said has is worn within 90
+until said has is badly worn within 90
+let go

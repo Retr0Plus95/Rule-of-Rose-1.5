@@ -1,0 +1,18 @@
+# A dodge asked for during a blow comes as soon as the blow has counted, and a blow asked for during a dodge as soon as she stands.
+room 1 168
+her holds iron pipe
+her at 900 1700 facing 900 1900
+hold R1
+wait 1
+press R1+CROSS 1
+wait 0.13
+mark
+press R1+L1+LSLEFT 2
+wait 0.5
+expect her.moved > 80
+wait 1
+press R1+L1+LSLEFT 2
+wait 0.1
+press R1+CROSS 1
+until her.move has atk1 within 0.7
+let go

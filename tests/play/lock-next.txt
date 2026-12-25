@@ -1,0 +1,34 @@
+# Right stick, or a pull of the mouse: the next one, in all three views.
+room 1 168
+set stealth = 0
+set view = original
+her at 900 1700 facing 900 1900
+her holds iron pipe
+her unhurt on
+enemy 1 imp at 830 1880
+enemy 1 imp at 1000 1930
+hold R1
+wait 0.6
+expect lock isn't nobody
+mark
+press R1+RSRIGHT 3
+wait 0.5
+expect lock isn't marked
+expect lock.off < 10
+press R1+RSLEFT 3
+wait 0.5
+expect lock is marked
+set view = behind
+wait 1
+mark
+look 25
+wait 0.5
+expect lock isn't marked
+expect lock.off < 10
+set view = eyes
+wait 1
+mark
+press R1+RSLEFT 3
+wait 0.6
+expect lock isn't marked
+expect lock.off < 10

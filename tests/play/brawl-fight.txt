@@ -1,0 +1,18 @@
+# She beats two imps with her bare hands, punches, kicks and stomps, in the narrow hallway of chapter 1 and in the classroom between the desks
+room 1 173
+set view = original
+her unhurt on
+enemy 1 imp at -100 0
+enemy 1 imp at 110 40
+lead fists
+until enemies is 0 within 60
+lead off
+expect said has stomp
+room 1 187
+set view = behind
+her unhurt on
+enemy 2 imp
+lead fists
+until enemies is 0 within 60
+lead off
+expect her.same is 0

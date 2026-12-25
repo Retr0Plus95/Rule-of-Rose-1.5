@@ -1,0 +1,90 @@
+# Her bare hands: a kick on Square throws a small one down, the next one is a stomp on him; the punches of a row never look the same twice running
+room 1 168
+set attack_turns = 0
+set hints = 0
+her at 900 1700 facing 900 1620
+her unhurt on
+hold R1
+wait 0.6
+enemy 1 imp at 900 1614
+enemy life 60000
+her strikes BELLY
+# the kick: her foot is there after a third of a second, not before
+press SQUARE 1
+wait 0.2
+expect her.blow is BELLY
+expect enemy.life is 60000
+until enemy.life < 59900 within 0.4
+until enemy.move has lie within 0.4
+# he falls: the next one comes down on him
+enemy life 60000
+wait 0.2
+press SQUARE 1
+wait 0.1
+expect her.blow is STAMP
+until enemy.life < 59900 within 0.6
+her strikes anything
+let go
+# a row of three on Cross, as quick as it was: after a fifth of a second he is hit
+room 1 168
+set attack_turns = 0
+her at 900 1700 facing 900 1620
+hold R1
+wait 0.6
+enemy 1 imp at 900 1614
+enemy life 60000
+press CROSS 1
+wait 0.07
+expect enemy.life is 60000
+until enemy.life < 59950 within 0.3
+wait 0.25
+press CROSS 1
+wait 0.6
+press CROSS 1
+wait 0.6
+expect enemy.life < 59700
+press CROSS 1
+wait 1.2
+press CROSS 1
+wait 1.2
+press CROSS 1
+wait 1.2
+press CROSS 1
+wait 1.2
+press CROSS 1
+wait 1.2
+expect her.same is 0
+let go
+# nobody before her: looking down it is a stomp all the same
+room 1 168
+set view = eyes
+her at 900 1700 facing 900 1300
+hold R1
+wait 0.6
+press SQUARE 1
+wait 0.1
+expect her.blow isn't STAMP
+wait 1
+press RSDOWN 24
+press SQUARE 1
+wait 0.1
+expect her.blow is STAMP
+let go
+# with a weapon Square is the wide swing, and with the switch off all is as before
+room 1 168
+her holds iron pipe
+her at 900 1700 facing 900 1300
+hold R1
+wait 0.6
+press SQUARE 1
+wait 0.15
+expect her.beat is 0
+let go
+her holds a00
+set own_blows = 0
+wait 0.5
+hold R1
+wait 0.6
+press CROSS 1
+wait 0.15
+expect her.beat is 0

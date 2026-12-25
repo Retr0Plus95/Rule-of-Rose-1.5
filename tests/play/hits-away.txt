@@ -1,0 +1,31 @@
+# Somebody who walks off 0.3 seconds after they begin to draw back is not hit.
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1900
+enemy 1 imp at 900 1900
+until enemy.move has atk within 12
+wait 0.3
+hold toward 900 1100 walk
+wait 1.3
+let go
+expect her.life is 3000
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1900
+enemy 1 pig at 900 1900
+until enemy.move has atk within 12
+wait 0.3
+hold toward 900 1100 walk
+wait 1.3
+let go
+expect her.life is 3000
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1900
+enemy 1 goat at 900 1900
+until enemy.move has atk within 12
+wait 0.3
+hold toward 900 1100 walk
+wait 1.3
+let go
+expect her.life is 3000

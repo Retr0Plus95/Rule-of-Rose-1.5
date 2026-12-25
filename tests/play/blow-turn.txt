@@ -1,0 +1,24 @@
+# The enemy is behind her. She raises the weapon and strikes in the same instant: she turns first, and the blow lands.
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+her unhurt on
+enemy 1 imp at 900 1800
+hold R1
+press CROSS
+wait 1.2
+let go
+expect said has left
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+her unhurt on
+enemy 1 imp at 900 1800
+hold R1+CROSS
+wait 0.1
+hold R1
+wait 1.2
+let go
+expect said has left

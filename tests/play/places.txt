@@ -1,0 +1,16 @@
+# Every room has good standing places: on its floor, with space around, far from each other.
+room 1 168
+expect her.floor is yes
+her at place 1
+wait 0.2
+expect her.floor is yes
+mark
+enemy 1 imp at place 2
+wait 0.3
+expect enemy.away > 300
+# this room used to put her beside its floor
+room 1 182
+expect her.floor is yes
+mark
+walk to place 5
+expect her.floor is yes

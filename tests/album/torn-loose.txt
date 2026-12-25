@@ -1,0 +1,20 @@
+title Torn loose
+about When one holds her, any button is a tug. Out of breath she tugs weakly, badly hurt she tugs for her life.
+puppet struggle
+set view behind
+set hints 0
+env ROR15_ENEMIES=2 imp grab
+key F3
+when ^ror15move \d+ 8
+wait 250
+show Held
+wait 350
+show She tugs
+when ror15grab free
+show Loose
+when ror15grab threw off
+wait 300
+show The one she threw off lies there
+when ^ror15move \d+ 8
+wait 300
+show The next one tries

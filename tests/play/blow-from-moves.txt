@@ -1,0 +1,32 @@
+# What she did just before makes the blow: out of a sprint a shove, out of a step at his side.
+room 1 168
+set stealth = 0
+her at 900 2050 facing 900 1500
+her holds iron pipe
+her unhurt on
+enemy 1 imp at 900 1500
+hold toward 900 1500 sprint
+until enemy.away < 170 within 4
+let go
+hold R1+CROSS
+wait 0.2
+hold R1
+wait 1
+expect said has a shove
+expect said has The imp loses
+let go
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+her unhurt on
+enemy 1 imp at 900 1610
+hold R1
+wait 0.7
+press R1+L1+LSLEFT 2
+wait 0.65
+press R1+CROSS 2
+wait 0.8
+expect said has at his side
+expect said has Hits the imp
+let go

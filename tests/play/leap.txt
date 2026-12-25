@@ -1,0 +1,41 @@
+# With the sprint button held L1 is the great leap, for emergencies: far, out of a run and out of a stand. Three petals of breath.
+room 1 168
+set view = behind
+her at -500 1500 facing 1600 1500
+wait 0.5
+hold L3+LSUP
+wait 0.8
+mark
+press L1+L3+LSUP 1
+hold LSUP
+until her.lift > 25 within 0.5
+expect her.act is leap
+until her.lift < 1 within 0.8
+until her.act is no within 0.8
+expect her.moved > 400
+expect her.moved < 560
+expect her.breath < 0.75
+expect her.slid < 8
+expect her.state is 3
+expect her.floor is yes
+let go
+wait 1
+expect her.state is 1
+# out of a stand: it answers at once
+her at -500 1500 facing 1600 1500
+wait 4
+mark
+press L1+L3+LSUP 1
+until her.lift > 20 within 0.4
+wait 1.2
+# the enemies who wait stand 2.4 to 3.5 m away: she has to come out of their ring
+expect her.moved > 450
+expect her.state is 1
+# without breath it is only a stumble
+hold L3+LSDOWN
+until her.breath < 0.2 within 14
+let go
+wait 0.3
+press L1+L3+LSUP 1
+wait 0.1
+expect her.act is step

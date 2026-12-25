@@ -1,0 +1,55 @@
+# Sprint only while the button is held, and out of a walk with the keyboard too: let go, she runs or walks on as before
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1500 facing 1600 1500
+wait 0.5
+hold LSUP
+wait 0.6
+expect her.state is 3
+# a short tap doesn't lock it any more
+press L3+LSUP 3
+hold LSUP
+wait 0.7
+expect her.pace < 9.4
+let go
+wait 0.8
+her at 300 1500 facing 1600 1500
+wait 0.3
+hold L3+LSUP
+wait 0.7
+expect her.pace > 9.5
+hold LSUP
+wait 0.6
+expect her.pace < 9.4
+let go
+wait 0.8
+# out of a walk, and back into it
+her at 300 1500 facing 1600 1500
+wait 0.3
+keys walk
+hold LSUP
+wait 0.6
+expect her.state is 2
+hold L3+LSUP
+wait 0.8
+expect her.state is 3
+expect her.pace > 9.5
+hold LSUP
+wait 0.6
+expect her.state is 2
+expect her.pace < 6
+let go
+keys run
+wait 0.8
+# the old way, by a switch
+set sprint_tap = 1
+her at 300 1500 facing 1600 1500
+wait 0.3
+hold LSUP
+wait 0.5
+press L3+LSUP 3
+hold LSUP
+wait 0.7
+expect her.pace > 9.5
+let go

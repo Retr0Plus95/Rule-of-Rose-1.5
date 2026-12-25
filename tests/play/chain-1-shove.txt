@@ -1,0 +1,17 @@
+# The chain, first link: out of a sprint the blow is a shove. It puts the imp on the floor, and she stands ready at once.
+room 1 168
+set stealth = 0
+her at 900 2050 facing 900 1500
+her holds iron pipe
+enemy 1 imp at 900 1500
+hold toward 900 1500 sprint
+until enemy.away < 200 within 4
+let go
+hold R1+CROSS
+wait 0.1
+hold R1
+until said has a shove within 0.6
+until enemy.move has dmgb within 0.7
+until her.state is 5 within 0.8
+expect her.life is 3000
+let go

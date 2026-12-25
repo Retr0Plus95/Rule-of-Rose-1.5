@@ -1,0 +1,66 @@
+# Nobody near: what she holds up sinks after a moment and hangs low (327). Somebody comes near: it is up again at once. Off: always held up.
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1700 facing 900 1900
+her holds iron pipe
+her unhurt on
+hold R1
+wait 1
+expect her.low is 0
+wait 2.5
+expect her.low is 1
+expect body.off < 1
+expect body.wrong is 0
+# it stays low while she walks and turns round
+hold R1+LSLEFT
+wait 0.6
+expect her.low is 1
+hold R1
+press R1+R2 1
+hold R1
+wait 0.6
+expect her.low is 1
+# a blow, a block, a step: up
+press R1+CROSS 2
+hold R1
+wait 0.25
+expect her.low is 0
+until her.low is 1 within 6
+hold R1+CIRCLE
+wait 0.3
+expect her.low is 0
+hold R1
+until her.low is 1 within 5
+press R1+L1 1
+hold R1
+wait 0.3
+expect her.low is 0
+until her.low is 1 within 5
+# somebody comes
+enemy 1 imp at 900 1400
+until her.low is 0 within 0.5
+expect body.off < 1
+expect body.wrong is 0
+let go
+# through her own eyes, with a knife
+room 1 168
+set stealth = 0
+set view = eyes
+her at 900 1700 facing 900 1900
+her holds knife
+hold R1
+wait 3.5
+expect her.low is 1
+expect eyes.open is 0
+expect body.off < 1
+# off
+room 1 168
+set stealth = 0
+set weapon_low = 0
+her at 900 1700 facing 900 1900
+her holds iron pipe
+hold R1
+wait 3.5
+expect her.low is 0
+let go

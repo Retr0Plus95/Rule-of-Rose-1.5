@@ -1,0 +1,14 @@
+title Scenes that wait
+about Start in a scene or a film: it stands still, with its sound. Start again: it goes on.
+room 1:168:ev108
+puppet scene
+seconds 90
+key F3
+when ror15scene .* stands
+wait 900
+show Start in a scene: the story waits
+wait 1500
+show It stands as long as you like
+when goes on
+wait 700
+show Start again: it goes on

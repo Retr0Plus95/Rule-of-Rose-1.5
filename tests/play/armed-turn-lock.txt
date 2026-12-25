@@ -1,0 +1,91 @@
+# Turning round with the weapon up, one before her and one behind (333): she ends facing the one behind, and the lock goes over to him. Once more: back to the first.
+room 1 168
+set stealth = 0
+set view = original
+her at 900 1700 facing 900 1900
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+enemy 1 imp at 900 1900
+enemy 1 imp at 830 1500
+until lock isn't nobody within 0.5
+wait 0.2
+expect lock.off < 45
+mark
+press R1+R2 1
+hold R1
+expect lock isn't marked
+wait 0.36
+expect lock isn't marked
+expect lock isn't nobody
+expect lock.off < 6
+expect her.moved < 25
+expect her.slid < 1
+mark
+press R1+R2 1
+hold R1
+wait 0.36
+expect lock isn't marked
+expect lock isn't nobody
+expect lock.off < 6
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1700 facing 900 1900
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+enemy 1 imp at 900 1900
+enemy 1 imp at 830 1500
+until lock isn't nobody within 0.5
+wait 0.2
+expect lock.off < 45
+mark
+press R1+R2 1
+hold R1
+expect lock isn't marked
+wait 0.36
+expect lock isn't marked
+expect lock isn't nobody
+expect lock.off < 6
+expect her.moved < 25
+expect her.slid < 1
+mark
+press R1+R2 1
+hold R1
+wait 0.36
+expect lock isn't marked
+expect lock isn't nobody
+expect lock.off < 6
+room 1 168
+set stealth = 0
+set view = eyes
+her at 900 1700 facing 900 1900
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+enemy 1 imp at 900 1900
+enemy 1 imp at 830 1500
+until lock isn't nobody within 0.5
+wait 0.2
+expect lock.off < 45
+mark
+press R1+R2 1
+hold R1
+expect lock isn't marked
+wait 0.36
+expect lock isn't marked
+expect lock isn't nobody
+expect lock.off < 6
+expect her.moved < 25
+expect her.slid < 1
+mark
+press R1+R2 1
+hold R1
+wait 0.36
+expect lock isn't marked
+expect lock isn't nobody
+expect lock.off < 6

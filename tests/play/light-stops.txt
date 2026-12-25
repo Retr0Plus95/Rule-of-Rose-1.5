@@ -1,0 +1,43 @@
+# Something else takes her in the middle of a step aside: the step is over, for her arms and legs too. They stayed in its pose until the next step,
+# one foot in the air: when she raised the weapon, when a blow came out of it, and in another room.
+# Room 1:178: a surface that mirrors, where it was seen first.
+room 1 178
+set stealth = 0
+set view = eyes
+her holds iron pipe
+wait 0.5
+press L1+LSDOWN 1
+wait 0.13
+expect her.act is step
+hold R1
+wait 0.5
+expect her.act is no
+mark
+hold R1+LSUP
+wait 0.6
+expect her.act is no
+expect her.wide < 62
+expect her.slid < 8
+let go
+# a blow out of the step
+room 1 168
+set stealth = 0
+set view = behind
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+hold R1
+wait 0.8
+press R1+L1+LSLEFT 2
+press R1+CROSS 2
+until her.state is 10 within 0.7
+hold R1
+wait 0.2
+expect her.act is no
+until her.state is 5 within 2
+mark
+hold R1+LSLEFT
+wait 0.8
+expect her.act is no
+expect her.wide < 62
+expect her.slid < 8
+let go

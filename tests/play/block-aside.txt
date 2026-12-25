@@ -1,0 +1,50 @@
+# Pressed just before the blow lands it is turned aside: nothing gets through, he staggers, and Cross is the counterblow. On imp, pig and goat.
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+enemy 1 imp at 900 1450
+hold R1
+until enemy.move has bite_in within 15
+wait 0.53
+hold R1+CIRCLE
+until said has turns it aside within 0.4
+expect her.life is 3000
+expect her.breath > 0.98
+press R1+CROSS 2
+wait 0.6
+expect said has a counterblow
+expect enemy.life < 300
+expect her.life is 3000
+let go
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds knife
+enemy 1 goat at 900 1450
+hold R1
+until enemy.move has bite_in within 15
+wait 0.53
+hold R1+CIRCLE
+until said has turns it aside within 0.4
+press R1+CROSS 2
+wait 0.6
+expect said has a counterblow
+expect enemy.life < 3100
+expect her.life is 3000
+let go
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+enemy 1 pig at 900 1450
+hold R1
+until enemy.move has bite_in within 15
+wait 0.7
+hold R1+CIRCLE
+until said has turns it aside within 0.4
+press R1+CROSS 2
+wait 0.6
+expect said has a counterblow
+expect her.life is 3000
+let go

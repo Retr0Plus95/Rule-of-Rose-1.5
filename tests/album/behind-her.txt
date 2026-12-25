@@ -1,0 +1,15 @@
+title Scratches for the one behind her
+about Red crayon scratches at the edge of the picture show where an attacker is that she can't see. The nearer, the bigger.
+puppet still
+set view eyes
+set hints 0
+env ROR15_ENEMIES=4 imp
+key F3
+when ror15edge
+show Through her eyes: somebody is there, outside the picture
+when ror15edge
+show Another one
+wait 900
+show They move along the edge with the attacker
+when ror15edge
+show And again from another side

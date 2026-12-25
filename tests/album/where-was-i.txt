@@ -1,0 +1,15 @@
+title Where was I
+about When you come back to a game, a picture book lies open: on the left the place where she was, drawn with crayons from the photo of the save, on the right what she heard and read last, and what she lost.
+about It comes the first time a game is loaded, or when the save is older than half an hour. Never after dying.
+about The game stands still while somebody reads. A button turns the page.
+room 2:11:ev227a
+puppet where
+env ROR15_WHERE=1
+seconds 70
+key F3
+when ror15load
+when ror15where
+wait 1200
+show The page after loading
+wait 3000
+show The drawn button at the bottom turns the page

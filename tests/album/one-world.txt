@@ -1,0 +1,18 @@
+title One world at a door
+about She walks over the doorstep on her own feet and the rooms change around her: no fade, no jump, and the door she came through stands open behind her. In 2006 the picture went black and the script set her down in the next room.
+room 1:173
+puppet
+set hints 0
+set door_one 1
+set door_known 0
+env ROR15_PUT=40,0,1.57
+env ROSEPAN_AUTOPAD=240:LSRIGHT*22,262:LSRIGHT+CROSS*4,266:LSRIGHT*70
+key F3
+when ror15doorrun \d+ through
+wait 60
+show The door gives way, and the next room is there in its own light
+when ror15way \d+ in room
+wait 40
+show Over the doorstep, in the middle of a stride
+wait 300
+show In the next room; the door falls shut behind her

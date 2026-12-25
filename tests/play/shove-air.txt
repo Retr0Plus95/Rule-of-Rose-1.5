@@ -1,0 +1,88 @@
+# nobody there: she pushes into the air, in every stance, and nothing happens to her
+room 1 168
+set stealth = 0
+her holds a00
+her at 900 1700 facing 900 1300
+wait 0.3
+press TRIANGLE 2
+wait 0.1
+expect her.pushes is yes
+until her.pushes is no within 0.6
+hold R1
+wait 0.5
+press R1+TRIANGLE 2
+hold R1
+wait 0.1
+expect her.pushes is yes
+until her.pushes is no within 0.6
+let go
+her holds iron pipe
+hold R1
+wait 0.5
+press R1+TRIANGLE 2
+hold R1
+wait 0.1
+expect her.pushes is yes
+let go
+# asked for during a blow it comes as soon as that has counted, with her hands and with a weapon
+room 1 168
+set stealth = 0
+her holds a00
+her at 900 1700 facing 900 1300
+hold R1
+wait 0.5
+press R1+CROSS 2
+hold R1
+press R1+TRIANGLE 2
+hold R1
+until her.pushes is yes within 0.7
+until her.pushes is no within 0.7
+let go
+her holds iron pipe
+hold R1
+wait 0.5
+press R1+CROSS 2
+hold R1
+press R1+TRIANGLE 2
+hold R1
+until her.pushes is yes within 1.2
+let go
+# he stands too far to the side to be the one she means, but in reach of her hands: he is pushed as well, and it hurts nobody
+room 1 168
+set stealth = 0
+set attack_turns = 0
+her holds a00
+her at 900 1700 facing 900 1300
+enemy 1 goat at 970 1656
+wait 0.1
+expect button is none
+mark
+press TRIANGLE 2
+until said has a shove within 1
+until enemy.away > 100 within 1
+expect enemy.life is marked
+# sprinting, Triangle is the dive
+room 1 168
+her at 900 1900 facing 900 1300
+hold L3+LSUP
+wait 1
+press L3+LSUP+TRIANGLE 2
+wait 0.1
+expect her.pushes is no
+let go
+# Brown is with her: hands down and nobody near it is his order to search; fists up, or somebody near, it is the push
+room 5 171
+brown here
+set stealth = 0
+her holds a00
+wait 0.5
+press TRIANGLE 2
+wait 0.1
+expect her.pushes is no
+wait 1
+hold R1
+wait 0.6
+press R1+TRIANGLE 2
+wait 0.1
+expect her.pushes is yes
+let go

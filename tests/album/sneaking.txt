@@ -1,0 +1,19 @@
+title Sneaking past them
+about Imps, pigs and goats have to notice her first. A crayon mark over their heads shows what they know. Still switched off in the game: it is being built.
+size 1830x879
+puppet sneak
+set stealth 1
+set hints 0
+env ROR15_ENEMIES=3 imp guard
+key F3
+when ^ror15move \d+ 2
+wait 700
+show They stand with their backs to her, she sneaks closer
+when calm > curious
+wait 400
+show One heard something
+when > hunting
+wait 400
+show It has seen her
+when ror15strike
+show A blow

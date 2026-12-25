@@ -1,0 +1,21 @@
+# The bag stops the game: two imps right beside her, it stays open for five seconds, and nobody has moved or hurt her. Then the fight goes on.
+room 3 35 step 3019
+wait 1
+her life 3000
+her at 0 0
+enemy 2 imp
+until enemy.away < 250 within 10
+her life 3000
+press START 3
+until menu is 10000 within 3
+# one may have struck in the moment before the bag was open: it counts from here
+mark
+wait 0.5
+expect her.life is marked
+wait 5
+expect menu is 10000
+expect her.life is marked
+press CIRCLE 3
+until menu is none within 3
+until moves is 1 within 3
+expect enemies > 0

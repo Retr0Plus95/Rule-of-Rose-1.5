@@ -1,0 +1,52 @@
+# A figure of eight round one imp, both ways, with a blow and a step aside in it (327): no stand, no foot that slides, no way kept too long.
+room 1 168
+set stealth = 0
+set attack_turns = 0
+set view = behind
+her at 700 1500 facing 900 1500
+her holds iron pipe
+her unhurt on
+enemy 1 imp at 860 1500
+enemy life 60000
+hold R1
+wait 0.8
+hold R1+LSLEFT
+wait 0.3
+mark
+wait 1.2
+expect her.stood < 2
+expect her.wide < 62
+expect her.slid < 8
+# straight through the middle of it, the other way round
+hold R1+LSDOWN+LSLEFT
+wait 0.3
+hold R1+LSDOWN
+wait 0.3
+hold R1+LSDOWN+LSRIGHT
+wait 0.3
+hold R1+LSRIGHT
+wait 1.2
+expect her.stood < 3
+expect her.wide < 62
+expect her.slid < 8
+# a step aside in it
+press R1+L1+LSRIGHT 1
+hold R1+LSRIGHT
+wait 1
+expect her.stood < 3
+expect her.wide < 62
+expect her.slid < 8
+# a blow, and on the other way
+press R1+LSRIGHT+CROSS 2
+hold R1+LSRIGHT
+wait 0.2
+hold R1+LSLEFT
+until her.state is 6 within 1.5
+wait 0.1
+mark
+wait 1
+expect her.stood < 2
+expect her.wide < 62
+expect her.slid < 8
+expect her.moved > 40
+let go

@@ -1,0 +1,183 @@
+# long
+# The main way through chapter 3 on foot, from its first scene to the first step of chapter 4 that lets her walk: every door, thing and answer
+# by hand, the scenes skipped, two saves and loads. What each step needs comes from "python3 tools/story.py 3". It needs a game that has
+# played nothing yet.
+chapter 3
+on skip
+expect step is 3003
+wait 1
+moment keep Chapter 3
+touch 8d58
+on skip
+expect step is 3004
+take 2674
+on skip
+expect step is 3005
+door to 3
+on skip
+expect step is 3006
+door to 39
+on skip
+door to 36
+on skip
+door to 44
+on skip
+expect step is 3007
+# the lift: up to the scene, then "Middle" and "Lower" from its lists
+touch 9fb4
+on
+expect room is 110
+touch 86cc
+wait 1
+on skip
+expect step is 3009
+touch 8c38
+until asks is 1 within 40
+on skip 2
+expect room is 100
+touch 8e1c
+until asks is 1 within 40
+on skip 3
+expect room is 44
+door to 36
+on skip
+door to 39
+on skip
+door to 3
+on skip
+door to 6
+on skip
+touch 8d18
+on skip
+expect step is 3010
+door to 3
+on skip
+expect step is 3011
+touch 97c8
+on skip
+expect step is 3012
+touch 9ac8
+on skip
+expect step is 3013
+# the bedroom door speaks once before it lets her in; behind her it is shut until she has the book
+door to 0
+on skip
+door to 0
+on skip
+expect step is 3014
+take 2675
+on skip
+take 2585
+on skip
+expect step is 3015
+door to 3
+on skip
+expect step is 3016
+door to 10
+on skip
+# the rabbit waits in 15 until she has the map; the north door to 16 is shut until the boss
+door to 15
+on skip
+take 2768
+on skip
+door to 10
+on skip
+touch 9344
+on skip
+expect step is 3017
+go to -600 -450
+door to 16
+on skip
+touch 9438
+on skip
+expect step is 3018
+door to 17
+on skip
+door to 35
+on skip
+# room 35 keeps its doors shut until its three imps lie
+lead fight
+until enemies is 0 within 90
+lead off
+wait 3
+on skip
+door to 32
+on skip
+door to 33
+on skip
+# she opens the door the scent leads to: it is another one in every game
+touch scent 2675
+until asks is 1 within 30
+on skip 2
+expect step is 3019
+door to 32
+on skip
+door to 16
+on skip
+touch 993c
+on skip
+expect step is 3020
+go to 850 -450
+door to 10
+on skip
+touch 96ec
+on skip
+expect step is 3021
+door to 3
+on skip
+door to 5
+on skip
+# an iron pipe lies here
+take 2617
+on skip
+# one of three trunks, by the scent as well
+touch scent 2675
+on skip
+expect step is 3022
+door to 3
+on skip
+door to 39
+on skip
+reload
+wait 3
+expect step is 3022
+# Hoffman. Whoever comes after her through the door stays out of it. She has the pipe from room 5; a full life she gets here.
+her life 3000
+her holds iron pipe
+wait 1
+moment keep Hoffman
+door to 36
+on skip
+touch 8e0c
+on skip
+expect step is 3023
+lead boss
+until enemies is 0 within 200
+lead off
+until scene is 1 within 30
+on skip
+expect step is 3024
+take 2676
+on skip
+door to 39
+on skip
+door to 3
+on skip
+door to 8
+on skip
+door to 54
+on skip
+# the rabbit for the gift door, and the end of the chapter
+touch bf40
+on skip
+expect step is 3025
+touch be04
+wait 1
+on skip
+expect chapter is 4
+expect step is 4002
+wait 1
+moment keep Chapter 4
+reload
+wait 3
+expect step is 4002

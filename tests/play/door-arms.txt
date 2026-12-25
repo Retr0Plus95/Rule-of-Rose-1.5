@@ -1,0 +1,72 @@
+# She lets go of the stick on the way through a door: in the next room she stood with her arms spread for a moment, the pose of a body that has no move yet, and slid out of it (first seen
+# in room 1:192). In every view, at every pace; standing about her hands are never both out by a quarter of an arm.
+room 1 191
+set stealth = 0
+set view = behind
+her holds knife
+wait 0.3
+mark
+door to 192 run
+free
+wait 0.8
+expect body.spread < 45
+expect room is 192
+room 1 191
+set stealth = 0
+set view = behind
+her holds bare hands
+wait 0.3
+mark
+door to 192 walk
+free
+wait 0.8
+expect body.spread < 45
+room 1 191
+set stealth = 0
+set view = original
+wait 0.3
+mark
+door to 192 run
+free
+wait 0.8
+expect body.spread < 45
+room 1 191
+set stealth = 0
+set view = behind
+set door_one = 0
+wait 0.3
+mark
+door to 192 run
+free
+wait 0.8
+expect body.spread < 45
+# the weapon held up on the way
+room 1 191
+set stealth = 0
+set view = behind
+her holds knife
+her at -150 20 facing -150 60
+wait 0.3
+mark
+press LSUP 4
+press CROSS 2
+hold R1
+until room is 192 within 8
+wait 1
+let go
+expect body.spread < 45
+# and without the connected doors, the stick held: the picture is black there, but not for long
+room 1 191
+set stealth = 0
+set view = original
+set door_one = 0
+her at -150 20 facing -150 60
+wait 0.3
+mark
+press LSUP 4
+press CROSS 2
+hold LSUP
+until room is 192 within 8
+wait 1
+let go
+expect body.spread < 45

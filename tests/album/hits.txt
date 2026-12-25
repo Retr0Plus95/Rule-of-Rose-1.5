@@ -1,0 +1,11 @@
+title A blow counts when it touches
+about Everybody has a head, a trunk, arms and legs, each measured on the model itself, and they follow every move. The whole way of a swing counts.
+about In 2006 an enemy was one ball around the spine, and a claw was measured at the face: 17 of 19 claws that hit her never touched her.
+puppet fight
+set view original
+set hints 0
+env ROR15_ENEMIES=3 imp
+env ROR15_SHOW=hits
+key F3
+when ror15strike
+show Her blow lands. Blue is Jennifer, red the enemies

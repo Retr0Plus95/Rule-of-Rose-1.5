@@ -1,0 +1,15 @@
+title The camera behind her
+about A camera behind her, instead of the fixed ones of 2006. R3 changes the view while playing.
+puppet curve
+set view behind
+set hints 0
+key F3
+when ^ror15move \d+ 3
+wait 900
+show The camera behind her
+wait 1200
+show It swings softly round when she turns
+wait 1200
+show Running on
+wait 1500
+show Close to a wall it comes nearer instead of going through

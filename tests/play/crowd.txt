@@ -1,0 +1,25 @@
+# The first fight of chapter 3, eight imps in the big hall: one strikes at a time, the others circle her and threaten. It can be won, and whoever only stands there is held and struck.
+room 3 3 step 3016
+expect enemies is 8
+her holds iron pipe
+her life 3000
+her at 700 -560
+until her.life < 2900 within 25
+lead struggle
+until her.state < 8 within 8
+lead off
+her life 3000
+lead fight
+# the last ones can stand on the other gallery without having noticed her, and the test player doesn't find the way round
+until enemies < 3 within 160
+lead off
+expect her.life > 1500
+# five more behind the next door
+room 3 8 step 3016
+her holds iron pipe
+her life 3000
+expect enemies is 5
+lead fight
+until enemies is 0 within 160
+lead off
+expect her.life > 1500

@@ -1,0 +1,27 @@
+# Doors follow her pace: walking nobody hears it, running it is loud, sprinting she bursts through with her shoulder. The name of an
+# area comes in the letters of 2006 while she walks in.
+room 1 173
+set stealth = 0
+set door_known = 0
+her at 60 0 facing 250 0
+wait 0.5
+hold toward 250 0 sprint
+until her.x > 172 within 5
+press CROSS 1
+until said has bursts through within 1
+until room is 171 within 0.7
+let go
+until place has Hall within 1
+# walking: opened as in 2006, quietly
+room 1 173
+set stealth = 0
+set door_known = 0
+her at 120 0 facing 250 0
+wait 0.5
+hold toward 250 0 walk
+until her.x > 172 within 5
+let go
+press CROSS 1
+until room is 171 within 3
+until place has Hall within 1
+until place is none within 3

@@ -1,0 +1,56 @@
+# Through her eyes with a weapon up, her hand goes on from her arm. Her arm is laid anew there, from a shoulder outside of the picture, and her hand kept its turn from her move: in a blow the wrist
+# stood at 95 degrees with the knife and at 116 with the pipe, and the left hand at 103 all the time (seen in room 1:178). A wrist does about 60.
+room 1 178
+set stealth = 0
+set view = eyes
+her at 92 10
+her unhurt on
+her holds knife
+wait 0.8
+mark
+hold R1
+wait 1.5
+expect body.wrist < 50
+press R1+CROSS 2
+hold R1
+wait 0.35
+press R1+CROSS 2
+hold R1
+wait 1.2
+hold R1+CIRCLE
+wait 0.6
+hold R1+LSUP
+wait 0.6
+expect body.wrist < 45
+expect eyes.open is 0
+expect body.off < 1
+expect body.wrong is 0
+room 1 168
+set stealth = 0
+set view = eyes
+her at 300 1500 facing 1600 1500
+her unhurt on
+her holds iron pipe
+wait 0.8
+mark
+hold R1
+wait 1.5
+expect body.wrist < 50
+press R1+CROSS 2
+hold R1
+wait 0.35
+press R1+CROSS 2
+hold R1
+wait 1.2
+hold R1+CIRCLE
+wait 0.6
+hold R1+LSUP
+wait 0.6
+look 0 60
+wait 0.4
+look 0 -110
+wait 0.4
+expect body.wrist < 55
+expect eyes.open is 0
+expect body.off < 1
+expect body.wrong is 0

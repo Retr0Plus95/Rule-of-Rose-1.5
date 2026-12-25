@@ -1,0 +1,47 @@
+title Her wrist through her own eyes
+about With a weapon up her arm is laid anew for the view through her own eyes, from a shoulder outside of the picture. Her hand now goes on from that arm: before, her wrist was bent up to a right angle and more, and in a blow the sleeve hid hand and knife.
+about Seen first in room 1:178. The pictures before the mend are beside these, made in the same steps of the game.
+size 1320x740
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set view = eyes
+ask her at 300 1500 facing 1600 1500
+ask her unhurt on
+ask her holds knife
+ask wait 0.8
+ask hold R1
+ask wait 1.6
+show The knife held up: the hand goes on from the sleeve
+ask press R1+CROSS 2
+ask hold R1
+ask wait 0.1
+show The stab, knife and hand to be seen
+ask wait 1.2
+ask look 0 -45
+ask wait 0.4
+show Looking up with the knife
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set view = eyes
+ask her at 300 1500 facing 1600 1500
+ask her unhurt on
+ask her holds iron pipe
+ask wait 0.8
+ask hold R1
+ask wait 0.25
+show The iron pipe comes up, both hands on it
+ask wait 1.4
+show The iron pipe held up
+ask press R1+CROSS 2
+ask hold R1
+ask wait 0.27
+show The blow with the pipe
+ask wait 1
+ask hold R1+CIRCLE
+ask wait 0.4
+show The block
+ask let go

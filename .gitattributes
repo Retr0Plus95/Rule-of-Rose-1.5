@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.ttf binary
+*.png binary
+*.glb binary
+*.rh15 binary
+# drawn by page/build.py
+pictures/**/*.svg linguist-generated

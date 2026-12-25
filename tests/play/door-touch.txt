@@ -1,0 +1,39 @@
+# A door doesn't fly open by itself: running her hand pushes it, sprinting her shoulder hits it, walking her hand leads it. Through her eyes it
+# is always a hand, and it is in the picture.
+room 1 173
+set door_known = 0
+her at 40 0 facing 250 0
+wait 0.5
+mark
+hold toward 250 0 run
+until her.x > 172 within 5
+press CROSS 1
+until room is 171 within 0.9
+wait 0.6
+expect her.leaf < 16
+let go
+room 1 173
+set door_known = 0
+her at 40 0 facing 250 0
+wait 0.5
+mark
+hold toward 250 0 sprint
+until her.x > 172 within 5
+press CROSS 1
+until room is 171 within 0.7
+wait 0.6
+expect her.leaf < 30
+let go
+room 1 173
+set view = eyes
+set door_known = 0
+her at 40 0 facing 250 0
+wait 0.5
+mark
+hold toward 250 0 run
+until her.x > 172 within 5
+press CROSS 1
+until room is 171 within 0.9
+wait 0.6
+expect her.leaf < 20
+let go

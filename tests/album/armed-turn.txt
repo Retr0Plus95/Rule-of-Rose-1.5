@@ -1,0 +1,271 @@
+title Turning round with the weapon up
+about A tap on R2 (X) with the weapon up: half a turn on the spot in two quick steps. Somebody behind her: she ends facing him, and the lock goes over to him. Before, she spun on her feet and looked past him.
+about Switch armed_turn under Feel. With it weapon_low (alone she lets the weapon sink) and way_paces (backwards is slower).
+size 1320x740
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask set armed_turn = 0
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask stage 90 330 90 0 0
+ask press R1+R2 1
+ask hold R1
+ask wait 0.17
+show Before: seen from her side, in the middle of the turn
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask set armed_turn = 0
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask stage 90 330 90 0 0
+ask press R1+R2 1
+ask hold R1
+ask wait 0.27
+show Before: the same a moment later
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask set armed_turn = 0
+ask her holds ax
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask enemy 1 imp at 900 1900
+ask enemy 1 imp at 870 1500
+ask wait 0.25
+ask press R1+R2 1
+ask hold R1
+ask wait 0.34
+show Before: one before her and one behind, over her shoulder, a third of a second after the press
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = eyes
+ask set armed_turn = 0
+ask her holds knife
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask enemy 1 imp at 900 1900
+ask enemy 1 imp at 870 1500
+ask wait 0.25
+ask press R1+R2 1
+ask hold R1
+ask wait 0.34
+show Before: the same through her own eyes
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = original
+ask set armed_turn = 0
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask enemy 1 imp at 900 1900
+ask enemy 1 imp at 870 1500
+ask wait 0.25
+ask press R1+R2 1
+ask hold R1
+ask wait 0.34
+show Before: the same under the fixed camera
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask set armed_turn = 1
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask stage 90 330 90 0 0
+ask hold R1+R2
+ask wait 0.17
+show Now: seen from her side, in the middle of the turn
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask set armed_turn = 1
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask stage 90 330 90 0 0
+ask hold R1+R2
+ask wait 0.27
+show Now: the same a moment later
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask set armed_turn = 1
+ask her holds ax
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask enemy 1 imp at 900 1900
+ask enemy 1 imp at 870 1500
+ask wait 0.25
+ask hold R1+R2
+ask wait 0.34
+show Now: one before her and one behind, over her shoulder, a third of a second after the press
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = eyes
+ask set armed_turn = 1
+ask her holds knife
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask enemy 1 imp at 900 1900
+ask enemy 1 imp at 870 1500
+ask wait 0.25
+ask hold R1+R2
+ask wait 0.34
+show Now: the same through her own eyes
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = original
+ask set armed_turn = 1
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask enemy 1 imp at 900 1900
+ask enemy 1 imp at 870 1500
+ask wait 0.25
+ask hold R1+R2
+ask wait 0.34
+show Now: the same under the fixed camera
+ask stage off
+ask let go
+ask room 1 178
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = original
+ask set armed_turn = 1
+ask her holds iron pipe
+ask her at 92 10
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask hold R1+R2
+ask wait 0.2
+show Now: the room with the mirror, in the middle of the turn
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask set armed_turn = 1
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask stage 60 330 90 0 0
+show The weapon held up, somebody may be near
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask set armed_turn = 1
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask stage 60 330 90 0 0
+ask wait 2.6
+show Alone she lets it sink
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask set armed_turn = 1
+ask her holds knife
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask stage 60 330 90 0 0
+ask wait 2.6
+show The same with a knife
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = eyes
+ask set armed_turn = 1
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1900
+ask her unhurt on
+ask hold R1
+ask wait 0.7
+ask wait 2.6
+show Alone, through her own eyes
+ask stage off
+ask let go

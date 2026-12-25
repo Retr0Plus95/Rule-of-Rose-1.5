@@ -1,0 +1,12 @@
+# Two imps, and she does nothing. After a hit nothing more takes her life until she has been on her feet for a moment.
+room 1 168
+enemy 2 imp at 800 1640
+until her.safe > 0 within 40
+mark
+wait 0.8
+expect her.life is marked
+until her.safe is 0 within 10
+expect her.life is marked
+# but not for ever
+until her.safe > 0 within 40
+expect her.life isn't marked

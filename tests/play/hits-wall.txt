@@ -1,0 +1,16 @@
+# A blow and a shot don't go through a wall. In 2006 both did.
+room 3 40
+set stealth = 0
+her holds iron pipe
+her at -388 -1532 facing -312 -1532
+her unhurt on
+enemy 1 imp at -312 -1532
+hold R1
+wait 0.8
+press CROSS
+wait 0.7
+expect enemy.life > 700
+press CROSS
+wait 0.7
+expect enemy.life > 700
+let go

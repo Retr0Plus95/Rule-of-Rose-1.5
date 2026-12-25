@@ -1,0 +1,27 @@
+# In the dark she hears him: he says something every few seconds while he looks for her, and the growl comes before the big blow.
+room 3 36 step 3022
+wait 1
+her at -208 109
+wait 0.3
+hold toward -283 -120 run
+until scene is 1 within 6
+let go
+wait 3
+hold START
+wait 5
+let go
+wait 1
+press CROSS
+until enemies is 1 within 20
+free
+wait 0.3
+her holds iron pipe
+her life 3000
+her unhurt on
+enemy part 3
+until boss.does is seeks within 10
+expect said has Hoffman: "Jennifer?"
+until boss.does is hunts within 60
+expect said has Hoffman: "Why, you!"
+until boss.does is strikes within 20
+expect said has Hoffman warns: heavy blow

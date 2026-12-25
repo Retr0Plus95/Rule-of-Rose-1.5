@@ -1,0 +1,40 @@
+# Enemies and Brown walk round our things, nobody ever stands in one, and she can't get stuck between them.
+room 1 189
+build folder /tmp/ror15-rooms-test
+build put chest 104 -90
+build put chest 20 -60
+build put chest -60 -20
+expect build.stands is 3
+her at -200 -260
+enemy 2 imp at 260 -135
+her unhurt on
+until enemy.away < 120 within 15
+wait 3
+expect build.within is 0
+room 1 189
+build put chest 104 -90
+build put chest 20 -60
+build put chest -60 -20
+go to 60 60
+hold toward 20 -160 run
+wait 3
+let go
+go to 104 -280
+go to -278 -214
+go to 186 -4
+expect build.within is 0
+build 2006
+# Brown stops 100 to 170 cm from her, in 2006 too
+room 3 35
+build put chest 10 60
+expect build.stands is 1
+her at -47 222
+brown at 52 -85
+brown come
+until brown.away < 180 within 10
+her at -150 -170
+brown at 26 147
+brown come
+until brown.away < 180 within 10
+expect build.within is 0
+build 2006

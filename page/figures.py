@@ -1,0 +1,101 @@
+"""The drawn figures of the diary, one for each day that needs one: a function named after the day."""
+
+from __future__ import annotations
+
+import math
+
+from ink import *
+
+WIDE, HIGH = 430, 250
+
+
+def footprints(h, way, red, size=1.0, every=22):
+    """Steps along a way, left and right in turn."""
+    line, out, k = flat(way, 2)[0], [], 0
+    for i in range(6, len(line) - 1, round(every / 2)):
+        (ax, ay), (bx, by) = line[i], line[i + 1]
+        t, s = math.atan2(by - ay, bx - ax), 5 if k % 2 else -5
+        k += 1
+        out.append(fill(h.shape("M-6 0 C-6 -4 -1 -4 1 -3 C5 -4 8 -2 8 0 C8 3 4 4 1 3 C-2 4 -6 4 -6 0 Z", .2, 3, x=ax - s * math.sin(t), y=ay + s * math.cos(t), turn=t, size=size), red))
+    return "".join(out)
+
+
+def wall(h, x1, y1, x2, y2, ink):
+    dx, dy = (0, 8) if y1 == y2 else (8, 0)
+    return stroke(h.line(f"M{x1} {y1} L{x2} {y2}", .6) + h.line(f"M{x1 + dx} {y1 + dy} L{x2 + dx} {y2 + dy}", .6) + h.line(f"M{x1} {y1} L{x1 + dx} {y1 + dy}", .2) + h.line(f"M{x2} {y2} L{x2 + dx} {y2 + dy}", .2), ink, 1.9)
+
+
+def open_door(h, x, y, wide, ink):
+    """A door in a wall that runs from left to right, seen from above; its leaf stands open."""
+    leaf = wide * .98
+    a = -1.15
+    ex, ey = x + leaf * math.cos(a), y + leaf * math.sin(a)
+    out = stroke(h.line(f"M{x} {y + 4} L{ex} {ey}", .4) + h.line(f"M{x + 5} {y + 5} L{ex + 5} {ey + 2} L{ex} {ey}", .4), ink, 1.8)
+    return out + stroke(h.line(f"M{x + wide} {y} C{x + wide} {y - wide * .5} {x + wide * .8} {y - wide * .84} {ex + 4} {ey + 1}", .3), ink, 1.2, 'stroke-dasharray="3 5"')
+
+
+def girl_above(h, x, y, turn, c):
+    """Jennifer from above: hair, shoulders, and where her face is."""
+    out = fill(h.shape("M-9 -19 C2 -23 10 -14 9 0 C10 14 2 23 -9 19 C-15 10 -15 -10 -9 -19 Z", .4, 3, x=x, y=y, turn=turn), c["red"])
+    return out + fill(h.shape("M-9 0 C-9 -12 9 -12 9 0 C9 12 -9 12 -9 0 Z", .3, 3, x=x, y=y, turn=turn), c["ink"]) + fill(h.shape("M8 -3 L14 0 L8 3 Z", .1, 2, x=x, y=y, turn=turn), c["ink"])
+
+
+def camera(h, x, y, turn, c, far=70, wide=.42):
+    body = h.shape("M-12 -8 L8 -8 L8 8 L-12 8 Z", .3, 4, x=x, y=y, turn=turn) + h.shape("M8 -4 L15 -8 L15 8 L8 4 Z", .2, 4, x=x, y=y, turn=turn)
+    rays = "".join(h.line(f"M{x + 17 * math.cos(turn)} {y + 17 * math.sin(turn)} L{x + far * math.cos(turn + s * wide)} {y + far * math.sin(turn + s * wide)}", .5) for s in (-1, 1))
+    return stroke(rays, c["soft"], 1.4, 'stroke-dasharray="5 6"') + f'<path d="{body}" fill="{c["page"]}" stroke="{c["ink"]}" stroke-width="1.8"/>'
+
+
+def day_2026_12_23(c):
+    """Three ways to see her."""
+    h, ink = Hand(23), c["ink"]
+    out = [wall(h, 48, 36, 382, 36, ink), wall(h, 374, 44, 374, 214, ink), wall(h, 48, 206, 374, 206, ink), wall(h, 48, 44, 48, 206, ink)]
+    out += [camera(h, 84, 68, .52, c, 150, .30), camera(h, 158, 142, -.10, c, 74, .30), girl_above(h, 246, 134, -.10, c)]
+    out.append(stroke("".join(h.line(f"M{262} {132} L{352} {132 - 9 + s * 40}", .5) for s in (-1, 1)), c["soft"], 1.4, 'stroke-dasharray="5 6"'))
+    for word, x, y in (("a", 70, 106), ("b", 152, 178), ("c", 266, 164)):
+        out.append(text(word, x, y, 22, c["red"]))
+    return "".join(out)
+
+
+def day_2026_12_24(c):
+    """Where she fell, and where she wakes."""
+    h, ink = Hand(24), c["ink"]
+    way = "M96 104 C120 136 150 122 190 130 C240 140 262 176 318 172"
+    out = [wall(h, 40, 82, 70, 82, ink), wall(h, 130, 82, 390, 82, ink), open_door(h, 70, 82, 60, ink), footprints(h, way, c["red"], 1, 22)]
+    # what she held: an iron pipe on the floor, and a petal beside it
+    out.append(stroke(h.line("M322 196 L374 158", .5), ink, 6.5) + stroke(h.line("M324 195 L372 159", .3), c["page"], 2.2))
+    out.append(fill(h.shape("M-11 0 C-10 -9 7 -11 12 -2 C13 5 3 9 -4 7 C-9 6 -11 4 -11 0 Z", .3, 3, x=338, y=148, turn=-.5), c["red"], f'stroke="{ink}" stroke-width="1.2"'))
+    back = "M318 212 C240 238 118 226 86 142"
+    out.append(stroke(h.line(back, .8), c["soft"], 1.8, 'stroke-dasharray="7 7"') + stroke(h.line("M78 158 L85 139 L99 153", .4), c["soft"], 1.8))
+    out += [text("a", 384, 204, 22, c["red"]), text("b", 56, 128, 22, c["red"])]
+    return "".join(out)
+
+
+def day_2026_12_25(c):
+    """Through the door."""
+    h, ink = Hand(25), c["ink"]
+    out = [wall(h, 56, 128, 168, 128, ink), wall(h, 240, 128, 372, 128, ink), open_door(h, 168, 128, 72, ink)]
+    out.append(footprints(h, "M84 206 C140 206 176 178 212 134 C236 100 262 74 338 70", c["red"], 1.05, 23))
+    out += [text("A", 70, 180, 24, ink), text("B", 344, 106, 24, ink)]
+    return "".join(out)
+
+
+def figure(day: str):
+    """The drawer of a day's figure, or None."""
+    drawer = globals().get("day_" + day.replace("-", "_"))
+    return (lambda c, alt: picture(WIDE, HIGH, sheet(c, WIDE, HIGH, False) + drawer(c), alt, defs(c))) if drawer else None
+
+
+def remark(c, words: str) -> str:
+    """What the teacher wrote below it, in red crayon."""
+    h = Hand(len(words))
+    room = 350
+    while room > 60 and len(FONT.wrap(words, 27, room - 6)) == len(FONT.wrap(words, 27, 350)):    # lines of about the same length
+        room -= 6
+    lines_ = FONT.wrap(words, 27, room)
+    high = 30 + 32 * len(lines_)
+    red = "#c0392f" if not c["dark"] else "#e8776c"
+    body = "".join(text(line, 195, 36 + 32 * i, 27, red, middle=True) for i, line in enumerate(lines_))
+    long = max(FONT.length(line, 27) for line in lines_)
+    under = stroke(h.line(f"M{195 - long * .46} {high - 13} C{195 - long * .1} {high - 19} {195 + long * .2} {high - 8} {195 + long * .47} {high - 16}", .9), red, 2.6)
+    return picture(390, high + 8, f'<g transform="rotate(-2 195 {high / 2})" filter="url(#wax)">{body}{under}</g>', "", grain("wax", .42, .24, .46, 1.8, 7))

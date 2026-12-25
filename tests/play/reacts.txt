@@ -1,0 +1,40 @@
+# Enemies go with a blow: the part she struck bends, a light blow leaves him standing, a heavy one makes him stumble back, a wall in the way throws him down
+room 1 168
+set stealth = 0
+set attack_turns = 0
+her holds knife
+her at 900 1700 facing 900 1620
+enemy 1 goat at 900 1615
+wait 0.1
+hold R1
+wait 0.4
+press R1+CROSS 2
+until enemy.bends > 4 within 1
+wait 0.5
+expect enemy.bends is 0
+expect enemy.z > 1590
+room 1 168
+her holds ax
+her at 900 1700 facing 900 1620
+enemy 1 goat at 900 1615
+wait 0.1
+hold R1
+wait 0.4
+press R1+SQUARE 2
+until enemy.bends > 14 within 1.5
+until enemy.z < 1588 within 1
+let go
+# the wall of the corridor
+room 3 3 step 3010
+her holds iron pipe
+her at -300 -435 facing -300 -515
+enemy 1 imp at -300 -510
+wait 0.1
+hold R1
+wait 0.5
+press R1+SQUARE 2
+until said has thrown against something within 1.5
+expect enemy.balance > 0.6
+until enemy.move has lie within 1.5
+wait 1
+expect enemy.z > -545

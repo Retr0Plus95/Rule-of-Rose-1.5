@@ -1,0 +1,16 @@
+# The drawing about locking on comes when she faces one and there is another near him, and going to the next one ticks it off.
+room 1 168
+set stealth = 0
+set view = behind
+set hints = 1
+# further away than 450: nearer, the drawings about dodging and pushing away come first
+her at 900 2050 facing 900 1500
+her holds iron pipe
+her unhurt on
+enemy 1 imp at 830 1520
+enemy 1 imp at 1000 1480
+hold R1
+until hint is lock within 4
+press R1+RSRIGHT 3
+until hint isn't lock within 6
+let go

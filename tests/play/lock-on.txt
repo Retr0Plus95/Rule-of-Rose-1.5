@@ -1,0 +1,25 @@
+# Weapon up: she faces the nearest one in front of her and keeps doing so while he and she move.
+room 1 168
+set stealth = 0
+set view = original
+her at 900 1700 facing 900 1900
+her holds iron pipe
+her unhurt on
+enemy 1 imp at 1040 1800
+hold R1
+wait 0.8
+expect lock isn't nobody
+expect lock.off < 8
+# to his side: round him, not past him
+press R1+CIRCLE+LSLEFT 3
+hold R1
+wait 0.7
+expect lock.off < 15
+expect lock.away < 230
+let go
+until lock is nobody within 2
+# with the weapon down she is free again, and with the switch off all is as in 2006
+set lock_on = 0
+hold R1
+wait 0.6
+expect lock is nobody

@@ -1,0 +1,15 @@
+# fresh
+# The game begins with a look at the save card, in two windows for text. A room clicked on in that second kept both open for good, and a chapter
+# begun later crashed: its question needs two, the name of its room one more (286, 297).
+wait 0.1
+wait 0.1
+expect windows is 2
+room 1 168
+expect windows is 0
+chapter 3
+expect windows is 2
+on skip
+expect windows is 0
+chapter 2
+on skip
+expect windows is 0

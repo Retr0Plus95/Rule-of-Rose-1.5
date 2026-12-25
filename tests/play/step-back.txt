@@ -1,0 +1,50 @@
+# Weapon up and no direction: one long low step back, eyes on what is before her. Her feet stand still, and a blow may follow at once.
+room 1 168
+set view = behind
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+hold R1
+wait 0.8
+mark
+press R1+L1 1
+hold R1
+until her.act is step within 0.1
+wait 0.3
+expect her.moved > 80
+expect her.turn is 90
+until her.act is no within 0.3
+expect her.moved < 130
+expect her.slid < 5
+expect her.state is 5
+# a blow asked for on the way comes as soon as she stands
+press R1+L1 1
+hold R1
+wait 0.1
+press R1+CROSS 1
+hold R1
+until her.state is 10 within 0.3
+wait 1.2
+# with bare hands the same
+her holds bare hands
+wait 0.5
+mark
+press R1+L1 1
+hold R1
+wait 0.6
+expect her.moved > 80
+expect her.slid < 5
+expect her.state is 5
+# out of a heavy blow she holds back
+her holds iron pipe
+wait 0.5
+hold R1+CROSS
+wait 0.5
+expect her.state is 10
+mark
+press R1+L1 1
+until her.act is step within 0.1
+hold R1
+wait 0.6
+expect her.moved > 70
+expect her.state is 5
+let go

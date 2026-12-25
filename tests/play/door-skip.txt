@@ -1,0 +1,34 @@
+# Any button hurries her through a door she opens standing: twice as fast, nothing left out. With the doors of 2006 it goes straight through.
+# While she runs through one, a second press changes nothing.
+room 1 171
+set door_one = 1
+her at -240 300 facing -300 300
+wait 0.5
+press CROSS 1
+wait 0.1
+press SQUARE 1
+until room is 173 within 1.1
+until her.state is 1 within 1
+expect door.body < 25
+room 1 171
+set door_one = 0
+her at -240 300 facing -300 300
+wait 0.5
+press CROSS 1
+wait 0.1
+press SQUARE 1
+until room is 173 within 0.4
+until her.state is 1 within 1
+expect her.x > 150
+expect her.x < 250
+set door_one = 1
+room 1 173
+her at 40 0 facing 250 0
+wait 0.5
+hold toward 250 0 sprint
+until her.x > 172 within 5
+press CROSS 1
+press CROSS 1
+until room is 171 within 0.7
+free
+expect her.x < -40

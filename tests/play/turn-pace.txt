@@ -1,0 +1,35 @@
+# Turning right round just after she set off: she darted ahead at 20 cm a step, faster than she sprints, and
+# after the turn she began again from standing. Now she is never faster in the turn than she runs, and runs on out of it.
+room 1 168
+set stealth = 0
+set view = original
+her at 700 1500 facing 1600 1500
+wait 0.5
+hold toward 1600 1500 run
+wait 0.25
+mark
+hold toward 0 1500 run
+wait 0.14
+expect her.moved < 28
+until her.state is 3
+mark
+wait 0.14
+expect her.moved > 30
+let go
+wait 1
+# switched off it is as it was
+set turn_pace = 0
+her at 700 1500 facing 1600 1500
+wait 0.5
+hold toward 1600 1500 run
+wait 0.25
+mark
+hold toward 0 1500 run
+wait 0.14
+expect her.moved > 32
+until her.state is 3
+mark
+wait 0.14
+expect her.moved < 30
+let go
+wait 1

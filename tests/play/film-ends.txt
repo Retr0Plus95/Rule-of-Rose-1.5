@@ -1,0 +1,7 @@
+# The film after Hoffman, watched to its end (half a minute, at the pace of play). Its sound comes late in the file: it was never opened,
+# and the film stood still for ever. "room" waits until she can move, so it goes on only when the film is over.
+fast off
+room 3 36 step 3023 run b7f8
+expect film is 0
+expect dark is no
+fast on

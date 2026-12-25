@@ -1,0 +1,12 @@
+# A picture knows whether it shows what it is about.
+room 1 168
+her at 800 1500 facing 800 1000
+enemy 1 imp at 800 1200
+wait 0.2
+expect enemy.seen is yes
+picture imp-in-front of enemy
+room 1 168
+her at 800 1500 facing 800 1000
+enemy 1 imp at 800 1800
+wait 0.1
+expect enemy.seen is no

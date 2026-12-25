@@ -1,0 +1,62 @@
+/* What she holds against a blow, and whom she can push. One line each; the feel is tuned here. A step is 1/30 of a second.
+ *
+ *     WEAPON(item, "name", pace, stops, breath, holds)
+ *         pace     how quickly it swings: what hurts less is quicker. 1 is the game of 2006
+ *         stops    this part of a blow, held. The rest gets through, always: a block is for the moment in which she couldn't get away
+ *         breath   petals each blow costs her. She has six, and none comes back while she blocks: so the block ends by itself
+ *         holds    so many blows until it is a step more worn (of two; it never breaks)
+ *
+ *     ENEMY(type, "name", stands, charges)
+ *         how big it is against a push: as it stands or walks, and while it runs at her or strikes.  SMALL falls, MIDDLE stumbles a step,
+ *         BIG pushes her instead. Whoever isn't here is BIG: all the bosses
+ *
+ *     PART(NAME, number, "what it means") */
+
+/*     item    name             pace   stops  breath holds */
+WEAPON(0xa41, "fork",           1.30f, 0.30f, 1.7f,  8)
+WEAPON(0xa40, "ice pick",       1.10f, 0.28f, 1.7f,  8)
+WEAPON(0xa2d, "rusty scissors", 1.15f, 0.30f, 1.7f,  8)
+WEAPON(0xa2e, "scissors",       1.00f, 0.30f, 1.7f, 10)
+WEAPON(0xa36, "knife",          1.10f, 0.30f, 1.7f, 10)
+WEAPON(0xa37, "small knife",    1.10f, 0.30f, 1.7f, 10)
+WEAPON(0xa38, "knife",          1.00f, 0.32f, 1.7f, 12)
+WEAPON(0xa2f, "sickle",         1.00f, 0.33f, 1.6f, 12)
+WEAPON(0xa34, "sickle",         1.00f, 0.33f, 1.6f, 12)
+WEAPON(0xa3b, "rapier",         1.00f, 0.38f, 1.4f, 20)
+WEAPON(0xa27, "brush",          1.20f, 0.38f, 1.4f, 10)
+WEAPON(0xa26, "broom",          1.20f, 0.40f, 1.4f, 10)
+WEAPON(0xa25, "mop",            1.20f, 0.40f, 1.4f, 10)
+WEAPON(0xa3d, "stick",          1.30f, 0.42f, 1.3f, 12)
+WEAPON(0xa39, "iron pipe",      1.10f, 0.45f, 1.3f, 18)
+WEAPON(0xa2a, "saw",            0.90f, 0.48f, 1.2f, 16)
+WEAPON(0xa28, "hammer",         0.90f, 0.52f, 1.1f, 20)
+WEAPON(0xa3a, "shovel",         0.90f, 0.58f, 1.0f, 20)
+WEAPON(0xa29, "ax",             0.85f, 0.56f, 1.0f, 22)
+WEAPON(0xa3c, "ax",             0.85f, 0.58f, 1.0f, 22)
+WEAPON(0xa44, "big hammer",     0.85f, 0.60f, 1.0f, 24)
+WEAPON(0,     "anything else",  1.00f, 0.40f, 1.4f, 12)
+
+ENEMY(0, "imp",  SMALL,  SMALL)
+ENEMY(1, "pig",  MIDDLE, BIG)
+ENEMY(2, "goat", MIDDLE, BIG)
+
+PART(WITHIN,        6.0f, "steps before a blow arrives: pressed as late as that, Circle turns it aside")
+PART(ANEW,         16.0f, "steps since the last press: sooner than that it is only a block, so pressing over and over turns nothing aside")
+PART(AT_LEAST,      6.0f, "steps a tap lasts")
+PART(FRONT,         1.25f, "radians to either side: further round nothing is blocked")
+PART(FOLLOWS,       0.045f, "radians a step she turns with him while she blocks")
+PART(HEAVY_STOPS,   0.6f, "a big blow, one that would throw her down: this part of what the weapon stops otherwise")
+PART(HEAVY_COSTS,   2.0f, "times the breath and the wear")
+PART(PUSH,         16.0f, "cm a blow pushes her back")
+PART(HEAVY_PUSH,   70.0f, "cm a big one does")
+PART(WORN_STOPS,    0.85f, "of what it stops, when the weapon is worn")
+PART(BAD_STOPS,     0.6f, "and when it is badly worn")
+PART(ASIDE_WEARS,   0.1f, "of a blow: what turning one aside wears")
+PART(OPEN,         50.0f, "steps he is open after that: even a big one can be pushed then, once")
+PART(PUSHED_BREATH, 1.5f, "petals: she tried to push one who is too big")
+PART(PUSHED_HURTS,  0.03f, "of her life")
+PART(PUSHED_BACK,  85.0f, "cm")
+
+#undef WEAPON
+#undef ENEMY
+#undef PART

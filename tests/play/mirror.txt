@@ -1,0 +1,58 @@
+# The game draws her a second time in rooms with a surface that mirrors (1:174, 1:178). Drawing that must not touch her: with a weapon up her legs stood beside her head, and through her
+# own eyes an arm filled the picture.
+room 1 178
+set stealth = 0
+set view = behind
+her at 92 10
+her unhurt on
+her holds knife
+wait 0.5
+mark
+hold R1
+wait 1.5
+strip mirror-behind 2 6
+press R1+LSLEFT 12
+wait 0.8
+strip mirror-behind-side 2 6
+expect body.off < 1
+expect body.wrong is 0
+set view = original
+wait 1
+strip mirror-fixed 2 6
+set view = eyes
+wait 1
+mark
+wait 1
+strip mirror-eyes 2 6
+press R1+CROSS 2
+wait 1.2
+expect eyes.open is 0
+expect eyes.jolt < 6
+expect body.off < 1
+expect body.wrong is 0
+let go
+press L1+LSLEFT 3
+strip mirror-dodge 4 5
+expect eyes.open is 0
+set view = behind
+wait 1
+press L1+LSRIGHT 3
+strip mirror-dodge-behind 4 5
+expect body.wrong is 0
+room 1 174
+set stealth = 0
+set view = behind
+her unhurt on
+her holds knife
+wait 0.5
+mark
+hold R1
+wait 1.5
+strip mirror-174 2 6
+let go
+press L1+LSLEFT 3
+wait 1
+press LSDOWN 20
+wait 1
+expect body.off < 1
+expect body.wrong is 0

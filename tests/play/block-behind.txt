@@ -1,0 +1,13 @@
+# From behind nothing is blocked: two imps, she holds the weapon against the one before her.
+room 1 168
+set stealth = 0
+set attack_turns = 4
+her at 900 1700 facing 900 1500
+her holds iron pipe
+enemy 1 imp at 900 1500
+enemy 1 imp at 900 1900
+hold R1
+wait 0.5
+hold R1+CIRCLE
+until said has from behind within 25
+let go

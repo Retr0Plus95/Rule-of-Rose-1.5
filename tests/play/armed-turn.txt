@@ -1,0 +1,171 @@
+# Turning round with the weapon up (333): a tap on R2 (X), and she turns half round on the spot in two quick steps, the weapon stays up. She answers in the same step.
+room 1 168
+set stealth = 0
+set view = original
+her at 900 1700 facing 1200 1700
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+expect her.state is 5
+expect her.turn > 80
+mark
+press R1+R2 1
+hold R1
+expect her.turn > 95
+expect her.act is turn
+until her.turn < 0 within 0.2
+until her.turn > -100 within 0.15
+wait 0.4
+expect her.turn > -92
+expect her.turn < -88
+expect her.state is 5
+expect her.act is no
+expect her.moved < 16
+expect her.wide < 40
+expect her.slid < 1
+expect body.off < 1
+expect body.wrong is 0
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1700 facing 1200 1700
+her holds knife
+her unhurt on
+hold R1
+wait 0.8
+expect her.state is 5
+expect her.turn > 80
+mark
+press R1+R2 1
+hold R1
+expect her.turn > 95
+expect her.act is turn
+until her.turn < 0 within 0.2
+until her.turn > -100 within 0.15
+wait 0.4
+expect her.turn > -92
+expect her.turn < -88
+expect her.state is 5
+expect her.act is no
+expect her.moved < 16
+expect her.wide < 40
+expect her.slid < 1
+expect body.off < 1
+expect body.wrong is 0
+expect view.way > -92
+expect view.way < -88
+room 1 168
+set stealth = 0
+set view = eyes
+her at 900 1700 facing 1200 1700
+her holds ax
+her unhurt on
+hold R1
+wait 0.8
+expect her.state is 5
+expect her.turn > 80
+mark
+press R1+R2 1
+hold R1
+expect her.turn > 95
+expect her.act is turn
+until her.turn < 0 within 0.2
+until her.turn > -100 within 0.15
+wait 0.4
+expect her.turn > -92
+expect her.turn < -88
+expect her.state is 5
+expect her.act is no
+expect her.moved < 16
+expect her.wide < 40
+expect her.slid < 1
+expect body.off < 1
+expect body.wrong is 0
+expect view.way > -92
+expect view.way < -88
+expect eyes.open is 0
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1700 facing 1200 1700
+her holds bare hands
+her unhurt on
+hold R1
+wait 0.8
+expect her.state is 5
+expect her.turn > 80
+mark
+press R1+R2 1
+hold R1
+expect her.turn > 95
+expect her.act is turn
+until her.turn < 0 within 0.2
+until her.turn > -100 within 0.15
+wait 0.4
+expect her.turn > -92
+expect her.turn < -88
+expect her.state is 5
+expect her.act is no
+expect her.moved < 16
+expect her.wide < 40
+expect her.slid < 1
+expect body.off < 1
+expect body.wrong is 0
+expect view.way > -92
+expect view.way < -88
+# the room that draws her twice
+room 1 178
+set stealth = 0
+set view = original
+her at 92 10 facing 300 10
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+mark
+press R1+R2 1
+hold R1
+wait 0.8
+expect her.turn < -80
+expect her.turn > -100
+expect her.moved < 16
+expect her.wide < 40
+expect her.slid < 1
+expect body.off < 1
+expect body.wrong is 0
+room 1 178
+set stealth = 0
+set view = eyes
+her at 92 10 facing 300 10
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+mark
+press R1+R2 1
+hold R1
+wait 0.8
+expect her.turn < -80
+expect her.turn > -100
+expect her.moved < 16
+expect her.wide < 40
+expect her.slid < 1
+expect body.off < 1
+expect body.wrong is 0
+# held in the classic view it is the other camera as before, and she has turned once, not twice
+room 1 168
+set stealth = 0
+set view = original
+her at 900 1700 facing 1200 1700
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+hold R1+R2
+wait 0.8
+hold R1
+wait 0.5
+expect her.turn < -88
+expect her.turn > -92
+let go

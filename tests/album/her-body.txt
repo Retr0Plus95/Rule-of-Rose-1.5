@@ -1,0 +1,70 @@
+title Her body in a blow
+about Her back, her shoulders, her head and both arms in a blow of her bare hands come from the blows of 2006, read from the disc: her own punch, and those of knife and pipe with nothing in her hand.
+about Nobody has to stand there: then she strikes at the face of somebody as tall as she is. The left hand does it as in a mirror. Beat, reach and damage are as before.
+size 1320x740
+ask room 1 171
+ask set stealth = 0
+ask set hints = 0
+ask set view = behind
+ask her at -163 -200 facing -103 170
+ask her unhurt on
+ask her holds bare hands
+ask hold R1
+ask wait 0.7
+ask look -90 0
+ask wait 0.6
+ask her strikes JAB right
+ask press CROSS 1
+ask until her.beat > 7 within 1
+show A jab: her face behind her own shoulder
+ask wait 1
+ask her strikes SLAP left
+ask press CROSS 1
+ask until her.beat > 7 within 1
+show A slap, from the side
+ask wait 0.3
+ask her strikes BACKHAND right
+ask press CROSS 1
+ask until her.beat > 6 within 1
+show The back of her hand, her other arm before her face
+ask wait 0.3
+ask her strikes HAMMER left
+ask press CROSS 1
+ask until her.beat > 4 within 1
+show The hammer blow, drawn back
+ask until her.beat > 8 within 1
+show And down
+ask wait 1.2
+ask her strikes OTHER left
+ask press CROSS 1
+ask wait 0.5
+ask press CROSS 1
+ask until her.beat > 7 within 1
+show The other hand
+ask wait 0.3
+ask her strikes SWING right
+ask press CROSS 1
+ask until her.beat > 8 within 1
+show The wild swing: her whole weight, and one foot back
+ask let go
+ask room 1 187
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask her at 10 136 facing 10 -278
+ask her unhurt on
+ask hold R1
+ask wait 0.5
+ask enemy 1 imp at 10 60
+ask enemy life 60000
+ask her strikes JAB right
+ask press CROSS 1
+ask until her.beat > 7 within 1
+show A small one: she bends down for it
+ask wait 0.3
+ask her strikes BOTH
+ask press CROSS 1
+ask until her.beat > 6 within 1
+show Both fists from above
+ask let go

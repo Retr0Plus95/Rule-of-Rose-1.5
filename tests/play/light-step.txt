@@ -1,0 +1,69 @@
+# A step aside with the weapon up keeps her feet under her, and with the stick held she goes on into walking without a stand (327). Before: 148 cm from foot to foot.
+room 1 168
+set view = behind
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+hold R1
+wait 0.8
+mark
+press R1+L1+LSLEFT 1
+hold R1+LSLEFT
+wait 0.9
+expect her.wide < 62
+expect her.stood < 2
+expect her.moved > 150
+expect her.slid < 8
+expect her.state is 6
+hold R1
+wait 0.6
+# back, and nothing held: as far as ever, then she stands
+mark
+press R1+L1 1
+hold R1
+wait 0.7
+expect her.wide < 62
+expect her.moved > 105
+expect her.moved < 130
+expect her.slid < 5
+expect her.state is 5
+# to the right, and at once the stick the other way: she lands and goes there. (Not the third in a row: at that she trips)
+wait 1.6
+mark
+press R1+L1+LSRIGHT 1
+hold R1+LSLEFT
+wait 1.2
+expect her.wide < 62
+expect her.stood < 3
+expect her.moved < 110
+# with her hands down the same feet, and on into the run
+let go
+wait 2
+mark
+press L1+LSLEFT 1
+hold LSLEFT
+wait 0.3
+expect her.wide < 95
+wait 0.4
+expect her.state is 3
+let go
+# another room in the middle of a step: it is over. She used to keep its pose, one leg stretched out, until the next one
+her holds iron pipe
+wait 2
+hold R1
+wait 0.5
+press R1+L1+LSLEFT 1
+wait 0.1
+expect her.act is step
+let go
+room 1 171
+set stealth = 0
+expect her.act is no
+her holds iron pipe
+hold R1
+wait 0.5
+mark
+hold R1+LSLEFT
+wait 0.5
+expect her.act is no
+expect her.wide < 62
+let go

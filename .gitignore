@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+_site/
+
+# nothing of the game, ever (tools/check_repo.py looks too)
+*.iso
+*.bin
+*.img
+*.elf
+*.ps2
+*.p2s
+*.pss
+*.vag

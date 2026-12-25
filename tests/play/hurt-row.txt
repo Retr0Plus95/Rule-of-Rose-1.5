@@ -1,0 +1,9 @@
+# Three hits in a row at most: then she falls, and nothing touches her until she stands. A direction gets her up faster.
+room 1 168
+set attack_turns = 3
+enemy 3 imp at 800 1640
+until her.fallen is yes within 60
+mark
+until her.state isn't 14 within 10
+expect her.life is marked
+expect her.safe > 0

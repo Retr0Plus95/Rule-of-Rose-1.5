@@ -1,0 +1,8 @@
+title Films fill the picture
+about The title cards and films are 16:9, but were shown with black bars on all four sides on a wide screen. Now they fill it, and nothing is cut off.
+room 8:128
+set hints 0
+env ROSEPAN_AUTOPAD=240:RIGHT*3,270:CROSS*3
+key F3
+wait 14000
+show The title card of June

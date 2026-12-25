@@ -1,0 +1,37 @@
+/* How somebody takes a blow of hers. In 2006 everybody jerked the same way, and dice decided whether he stumbled. Here the part that was
+ * touched goes with the blow, and how hard she struck decides the rest. Lengths in cm, steps are 1/30 of a second.
+ *
+ *     BENDS(part, "bone", "the bone it points at", degrees)      how far that bone goes with the hardest blow. Below 0: against it, as a head is left behind
+ *     SPRINGS(...)                                               how much of it in each step after the blow
+ *     PART(NAME, number, "what it means") */
+
+BENDS(HEAD,  "Bip01 Neck",       "Bip01 Head",       26)
+BENDS(HEAD,  "Bip01 Head",       "",                 24)
+BENDS(HEAD,  "Bip01 Spine1",     "Bip01 Neck",       10)
+BENDS(CHEST, "Bip01 Spine1",     "Bip01 Neck",       24)
+BENDS(CHEST, "Bip01 Spine",      "Bip01 Spine1",     10)
+BENDS(CHEST, "Bip01 Neck",       "Bip01 Head",      -14)
+BENDS(BELLY, "Bip01 Spine",      "Bip01 Spine1",    -26)
+BENDS(BELLY, "Bip01 Neck",       "Bip01 Head",      -14)
+BENDS(ARM_L, "Bip01 Spine1",     "Bip01 Neck",       12)
+BENDS(ARM_L, "Bip01 L UpperArm", "Bip01 L Forearm",  34)
+BENDS(ARM_L, "Bip01 L Forearm",  "Bip01 L Hand",     18)
+BENDS(ARM_R, "Bip01 Spine1",     "Bip01 Neck",       12)
+BENDS(ARM_R, "Bip01 R UpperArm", "Bip01 R Forearm",  34)
+BENDS(ARM_R, "Bip01 R Forearm",  "Bip01 R Hand",     18)
+BENDS(LEG_L, "Bip01 L Thigh",    "Bip01 L Calf",     22)
+BENDS(LEG_L, "Bip01 Spine",      "Bip01 Spine1",    -14)
+BENDS(LEG_R, "Bip01 R Thigh",    "Bip01 R Calf",     22)
+BENDS(LEG_R, "Bip01 Spine",      "Bip01 Spine1",    -14)
+
+SPRINGS(0.55f, 1.0f, 0.94f, 0.78f, 0.58f, 0.38f, 0.21f, 0.08f, -0.02f, -0.06f, -0.05f, -0.02f)
+
+PART(ALL_OF_IT,    0.55f, "how heavy a blow has to be to bend him all the way. The pipe has 0.34, a full charge doubles it (balance.def)")
+PART(AT_LEAST,     0.40f, "even a small knife bends him so much of it")
+PART(BIG_ONES,     0.55f, "times that for a boss: he is hard to move")
+PART(STUMBLES,     0.40f, "as heavy as that, and he stumbles the way he was struck, instead of standing there and jerking")
+PART(LIGHT,        0.70f, "times that for the light ones (those with 40 or 80 % in 2006)")
+PART(WIDE,         0.12f, "a wide swing counts as so much heavier here: it takes him along")
+PART(INTO_WALL,    0.30f, "of his balance: he stumbles, and a wall or a table is in the way")
+PART(PUSHED_PACE,  1.45f, "times as quick he stumbles when she pushes him")
+PART(WALL_STANDS,  2.0f,  "steps the world stands still longer for it")

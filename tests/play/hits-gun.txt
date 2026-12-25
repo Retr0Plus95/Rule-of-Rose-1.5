@@ -1,0 +1,13 @@
+# She shoots at the enemy where it is now, not where it was when she raised the gun, and her hand is steady.
+room 1 168
+set stealth = 0
+her holds a3e
+her at 900 1700 facing 900 2300
+her unhurt on
+enemy 1 imp at 700 2200
+hold R1
+wait 1.6
+press CROSS
+wait 0.6
+let go
+until enemies is 0 within 5

@@ -1,0 +1,132 @@
+/* Her bare hands: a frightened girl who fights for her life, so never just right, left, right. One line each: change, build, try.
+ *
+ *     BEAT(place, drawn, out, until, next, over, breath)
+ *         A place in the row. Steps of 1/30 of a second after the button, the same for all its looks: drawn back; out, from here on it counts;
+ *         until then; the next blow may begin; she stands again. These are the times of the fists before: their speed felt right. breath: petals
+ *     LOOK(NAME, place, "name", limb, small, close, side, wild, often)
+ *         limb     FIST, OPEN, ELBOW, FISTS (both), KNEE, FOOT: what she strikes with
+ *         small, close, side, wild     times as often when he is small, right before her, to one side of her, or when she is hurt or has two around her
+ *         often    how often otherwise. Never the same one twice running, whatever comes out
+ *     BODY(motion, drawn, out, past, home, back, how, away, ahead)
+ *         her body in it: a blow of 2006, read from the player's disc (poses.h). The left hand has it as in a mirror
+ *         motion   its name; "_hi", "_ml", "_lo" come by themselves with the height she strikes at
+ *         drawn, out, past, home     which picture of it (1/60 s) belongs to which moment of our own beat. Counting down it plays backwards:
+ *                  the slap is the backhand of 2006 the other way round
+ *         back     how far she draws back before it, the other way round than the blow goes: the disc's own punch begins half out
+ *         how      PLAIN: as it is; GUARDS: her other hand stays before her face (on the disc it holds the pipe); FOLDS: the arm stays folded, the elbow goes ahead; TREADS: her feet step as
+ *                  there; LEG, LEFT: her right or her left leg does it. The cloth goes with it as on the disc
+ *         away     degrees she turns her head away from it, until she is used to it. ahead: cm her weight goes with it
+ *     EYES(moment, right, down, ahead, palm, bent, other right, down, ahead)
+ *         the same through her own eyes, cm from her eye, as in fists.def
+ *     PART(NAME, number, "what it means") */
+
+BEAT(OPENS,    4,  8, 13, 17, 23, 0.0f)
+BEAT(GOES_ON,  3,  7, 12, 17, 23, 0.0f)
+BEAT(ENDS,     4,  8, 14, 29, 32, 0.0f)
+BEAT(KICK,     5, 12, 15, 20, 25, 1.2f)
+BEAT(STOMP,    6, 11, 14, 19, 24, 0.0f)
+
+/* ---- the row opens ---- */
+LOOK(JAB,      OPENS, "a jab, her head turned away", FIST, 0.8f, 0.6f, 0.8f, 1.0f, 1.0f)
+BODY("sude_atk",    0.0f, 5.0f, 8.0f, 20.0f, 0.35f, PLAIN,   22, 5)
+EYES(DRAW, 15, 14, 25, 0.6f, 1,   10, 12, 27)
+EYES(OUT,  1.5f, 3.5f, 45, 1, 1,  12, 13, 26)
+EYES(PAST, 2, 4, 43, 1, 1,        12, 13, 26)
+
+LOOK(SLAP,     OPENS, "a slap", OPEN, 0.7f, 1.3f, 1.4f, 1.1f, 0.8f)
+BODY("knife_atk3",  12.5f, 7.8f, 5.5f, 4.0f, 0.0f, PLAIN,    8, 3)
+EYES(DRAW, 25, 5, 24, 0.1f, 0.1f,   10, 13, 27)
+EYES(OUT,  4, 3, 41, 0.1f, 0.05f,   12, 14, 26)
+EYES(PAST, -17, 6, 31, 0.2f, 0.1f,  13, 15, 25)
+
+LOOK(POKE,     OPENS, "a poke at his eyes", OPEN, 1.5f, 1.0f, 0.6f, 0.4f, 0.5f)
+BODY("sude_atk",    1.0f, 4.5f, 6.0f, 20.0f, 0.25f, PLAIN,   10, 7)
+EYES(DRAW, 14, 6, 24, 1, 0.35f,   11, 12, 26)
+EYES(OUT,  2, 6, 45, 1, 0.1f,     12, 13, 25)
+EYES(PAST, 4, 8, 38, 1, 0.3f,     12, 13, 25)
+
+/* ---- it goes on ---- */
+LOOK(OTHER,    GOES_ON, "the other hand", FIST, 0.8f, 0.5f, 0.6f, 0.8f, 1.0f)
+BODY("sude_atk",    0.0f, 5.5f, 9.0f, 20.0f, 0.30f, PLAIN,    0, 7)
+EYES(DRAW, 16, 15, 23, 0.6f, 1,   10, 11, 27)
+EYES(OUT,  0, 2.5f, 46, 1, 1,     13, 14, 25)
+EYES(PAST, -2, 4, 41, 1, 1,       13, 14, 25)
+
+LOOK(BACKHAND, GOES_ON, "a backhand", FIST, 0.7f, 0.7f, 1.8f, 1.2f, 0.7f)
+BODY("knife_atk3",  4.0f, 7.5f, 12.0f, 28.0f, 0.0f, PLAIN,   10, 0)
+EYES(DRAW, -10, 7, 26, 0.1f, 0.8f,   10, 16, 25)
+EYES(OUT,  5, 4, 42, 0.3f, 0.8f,     8, 17, 24)
+EYES(PAST, 26, 7, 30, 0.4f, 0.8f,    8, 17, 24)
+
+LOOK(ELBOWS,   GOES_ON, "her elbow", ELBOW, 0.0f, 3.0f, 0.7f, 1.0f, 0.25f)
+BODY("knife_atk2",  1.0f, 6.5f, 8.0f, 20.0f, 0.0f,  FOLDS,   10, 10)
+EYES(DRAW, 20, 10, 20, 0.6f, 1,   10, 12, 26)
+EYES(OUT,  -8, 6, 27, 1, 1,       13, 14, 24)
+EYES(PAST, -14, 8, 24, 1, 1,      13, 14, 24)
+
+LOOK(BOTH,     GOES_ON, "both fists from above", FISTS, 2.6f, 1.0f, 0.4f, 1.3f, 0.2f)
+BODY("ax_atk2",     0.0f, 3.6f, 6.5f, 20.0f, 0.0f,  PLAIN,    0, 5)
+EYES(DRAW, 6, -9, 27, 0.4f, 1,    6, -9, 27)
+EYES(OUT,  4, 9, 42, 0.5f, 1,     4, 9, 42)
+EYES(PAST, 5, 20, 36, 0.5f, 1,    5, 20, 36)
+
+/* ---- and it ends ---- */
+LOOK(SWING,    ENDS, "a wild swing with the whole body", FIST, 0.8f, 0.6f, 1.2f, 1.4f, 1.0f)
+BODY("ax_atk3",     6.0f, 10.3f, 12.4f, 15.0f, 0.0f, TREADS, 0, 3)
+EYES(DRAW, 28, 9, 20, 0.85f, 1,   11, 13, 26)
+EYES(OUT,  2, 4, 42, 1, 1,        16, 15, 22)
+EYES(PAST, -20, 10, 29, 1, 1,     20, 17, 18)
+
+LOOK(HAMMER,   ENDS, "a hammer blow from above", FIST, 1.8f, 0.8f, 0.5f, 1.0f, 0.7f)
+BODY("ax_atk2",     0.0f, 3.6f, 6.0f, 20.0f, 0.0f,  GUARDS,   6, 4)
+EYES(DRAW, 14, -10, 25, 0.3f, 1,   11, 12, 27)
+EYES(OUT,  3, 7, 44, 0.4f, 1,      14, 15, 24)
+EYES(PAST, 1, 22, 36, 0.4f, 1,     15, 16, 22)
+
+LOOK(KNEES,    ENDS, "her knee", KNEE, 0.3f, 2.8f, 0.5f, 0.9f, 0.2f)
+BODY("sude_atk_lo", 1.0f, 5.0f, 5.8f, 1.0f, 0.0f,   LEG,      0, 10)
+EYES(DRAW, 12, 9, 40, 0.8f, 0.4f,   12, 9, 40)
+EYES(OUT,  10, 16, 28, 0.8f, 0.6f,  10, 16, 28)
+EYES(PAST, 10, 16, 28, 0.8f, 0.6f,  10, 16, 28)
+
+/* ---- the kick, and the stomp ---- */
+LOOK(BELLY,    KICK, "a kick", FOOT, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f)
+BODY("sude_atk_lo", 5.0f, 10.0f, 11.0f, 20.0f, 0.0f, LEG,     0, 0)
+EYES(DRAW, 16, 14, 29, 0.6f, 1,   15, 13, 30)
+EYES(OUT,  24, 15, 25, 0.7f, 0.7f,   21, 11, 29)
+EYES(PAST, 19, 15, 27, 0.6f, 0.9f,   17, 13, 29)
+
+LOOK(SHIN,     KICK, "a kick at his shin", FOOT, 0.7f, 1.6f, 1.0f, 1.6f, 0.8f)
+BODY("sude_atk_lo", 3.5f, 8.3f, 9.0f, 20.0f, 0.0f,  LEG,     0, 6)
+EYES(DRAW, 15, 14, 29, 0.6f, 1,   14, 13, 30)
+EYES(OUT,  20, 14, 27, 0.7f, 0.8f,   18, 12, 29)
+EYES(PAST, 17, 14, 28, 0.6f, 0.9f,   16, 13, 29)
+
+LOOK(STAMP,    STOMP, "a stomp", FOOT, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f)
+BODY("sude_stomp",  16.7f, 18.0f, 21.0f, 34.0f, 0.0f, LEFT,    0, 0)
+EYES(DRAW, 19, 9, 27, 0.6f, 1,   19, 8, 27)
+EYES(OUT,  21, 16, 26, 0.7f, 1,  21, 15, 26)
+EYES(PAST, 20, 16, 26, 0.7f, 1,  20, 15, 26)
+
+PART(REACH,       84.0f, "cm from her middle to his chest or his middle: so far away a blow of her hands still counts")
+PART(REACH_FOOT, 100.0f, "and a kick")
+PART(REACH_DOWN,  66.0f, "a stomp: cm from her middle to the nearest part of him who lies there")
+PART(ANGLE,        0.8f, "radians to either side of where she looks")
+PART(CLOSE,       68.0f, "cm: nearer than this he is close, for elbow and knee")
+PART(SMALL,      125.0f, "cm: smaller than this he is small, she strikes down at him")
+PART(ASIDE,       0.16f, "radians: he stands to one side, and that arm begins")
+PART(SPREADS,      3.0f, "cm no two blows are alike by")
+PART(TURNS,        5.0f, "degrees, the same")
+PART(HOME,        12.0f, "cm a foot may be away from where it belongs before it takes a step")
+PART(STEPS,        5.0f, "steps such a step takes")
+PART(LIFTS,        6.0f, "cm the foot is lifted for it")
+PART(LOWER,       20.0f, "degrees the view over the shoulder goes down to a small one before her, or to one who lies there")
+PART(FAR_FROM,   350.0f, "cm: a fixed camera further away than this gets bigger movements")
+PART(FAR_BIG,     0.35f, "so much bigger at twice that and beyond")
+PART(LOOKS_DOWN,  0.62f, "radians: looking down as far as this in first person or over the shoulder, Square is a stomp")
+PART(BLOOD,        0.35f, "a fist draws so much of the blood a weapon draws. An open hand draws none")
+PART(BLOOD_FOOT,   0.2f, "and a foot or a knee")
+PART(TIMES_END,    1.2f, "times the damage of a punch: the blow that ends a row")
+PART(TIMES_KICK,   1.4f, "and a kick")
+PART(NO_BREATH,    0.6f, "times the damage of a kick when she is out of breath, and nobody falls from it")
+PART(SURE_AT,      8.0f, "chapter in which she no longer turns her head away")

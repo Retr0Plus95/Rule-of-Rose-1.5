@@ -1,0 +1,12 @@
+# Standing behind the weapon loses: no breath comes back meanwhile, and with the last of it her guard is broken.
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+enemy 1 imp at 900 1450
+hold R1
+wait 0.6
+hold R1+CIRCLE
+until said has her guard is broken within 40
+expect her.life < 2800
+let go

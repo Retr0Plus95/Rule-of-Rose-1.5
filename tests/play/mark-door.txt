@@ -1,0 +1,63 @@
+# Through a door on the way, and a save loaded afterwards: the mark is still what was pressed before that.
+room 1 173
+set stealth = 0
+her at 40 0 facing 250 0
+moment forget
+moment keep before
+wait 2
+hold toward 250 0 run
+until her.x > 172 within 5
+press CROSS 1
+until room is 171 within 6
+wait 1.5
+let go
+wait 1
+mark
+wait 30
+moment wrong door
+moment play door
+expect room is 171
+expect her.moved < 10
+expect again.last < 10
+# the same with the door as it was in 2006: a fade, and the room is loaded
+room 1 173
+set door_one = 0
+her at 40 0 facing 250 0
+moment forget
+wait 2
+hold toward 250 0 run
+until her.x > 172 within 5
+press CROSS 1
+until room is 171 within 9
+free
+let go
+wait 0.5
+hold LSUP
+wait 0.7
+let go
+wait 1
+mark
+wait 10
+moment go before
+expect room is 173
+wait 20
+moment wrong loaded
+moment play loaded
+expect room is 171
+expect her.moved < 10
+expect again.last < 10
+# and once something is pressed after loading, it is that
+moment go before
+wait 2
+hold LSDOWN
+wait 1
+let go
+wait 1
+mark
+wait 10
+moment wrong after
+expect mark.seconds < 5
+moment play after
+expect room is 173
+expect her.moved < 10
+expect again.most < 10

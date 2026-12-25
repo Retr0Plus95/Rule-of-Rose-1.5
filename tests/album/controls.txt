@@ -1,0 +1,29 @@
+title The list of controls
+about F9 lays a sheet beside the picture: what every key and every button does right now. What is pressed lights up, a tick says that the game has done it, a small empty ring that nothing came of it.
+about The key and the button always stand side by side. The one that is being used is strong, the other one pale.
+room 1:168
+size 1600x900
+seconds 90
+set hints 0
+set controls 1
+env ROR15_DEVICE=keys
+env ROSEPAN_AUTOPAD=520:LSDOWN*70,560:L1*4,760:R1*140,820:CROSS*4,1000:LSUP*90,1002:L3*80
+key F3
+when ror15control \d+ RUN
+still
+show She runs: the line lights up and is ticked
+on
+when ror15control \d+ JUMP
+still
+show A jump out of the run
+on
+when ror15control \d+ RAISE
+still
+show Her hands are up: now the sheet shows what the buttons do in a fight
+on
+when ror15control \d+ SPRINT
+key F9
+wait 300
+still
+show All of them at once
+on

@@ -1,0 +1,38 @@
+# Weapon up: a stick that turns during a blow or during a step aside counts (327). In 2006 she went on the old way for as long as it was held.
+# Under a fixed camera: left, a blow, and down is held before the blow is over. Then she looks after which way she goes.
+room 1 171
+set stealth = 0
+set view = original
+her at -68 240 facing -68 900
+her holds iron pipe
+wait 0.5
+hold R1
+wait 0.8
+hold R1+LSLEFT
+wait 0.5
+press R1+LSLEFT+CROSS 2
+hold R1+LSLEFT
+wait 0.2
+hold R1+LSDOWN
+until her.state is 6 within 1
+wait 0.1
+mark
+wait 0.8
+expect her.moved > 45
+expect her.went > -20
+expect her.went < 20
+expect her.stood < 2
+expect her.slid < 8
+# during a step aside
+hold R1+LSDOWN
+wait 0.5
+press R1+L1+LSLEFT 1
+hold R1+LSLEFT
+wait 0.1
+hold R1+LSUP
+wait 0.25
+mark
+wait 0.6
+expect her.moved > 35
+expect her.stood < 2
+let go

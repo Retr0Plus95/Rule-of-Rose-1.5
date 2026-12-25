@@ -1,0 +1,80 @@
+# There are four windows for text. A question, the bag or the save page that a jump cut off kept its own, and with none left the game crashed at
+# the next name of a room (286, 297). Here each is cut off again and again, and none may stay. The page the game begins with has a
+# test of its own, text-windows-title.
+# 1. the question a chapter begins with, by a room and by a chapter
+chapter 3
+expect windows is 2
+room 1 169
+expect windows is 0
+chapter 3
+expect asks is 1
+chapter 2
+expect asks is 1
+chapter 3
+expect windows is 2
+room 1 168
+expect windows is 0
+expect modes is 0
+# 2. the bag; the second time it opens from its beginning again
+room 3 35
+press START 3
+until menu is 10000 within 3
+wait 1
+expect windows is 1
+room 3 36
+expect menu is none
+expect windows is 0
+press START 3
+until menu is 10000 within 3
+wait 1
+expect windows is 1
+press CIRCLE 3
+until menu is none within 3
+until moves is 1 within 3
+expect windows is 0
+# 3. the text of a save place, then its page while it saves
+room 1 173 step 1013
+wait 1
+touch 8a4c
+wait 4
+expect reads is 1
+room 1 169
+expect windows is 0
+room 1 173 step 1013
+wait 1
+touch 8a4c
+wait 2
+press CROSS 3
+wait 2
+press CROSS 3
+wait 2
+press CROSS 3
+until menu is 10003 within 9
+wait 2
+expect windows is 3
+room 1 169
+expect windows is 0
+# 4. a list
+room 2 54 step 2010
+touch d908
+until asks is 1 within 30
+wait 0.5
+expect windows is 1
+room 2 53
+expect windows is 0
+# 5. scenes that are skipped and names of rooms, one after the other
+chapter 2
+on skip
+expect windows is 0
+chapter 3
+on skip
+expect windows is 0
+room 1 168
+door to 169
+wait 2
+expect windows is 0
+door to 168
+room 1 169
+wait 2
+expect windows is 0
+expect modes is 0

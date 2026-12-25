@@ -1,0 +1,19 @@
+# Running is free, sprinting is not. After a rest it is all back.
+room 1 168
+set view = behind
+her at -700 1500 facing 1600 1500
+wait 0.3
+hold LSUP
+wait 2.5
+expect her.breath is 1
+let go
+her at -700 1500 facing 1600 1500
+hold L3+LSUP
+wait 3
+expect her.breath < 0.75
+expect her.breath > 0.4
+let go
+wait 0.3
+expect her.breath < 0.75
+wait 4
+expect her.breath > 0.97

@@ -1,0 +1,22 @@
+# L1 with the weapon raised is a quick step; with the switch off it is not. With the block off Circle does it too.
+room 1 168
+her holds iron pipe
+wait 0.5
+hold R1
+wait 0.6
+mark
+press R1+L1+LSLEFT 3
+wait 0.6
+expect her.moved > 80
+wait 1
+set block = 0
+mark
+press R1+CIRCLE+LSLEFT 3
+wait 0.6
+expect her.moved > 80
+wait 1
+set dodge = 0
+mark
+press R1+L1+LSLEFT 3
+wait 0.6
+expect her.moved < 60

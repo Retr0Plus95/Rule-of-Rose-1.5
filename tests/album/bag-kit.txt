@@ -1,0 +1,10 @@
+title The chalk of her bag, all of it
+about One page with everything the drawing kit can do: handwriting, plain letters, lines, frames, drawings of things, slates. Beside it stands her bag of 2006.
+puppet still
+room 1:171
+size 1830x879
+set hints 0
+env ROR15_SLATE=on
+key F3
+wait 1500
+show Everything the drawing kit can do

@@ -1,0 +1,54 @@
+/* Bare hands through her own eyes, and the push in every view.
+ * The disc's blows go to the height of an imp's head: seen from her head the fists were at the lower edge and went sideways. In her own picture
+ * the arms have a way of their own, from the lower corners to where she looks. Everything is cm from her eye.
+ *
+ *     PLACE(NAME, right, down, ahead, palm, bent)       of the right hand; the left one is its mirror
+ *         palm      0: towards the other hand, 1: down, 2: away from her
+ *         bent      how far the fingers are closed: 1 is a fist, 0 an open hand
+ *     PART(NAME, number, "what it means")               a picture is 1/60 of a second of the blow's own time, as in the tables of 2006 */
+
+PLACE(GUARD,       11.5f, 13.0f, 31.0f, 0.60f, 1.00f)
+PLACE(DRAWN,       15.0f, 14.0f, 25.0f, 0.60f, 1.00f)
+PLACE(PUNCH,       1.5f, 3.5f, 45.0f, 1.00f, 1.00f)
+PLACE(COVERS,      12.0f, 13.0f, 26.0f, 0.60f, 1.00f)
+PLACE(HOOK_FROM,   21.0f, 10.0f, 27.0f, 0.85f, 1.00f)
+PLACE(HOOK_TO,       0.0f,  5.0f, 40.0f, 1.00f, 1.0f)
+PLACE(HOOK_PAST,   -11.0f,  8.0f, 33.0f, 1.00f, 1.0f)
+PLACE(PUSH_FROM,     8.5f, 13.0f, 23.0f, 2.00f, 0.10f)
+PLACE(PUSH_TO,       7.0f,  7.0f, 43.0f, 2.00f, 0.0f)
+PLACE(KICK_ARMS,   16.0f, 14.5f, 29.0f, 0.60f, 1.00f)
+
+PART(DRAWS,       -3.00f, "picture of the blow at which the fist is drawn back")
+PART(IS_OUT,       2.00f, "and at which it is out: the blow counts from 0 to 10")
+PART(STAYS,        2.50f, "pictures it stays there")
+PART(COMES_BACK,  9.00f, "pictures until it is in the guard again")
+PART(SHUT,        2.30f, "radians the disc's one bone for all fingers folds for a fist; its fingers are stiff, so it goes all the way round")
+PART(SHUT_OWN,    1.45f, "and the same for her new hands: a full fist (grips.txt)")
+PART(KICK_UP,      8.0f, "picture at which her foot is in the picture; it counts from 12")
+PART(KICK_DOWN,   22.0f, "until then")
+PART(KICK_X,       2.0f, "her foot: right")
+PART(KICK_Y,      24.0f, "down")
+PART(KICK_Z,      62.0f, "ahead")
+PART(TURNS_WITH,   1.1f, "degrees the view goes with a blow. 0: it stands still")
+PART(BREATHES,     0.35f, "cm the guard goes up and down")
+
+PART(P_HANDS,      3.0f, "the push, in steps (1/30 of a second): her hands are before her chest")
+PART(P_TOUCHES,    5.0f, "her hands are on him")
+PART(P_LEAVES,     10.0f, "so long they stay there and push")
+PART(P_FREE,      11.0f, "from here on she can do the next thing")
+PART(P_OVER,      16.0f, "her arms and her feet are where they were")
+PART(P_REACH,    108.0f, "cm: he may stand so far away from her when she begins, his middle or his chest; she steps in")
+PART(P_COMES,     45.0f, "cm more than that: she steps towards somebody who is still coming")
+PART(P_ARMS,      95.0f, "cm: and so far when her hands go out")
+PART(P_WIDE,       0.9f, "radians to either side of where she looks")
+PART(P_STEP,      26.0f, "cm she steps in at most, and up to him no nearer than P_NEAR")
+PART(P_RUN,       75.0f, "out of a sprint")
+PART(P_NEAR,      46.0f, "cm")
+PART(P_LEANS,     17.0f, "degrees her trunk goes with it")
+PART(P_HIPS,       7.0f, "cm her hips go ahead of her feet")
+PART(P_KNEES,      5.0f, "cm she goes down")
+PART(P_DOWN,       6.0f, "through her own eyes: cm her hands go lower for a small one")
+PART(P_LOOKS,     13.0f, "and degrees she looks down at him")
+PART(P_FALLS,      0.55f, "nobody there: so much further her hips and her front foot go after her hands")
+PART(P_NEARBY,   350.0f, "cm: her hands down and Brown with her, somebody so near makes it a push and not his order to search")
+PART(P_LUNGE,     13.0f, "cm her front foot stands further ahead than usual, the other one half as far behind")

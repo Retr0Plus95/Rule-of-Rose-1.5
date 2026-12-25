@@ -1,0 +1,19 @@
+title Breath and marks in crayon, under a camera of 2006
+about Her breath, the mark over one who has noticed her and the hint paper, in crayon, under a camera of 2006. Two ways of drawing, until one is chosen.
+puppet sneak
+room 1:189
+size 1830x879
+seconds 45
+set view classic
+set stealth 1
+set signs 1
+set chalk_marks 0
+env ROR15_ENEMIES=3 imp guard
+env ROR15_HINTS=all
+key F3
+when calm > curious
+wait 500
+show One has heard something
+when > hunting
+wait 300
+show It has seen her

@@ -1,0 +1,412 @@
+# Her limbs keep their lengths and no elbow or knee bends the wrong way: in every move, in all three views.
+# Look: body.worst says where it was worst.
+room 1 168
+set view = original
+set stealth = 0
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+wait 0.6
+mark
+hold R1
+wait 0.8
+wait 0.3
+wait 0.3
+hold R1+RSRIGHT
+wait 0.8
+let go
+wait 0.6
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.8
+hold R1+CIRCLE
+wait 0.6
+press R1+CIRCLE+CROSS 2
+wait 0.8
+let go
+wait 0.5
+press L1+LSLEFT 3
+wait 0.6
+press L1+LSRIGHT 3
+wait 0.6
+press L1+LSDOWN 3
+wait 1
+hold LSUP
+wait 0.6
+press L1+LSUP 2
+wait 0.9
+hold LSUP
+press R2+LSUP 1
+wait 0.9
+hold L3+LSUP
+wait 0.8
+press L3+LSUP+TRIANGLE 2
+wait 0.2
+let go
+wait 2.5
+expect body.off < 3
+expect body.wrong is 0
+room 1 168
+set view = original
+set stealth = 0
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds knife
+wait 0.6
+mark
+hold R1
+wait 0.8
+wait 0.3
+wait 0.3
+hold R1+RSRIGHT
+wait 0.8
+let go
+wait 0.6
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.8
+hold R1+CIRCLE
+wait 0.6
+press R1+CIRCLE+CROSS 2
+wait 0.8
+let go
+wait 0.5
+press L1+LSLEFT 3
+wait 0.6
+press L1+LSRIGHT 3
+wait 0.6
+press L1+LSDOWN 3
+wait 1
+hold LSUP
+wait 0.6
+press L1+LSUP 2
+wait 0.9
+hold LSUP
+press R2+LSUP 1
+wait 0.9
+hold L3+LSUP
+wait 0.8
+press L3+LSUP+TRIANGLE 2
+wait 0.2
+let go
+wait 2.5
+expect body.off < 3
+expect body.wrong is 0
+room 1 168
+set view = behind
+set stealth = 0
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+wait 0.6
+mark
+hold R1
+wait 0.8
+look 0 -70
+wait 0.3
+look 0 140
+wait 0.3
+look 0 -70
+hold R1+RSRIGHT
+wait 0.8
+let go
+wait 0.6
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.8
+hold R1+CIRCLE
+wait 0.6
+press R1+CIRCLE+CROSS 2
+wait 0.8
+let go
+wait 0.5
+press L1+LSLEFT 3
+wait 0.6
+press L1+LSRIGHT 3
+wait 0.6
+press L1+LSDOWN 3
+wait 1
+hold LSUP
+wait 0.6
+press L1+LSUP 2
+wait 0.9
+hold LSUP
+press R2+LSUP 1
+wait 0.9
+hold L3+LSUP
+wait 0.8
+press L3+LSUP+TRIANGLE 2
+wait 0.2
+let go
+wait 2.5
+expect body.off < 3
+expect body.wrong is 0
+room 1 168
+set view = behind
+set stealth = 0
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds knife
+wait 0.6
+mark
+hold R1
+wait 0.8
+look 0 -70
+wait 0.3
+look 0 140
+wait 0.3
+look 0 -70
+hold R1+RSRIGHT
+wait 0.8
+let go
+wait 0.6
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.8
+hold R1+CIRCLE
+wait 0.6
+press R1+CIRCLE+CROSS 2
+wait 0.8
+let go
+wait 0.5
+press L1+LSLEFT 3
+wait 0.6
+press L1+LSRIGHT 3
+wait 0.6
+press L1+LSDOWN 3
+wait 1
+hold LSUP
+wait 0.6
+press L1+LSUP 2
+wait 0.9
+hold LSUP
+press R2+LSUP 1
+wait 0.9
+hold L3+LSUP
+wait 0.8
+press L3+LSUP+TRIANGLE 2
+wait 0.2
+let go
+wait 2.5
+expect body.off < 3
+expect body.wrong is 0
+room 1 168
+set view = eyes
+set stealth = 0
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+wait 0.6
+mark
+hold R1
+wait 0.8
+look 0 -70
+wait 0.3
+look 0 140
+wait 0.3
+look 0 -70
+hold R1+RSRIGHT
+wait 0.8
+let go
+wait 0.6
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.8
+hold R1+CIRCLE
+wait 0.6
+press R1+CIRCLE+CROSS 2
+wait 0.8
+let go
+wait 0.5
+press L1+LSLEFT 3
+wait 0.6
+press L1+LSRIGHT 3
+wait 0.6
+press L1+LSDOWN 3
+wait 1
+hold LSUP
+wait 0.6
+press L1+LSUP 2
+wait 0.9
+hold LSUP
+press R2+LSUP 1
+wait 0.9
+hold L3+LSUP
+wait 0.8
+press L3+LSUP+TRIANGLE 2
+wait 0.2
+let go
+wait 2.5
+expect body.off < 3
+expect body.wrong is 0
+room 1 168
+set view = eyes
+set stealth = 0
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds knife
+wait 0.6
+mark
+hold R1
+wait 0.8
+look 0 -70
+wait 0.3
+look 0 140
+wait 0.3
+look 0 -70
+hold R1+RSRIGHT
+wait 0.8
+let go
+wait 0.6
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.8
+hold R1+CIRCLE
+wait 0.6
+press R1+CIRCLE+CROSS 2
+wait 0.8
+let go
+wait 0.5
+press L1+LSLEFT 3
+wait 0.6
+press L1+LSRIGHT 3
+wait 0.6
+press L1+LSDOWN 3
+wait 1
+hold LSUP
+wait 0.6
+press L1+LSUP 2
+wait 0.9
+hold LSUP
+press R2+LSUP 1
+wait 0.9
+hold L3+LSUP
+wait 0.8
+press L3+LSUP+TRIANGLE 2
+wait 0.2
+let go
+wait 2.5
+expect body.off < 3
+expect body.wrong is 0
+room 1 168
+set view = eyes
+set stealth = 0
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds ax
+wait 0.6
+mark
+hold R1
+wait 0.8
+look 0 -70
+wait 0.3
+look 0 140
+wait 0.3
+look 0 -70
+hold R1+RSRIGHT
+wait 0.8
+let go
+wait 0.6
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.8
+hold R1+CIRCLE
+wait 0.6
+press R1+CIRCLE+CROSS 2
+wait 0.8
+let go
+wait 0.5
+press L1+LSLEFT 3
+wait 0.6
+press L1+LSRIGHT 3
+wait 0.6
+press L1+LSDOWN 3
+wait 1
+hold LSUP
+wait 0.6
+press L1+LSUP 2
+wait 0.9
+hold LSUP
+press R2+LSUP 1
+wait 0.9
+hold L3+LSUP
+wait 0.8
+press L3+LSUP+TRIANGLE 2
+wait 0.2
+let go
+wait 2.5
+expect body.off < 3
+expect body.wrong is 0
+room 1 168
+set view = eyes
+set stealth = 0
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds a3f
+wait 0.6
+mark
+hold R1
+wait 0.8
+look 0 -70
+wait 0.3
+look 0 140
+wait 0.3
+look 0 -70
+hold R1+RSRIGHT
+wait 0.8
+let go
+wait 0.6
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.3
+press R1+CROSS 2
+wait 0.8
+hold R1+CIRCLE
+wait 0.6
+press R1+CIRCLE+CROSS 2
+wait 0.8
+let go
+wait 0.5
+press L1+LSLEFT 3
+wait 0.6
+press L1+LSRIGHT 3
+wait 0.6
+press L1+LSDOWN 3
+wait 1
+hold LSUP
+wait 0.6
+press L1+LSUP 2
+wait 0.9
+hold LSUP
+press R2+LSUP 1
+wait 0.9
+hold L3+LSUP
+wait 0.8
+press L3+LSUP+TRIANGLE 2
+wait 0.2
+let go
+wait 2.5
+expect body.off < 3
+expect body.wrong is 0

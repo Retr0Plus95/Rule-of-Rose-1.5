@@ -1,0 +1,16 @@
+# "Go" with nothing else to look for: Brown leads to what she dropped when she died, and waits beside it.
+room 5 171
+her at 90 -60
+brown here
+lay a39 at 230 0
+wait 1
+expect lost is 1
+brown go
+until brown.does is waits beside it within 30
+picture brown-scent
+# she goes there and takes it up
+walk to lost
+wait 0.3
+press CROSS 3
+until lost is 0 within 5
+until her.holds is iron pipe within 5

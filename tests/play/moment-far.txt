@@ -1,0 +1,20 @@
+# From any room to any other: rooms whose own script never ends (3:8, 3:3, 2:64) once ended the game when a save made in them was opened somewhere else.
+room 3 8
+wait 1
+moment keep far
+room 1 171
+wait 0.5
+moment go far
+expect room is 8
+wait 1
+room 2 64
+wait 1
+moment keep second
+room 3 3
+wait 0.5
+moment go second
+expect room is 64
+wait 1
+moment go far
+expect room is 8
+wait 1

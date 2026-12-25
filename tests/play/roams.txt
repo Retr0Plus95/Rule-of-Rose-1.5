@@ -1,0 +1,68 @@
+# Enemies walk between rooms: an imp that stayed calm in the yard comes into the lane by himself, with the life he had. First the handle, then the door.
+# He isn't after her.
+room 1 168
+set stealth = 1
+set enemies_follow = 1
+set enemies_roam = 1
+wait 0.3
+her at 113 1380
+enemy 1 imp at 113 1776
+enemy life 77
+her at 1950 1150 facing 1950 1100
+wait 0.3
+press CROSS 2
+until room is 169 within 4
+wait 0.5
+expect enemies is 0
+her at 1870 640 facing 1950 1100
+wait 0.3
+enemy roams
+until said has The handle moves within 2
+until said has walks in from next door within 4
+wait 0.1
+expect enemies is 1
+expect enemy.life is 77
+expect enemy.away > 300
+wait 1
+expect her.life is 3000
+# she is loud near the door: he has heard it
+room 1 168
+set stealth = 1
+set enemies_follow = 1
+set enemies_roam = 1
+wait 0.3
+her at 113 1380
+enemy 1 imp at 113 1776
+enemy life 77
+her at 1950 1150 facing 1950 1100
+wait 0.3
+press CROSS 2
+until room is 169 within 4
+wait 0.5
+expect enemies is 0
+her at 1700 400
+wait 16
+walk to 1920 850 sprint
+walk to 1850 600 sprint
+walk to 1920 850 sprint
+walk to 1700 400 sprint
+until said has walks in from next door within 9
+# switched off everybody stays in his room
+room 1 168
+set stealth = 1
+set enemies_follow = 1
+set enemies_roam = 0
+wait 0.3
+her at 113 1380
+enemy 1 imp at 113 1776
+enemy life 77
+her at 1950 1150 facing 1950 1100
+wait 0.3
+press CROSS 2
+until room is 169 within 4
+wait 0.5
+expect enemies is 0
+her at 1870 640 facing 1950 1100
+wait 0.3
+wait 2
+expect enemies is 0

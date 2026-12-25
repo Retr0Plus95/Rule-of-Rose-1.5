@@ -1,0 +1,19 @@
+title What dying costs
+about She wakes at the door of the room. A petal of her breath is gone and what she held is lost; both lie where she fell.
+puppet die
+set hints 0
+env ROR15_ENEMIES=4 imp
+env ROR15_ARMED=a39
+seconds 110
+key F3
+when ror15hurt
+show The fight that goes wrong
+when ror15load .* after dying
+when ^ror15move
+wait 900
+show Back at the door, and what it cost
+wait 2500
+show A petal less, for good
+when ror15cost .* taken|lies at
+wait 500
+show What she lost

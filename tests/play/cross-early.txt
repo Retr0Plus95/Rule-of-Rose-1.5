@@ -1,0 +1,19 @@
+# Cross counts in the step in which she stops, and while she still walks. With the switch off it doesn't, as in 2006.
+room 5 171
+her at 90 -60
+lay a39 at 230 0
+wait 1
+walk to lost
+press CROSS 3
+wait 0.5
+expect lost is 0
+expect her.holds is iron pipe
+room 5 171
+set early_press = 0
+her at 90 -60
+lay a39 at 230 0
+wait 1
+walk to lost
+press CROSS 3
+wait 0.5
+expect lost is 1

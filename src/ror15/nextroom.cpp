@@ -1,0 +1,343 @@
+/* The room behind an open door looks as it will look when she is in it (no ROM counterpart).
+ *
+ * beyond.cpp draws its walls. Each room has an ambient light and a fog of its own, both lie in its file; drawn with those of the room she
+ * stands in, all of its colours changed in the moment she was over the doorstep. And its doors are no part of the walls: where one stands
+ * there was a black hole. doors_leafs.inc says which door stands where (tools/doors.py leaves). The scripts change light and fog: a room
+ * she has been in is remembered as she left it. What still differs, and the light on herself, goes over in half a second. */
+#include "ror15/nextroom.h"
+#include "ror15/feel.h"
+#include "ror15/ror15.h"
+
+#include "bed/bedpfh.h"
+#include "dog/dogactor.h"
+#include "game/gamman.h"
+#include "i3d/i3dctx.h"
+#include "i3d/i3denv.h"
+#include "i3d/i3dlayer.h"
+#include "mag/magscene.h"
+#include "mag/magsystem.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <map>
+#include <string>
+#include <vector>
+
+namespace ror15::nextroom
+{
+namespace
+{
+constexpr int BLENDS = 16;                      /* steps from the light of one room to that of the other */
+const bool    s_log = std::getenv("ROR15_LOG") != nullptr;
+
+struct Leaf
+{
+    short    chapter, room;
+    unsigned oid;
+    short    model, at[3];
+    float    turn;
+};
+const Leaf LEAFS[] = {
+#include "ror15/doors_leafs.inc"
+    { -1, -1, 0, 0, { 0, 0, 0 }, 0.0f },
+};
+
+struct Look
+{
+    float  ambient[3];
+    I3dFog fog;
+};
+std::map<int, Look> s_known;                    /* chapter * 1000 + room: as it was when she was there last */
+Look                s_next, s_was;              /* the room behind the door; what the picture showed of this one before she was in it */
+bool                s_has = false;
+struct Shown
+{
+    int   no, model;
+    float x, z;
+};
+std::vector<Shown>  s_leafs;                    /* its doors: figures of the scene, hidden there and drawn with the walls */
+int                 s_since = BLENDS;           /* steps since she came */
+
+struct Lamp
+{
+    float at[4], color[4];
+};
+std::vector<Lamp> s_oldPoint, s_oldDirect;      /* that lit her in the room before */
+
+int key(int room)
+{
+    return g_gamMan.m_chapter * 1000 + room;
+}
+
+int hers()
+{
+    const DogActor *she = g_magSystem.m_scene.m_pc.m_actor != nullptr ? g_magSystem.m_scene.m_pc.m_actor : doorOpener();
+    return she != nullptr ? std::clamp(she->getLightID(), 0, 7) : 1;
+}
+
+DogAmbientLight *ambient()
+{
+    DogLightPool &pool = g_magSystem.m_scene.m_light_pool;
+    return pool.m_light[DOG_LIGHT_AMBIENT] != nullptr && pool.m_num[DOG_LIGHT_AMBIENT] > 0 && pool.m_set_mask[0][DOG_LIGHT_AMBIENT] != 0 ? pool.getAmbientLight(0, 0) : nullptr;
+}
+
+bool now(Look *look)
+{
+    const DogAmbientLight *light = ambient();
+    if (light == nullptr)
+        return false;
+    std::copy_n(light->m_color, 3, look->ambient);
+    look->fog = g_magSystem.m_scene.m_fog[0];
+    return true;
+}
+
+/* Has this room a door there too? */
+bool stands(float x, float z, float y)
+{
+    for (SeqNode<FCHRstat *> *node = g_gamMan.m_fchrList.m_used.begin(); node != g_gamMan.m_fchrList.m_used.end(); node = node->m_next)
+    {
+        float at[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+        if (gamOidType(node->m_data->m_oid) != 9)
+            continue;
+        node->m_data->getPos(at);
+        if (std::hypot(at[0] - x, at[2] - z) < 70.0f && std::fabs(at[1] - y) < 120.0f)
+            return true;
+    }
+    return false;
+}
+
+/* Still the figure that was made for it? A new chapter throws all figures away. */
+bool ours(const Shown &leaf)
+{
+    DogActor &actor = g_magSystem.m_scene.m_actors[leaf.no];
+    return actor.isAlive() && actor.getId() == leaf.model && actor.m_trans[0] == leaf.x && actor.m_trans[2] == leaf.z;
+}
+
+float part()
+{
+    const float t = std::clamp((float)s_since / (float)BLENDS, 0.0f, 1.0f);
+    return t * t * (3.0f - 2.0f * t);
+}
+} // namespace
+
+void comes(int room, const char *name, const BedPfh &files, const float *shift)
+{
+    MagScene &scene = g_magSystem.m_scene;
+    goes();
+    if (feel().door_one == 0.0f || !now(&s_next))
+        return;
+    s_has = true;
+    if (const auto found = s_known.find(key(room)); found != s_known.end())
+        s_next = found->second;
+    else
+    {
+        if (const int no = files.getFileIndex((std::string(name) + "_l.bin").c_str()); no >= 0 && files.getFileSize(no) > 0)
+            std::copy_n(((const MagLightFile *)files.getFile(no))->m_ambient, 3, s_next.ambient);
+        if (const int no = files.getFileIndex("mapparam.bbb"); no >= 0)     /* as MagScene::load reads it */
+        {
+            const int *mp = (const int *)files.getFile(no);
+            if ((unsigned)(mp[0] - 1) < 0xffff)
+                s_next.fog = I3dFog{ { (float)mp[1] / 255.0f, (float)mp[2] / 255.0f, (float)mp[3] / 255.0f, 0.0f },
+                                     { (float)mp[4], (float)mp[5] / 100.0f, (float)mp[6], (float)mp[7] / 100.0f } };
+        }
+    }
+    for (const Leaf &leaf : LEAFS)
+    {
+        if (leaf.chapter != g_gamMan.m_chapter || leaf.room != room)
+            continue;
+        const float x = (float)leaf.at[0] + shift[0], z = (float)leaf.at[2] + shift[2];
+        if (stands(x, z, (float)leaf.at[1] + shift[1]))                             /* the same door, seen from here */
+            continue;
+        const int no = g_magSystem.loadModel(leaf.model, -1);
+        if (no < 0)
+            continue;
+        DogActor &actor = scene.m_actors[no];
+        for (int i = 0; i < 3; i++)
+            actor.m_trans[i] = (float)leaf.at[i] + shift[i];
+        actor.m_rotate[1] = leaf.turn;
+        actor.m_dirty = 1;
+        actor.setHide(1);
+        s_leafs.push_back({ no, leaf.model, actor.m_trans[0], actor.m_trans[2] });
+    }
+    if (s_log)
+        std::fprintf(stderr, "ror15next %d: light %.2f %.2f %.2f, fog %.2f %.2f %.2f from %.0f %.2f to %.0f %.2f, %zu doors, %s\n", room, s_next.ambient[0], s_next.ambient[1], s_next.ambient[2],
+                     s_next.fog.m_color[0], s_next.fog.m_color[1], s_next.fog.m_color[2], s_next.fog.m_param[0], s_next.fog.m_param[1], s_next.fog.m_param[2], s_next.fog.m_param[3],
+                     s_leafs.size(), s_known.count(key(room)) != 0 ? "known" : "from its file");
+}
+
+void goes()
+{
+    for (const Shown &leaf : s_leafs)
+        if (ours(leaf))
+            g_magSystem.m_scene.releaseActor((u_int)leaf.no);
+    s_leafs.clear();
+    s_has = false;
+}
+
+void draw(I3dLayer *layer)
+{
+    MagScene &scene = g_magSystem.m_scene;
+    for (const Shown &leaf : s_leafs)
+        if (ours(leaf))
+        {
+            DogActor &actor = scene.m_actors[leaf.no];
+            actor.setHide(0);
+            actor.draw(layer, scene.m_camera_entity.m_rotate, scene.m_camera_entity.m_trans);
+            actor.setHide(1);
+        }
+}
+
+I3dLayer *layer(i3dContext *ctx, I3dLayer *other, const I3dView *view)
+{
+    if (!s_has || g_magSystem.m_scene.m_sepia != 0)
+        return other;
+    I3dLightDesc desc;
+    i3dLightDescInit(&desc);
+    std::copy_n(s_next.ambient, 3, desc.m_ambient);
+    desc.m_ambient[3] = 1.0f;
+    I3dLayer *own = i3dCtxCreateLayer(ctx, 500.0f);
+    i3dLayerSetLight(own, i3dCtxCreateLight(ctx, &desc));
+    i3dLayerSetView(own, const_cast<I3dView *>(view));
+    if (g_magSystem.m_scene.m_2aa84 != 0)
+        i3dLayerSetFog(own, i3dCtxSetFog(ctx, &s_next.fog));
+    u_long *pkt = i3dLayerBeginPacket(own);             /* these six lines are RosePan's, by wagrenier: as MagScene::draw begins its own (src/mag/magscenerender.cpp) */
+    pkt = i3dPktSetReg(pkt, SCE_GS_FBA_1, 0);
+    pkt = i3dPktSetReg(pkt, SCE_GS_ALPHA_1, 0);
+    pkt = i3dPktSetReg(pkt, SCE_GS_TEST_1, 0x5001d);
+    pkt = i3dPktSetReg(pkt, SCE_GS_TEXA, 0x8000000000UL);
+    pkt = i3dPktSetReg(pkt, SCE_GS_PABE, 0);
+    i3dLayerEndPacket(own, pkt);
+    return own;
+}
+
+void step()
+{
+    s_since = std::min(s_since + 1, BLENDS);
+    if (Look look; g_magSystem.m_scene.m_pc.m_actor != nullptr && g_gamMan.getWrdNo() >= 0 && now(&look))
+        s_known[key(g_gamMan.getWrdNo())] = look;
+}
+
+void leaves()
+{
+    DogLightPool &pool = g_magSystem.m_scene.m_light_pool;
+    const int     set = hers();
+    s_was = s_next;
+    s_since = s_has ? 0 : BLENDS;
+    s_oldPoint.clear();
+    s_oldDirect.clear();
+    for (int i = 0; i < 16; i++)
+        if ((pool.m_set_mask[set][DOG_LIGHT_POINT] >> i & 1u) != 0)
+        {
+            Lamp lamp;
+            std::copy_n(pool.getPointLight(i)->m_pos, 4, lamp.at);
+            std::copy_n(pool.getPointLight(i)->m_color, 4, lamp.color);
+            s_oldPoint.push_back(lamp);
+        }
+    for (int i = 0; i < 8; i++)
+        if ((pool.m_set_mask[set][DOG_LIGHT_DIRECT] >> i & 1u) != 0)
+        {
+            Lamp lamp;
+            std::copy_n(pool.getDirectLight(i)->m_dir, 4, lamp.at);
+            std::copy_n(pool.getDirectLight(i)->m_color, 4, lamp.color);
+            s_oldDirect.push_back(lamp);
+        }
+}
+
+void arrives(const float *over)
+{
+    if (s_since < BLENDS)
+        s_since = 0;
+    for (Lamp &lamp : s_oldPoint)
+        for (int i = 0; i < 3; i++)
+            lamp.at[i] += over[i];
+}
+
+/* ------------------------------------------------------------------ the picture */
+
+static struct
+{
+    float           ambient[4], fogWas[8];
+    int             set;
+    std::map<int, Lamp> point, direct;          /* the room's own lamps on her, as they are */
+    std::vector<int> addedPoint, addedDirect;
+} s_kept;
+
+Light::Light()
+{
+    MagScene     &scene = g_magSystem.m_scene;
+    DogLightPool &pool = scene.m_light_pool;
+    DogAmbientLight *light = ambient();
+    if (light == nullptr || feel().door_one == 0.0f || s_since >= BLENDS)
+        return;
+    m_on = true;
+    const float u = part();
+    std::copy_n(light->m_color, 4, s_kept.ambient);
+    std::copy_n(scene.m_fog[0].m_color, 4, s_kept.fogWas);
+    std::copy_n(scene.m_fog[0].m_param, 4, s_kept.fogWas + 4);
+    for (int i = 0; i < 3; i++)
+        light->m_color[i] = s_was.ambient[i] + (light->m_color[i] - s_was.ambient[i]) * u;
+    for (int i = 0; i < 4; i++)
+    {
+        scene.m_fog[0].m_color[i] = s_was.fog.m_color[i] + (scene.m_fog[0].m_color[i] - s_was.fog.m_color[i]) * u;
+        scene.m_fog[0].m_param[i] = s_was.fog.m_param[i] + (scene.m_fog[0].m_param[i] - s_was.fog.m_param[i]) * u;
+    }
+    /* on her: the lamps of the old room go down while those of the new one come up */
+    s_kept.set = hers();
+    s_kept.point.clear(), s_kept.direct.clear(), s_kept.addedPoint.clear(), s_kept.addedDirect.clear();
+    for (int i = 0; i < 16; i++)
+        if ((pool.m_set_mask[s_kept.set][DOG_LIGHT_POINT] >> i & 1u) != 0)
+        {
+            std::copy_n(pool.getPointLight(i)->m_color, 4, s_kept.point[i].color);
+            for (int k = 0; k < 3; k++)
+                pool.getPointLight(i)->m_color[k] *= u;
+        }
+    for (int i = 0; i < 8; i++)
+        if ((pool.m_set_mask[s_kept.set][DOG_LIGHT_DIRECT] >> i & 1u) != 0)
+        {
+            std::copy_n(pool.getDirectLight(i)->m_color, 4, s_kept.direct[i].color);
+            for (int k = 0; k < 3; k++)
+                pool.getDirectLight(i)->m_color[k] *= u;
+        }
+    const auto add = [&](int type, int most, const Lamp &lamp, std::vector<int> &added) {
+        for (int i = 0; i < most && i < pool.m_num[type]; i++)
+            if ((pool.m_used[type] >> i & 1u) == 0)
+            {
+                pool.addToSet(s_kept.set, type, i);
+                float *at = type == DOG_LIGHT_POINT ? pool.getPointLight(i)->m_pos : pool.getDirectLight(i)->m_dir;
+                float *color = type == DOG_LIGHT_POINT ? pool.getPointLight(i)->m_color : pool.getDirectLight(i)->m_color;
+                std::copy_n(lamp.at, 4, at);
+                for (int k = 0; k < 3; k++)
+                    color[k] = lamp.color[k] * (1.0f - u);
+                color[3] = lamp.color[3];
+                added.push_back(i);
+                return;
+            }
+    };
+    for (const Lamp &lamp : s_oldPoint)
+        add(DOG_LIGHT_POINT, 16, lamp, s_kept.addedPoint);
+    for (const Lamp &lamp : s_oldDirect)
+        add(DOG_LIGHT_DIRECT, 8, lamp, s_kept.addedDirect);
+}
+
+Light::~Light()
+{
+    if (!m_on)
+        return;
+    MagScene     &scene = g_magSystem.m_scene;
+    DogLightPool &pool = scene.m_light_pool;
+    if (DogAmbientLight *light = ambient())
+        std::copy_n(s_kept.ambient, 4, light->m_color);
+    std::copy_n(s_kept.fogWas, 4, scene.m_fog[0].m_color);
+    std::copy_n(s_kept.fogWas + 4, 4, scene.m_fog[0].m_param);
+    for (const int i : s_kept.addedPoint)
+        pool.removeLight(DOG_LIGHT_POINT, i);
+    for (const int i : s_kept.addedDirect)
+        pool.removeLight(DOG_LIGHT_DIRECT, i);
+    for (const auto &[i, lamp] : s_kept.point)
+        std::copy_n(lamp.color, 4, pool.getPointLight(i)->m_color);
+    for (const auto &[i, lamp] : s_kept.direct)
+        std::copy_n(lamp.color, 4, pool.getDirectLight(i)->m_color);
+}
+} // namespace ror15::nextroom

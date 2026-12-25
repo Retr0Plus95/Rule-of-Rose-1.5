@@ -1,0 +1,61 @@
+# Every thing the story gives in chapters 2 and 3 finds room in a bag full of weapons, and none of them pushes out another one that is still needed.
+room 2 3 step 2013
+wait 1
+her has a25
+her has a26
+her has a27
+her has a28
+her has a29
+her has a2a
+her has a2f
+her has a36
+her has a39
+her has a3a
+her has a3c
+her has a3d
+her has a18
+her has a63
+her has a64
+her has a65
+her has a66
+her has a68
+her has a69
+her has a6a
+her has a6b
+her has a6d
+her has a6e
+expect bag has ehon
+expect bag has key1cl
+expect bag has key2cl
+expect bag has key3cl
+expect bag has key4cl
+expect bag has buttbox
+expect bag has butt
+expect bag has sabihasami
+expect bag has masahat
+expect bag has nuno
+expect bag has clvleaf
+room 3 3 step 3012
+wait 1
+her has a25
+her has a26
+her has a27
+her has a28
+her has a29
+her has a2a
+her has a2f
+her has a36
+her has a39
+her has a3a
+her has a3c
+her has a3d
+her has a72
+her has a73
+her has a19
+her has a74
+her has ad0
+expect bag has letteram
+expect bag has objblack
+expect bag has ehon
+expect bag has rabbaga
+expect bag has mapap

@@ -1,0 +1,47 @@
+# The chain, third link: the step comes at the last moment and the blow goes through the place she left. She strikes back twice as hard, without a pause.
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+enemy 1 imp at 900 1450
+hold R1
+until enemy.move has bite_in within 15
+wait 0.53
+press R1+L1+LSRIGHT 2
+press R1+CROSS 2
+until her.state is 10 within 0.5
+wait 0.5
+expect said has a counterblow
+expect enemy.life < 300
+expect her.life is 3000
+let go
+# stepping back does it too
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+enemy 1 goat at 900 1450
+hold R1
+until enemy.move has bite_in within 15
+wait 0.53
+press R1+L1 2
+press R1+CROSS 2
+wait 1
+expect said has a counterblow
+expect said has Hits the goat
+expect her.life is 3000
+let go
+# too early is a step like any other
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+enemy 1 imp at 900 1450
+hold R1
+until enemy.move has bite_in within 15
+wait 0.1
+press R1+L1+LSRIGHT 2
+press R1+CROSS 2
+wait 1
+expect said has a blow at his side
+let go

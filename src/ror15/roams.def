@@ -1,0 +1,15 @@
+/* Enemies walk between rooms. In 2006 each of them belonged to its room for ever. Seconds unless it says something else.
+ *     PART(NAME, number, "what it means") */
+PART(FIRST_FROM,    45.0f, "she is in a room for at least so long before one from next door comes in by himself")
+PART(FIRST_TO,     110.0f, "and at most, while all is quiet")
+PART(AGAIN_FROM,   120.0f, "then the next one")
+PART(AGAIN_TO,     260.0f, "")
+PART(EAR,            0.15f, "how loud she has to be at a door for the one behind it: 1 is right there, 0 as far as it carries")
+PART(EAR_LONG,       1.2f, "so long in all she may be that loud before he comes. It fades again half as fast")
+PART(EAR_FROM,      15.0f, "but not in the first moments of a room: running in she would call one every time")
+PART(COMES_FROM,     2.5f, "then he is at the door after so long: the handle moves")
+PART(COMES_TO,       6.0f, "")
+PART(NOT_NEAR,     330.0f, "cm: never through a door nearer to her than that")
+PART(MOST,           1.0f, "so many at once, those who followed her counted in")
+PART(REMEMBERS,    900.0f, "so long it is known who was in a room when she left it")
+PART(GOES_IN,      450.0f, "cm into the room he goes, or to where the noise was")

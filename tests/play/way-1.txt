@@ -1,0 +1,132 @@
+# long
+# The main way through chapter 1, from a new game to the first scene of chapter 2, in one go: every door, thing and step of the story
+# long
+# by hand, the scenes skipped, one save and load on the way. It needs a game that has played nothing yet: the story remembers what is taken.
+chapter 1
+on skip
+expect step is 1004
+wait 1
+moment keep Chapter 1
+go to 325 200
+door to 165
+on skip
+touch 8a9c
+on skip
+door to 167
+on skip
+door to 166
+on skip
+touch 872c
+on skip
+door to 167
+on skip
+touch 89ac
+on skip
+door to 165
+on skip
+go to 0 500
+door to 168
+on skip
+walk to 60 2330
+walk to 700 2345
+walk to 1300 2345
+walk to 2100 2345
+walk to 2189 1900
+on skip
+walk to 2189 1500
+walk to 2250 900
+on skip
+walk to 2250 -100
+on skip
+walk to 2250 -900
+on skip
+walk to 2250 -1950
+walk to 1950 -1950
+walk to 1695 -1920
+# the boarding pass at the back gate, out of the bag
+touch 97a8
+on
+wait 1
+press START 4
+wait 2
+press RIGHT 3
+wait 1
+press CROSS 3
+wait 1
+press DOWN 3
+wait 1
+press CROSS 3
+wait 2
+on skip
+expect step is 1007
+walk to 1695 -1700
+door to 168
+on skip
+touch 9634
+on skip
+expect step is 1008
+door to 171
+on skip
+expect step is 1009
+touch 9be0
+on skip
+expect step is 1010
+touch 9d9c
+on skip
+expect step is 1011
+door to 191
+on skip
+door to 193
+on skip
+expect step is 1013
+door to 191
+on skip
+door to 171
+on skip
+expect step is 1014
+door to 199
+on skip
+door to 180
+on skip
+expect step is 1015
+go to 70 -425
+on skip
+expect step is 1016
+door to 206
+on skip
+touch 9294
+on skip
+expect step is 1017
+reload
+on skip
+expect step is 1017
+door to 204
+on skip
+touch 97d0
+on skip
+# she reads the picture book to the boy: the bag opens where it was left
+press START 4
+wait 2
+press LEFT 3
+wait 1
+press CROSS 3
+wait 1
+press DOWN 3
+wait 1
+press CROSS 3
+wait 2
+on skip
+expect step is 1018
+door to 206
+on skip
+expect step is 1019
+door to 180
+on skip
+door to 189
+on skip
+expect step is 1020
+touch 84fc
+hold START
+until chapter is 2 within 120
+let go
+until step is 2001 within 60

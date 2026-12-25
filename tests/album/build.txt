@@ -1,0 +1,16 @@
+title The Build tab
+about The game stands still, the camera flies, and furniture goes from the strip of photos into the room.
+room 1:200
+size 1500x900
+press Build##drawer
+see Undo
+show Opened
+press ##search
+text bedside
+carry photo cabausick to 860 640
+show Set down
+carry thing Bedside cabinet to 1080 560
+show Moved
+key F4
+wait 500
+show She tries it

@@ -1,0 +1,27 @@
+# "room" gets a test there from whatever is open: a scene that stands, a scene that plays, a text, the menu.
+scene 1 168 ev108
+wait 1
+press START 6
+until waits is 1 within 3
+room 1 171
+expect room is 171
+expect waits is 0
+scene 1 168 ev1new04
+hold START
+until turning is 1 within 3
+room 1 169
+expect room is 169
+expect scene is 0
+expect turning is 0
+let go
+press TRIANGLE 6
+wait 1
+room 1 168
+expect room is 168
+her at -280 1600 facing -280 1700
+wait 0.3
+press CROSS
+wait 1
+room 1 171
+expect room is 171
+expect reads is 0

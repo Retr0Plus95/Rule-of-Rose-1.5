@@ -1,0 +1,25 @@
+title Workshop
+about A page of ROR: our own model takes the place of a weapon she holds, while the game runs. This poker was drawn by us (art/weapons/poker.py).
+room 1:171
+puppet
+size 1600x900
+seconds 90
+set hints 0
+env ROR15_PUT=-240,300,-1.57
+env ROSEPAN_AUTOPAD=230:LSDOWN*20
+wait 6000
+press Models##drawer
+press Into her hand##thing
+wait 2500
+show The game's own iron pipe in her hand
+press art/weapons/poker.glb##model
+wait 4500
+show The same moment with our own poker
+press Ax##thing
+press Into her hand##thing
+press art/weapons/poker.glb##model
+wait 4500
+show In the place of the ax too it lies right in her hand
+press Hammer##thing
+wait 500
+show Every weapon can have another model

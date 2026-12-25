@@ -1,0 +1,37 @@
+# Bare hands through her own eyes: both fists in the lower third, a blow goes to the middle of the picture and back quickly, the foot shows in a kick
+# fist.right.x and .y: 0 is the middle of the picture, 100 its edge
+room 1 168
+set stealth = 0
+set view = eyes
+her holds a00
+her at 900 1700 facing 900 1300
+wait 0.3
+hold R1
+wait 0.8
+expect fist.right.x > 25
+expect fist.right.x < 75
+expect fist.right.y > 33
+expect fist.right.y < 90
+expect fist.left.x < -25
+expect fist.left.x > -75
+expect fist.left.y > 33
+expect fist.left.y < 90
+expect eyes.open is 0
+# a straight blow
+her strikes JAB right
+press R1+CROSS 2
+until fist.right.y < 25 within 0.4
+expect fist.right.x < 20
+expect fist.right.x > -20
+expect fist.right.y > -10
+expect eyes.open is 0
+until fist.right.y > 33 within 0.6
+until fist.right.x > 20 within 0.3
+wait 0.6
+# the wide one goes across, as it was before her blows changed
+set own_blows = 0
+press R1+SQUARE 2
+until fist.right.x < -15 within 0.5
+expect fist.right.y < 50
+expect eyes.open is 0
+let go

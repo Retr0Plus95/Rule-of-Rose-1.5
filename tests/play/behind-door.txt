@@ -1,0 +1,17 @@
+# Behind the door from room 33 an imp stood 54 cm from her in 2006: she comes in, and it begins further off. With the switch off it is as it was
+room 2 33 step 2025
+set safe_time = 1
+her unhurt on
+wait 0.3
+door to 32
+expect enemies is 4
+wait 0.1
+expect enemy.away > 190
+room 2 33 step 2025
+set safe_time = 0
+her unhurt on
+wait 0.3
+door to 32
+wait 0.1
+expect enemy.away < 120
+her unhurt off

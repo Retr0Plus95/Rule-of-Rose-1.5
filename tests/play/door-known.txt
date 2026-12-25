@@ -1,0 +1,26 @@
+# A door she has never been through needs Cross. Once she has, she walks into it and it opens, from both sides, without a stop.
+room 1 173
+set door_known = 0
+wait 0.2
+set door_known = 1
+her at 40 0 facing 250 0
+wait 0.5
+hold toward 250 0 walk
+wait 3
+expect room is 173
+press CROSS 1
+until room is 171 within 2
+let go
+free
+hold toward -300 300 walk
+until room is 173 within 4
+free
+let go
+wait 1
+expect room is 173
+# Walking past it changes nothing: she must mean the door.
+her at 215 -45 facing 215 90
+wait 0.3
+hold toward 215 90 walk
+wait 1.2
+expect room is 173

@@ -1,0 +1,15 @@
+title Running through doors
+about She comes running and doesn't stop: a door that opens away from her flies open against her shoulder, one she has to pull is torn open. In 2006 she stopped at each and reached for the knob.
+room 1:173
+puppet
+set hints 0
+env ROR15_PUT=40,0,1.57
+env ROSEPAN_AUTOPAD=240:LSRIGHT*22,240:L3*90,253:CROSS*2,275:LSUP*40
+key F3
+when ror15doorrun \d+ through
+wait 60
+show She runs at the door
+wait 60
+show It flies open against her shoulder
+wait 400
+show And she runs on in the hallway behind it

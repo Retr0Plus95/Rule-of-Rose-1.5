@@ -1,0 +1,5 @@
+# Chapter 2 begins with her tied up: the pages stop turning there, and left and right shake her free.
+chapter 2
+on skip
+expect step is 2003
+free

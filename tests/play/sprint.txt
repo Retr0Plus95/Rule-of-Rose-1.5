@@ -1,0 +1,14 @@
+# Sprinting is faster than running and costs breath, which comes back while she stands.
+room 1 168
+mark
+hold LSLEFT
+wait 1.5
+expect her.moved > 200
+expect her.breath > 0.95
+let go
+wait 1
+hold LSRIGHT+L3
+wait 1.5
+let go
+expect her.breath < 0.97
+until her.breath is 1 within 30

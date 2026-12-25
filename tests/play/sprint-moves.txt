@@ -1,0 +1,30 @@
+# One button gets her out of the way, L1, and the stick says how: straight on a leap (the sprint button is held), to the side a step. She keeps sprinting after it.
+room 1 168
+set view = behind
+her at -700 1500 facing 1600 1500
+wait 0.5
+hold L3+LSUP
+wait 0.6
+press L3+LSLEFT+L1 1
+wait 0.3
+expect her.lift is 0
+expect her.z > 1560
+wait 0.4
+expect her.state is 3
+expect her.pace > 9
+let go
+wait 1
+# the other buttons do what they always did (not from -700: there Cross reads the trail of blood at -280, and an open text stops the test)
+her at 300 1500 facing 1600 1500
+hold L3+LSUP
+wait 0.6
+press L3+LSUP+CROSS 1
+wait 0.2
+expect her.lift is 0
+expect her.state is 3
+press L3+LSUP+L1 1
+hold L3+LSUP
+until her.lift > 25 within 0.6
+until her.act is no within 1.2
+expect her.state is 3
+let go

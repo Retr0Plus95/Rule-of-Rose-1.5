@@ -1,0 +1,55 @@
+/* Every button and what it does, one line each. The list of controls on the screen (controls.cpp), the hints, and the table in docs/11-ror.md
+ * (tools/controls.py) read it here. A move of chain.def without a line in this file doesn't build.
+ *
+ *     CONTROL(name, when, KEYS(buttons), move, switch, "What it does")
+ *         when     the moment it belongs to: WALK, FIGHT (her weapon is up), HELD, SCENE, READS (a text), MENU
+ *         KEYS     to be down together, by their names on the controller of 2006. LS, RS: a stick is pushed. HOLD: for longer than a moment.
+ *                  ANY: one of the four. Which key and which button that is stands in the settings, never here
+ *         move     its name in chain.def, or NONE
+ *         switch   when it does something at all; ALWAYS */
+
+CONTROL(RUN,      WALK,  KEYS(LS),               NONE,   ALWAYS,                                     "Run. A little: walk")
+CONTROL(SPRINT,   WALK,  KEYS(L3, LS),           SPRINT, feel().sprint_speed > 1.0f,                 "Sprint: hold it, out of a walk too")
+CONTROL(TURN,     WALK,  KEYS(L3),               TURN,   feel().quick_turn != 0.0f,                  "Standing: turn round")
+CONTROL(ROUND,    WALK,  KEYS(R2),               TURN,   feel().quick_turn != 0.0f && feel().turn_button != 0.0f, "Standing, a tap: turn round")
+CONTROL(CORNER,   WALK,  KEYS(R2, LS),           TURN,   feel().turn_button != 0.0f,                 "Turn round. Held: tight corners")
+CONTROL(STEP,     WALK,  KEYS(L1, LS),           STEP,   feel().step_aside != 0.0f,                  "To the side: step aside")
+CONTROL(JUMP,     WALK,  KEYS(L1, LS),           JUMP,   feel().leap != 0.0f,                        "Running straight on: jump")
+CONTROL(HOP,      WALK,  KEYS(L1),               HOP,    feel().step_aside != 0.0f,                  "Standing: jump up, or step back")
+CONTROL(LEAP,     WALK,  KEYS(L3, L1),           LEAP,   feel().leap != 0.0f && feel().own_moves != 0.0f, "The far leap")
+CONTROL(DIVE,     WALK,  KEYS(L3, TRIANGLE),     DIVE,   feel().dive != 0.0f,                        "Sprinting: throw herself down")
+CONTROL(PUSH,     WALK,  KEYS(TRIANGLE),         NONE,   feel().hands != 0.0f,                       "Somebody right before her: push him away")
+CONTROL(USE,      WALK,  KEYS(CROSS),            NONE,   ALWAYS,                                     "Open, take, look")
+CONTROL(RAISE,    WALK,  KEYS(R1),               NONE,   ALWAYS,                                     "Raise the weapon: hold")
+CONTROL(WEAPON,   WALK,  KEYS(L2),               NONE,   feel().weapon_button != 0.0f,               "The next weapon")
+CONTROL(GO,       WALK,  KEYS(TRIANGLE),         NONE,   ALWAYS,                                     "Brown: go and search")
+CONTROL(COME,     WALK,  KEYS(CIRCLE),           NONE,   ALWAYS,                                     "Brown: come")
+CONTROL(STAY,     WALK,  KEYS(SQUARE),           NONE,   ALWAYS,                                     "Brown: stay")
+CONTROL(VIEW,     WALK,  KEYS(R3),               NONE,   ALWAYS,                                     "The next view")
+CONTROL(CAMERA,   WALK,  KEYS(R2, HOLD),         NONE,   ALWAYS,                                     "Standing, held: another camera")
+CONTROL(LOOK,     WALK,  KEYS(RS),               NONE,   feel().view != VIEW_ORIGINAL,               "Look round")
+CONTROL(BAG,      WALK,  KEYS(START),            NONE,   ALWAYS,                                     "Her bag")
+CONTROL(MAP,      WALK,  KEYS(SELECT),           NONE,   ALWAYS,                                     "The map")
+
+CONTROL(BLOW,     FIGHT, KEYS(R1, CROSS),        BLOW,   ALWAYS,                                     "Strike at one")
+CONTROL(WIDE,     FIGHT, KEYS(R1, SQUARE),       BLOW,   feel().new_blows != 0.0f,                   "Strike all round")
+CONTROL(CHARGE,   FIGHT, KEYS(R1, CROSS, HOLD),  CHARGE, feel().charge != 0.0f,                      "Held: draw back, strike harder")
+CONTROL(KICK,     FIGHT, KEYS(R1, CROSS),        KICK,   feel().hands != 0.0f,                       "Bare hands, the third time: kick")
+CONTROL(SHOVE,    FIGHT, KEYS(R1, CIRCLE, CROSS), NONE,  feel().block != 0.0f,                       "Out of the block: push him")
+CONTROL(BLOCK,    FIGHT, KEYS(R1, CIRCLE),       NONE,   feel().block != 0.0f,                       "Block")
+CONTROL(ASIDE,    FIGHT, KEYS(R1, CIRCLE),       NONE,   feel().block != 0.0f,                       "Just before his blow: turn it aside")
+CONTROL(DODGE,    FIGHT, KEYS(R1, L1, LS),       STEP,   feel().step_aside != 0.0f,                  "Step aside or back")
+CONTROL(ABOUT,    FIGHT, KEYS(R1, R2),           TURN,   feel().armed_turn != 0.0f && feel().quick_turn != 0.0f && feel().turn_button != 0.0f, "A tap: turn round, to the one behind her")
+CONTROL(FINISH,   FIGHT, KEYS(R1, CROSS),        NONE,   feel().balance != 0.0f,                     "He has lost his balance: finish him")
+CONTROL(NEXT,     FIGHT, KEYS(RS),               NONE,   feel().lock_on != 0.0f,                     "Face the next one")
+CONTROL(RELOAD,   FIGHT, KEYS(L1),               NONE,   ALWAYS,                                     "A gun: load it")
+
+CONTROL(SHAKE,    HELD,  KEYS(ANY),              NONE,   ALWAYS,                                     "Any button, quickly: tear loose")
+
+CONTROL(WAIT,     SCENE, KEYS(START),            NONE,   feel().scene_buttons != 0.0f,               "It waits. Once more: it goes on")
+CONTROL(PAGES,    SCENE, KEYS(START, HOLD),      NONE,   feel().scene_buttons != 0.0f,               "Held: on to where she can move")
+
+CONTROL(READ,     READS, KEYS(CROSS),            NONE,   ALWAYS,                                     "Read on")
+CONTROL(CHOOSE,   MENU,  KEYS(LS),               NONE,   ALWAYS,                                     "Choose, with the cross as well")
+CONTROL(YES,      MENU,  KEYS(CROSS),            NONE,   ALWAYS,                                     "Yes")
+CONTROL(BACK,     MENU,  KEYS(CIRCLE),           NONE,   ALWAYS,                                     "Back")

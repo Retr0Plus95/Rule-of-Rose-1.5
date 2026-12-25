@@ -1,0 +1,21 @@
+title Swapping with a full bag
+about With a full bag she is asked what she leaves for the new thing. The same button swaps, L2 offers something else to leave.
+about What she leaves stays there until the next chapter, also after saving.
+puppet full
+set hints 0
+env ROR15_ARMED=a39,a36,a29,a25,a26,a27,a28,a2a,a2d,a2f,a3a,a40,a3c
+key F3
+when No room for
+wait 400
+show The bag is full: she is asked what she leaves for it
+when No room for
+wait 400
+show L2: something else to leave
+when ror15left .* taken
+wait 400
+show The same button again: swapped
+wait 2500
+show What she left lies at her feet
+when No room for
+wait 400
+show It can be taken back the same way

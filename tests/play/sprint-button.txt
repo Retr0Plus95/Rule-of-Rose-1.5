@@ -1,0 +1,15 @@
+# Another button for sprinting, by choice: here R2. What was on it is on L3 then.
+room 1 168
+set view = behind
+set sprint_button = 1
+her at 300 1500 facing 1600 1500
+wait 0.5
+hold R2+LSUP
+wait 0.8
+expect her.pace > 9.5
+let go
+wait 0.8
+hold L3+LSUP
+wait 0.8
+expect her.pace < 9.5
+let go

@@ -1,0 +1,34 @@
+# He hangs on her coat: the view over the shoulder stays where it is. It used to go round and round them, because he can't be in the middle of the picture there
+room 1 171
+set stealth = 0
+set view = behind
+her at -34 96 facing -34 890
+her unhurt on
+enemy 1 imp at -34 146
+enemy life 60000
+hold R1
+wait 1
+mark
+press CROSS 2
+wait 0.5
+press CROSS 2
+wait 0.5
+press CROSS 2
+wait 1.5
+expect view.turned < 100
+let go
+# the same with a weapon
+room 1 171
+set stealth = 0
+set view = behind
+her holds iron pipe
+her at -34 96 facing -34 890
+her unhurt on
+enemy 1 imp at -34 146
+enemy life 60000
+hold R1
+wait 1
+mark
+wait 2.5
+expect view.turned < 100
+let go

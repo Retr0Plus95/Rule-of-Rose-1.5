@@ -1,0 +1,19 @@
+# The chain, fourth link: she runs away, a goat at her heels. R2 turns her around while she runs, and the blow right after it is a wide swing behind her.
+room 1 168
+set view = behind
+set stealth = 0
+her at 0 1500 facing 1600 1500
+her holds iron pipe
+enemy 1 goat at -250 1500
+wait 0.8
+hold LSUP
+wait 0.7
+press R2+LSUP 2
+hold R1+CROSS
+wait 0.1
+hold R1
+wait 1
+expect said has a swing behind her
+expect enemy.life < 3500
+expect her.life is 3000
+let go

@@ -1,0 +1,31 @@
+name: An idea
+description: Something that would make the game fairer, clearer or more like itself.
+title: "Idea: "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Small ideas are welcome. What comes next is in the [roadmap](https://github.com/Retr0Plus95/Rule-of-Rose-1.5/blob/main/ROADMAP.md): maybe yours is there already.
+        **Please hide what gives the story away** by putting it between `<details>` and `</details>`.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would be better then?
+    validations:
+      required: true
+  - type: checkboxes
+    id: fits
+    attributes:
+      label: Does it fit?
+      description: No box has to be ticked. It helps us to think about it.
+      options:
+        - label: It makes the game fairer or clearer, without making Jennifer powerful
+        - label: "It fits the mood: quiet, cruel, sad, 1930"
+        - label: It can be switched off

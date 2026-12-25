@@ -1,0 +1,226 @@
+title Bare hands
+about A frightened girl who fights for her life. Ten looks for her blows, never the same one twice running: which one comes goes by where he stands, how small he is and how frightened she is. Speed, reach and strength stay the same.
+about Square is a kick. When he lies there, or when she looks down, it is a stomp.
+size 1320x740
+ask room 1 173
+ask set stealth = 0
+ask set view = behind
+ask her at 150 58 facing -25 58
+ask her unhurt on
+ask enemy 1 imp at 64 58
+ask enemy life 60000
+ask her strikes JAB
+ask hold R1
+ask wait 0.4
+ask press CROSS 1
+ask until her.beat > 5 within 1
+show A jab, her head turned away
+ask let go
+ask room 1 187
+ask set stealth = 0
+ask set view = behind
+ask her at 10 136 facing 10 -278
+ask her unhurt on
+ask enemy 1 imp at 10 50
+ask enemy life 60000
+ask her strikes SLAP
+ask hold R1
+ask wait 0.4
+ask press CROSS 1
+ask until her.beat > 5 within 1
+show A slap
+ask let go
+ask room 1 171
+ask set stealth = 0
+ask set view = eyes
+ask her at -34 96 facing -34 890
+ask her unhurt on
+ask enemy 1 imp at -34 182
+ask enemy life 60000
+ask her strikes POKE
+ask hold R1
+ask wait 0.4
+ask press CROSS 1
+ask until her.beat > 6 within 1
+show A poke at his eyes, through her own
+ask let go
+ask room 1 187
+ask set stealth = 0
+ask set view = eyes
+ask her at 10 136 facing 10 -278
+ask her unhurt on
+ask enemy 1 imp at 10 50
+ask enemy life 60000
+ask her strikes OTHER
+ask hold R1
+ask wait 0.4
+ask press CROSS 2
+ask wait 0.5
+ask press CROSS 1
+ask until her.beat > 5 within 1
+show The other hand
+ask let go
+ask room 1 202
+ask set stealth = 0
+ask set view = original
+ask her at 1148 -200 facing 900 -200
+ask her unhurt on
+ask enemy 1 imp at 1062 -200
+ask enemy life 60000
+ask her strikes BACKHAND
+ask hold R1
+ask wait 0.4
+ask press CROSS 2
+ask wait 0.5
+ask press CROSS 1
+ask until her.beat > 6 within 1
+show A backhand, under the fixed camera of the attic
+ask let go
+ask room 1 178
+ask set stealth = 0
+ask set view = behind
+ask her at 92 10 facing 0 0
+ask her unhurt on
+ask enemy 1 imp at 7 1
+ask enemy life 60000
+ask her strikes ELBOWS
+ask hold R1
+ask wait 0.4
+ask press CROSS 2
+ask wait 0.5
+ask press CROSS 1
+ask until her.beat > 5 within 1
+show Her elbow, when he is close
+ask let go
+ask room 1 187
+ask set stealth = 0
+ask set view = original
+ask her at 10 136 facing 10 -278
+ask her unhurt on
+ask enemy 1 imp at 10 50
+ask enemy life 60000
+ask her strikes BOTH
+ask hold R1
+ask wait 0.4
+ask press CROSS 2
+ask wait 0.5
+ask press CROSS 1
+ask until her.beat > 4 within 1
+show Both fists from above, for a small one
+ask let go
+ask room 1 202
+ask set stealth = 0
+ask set view = original
+ask her at 1148 -200 facing 900 -200
+ask her unhurt on
+ask enemy 1 imp at 1062 -200
+ask enemy life 60000
+ask her strikes SWING
+ask hold R1
+ask wait 0.4
+ask press CROSS 2
+ask wait 0.5
+ask press CROSS 2
+ask wait 0.5
+ask press CROSS 1
+ask until her.beat > 5 within 1
+show A wild swing with the whole body
+ask let go
+ask room 1 171
+ask set stealth = 0
+ask set view = behind
+ask her at -34 96 facing -34 890
+ask her unhurt on
+ask enemy 1 imp at -34 182
+ask enemy life 60000
+ask her strikes HAMMER
+ask hold R1
+ask wait 0.4
+ask press CROSS 2
+ask wait 0.5
+ask press CROSS 2
+ask wait 0.5
+ask press CROSS 1
+ask until her.beat > 4 within 1
+show A hammer blow
+ask let go
+ask room 1 173
+ask set stealth = 0
+ask set view = eyes
+ask her at 150 58 facing -25 58
+ask her unhurt on
+ask enemy 1 imp at 64 58
+ask enemy life 60000
+ask her strikes KNEES
+ask hold R1
+ask wait 0.4
+ask press CROSS 2
+ask wait 0.5
+ask press CROSS 2
+ask wait 0.5
+ask press CROSS 1
+ask until her.beat > 6 within 1
+show Her knee
+ask let go
+ask room 1 202
+ask set stealth = 0
+ask set view = original
+ask her at 1148 -200 facing 900 -200
+ask her unhurt on
+ask enemy 1 imp at 1062 -200
+ask enemy life 60000
+ask her strikes BELLY
+ask hold R1
+ask wait 0.4
+ask press SQUARE 1
+ask until her.beat > 9 within 1
+show The kick: Square
+ask let go
+ask room 1 187
+ask set stealth = 0
+ask set view = eyes
+ask her at 10 136 facing 10 -278
+ask her unhurt on
+ask enemy 1 imp at 10 50
+ask enemy life 60000
+ask her strikes BELLY
+ask hold R1
+ask wait 0.4
+ask press SQUARE 1
+ask until her.beat > 8 within 1
+show The kick, through her own eyes
+ask let go
+ask room 1 187
+ask set stealth = 0
+ask set view = behind
+ask her at 10 136 facing 10 -278
+ask her unhurt on
+ask enemy 1 imp at 10 50
+ask enemy life 60000
+ask her strikes STAMP
+ask hold R1
+ask wait 0.4
+ask press SQUARE 2
+ask until enemy.move has lie within 1
+ask wait 0.2
+ask press SQUARE 1
+ask until her.beat > 7 within 1
+show He lies there: the same button is a stomp
+ask let go
+ask room 1 173
+ask set stealth = 0
+ask set view = eyes
+ask her at 150 58 facing -25 58
+ask her unhurt on
+ask enemy 1 imp at 64 58
+ask enemy life 60000
+ask her strikes STAMP
+ask hold R1
+ask wait 0.4
+ask press SQUARE 2
+ask until enemy.move has lie within 1
+ask wait 0.2
+ask press SQUARE 1
+ask until her.beat > 8 within 1
+show The stomp, through her own eyes
+ask let go

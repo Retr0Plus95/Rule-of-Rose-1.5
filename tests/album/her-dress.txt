@@ -1,0 +1,53 @@
+title Her dress and the shove
+about Her dress goes with her leg in a kick, a stomp and a knee, from every side: the disc's own low kick and stomp, with the cloth as it was moved by hand in 2006.
+about Triangle (E) always pushes with her fists or a weapon up, also when nobody is there.
+size 1320x740
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask her holds a00
+ask her at 900 1700 facing 900 1620
+ask her unhurt on
+ask hold R1
+ask wait 0.5
+ask stage 40 190 30 25
+ask her strikes BELLY
+ask press SQUARE 1
+ask until her.beat > 11 within 1
+show A kick at nobody, from low down: the cloth lies on her leg
+ask wait 1
+ask stage 320 190 30 25
+ask her strikes SHIN
+ask press SQUARE 1
+ask until her.beat > 11 within 1
+show At the shin, from the other side
+ask wait 1
+ask stage 90 230 10 40
+ask press R1+TRIANGLE 2
+ask hold R1
+ask wait 0.1
+show The shove, nobody there: she goes after her own hands
+ask wait 0.6
+ask stage off
+ask set view = eyes
+ask wait 0.4
+ask press R1+TRIANGLE 2
+ask hold R1
+ask wait 0.1
+show The same through her own eyes
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask her holds a00
+ask her at 900 1700 facing 900 1300
+ask enemy 1 goat at 900 1620
+ask wait 0.4
+show Somebody right before her
+ask press TRIANGLE 2
+ask wait 0.2
+show And the shove

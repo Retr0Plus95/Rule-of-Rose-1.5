@@ -1,0 +1,17 @@
+# Three imps around her: one leap takes her out between them, and nothing hits her on the way.
+room 1 168
+set view = behind
+her at 300 1700 facing 1600 1700
+her holds iron pipe
+enemy 1 imp at 380 1700
+enemy 1 imp at 330 1770
+enemy 1 imp at 330 1630
+expect enemies is 3
+wait 0.5
+mark
+press L1+L3+LSUP 1
+until her.act is leap within 0.2
+until her.act is no within 1.6
+expect her.moved > 260
+expect her.floor is yes
+expect her.life is marked

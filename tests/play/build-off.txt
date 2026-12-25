@@ -1,0 +1,16 @@
+# Switched off everything is as in 2006, also after loading. "game.py compare build-off" with things set down and the switch off goes the same way.
+room 1 189
+her at -200 -260
+enemy 2 imp at 260 -135
+expect build.things is 0
+hold toward 186 -4 run
+wait 2
+let go
+hold toward -60 -20 walk
+wait 3
+let go
+reload
+expect build.things is 0
+hold toward 186 -173 run
+wait 2
+let go

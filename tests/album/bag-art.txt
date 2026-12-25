@@ -1,0 +1,15 @@
+title The chalk of her bag
+about Everything we draw into the picture is made of the slate, the chalk and the letters of her bag, read from the player's own disc.
+about The first picture is her bag of 2006, the second one a page with all that our drawing kit can do. Nobody should be able to tell which is new.
+puppet
+room 3:35
+size 1830x879
+seconds 60
+env ROR15_HINTS=all
+env ROSEPAN_AUTOPAD=325:START*3
+key F3
+when shows dodge$
+wait 900
+show A hint in chalk
+wait 7600
+show Her bag of 2006, and a hint of ours beside it

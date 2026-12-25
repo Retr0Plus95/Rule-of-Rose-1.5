@@ -1,0 +1,9 @@
+# She beats two imps with a pipe.
+room 1 168
+her holds iron pipe
+her unhurt on
+enemy 2 imp at 900 1900
+expect enemies is 2
+lead fight
+until enemies is 0 within 90
+expect said has hits

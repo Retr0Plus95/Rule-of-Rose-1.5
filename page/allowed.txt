@@ -1,0 +1,66 @@
+# What may come over from the two working folders, and nothing else. One line each: FOLDER, then a file or a pattern; "-" takes something out again.
+# FOLDER is game (the game's code, beside RosePan) or tools (tools, tests, art). page/takeover.py reads this.
+# What was changed inside RosePan's own files isn't ours to give and never stands here.
+game src/ror15/*.cpp
+game src/ror15/*.h
+game src/ror15/*.def
+game - src/ror15/hofsays.def
+game src/ror15/ui/ui.h
+game src/ror15/ui/crayon.*
+game src/ror15/ui/drawn.*
+game src/ror15/ui/hand.cpp
+game src/ror15/ui/names.cpp
+game src/ror15/ui/page_build.cpp
+game src/ror15/ui/page_debug.cpp
+game src/ror15/ui/page_models.cpp
+game src/ror15/ui/page_speed.cpp
+game src/ror15/ui/pictures.cpp
+game src/ror15/ui/slate*
+
+tools tools/bagart.py
+tools tools/beats.py
+tools tools/behind.py
+tools tools/build.py
+tools tools/camera.py
+tools tools/check_repo.py
+tools tools/controls.py
+tools tools/crash.py
+tools tools/doors.py
+tools tools/doorway.py
+tools tools/enemy.py
+tools tools/films.py
+tools tools/film.py
+tools tools/game.py
+tools tools/gently.py
+tools tools/hard.py
+tools tools/hits.py
+tools tools/joints.py
+tools tools/lists.py
+tools tools/looks.py
+tools tools/maps.py
+tools tools/models.py
+tools tools/motions.py
+tools tools/moves.py
+tools tools/plays.py
+tools tools/playtest.py
+tools tools/rooms.py
+tools tools/sheet.py
+tools tools/speed.py
+tools tools/starts.py
+tools tools/story.py
+tools tools/things.py
+
+tools tests/play/*.txt
+tools tests/album/*.txt
+tools - tests/album/team-tv.txt
+tools - tests/album/diary.txt
+tools - tests/album/pages.txt
+tools - tests/album/play-page.txt
+tools - tests/album/thanks.txt
+
+tools art/hands/make_hands.py
+tools art/weapons/poker.py
+tools art/weapons/poker.glb
+tools mods/ror15/grips.txt
+tools mods/ror15/hand.rh15
+tools mods/ror15/where.txt

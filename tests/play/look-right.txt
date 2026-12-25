@@ -1,0 +1,29 @@
+# Right is right: the right stick and the mouse turn both new views that way, and "the other way round" turns them the other way.
+# She faces +z here, so to her right is +x.
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1700 facing 900 1900
+wait 1
+look 90
+hold LSUP
+wait 0.6
+let go
+expect her.x > 960
+set view = eyes
+her at 900 1700 facing 900 1900
+wait 1
+press RSRIGHT 20
+wait 0.4
+hold LSUP
+wait 0.6
+let go
+expect her.x > 940
+set view_flip = 1
+her at 900 1700 facing 900 1900
+wait 1
+look 90
+hold LSUP
+wait 0.6
+let go
+expect her.x < 840

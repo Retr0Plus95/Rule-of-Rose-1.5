@@ -1,0 +1,21 @@
+/* Several at once: one strikes, the others circle her and threaten. One line each: change a number, build, try.
+ * How many may strike at a time and how many come near at all are sliders (feel.def: attack_turns, awake_most). A step is 1/30 of a second.
+ *
+ *     PART(name, number, "what it means") */
+
+PART(RING,          290.0f, "cm from her: here the near ones circle until it is their turn")
+PART(FAR_RING,      560.0f, "cm: and here those that don't come near yet")
+PART(TOO_NEAR,      170.0f, "cm: nearer than this nobody waits")
+PART(IN_FIGHT,      430.0f, "cm: whoever attacks from further away is only on its way and takes nobody's turn")
+PART(TURN_LOST,     620.0f, "cm: whoever has the turn and is further away than this has lost it")
+PART(FAR_COSTS,       0.4f, "steps of waiting that a cm of distance costs: the near ones are called first")
+PART(HURRIES,         1.55f,"times the pace of its walk, once it is called. The blow itself is never quicker")
+PART(LONG_TURN,     200.0f, "steps, then another may, if one waits")
+PART(HELD,           75.0f, "steps she is held by one, then another one strikes all the same: get free quickly")
+PART(BREATHER,       18.0f, "steps between the end of one turn and the next")
+PART(THREATENS,      34.0f, "of a hundred: so often one that stops in the ring threatens her instead of only looking")
+PART(THREAT_REST,    70.0f, "steps between two threats, whoever makes them")
+PART(FEINTS,         22.0f, "of a hundred: so often one comes nearer on its way round and draws back again")
+PART(FEINT_TO,      195.0f, "cm: as near as that")
+PART(BEHIND,     230.0f, "cm: whoever stands nearer to her than this when she comes in through a door is set back, before there is a picture. 0: nobody is")
+PART(ARRIVES,    1.0f,   "seconds in which nobody strikes when she comes in through a door, or when a scene is over. A blow of hers ends it")

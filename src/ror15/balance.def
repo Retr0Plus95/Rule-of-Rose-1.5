@@ -1,0 +1,56 @@
+/* Everybody's balance. It is hidden: he shows it himself, there is no bar. One line each: change a number, build, try.
+ * It begins at 0. Her blows, the block and above all a blow turned aside push it up; at 1 he goes down and is open for one finishing blow.
+ * Left alone he finds it again.
+ *
+ *     BALANCE(type, "name", holds)       how much he holds: 2 is twice as much as 1. Who isn't in the list can't be broken.
+ *                                        Hoffman has his own (boss.cpp), with the same things weighing on it
+ *     BREAKS(item, "name", much)         what a plain blow with it does to somebody who holds 1. Item 1: bare hands, 0: all others
+ *     PART(name, number, "what it means") */
+
+BALANCE(0, "imp",  1.0f)
+BALANCE(1, "pig",  1.7f)
+BALANCE(2, "goat", 2.2f)
+
+BREAKS(0xa41, "fork",           0.12f)
+BREAKS(0xa40, "ice pick",       0.12f)
+BREAKS(0xa2d, "rusty scissors", 0.12f)
+BREAKS(0xa2e, "scissors",       0.12f)
+BREAKS(0xa36, "knife",          0.14f)
+BREAKS(0xa37, "small knife",    0.12f)
+BREAKS(0xa38, "knife",          0.14f)
+BREAKS(0xa2f, "sickle",         0.18f)
+BREAKS(0xa34, "sickle",         0.18f)
+BREAKS(0xa3b, "rapier",         0.16f)
+BREAKS(0xa27, "brush",          0.22f)
+BREAKS(0xa26, "broom",          0.24f)
+BREAKS(0xa25, "mop",            0.24f)
+BREAKS(0xa3d, "stick",          0.28f)
+BREAKS(0xa39, "iron pipe",      0.34f)
+BREAKS(0xa2a, "saw",            0.30f)
+BREAKS(0xa28, "hammer",         0.50f)
+BREAKS(0xa3a, "shovel",         0.60f)
+BREAKS(0xa29, "ax",             0.60f)
+BREAKS(0xa3c, "ax",             0.62f)
+BREAKS(0xa44, "big hammer",     0.90f)
+BREAKS(1,     "bare hands",     0.10f)
+BREAKS(0,     "anything else",  0.25f)
+
+PART(ASIDE,         0.60f,  "a blow of his turned aside")
+PART(BLOCKED,       0.12f,  "a blow of his that she only holds off")
+PART(SHOVED,        0.40f,  "pushed away")
+PART(COUNTER,       1.5f,   "times: the counterblow")
+PART(CHARGED,       1.0f,   "a full charge adds so many times as much again")
+PART(CALM,          45.0f,  "steps (1/30 of a second) without any of it before he begins to find his feet")
+PART(COMES_BACK,    0.010f, "of the whole in each step after that")
+PART(SWAYS,         0.65f,  "from here on he sways and breathes hard")
+PART(SWAY,          0.14f,  "how far, in radians")
+PART(BREATH_EVERY,  42.0f,  "steps between two hard breaths")
+PART(DOWN,          75.0f,  "steps he stays down, open")
+PART(AFTER,         0.35f,  "where his balance begins again after that")
+PART(FINISHES,      3.0f,   "times the damage of the one finishing blow")
+PART(FINISHES_MIN,  0.60f,  "and at least this part of his whole life")
+PART(FINISH_STANDS, 3.0f,   "steps the world stands still longer for it")
+PART(BOSS_HOLDS,    4.0f,   "a boss holds so many times as much against her weapon. What his own openings and mistakes cost him stands in boss.cpp")
+PART(BOSS_CALM,     90.0f,  "steps before a boss begins to find his feet: he strikes only every few seconds")
+PART(BOSS_BACK,     0.002f, "of the whole in each step after that")
+PART(BOSS_FINISHES, 3.0f,   "times the damage of the one finishing blow on a boss who is down")

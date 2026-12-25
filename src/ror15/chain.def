@@ -1,0 +1,69 @@
+/* One set of rules for all her moves: what each costs, how early its button counts, and what may follow what, from when. One line each.
+ * Whoever wants to tune the feel changes a number here and builds; chain.h makes it readable for the code. A step is 1/30 of a second.
+ *
+ *     MOVE(name, breath, kept, counts, "what it is")
+ *         breath   what it costs, in petals of her rose; she has six. SPRINT and CHARGE: for each step they last
+ *         kept     pressed too early (she is still busy with something else), the button is remembered for so many steps
+ *         counts   a blow that begins within so many steps after this move has "grown out of it": a shove after a sprint, a
+ *                  counterblow after a dodge at the last moment. 0: nothing special grows out of it
+ *
+ *     THEN(after, next, from, "what it means")
+ *         from     so many steps after `after` is over, `next` may begin. Where it isn't steps, the words say what it is
+ *
+ *     PART(name, number, "what it means")          the rest: how long things last, and how far they go
+ *
+ * What stands nowhere in THEN follows at once. The first six MOVEs are those of blows::From, in the same order. */
+
+/*   name     breath   kept  counts */
+MOVE(STILL,    0.0f,     0,     0, "Nothing: she stands, walks or runs")
+MOVE(SPRINT,   0.026f,   0,    18, "Sprinting. Counts longer than the others, because she has to raise the weapon first")
+MOVE(STEP,     0.9f,     7,    12, "Stepping aside, L1, or Circle with the weapon up")
+MOVE(DIVE,     2.0f,     9,    12, "Throwing herself down, Triangle while she sprints")
+MOVE(TURN,     0.0f,     0,    18, "Turning right around")
+MOVE(DODGED,   0.0f,     0,    12, "A step that made a blow miss. It costs what the step costs")
+MOVE(LEAP,     3.0f,     7,    18, "The leap, L1 with the sprint button held: far, over and between them, for emergencies. Half of all her breath")
+MOVE(JUMP,     0.8f,     7,    18, "Jumping out of a run, L1 while she runs straight on. What grows out of it is what grows out of a sprint")
+MOVE(HOP,      0.3f,     7,    12, "Jumping where she stands, L1 without the stick and with her hands down")
+MOVE(BLOW,     0.0f,    15,     0, "A blow asked for during another one, or during a step")
+MOVE(CHARGE,   0.05f,    0,     0, "Holding a blow back")
+MOVE(KICK,     1.207f,   0,     0, "The third of her bare hands")
+
+THEN(STEP,   STILL,  1.0f, "With her hands down and the stick held she just goes on")
+THEN(STEP,   STEP,   4.0f, "With her hands down and the stick let go, a short stop")
+THEN(STEP,   BLOW,  10.0f, "With the weapon up she finds her feet first")
+THEN(DODGED, BLOW,   0.0f, "A blow went past her: she may strike back at once")
+THEN(BLOW,   BLOW,   5.0f, "The next of a row. Frames of the swing (60 a second) after the last one has counted")
+THEN(BLOW,   STEP,   0.0f, "As soon as the blow has counted; asked for earlier, it waits for that")
+THEN(BLOW,   STILL,  0.6f, "With the stick she walks out of her arm coming back: from this part of the whole swing on")
+THEN(LEAP,   LEAP,   0.0f, "She may leap again as she lands")
+
+PART(STEP_LASTS,    10.0f, "steps of moving")
+PART(STEP_PACE,      4.8f, "cm in each of them, about 1.2 m in all on the floor")
+PART(STEP_SAFE,      8.0f, "steps from its start in which nothing touches her")
+PART(STEP_ROW,       2.0f, "so many right after each other are fine; at the next one she trips")
+PART(STEP_CALM,     45.0f, "steps without one, and the count begins anew")
+PART(HURT_PACE,      0.8f, "badly hurt: this part of the way")
+PART(HURT_SAFE,      6.0f, "and safe so long")
+PART(WEAK_PACE,      0.62f,"out of breath: this part of the way")
+PART(WEAK_SAFE,      4.0f, "and safe so long")
+PART(WEAK_REST,      6.0f, "and so many steps longer until she can go on")
+PART(KEEPS_STEP,     0.85f,"of her pace goes on into the run after a step")
+PART(KEEPS_DIVE,     0.4f, "the same after a dive")
+PART(BLOW_IN_AIR,   40.0f, "steps a blow asked for during a leap or a dive is kept: until she is on her feet")
+PART(STEP_FREE,    9.0f,   "of her own steps, weapon up: from here on a blow may begin")
+PART(BACK_FAR,     118.0f, "cm of a step back of her own")
+PART(STEP_FAR,     135.0f, "cm of a step aside of her own (own_moves)")
+PART(JUMP_PACE,      1.12f,"a jump out of a run is so much quicker than the run")
+PART(JUMP_HIGH,     24.0f, "cm at the top of it")
+PART(SPOT_HIGH,     20.0f, "cm at the top of the one where she stands")
+PART(LEAP_FAR,     470.0f, "cm of the leap, the stumbling after it too; about 270 of them in the air")
+PART(LEAP_TALL,     35.0f, "cm at the top of it: what 16 steps in the air give")
+PART(LEAP_STAND,    1.05f, "so much of the way when she leaps out of a stand")
+PART(LEAP_LASTS,    15.0f, "steps in the air, without own_moves")
+PART(LEAP_HIGH,     42.0f, "cm at the top")
+PART(CHARGE_FULL,   30.0f, "steps until a held blow is as strong as it gets")
+PART(CHARGE_HOLDS,  75.0f, "steps until she can't hold it any longer")
+
+#undef MOVE
+#undef THEN
+#undef PART

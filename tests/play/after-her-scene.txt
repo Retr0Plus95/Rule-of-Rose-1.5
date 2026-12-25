@@ -1,0 +1,28 @@
+# Who came after her through the door goes home when a scene of the story begins, and nobody else comes: Hoffman fights alone. A thing she
+# picks up is no scene: they stay.
+room 1 173
+set stealth = 0
+set enemies_follow = 1
+her unhurt on
+her at 40 0 facing 250 0
+enemy 1 imp at -200 0
+wait 0.3
+hold toward 250 0 sprint
+until her.x > 172 within 5
+press CROSS 1
+until room is 171 within 3
+let go
+wait 0.3
+hold LSUP
+wait 1.2
+let go
+until said has comes after her within 6
+wait 0.5
+expect enemies is 1
+lay a39 beside her
+wait 0.3
+press CROSS 1
+wait 1.5
+on skip
+wait 0.3
+expect enemies is 1

@@ -1,0 +1,42 @@
+# Weapon up: forwards as quick as before (150 cm in two seconds), sideways a tenth slower, backwards a fifth (327). Off: every way the same.
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1700 facing 900 1900
+her holds iron pipe
+hold R1
+wait 0.8
+mark
+hold R1+LSUP
+wait 2
+expect her.moved > 144
+expect her.moved < 156
+hold R1
+wait 0.5
+mark
+hold R1+LSLEFT
+wait 2
+expect her.moved > 129
+expect her.moved < 141
+hold R1
+wait 0.5
+mark
+hold R1+LSDOWN
+wait 2
+expect her.moved > 114
+expect her.moved < 126
+expect her.slid < 1
+let go
+room 1 168
+set stealth = 0
+set view = original
+set way_paces = 0
+her at 900 1700 facing 900 1900
+her holds iron pipe
+hold R1
+wait 0.8
+mark
+hold R1+LSDOWN
+wait 2
+expect her.moved > 144
+let go

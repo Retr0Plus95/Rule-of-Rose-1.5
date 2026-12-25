@@ -1,0 +1,17 @@
+# Slow motion is for looking closely and doesn't stay on unseen: a jump to a room, going back, a load and "That was wrong" end it.
+# (A test game plays at its own pace either way; only the switch is asked.)
+room 1 173
+her slow 2
+expect slow is 2
+room 1 171
+expect slow is 1
+wait 2
+her slow 4
+expect slow is 4
+moment wrong slowly
+expect slow is 1
+moment keep here
+her slow 2
+wait 1
+moment go here
+expect slow is 1

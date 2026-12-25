@@ -1,0 +1,49 @@
+# Dying at a boss takes neither her weapon nor her breath, not the first time and not the second. Everywhere else it does (test "dying").
+room 3 36 step 3022
+her holds iron pipe
+wait 0.5
+reload                  # so she had it when she came in
+wait 1
+her at -208 109
+wait 0.3
+hold toward -283 -120 run
+until scene is 1 within 6
+let go
+wait 3
+hold START
+wait 5
+let go
+wait 1
+press CROSS
+until enemies is 1 within 20
+free
+wait 0.3
+die
+wait 3
+free
+wait 0.5
+expect her.holds is iron pipe
+expect her.breath is 1
+expect lost is 0
+# and once more
+her at -208 109
+wait 0.3
+hold toward -283 -120 run
+until scene is 1 within 6
+let go
+wait 3
+hold START
+wait 5
+let go
+wait 1
+press CROSS
+until enemies is 1 within 20
+free
+wait 0.3
+die
+wait 3
+free
+wait 0.5
+expect her.holds is iron pipe
+expect her.breath is 1
+expect lost is 0

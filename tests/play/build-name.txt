@@ -1,0 +1,17 @@
+# A room that has a name of its own: the game writes it as it writes all names of 2006. Off: the old one.
+room 1 173
+build folder /tmp/ror15-rooms-test
+room 1 171
+build called The Quiet Hall
+build keep
+room 1 173
+door to 171 walk
+until place is The Quiet Hall within 2
+room 1 171
+build 2006
+build called
+build keep
+room 1 173
+door to 171 walk
+until place has Hall within 2
+expect place isn't The Quiet Hall

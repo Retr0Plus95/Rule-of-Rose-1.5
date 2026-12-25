@@ -1,0 +1,221 @@
+# Turning round with the weapon up goes over into everything else (333).
+# Pressed during a blow: she turns when it has counted
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1700 facing 1200 1700
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+press R1+CROSS 2
+hold R1
+wait 0.15
+expect her.state is 10
+press R1+R2 1
+hold R1
+expect her.turn > 80
+until her.act is turn within 1.2
+wait 0.5
+expect her.turn > -92
+expect her.turn < -88
+# during a step aside: when that is over
+press R1+L1+LSLEFT 1
+hold R1
+wait 0.1
+expect her.act is step
+press R1+R2 1
+hold R1
+expect her.act is step
+until her.act is turn within 0.5
+wait 0.5
+expect her.turn > 88
+expect her.turn < 92
+# the stick held (behind): she turns, and walks on without a stand
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1700 facing 1200 1700
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+hold R1+LSUP
+wait 0.6
+press R1+R2+LSUP 1
+hold R1+LSUP
+wait 0.34
+expect her.turn < -80
+expect her.turn > -100
+expect her.state is 6
+mark
+wait 0.7
+expect her.moved > 40
+expect her.stood < 2
+expect her.slid < 2
+expect her.went < -80
+expect her.went > -100
+# the stick held (eyes): she turns, and walks on without a stand
+room 1 168
+set stealth = 0
+set view = eyes
+her at 900 1700 facing 1200 1700
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+hold R1+LSUP
+wait 0.6
+press R1+R2+LSUP 1
+hold R1+LSUP
+wait 0.34
+expect her.turn < -80
+expect her.turn > -100
+expect her.state is 6
+mark
+wait 0.7
+expect her.moved > 40
+expect her.stood < 2
+expect her.slid < 2
+expect her.went < -80
+expect her.went > -100
+# the stick held (original): she turns, and walks on without a stand
+room 1 168
+set stealth = 0
+set view = original
+her at 900 1700 facing 1200 1700
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+hold R1+LSUP
+wait 0.6
+press R1+R2+LSUP 1
+hold R1+LSUP
+wait 0.34
+expect her.turn < -80
+expect her.turn > -100
+expect her.state is 6
+mark
+wait 0.7
+expect her.moved > 40
+expect her.stood < 2
+expect her.slid < 2
+# Cross while she turns (original): the blow comes as soon as she faces him, and lands
+room 1 168
+set stealth = 0
+set view = original
+her at 900 1700 facing 900 1900
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+enemy 1 imp at 900 1900
+enemy 1 pig at 880 1580
+wait 0.25
+mark
+press R1+R2 1
+hold R1
+wait 0.1
+press R1+CROSS 2
+hold R1
+until her.state is 10 within 0.3
+expect lock isn't marked
+until said has loses within 1
+# Cross while she turns (behind): the blow comes as soon as she faces him, and lands
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1700 facing 900 1900
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+enemy 1 imp at 900 1900
+enemy 1 pig at 880 1580
+wait 0.25
+mark
+press R1+R2 1
+hold R1
+wait 0.1
+press R1+CROSS 2
+hold R1
+until her.state is 10 within 0.3
+expect lock isn't marked
+until said has loses within 1
+# Cross while she turns (eyes): the blow comes as soon as she faces him, and lands
+room 1 168
+set stealth = 0
+set view = eyes
+her at 900 1700 facing 900 1900
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+enemy 1 imp at 900 1900
+enemy 1 pig at 880 1580
+wait 0.25
+mark
+press R1+R2 1
+hold R1
+wait 0.1
+press R1+CROSS 2
+hold R1
+until her.state is 10 within 0.3
+expect lock isn't marked
+until said has loses within 1
+# a step aside while she turns: it comes right after
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1700 facing 1200 1700
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+press R1+R2 1
+hold R1
+wait 0.2
+press R1+L1+LSLEFT 1
+hold R1
+until her.act is step within 0.3
+expect her.turn < -70
+wait 0.8
+# the weapon goes down halfway: the view goes on to the end, and she stands
+room 1 168
+set stealth = 0
+set view = eyes
+her at 900 1700 facing 1200 1700
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+press R1+R2 1
+hold R1
+wait 0.1
+let go
+wait 1
+expect view.way < -80
+expect view.way > -100
+expect her.turn < -80
+expect her.turn > -100
+# switched off it is as before: she answers when the button is let go
+room 1 168
+set stealth = 0
+set view = original
+her at 900 1700 facing 1200 1700
+her holds iron pipe
+her unhurt on
+hold R1
+wait 0.8
+set armed_turn = 0
+mark
+hold R1+R2
+wait 0.1
+expect her.turn > 80
+expect her.turn < 100
+hold R1
+wait 0.6
+expect her.turn < -80
+expect her.moved < 2
+let go

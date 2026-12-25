@@ -1,0 +1,25 @@
+# Somebody who just stands there is hit: they turn to her and step up to her while they draw back.
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1900
+enemy 1 imp at 900 1900
+until enemy.move has atk within 12
+wait 0.3
+wait 1.3
+expect her.life < 3000
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1900
+enemy 1 pig at 900 1900
+until enemy.move has atk within 12
+wait 0.3
+wait 1.3
+expect her.life < 3000
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1900
+enemy 1 goat at 900 1900
+until enemy.move has atk within 12
+wait 0.3
+wait 1.3
+expect her.life < 3000

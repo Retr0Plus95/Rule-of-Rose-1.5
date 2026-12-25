@@ -1,0 +1,29 @@
+# Our own things in a room: they stand, stop her, she walks round them; undo, redo, and off is exactly as in 2006.
+room 1 171
+her at -34 96 facing -34 246
+build put chest -34 246
+expect build.things is 1
+expect build.stands is 1
+mark
+hold toward -34 420 walk
+wait 3
+let go
+expect her.moved < 130
+go to -34 380
+build undo
+expect build.things is 0
+build redo
+expect build.things is 1
+set own_rooms = 0
+wait 0.2
+expect build.things is 0
+her at -34 96 facing -34 246
+mark
+hold toward -34 420 walk
+wait 3
+let go
+expect her.moved > 150
+set own_rooms = 1
+wait 0.2
+build 2006
+expect build.things is 0

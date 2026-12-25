@@ -1,0 +1,9 @@
+# What the story needs can't be blocked or taken away, and the tool says why.
+room 1 200
+build try put grgtana 960 118 90
+expect build.said has She couldn't get to
+expect build.things is 0
+room 1 171
+build try put chest -34 246
+expect build.said is yes
+build 2006

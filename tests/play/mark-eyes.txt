@@ -1,0 +1,26 @@
+# Through her eyes the mouse turns the view, and with it the way she goes: a mark plays the mouse too.
+room 1 168
+set view = eyes
+her at 300 1500 facing 1600 1500
+moment forget
+wait 2
+hold LSUP
+look 20
+wait 0.5
+look 25
+wait 0.5
+look -30
+wait 0.3
+look -30 5
+wait 0.7
+let go
+look 60
+wait 1
+mark
+wait 40
+moment wrong eyes
+set view = behind
+moment play eyes
+expect room is 168
+expect her.moved < 10
+expect again.most < 10

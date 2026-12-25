@@ -1,0 +1,40 @@
+# The first boss, ended by a kick with bare hands: he lies there, his scene comes, and the story goes on
+room 3 36 step 3022
+wait 1
+her at -208 109
+wait 0.3
+hold toward -283 -120 run
+until scene is 1 within 6
+let go
+wait 3
+hold START
+wait 5
+let go
+wait 1
+press CROSS
+until enemies is 1 within 20
+free
+her holds a00
+her unhurt on
+enemy part 4
+enemy life 1
+her strikes BELLY
+hold R1
+# in his rage he feels nothing; she lets him wear himself out, and then the kick is the last blow
+until boss.does has worn within 90
+walk to enemy run
+hold R1
+wait 0.3
+press SQUARE 1
+until enemies is 0 within 3
+let go
+her strikes anything
+until scene is 1 within 20
+wait 3
+hold START
+wait 5
+let go
+wait 1
+press CROSS
+wait 8
+expect step is 3024

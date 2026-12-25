@@ -1,0 +1,18 @@
+title Doors without a black picture
+about The room behind an opened door is seen while it opens, and the camera goes through behind her. In 2006 the picture went black at every door.
+room 1:171
+puppet
+set hints 0
+env ROR15_PUT=-240,300,-1.57
+env ROSEPAN_AUTOPAD=240:CROSS*3,300:LSUP*200
+key F3
+when motion \d+ pc_door
+wait 800
+show The door opens, and the next room stands behind it
+when she is through
+wait 60
+show She is through, the camera is still on this side
+wait 650
+show It follows her through the doorway
+wait 900
+show Both are in the next room

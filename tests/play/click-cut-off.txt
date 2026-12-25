@@ -1,0 +1,13 @@
+# Two clicks on the Rooms page, the second before the first room is there: she isn't left in a black picture, and she can walk.
+# The inner barn (166) goes dark in a script of its own, and shows a figure of its own instead of her.
+room 1 167
+click 1 166
+wait 5
+click 1 168
+wait 4
+expect dark is no
+expect her.hidden is no
+mark
+walk to 1100 1500
+expect her.moved > 200
+picture after-two-clicks of her

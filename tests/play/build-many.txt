@@ -1,0 +1,68 @@
+# Sixty chests tried in one room: those that would shut her in are refused, the others stand, and the picture stays quick.
+room 1 189
+build folder /tmp/ror15-rooms-test
+build try put chest -330 -200
+build try put chest -270 -200
+build try put chest -210 -200
+build try put chest -150 -200
+build try put chest -90 -200
+build try put chest -30 -200
+build try put chest 30 -200
+build try put chest 90 -200
+build try put chest 150 -200
+build try put chest 210 -200
+build try put chest 270 -200
+build try put chest 330 -200
+build try put chest -330 -70
+build try put chest -270 -70
+build try put chest -210 -70
+build try put chest -150 -70
+build try put chest -90 -70
+build try put chest -30 -70
+build try put chest 30 -70
+build try put chest 90 -70
+build try put chest 150 -70
+build try put chest 210 -70
+build try put chest 270 -70
+build try put chest 330 -70
+build try put chest -330 60
+build try put chest -270 60
+build try put chest -210 60
+build try put chest -150 60
+build try put chest -90 60
+build try put chest -30 60
+build try put chest 30 60
+build try put chest 90 60
+build try put chest 150 60
+build try put chest 210 60
+build try put chest 270 60
+build try put chest 330 60
+build try put chest -330 190
+build try put chest -270 190
+build try put chest -210 190
+build try put chest -150 190
+build try put chest -90 190
+build try put chest -30 190
+build try put chest 30 190
+build try put chest 90 190
+build try put chest 150 190
+build try put chest 210 190
+build try put chest 270 190
+build try put chest 330 190
+build try put chest -330 320
+build try put chest -270 320
+build try put chest -210 320
+build try put chest -150 320
+build try put chest -90 320
+build try put chest -30 320
+build try put chest 30 320
+build try put chest 90 320
+build try put chest 150 320
+build try put chest 210 320
+build try put chest 270 320
+build try put chest 330 320
+expect build.things > 50
+wait 5
+expect build.cost < 3
+expect build.missing is 0
+build 2006

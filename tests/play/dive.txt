@@ -1,0 +1,18 @@
+# The dive goes far and costs two petals. She lies there for a moment, then she runs on.
+room 1 168
+set view = behind
+her at -700 1500 facing 1600 1500
+wait 0.5
+hold L3+LSUP
+wait 0.6
+mark
+press L3+LSUP+TRIANGLE 1
+until her.move has dmgb_wait within 1
+expect her.moved > 180
+expect her.moved < 420
+expect her.breath < 0.75
+let go
+until her.state is 1 within 3
+wait 0.3
+expect her.floor is yes
+expect her.move has wait

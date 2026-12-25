@@ -1,0 +1,264 @@
+# long
+# The main way through chapter 2 on foot, from its first scene to the first step of chapter 3: every door, thing and answer by hand, the
+# scenes skipped, one save and load. What each step needs comes from "python3 tools/story.py 2". It needs a game that has played nothing yet.
+chapter 2
+on skip
+expect step is 2003
+wait 1
+moment keep Chapter 2
+door to 3
+on skip
+door to 3
+on skip
+door to 8
+on skip
+door to 54
+on skip
+# the gift door: its list, and out again
+touch d754
+on skip
+expect step is 2004
+touch db60
+on skip 5
+expect step is 2006
+door to 8
+on skip
+door to 8
+on skip
+door to 3
+on skip
+expect step is 2007
+touch 97b0
+on skip
+expect step is 2008
+door to 10
+on skip
+door to 16
+on skip
+door to 16
+on skip
+door to 32
+on skip
+door to 64
+on skip
+touch a408
+on skip
+touch a408
+on skip
+expect step is 2009
+touch d074
+on skip
+door to 32
+on skip
+door to 16
+on skip
+door to 10
+on skip
+door to 3
+on skip
+door to 8
+on skip
+door to 8
+on skip
+door to 54
+on skip
+touch d908
+until asks is 1 within 30
+wait 1
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press CROSS 3
+wait 3
+choose buttc
+wait 1
+press CROSS 3
+wait 2
+press CROSS 3
+wait 3
+on skip 5
+expect step is 2011
+take 2659
+on skip
+door to 8
+on skip
+expect step is 2012
+door to 3
+on skip
+touch 9980
+on skip
+expect step is 2013
+door to 7
+on skip
+touch 89ac
+on skip
+door to 3
+on skip
+door to 0
+on skip
+touch b194
+on skip
+door to 3
+on skip
+door to 10
+on skip
+# the dog: the wire door, the scissors, the collar, and "No" to the tutorial
+touch ce44
+on skip
+touch a278
+on skip
+expect step is 2015
+touch a42c
+on skip
+expect step is 2016
+touch ae74
+on skip 2
+door to 16
+on skip
+door to 32
+on skip
+# the hat and the clover leaf in 64; the first key opens the door to 78, where Brown finds the second with the leaf
+touch 88c4
+on skip
+expect step is 2017
+door to 64
+on skip
+take 2670
+on skip
+take 2667
+on skip
+door to 78
+on skip
+use 2659
+wait 6
+on skip
+expect room is 78
+brown find 2670
+take 2660
+on skip
+door to 64
+on skip
+go to 120 440
+door to 65
+on skip
+use 2660
+wait 6
+on skip
+# the hat leads him to a rag in 74, the rag to the cloth in 17; behind it hangs the third key
+brown find 2667
+door to 74
+on skip
+until brown.state is 5 within 30
+take 2669
+on skip
+door to 65
+on skip
+brown find 2669
+door to 64
+on skip
+door to 32
+on skip
+door to 16
+on skip
+door to 17
+on skip
+until brown.state is 5 within 40
+on skip
+take 2661
+on skip
+door to 16
+on skip
+door to 32
+on skip
+door to 64
+on skip
+go to -450 -300
+door to 65
+on skip
+use 2661
+wait 6
+on skip
+door to 76
+on skip
+expect step is 2018
+reload
+wait 3
+door to 76
+on skip
+touch 86c8
+on skip
+door to 65
+on skip
+expect step is 2020
+door to 76
+on skip
+# the box, the butterfly, and once round the corridor behind it
+touch 8670
+on skip
+expect step is 2021
+door to 65
+on skip
+touch c298
+on skip
+expect step is 2022
+go to 0 -100
+go to 0 800
+go to -800 900
+go to -900 100
+touch bc00
+on skip
+expect step is 2023
+wait 1
+moment keep The five at the statue
+door to 64
+on skip
+# five imps come: she takes the butterfly and leaves through the door to 32
+touch a210
+on skip
+expect step is 2025
+take 2665
+on skip
+door to 32
+on skip
+door to 16
+on skip
+door to 10
+on skip
+door to 3
+on skip
+door to 8
+on skip
+door to 54
+wait 2
+on skip
+expect step is 2026
+touch e690
+on skip
+expect step is 2027
+# the offering of the blue butterfly, wherever it lies in the bag
+touch df78
+until asks is 1 within 40
+wait 1
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press CROSS 3
+wait 3
+choose butt
+wait 1
+press CROSS 3
+wait 2
+press CROSS 3
+wait 3
+on skip 5
+expect step is 2028
+touch dd7c
+on skip
+expect chapter is 3
+expect step is 3003

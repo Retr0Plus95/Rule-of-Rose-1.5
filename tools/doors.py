@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+"""The doors of the game: do the rooms on both sides meet, and what shows behind a door that opens?
+
+Usage:
+    python3 tools/doors.py                how many doors lead straight into the next room
+    python3 tools/doors.py fit            the table the game uses for the doors that don't (src/ror15/doors_fit.inc)
+    python3 tools/doors.py fit --write ROSEPAN/src/ror15/doors_fit.inc
+    python3 tools/doors.py test           hidden games open every door and take a picture of what is behind it (about 10 minutes)
+    python3 tools/doors.py through        she goes through every door herself: how long each takes, until she can move again, in tests/doors.tsv
+    python3 tools/doors.py joined         the same walk: are both rooms one place, how far do she and the camera jump between two pictures
+    python3 tools/doors.py story 1 2      the doors behind which the story goes on by itself: does it do exactly the same as with the door of 2006?
+                                          (story 1 204-206 walk: only this door, at this pace)
+    python3 tools/doors.py leaves 1 2 3 4 5       a look into every room of these chapters: which door stands where, for the game (src/ror15/doors_leafs.inc)
+    python3 tools/doors.py test 3:3 1:168 only from these chapters and rooms on (through takes them too)
+    ... --rosepan FOLDER                  with the game that is built there
+
+The game has a table with the place of every room in one world (WRD.BIN). The testers wrote down where each door stands in both of
+its rooms. A door that lies at the same place of that world from both sides needs nothing. One that is a little off is moved by the
+difference. One that is far off is a lift, a ladder or a jump, and nothing can be shown behind it.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import struct
+import subprocess
+import sys
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import maps
+import playtest
+
+FAR = 120       # further apart than this: not the same door
+HIGH = 120      # nor when one side is this much higher: a lift or a ladder. The first floor of the orphanage is 100 off in the table
+CLOSE = 5       # nearer than this: nobody sees it
+NEVER = 9999
+START = {"1": 168, "3": 3, "5": 164, "7": 164, "8": 129, "10": 0}     # chapters that together have every map, and a room to begin in
+ROOT = Path(__file__).resolve().parent.parent
+FILE = ROOT / "tests/doors.tsv"
+COLUMNS = ("chapter", "room", "x", "z", "to", "steps", "ms", "how")
+SLOW = 60       # steps, 30 a second: a door that takes longer is worth a look
+WALKED = re.compile(r"ror15doorwalk (\d+) (\d+) door \w+ at (-?\d+) (-?\d+): (?:through to (-?\d+) in (\d+) steps, (\d+) ms, (.+)|(.+))$")
+SECONDS = {"1": 230, "3": 330, "5": 120, "7": 120, "8": 60, "10": 200}
+HEAD = """/* Pairs of rooms whose two sides of a door do not meet in the world table: how far the second must move to meet the first, measured by
+ * the tester while it walked through the doors. 9999: a lift, a ladder or a jump; they do not meet at all. (tools/doors.py fit) */
+"""
+
+
+def pack(data: bytes) -> dict[str, bytes]:
+    """The named files in one of the disc's packs."""
+    magic, _, _, flags, _, count = struct.unpack_from("<4sIhhhh", data, 0)
+    if magic != b"RTPK" or not flags & 2 or not flags & 0x8000:
+        raise ValueError("not a pack with names")
+    at = 0x20
+    sizes = struct.unpack_from(f"<{count}I", data, at) if flags & 1 else (0,) * count
+    at += 4 * count if flags & 1 else 0
+    offsets = struct.unpack_from(f"<{count}I", data, at)
+    at += 4 * count + sum(2 * count for bit in (0x10, 0x20, 0x40, 0x80, 0x100, 0x200) if flags & bit)
+    out = {}
+    for size, offset in zip(sizes, offsets):
+        end = data.index(b"\0", at)
+        out[data[at:end].decode("latin1")] = data[offset:offset + size] if size else data[offset:]
+        at = end + 1
+    return out
+
+
+def world(data: bytes) -> dict[int, dict[int, tuple[float, float, float]]]:
+    """For each chapter: where its rooms stand."""
+    out: dict[int, dict[int, tuple[float, float, float]]] = {}
+    for name, chapter in pack(data).items():
+        if not name.isdigit():
+            continue
+        index, count = struct.unpack_from("<ii", chapter, 8)
+        first = 0x10 + (index + 3) // 4 * 0x10
+        out[int(name)] = {struct.unpack_from("<i", chapter, first + i * 0x40)[0]: struct.unpack_from("<3f", chapter, first + i * 0x40 + 0x20)
+                          for i in range(count)}
+    return out
+
+
+def gaps(chapter: int, places: dict[int, tuple[float, float, float]], folder: Path) -> list[tuple[int, int, int, tuple[int, int, int]]]:
+    """Door, its two rooms, and how far the second room is off; only doors that were seen from both sides."""
+    sides: dict[int, dict[int, tuple[int, int, int]]] = defaultdict(dict)
+    joins: dict[int, tuple[int, int]] = {}
+    for line in maps.lines(folder / f"doors-{chapter}.txt"):
+        if len(line) < 7:
+            continue
+        room, door, a, b, x, z, y = map(int, line[:7])
+        sides[door][room] = (x, y, z)
+        joins[door] = (a, b)
+    out = []
+    for door, seen in sorted(sides.items()):
+        a, b = sorted(joins[door])
+        if a != b and a in seen and b in seen and a in places and b in places:
+            out.append((door, a, b, tuple(round(seen[a][i] + places[a][i] - seen[b][i] - places[b][i]) for i in range(3))))
+    return out
+
+
+def fits(gap: tuple[int, int, int]) -> str:
+    if math.hypot(gap[0], gap[2]) >= FAR or abs(gap[1]) >= HIGH:
+        return "never"
+    return "good" if max(map(abs, gap)) <= CLOSE else "moved"
+
+
+def table(every: dict[int, list]) -> str:
+    """The lines for the game. Two rooms can only stand one way beside each other, so of several doors the one that fits best is
+    right; the others hang on another side of their frame."""
+    best: dict[tuple[int, int], tuple[int, int, int]] = {}
+    for doors in every.values():
+        for _, a, b, gap in doors:
+            if (a, b) not in best or sum(map(abs, gap)) < sum(map(abs, best[a, b])):
+                best[a, b] = gap
+    rows = []
+    for (a, b), gap in sorted(best.items()):
+        if fits(gap) != "good":
+            shift = (NEVER,) * 3 if fits(gap) == "never" else gap
+            rows.append(f"{{ {{ {a}, {b} }}, {{ {shift[0]}, {shift[1]}, {shift[2]} }} }},\n")
+    return HEAD + "".join(rows)
+
+
+def measured() -> dict[int, list]:
+    disc = Path(json.loads(playtest.PATHS.read_text())["data"])
+    found = next((p for p in (disc / "DATA/WRD/WRD.BIN", disc / "data/wrd/WRD.BIN") if p.exists()), None)
+    if found is None:
+        raise SystemExit(f"No WRD.BIN in {disc}.")
+    places = world(found.read_bytes())
+    return {chapter: gaps(chapter, places[chapter], maps.MAP) for chapter in maps.chapters() if chapter in places}
+
+
+def walk(chapter: str, room: int, folder: Path, rosepan: str | None = None, through: bool = False) -> list[str]:
+    """One hidden game goes from room to room and opens every door, or goes through it. What it says about each one."""
+    env = {**os.environ, **({"ROR15_DOORWALK": "1"} if through else {}), "ROR15_TESTER": "1", "ROR15_WANDER": "1:600", "ROR15_DOORS": str(folder), "ROSEPAN_SHOT_EVERY": "100000"}
+    done = subprocess.run([sys.executable, str(Path(playtest.__file__)), "--chapter", chapter, "--room", str(room), "--pad", "", "--hidden",
+                           str(SECONDS.get(chapter, 120)), "--name", "Every door", *(["--rosepan", rosepan] if rosepan else [])], env=env, capture_output=True, text=True)
+    home = re.search(r"\S*/ror15-playtest-\w+", done.stdout + done.stderr)
+    log = Path(home.group()) / "game.log" if home else None
+    if log is None or not log.exists():
+        return []
+    return [line for line in log.read_text(errors="replace").splitlines() if line.startswith(("ror15doortest", "ror15doorwalk")) and " door " in line or line.startswith("ror15doorone")]
+
+
+def kind(line: str) -> str:
+    """What the game said about one door, in a word or two."""
+    for words in ("no memory", "no room behind it", "the rooms do not meet", "no model", "never asked", "this room is not in the table"):
+        if words in line:
+            return words
+    return "shows the next room"
+
+
+def test(starts: list[tuple[str, int]], rosepan: str | None = None) -> int:
+    folder = playtest.HOME.parent / "doors"
+    folder.mkdir(parents=True, exist_ok=True)
+    print(f"The pictures go to {folder}: CHAPTER-ROOM-DOOR.png.")
+    with ThreadPoolExecutor(2) as pool:
+        said = [line for lines in pool.map(lambda s: walk(s[0], s[1], folder, rosepan), starts) for line in lines]
+    doors = {tuple(line.split()[1:5]): line for line in said}
+    if not doors:
+        print("No door was opened. Does the game run?")
+        return 1
+    count = Counter(kind(line) for line in doors.values())
+    print(f"{len(doors)} doors opened: " + ", ".join(f"{n} {words}" for words, n in count.most_common()) + ".")
+    for line in doors.values():
+        if kind(line) in ("no memory", "no model", "never asked"):
+            print("  " + line)
+    return 0
+
+
+def passages(said: list[str]) -> list[dict[str, str]]:
+    """The doors she tried, each side of a door once: the slowest first, then the ones that stayed shut."""
+    found = {}
+    for line in said:
+        if m := WALKED.match(line):
+            chapter, room, x, z, to, steps, ms, how, stays = m.groups()
+            found[chapter, room, x, z] = {"chapter": chapter, "room": room, "x": x, "z": z, "to": to or "", "steps": steps or "", "ms": ms or "",
+                                          "how": "the next room shows" if how == "followed" else how or stays}
+    return sorted(found.values(), key=lambda d: (-int(d["steps"] or 0), int(d["chapter"]), int(d["room"])))
+
+
+def keep(new: list[dict[str, str]]) -> None:
+    """Into tests/doors.tsv, the slowest first. Doors that were walked through before stay."""
+    old = [dict(zip(COLUMNS, line.split("\t"))) for line in FILE.read_text(encoding="utf-8").splitlines()[1:]] if FILE.exists() else []
+    seen = {(d["chapter"], d["room"], d["x"], d["z"]) for d in new}
+    every = new + [d for d in old if (d["chapter"], d["room"], d["x"], d["z"]) not in seen]
+    every.sort(key=lambda d: (-int(d["steps"] or 0), int(d["chapter"]), int(d["room"])))
+    FILE.write_text("\n".join("\t".join(row) for row in [COLUMNS, *([d[c] for c in COLUMNS] for d in every)]) + "\n", encoding="utf-8")
+
+
+ONE = re.compile(r"ror15doorone (\d+) (\d+) (-?\d+) (-?\d+) to (\d+) body ([\d.]+) eye ([\d.]+) stood ([\d.]+) melts (\d+)(?: in ([\d.]+) ([\w ]+))?: (.*)")
+
+
+def joined(starts: list[tuple[str, int]], rosepan: str | None = None) -> int:
+    """She walks through every door; which of them are one place with the room behind, and why the others are not."""
+    folder = playtest.HOME.parent / "doors"
+    folder.mkdir(parents=True, exist_ok=True)
+    said = [line for start in starts for line in walk(start[0], start[1], folder, rosepan, True)]
+    doors = [m.groups() for line in said if (m := ONE.match(line))]
+    shut = sorted({(int(m[1]), int(m[2]), int(m[3]), int(m[4])) for line in said if (m := WALKED.match(line)) and not m[5]})
+    if not doors:
+        print("She went through no door. Does the game run?")
+        return 1
+    good = [d for d in doors if d[11] == "one place"]
+    worst = lambda i: max((float(d[i]) for d in good), default=0.0)
+    print(f"{len(doors)} doors opened, {len(good)} of them one place: at most {worst(5):.0f} cm of her and {worst(6):.0f} cm of the camera between two pictures, "
+          f"{worst(7):.0f} ms the longest picture, {sum(int(d[8]) for d in good)} pictures melted, "
+          f"she is {max((float(d[9] or 0) for d in good), default=0.0):.0f} cm in a leaf at most.")
+    for d in doors:
+        if d[11] != "one place" or float(d[5]) > 14 or float(d[6]) > 20 or int(d[8]) or float(d[9] or 0) > 3:
+            print(f"  {d[0]}:{d[1]} at {d[2]} {d[3]} to {d[4]}: {d[11]}, body {d[5]}, eye {d[6]}, melts {d[8]}, in the leaf {d[9]} {d[10]}")
+    print(f"{len(shut)} stayed shut:", " ".join(f"{c}:{r}@{x},{z}" for c, r, x, z in shut))
+    return 0
+
+
+def begins(chapter: int) -> list[tuple[int, int, int, int]]:
+    """Read from the scripts: (the step before, the room she comes from, the room she enters, the step it sets by itself)."""
+    import story                                        # noqa: PLC0415
+    read = story.Chapter(chapter, Path(json.loads(playtest.PATHS.read_text())["data"]))
+    found, every = set(), set()
+    for room, script in read.scripts.items():
+        for start in script.functions:
+            for step in {v[1] for _, kind, v in script.does(start) if kind == "global" and v[0] == story.STEP and v[1] > 999}:
+                every.add(step)
+                if room >= 0 and not any(start in read.under(script, p["entry"]) for r, p, _ in read.places if r == room):
+                    found.add((step, room))
+    beside = defaultdict(set)
+    for door in read.doors.values():
+        a, b = door["rooms"]
+        beside[a].add(b), beside[b].add(a)
+    return sorted((before, near, room, step) for step, room in found for near in beside[room] if near > 0
+                  for before in [max((s for s in every if s < step), default=0)] if before)
+
+
+def story_doors(chapters: list[int], paces: list[str], only: list[str] = ()) -> int:
+    """She goes through each of these doors with the door of 2006 and with the connected one: the same step, room, place, things and scenes?"""
+    import game                                         # noqa: PLC0415
+    import joints                                       # noqa: PLC0415
+    one, bad = game.Game("a"), 0
+    for chapter in chapters:
+        for before, near, room, step in begins(chapter):
+            if only and f"{near}-{room}" not in only:
+                continue
+            said = {}
+            for way in ("2006", *paces):
+                log = game.log_of(one.open())
+                size = log.stat().st_size
+                orders = ["fast on", "let go", f"room {chapter} {near} step {before}", "her unhurt on", "set hints = 0", "set stealth = 0", f"set door_one = {0 if way == '2006' else 1}",
+                          f"door to {room}" + ("" if way in ("2006", "stand") else f" {way}"), "on skip", "wait 1", "where", "wait 5"]           # what still runs in that room would change the next try
+                how, where = "", ""
+                try:
+                    for order, good, words, _ in one.ask(orders, 90.0):
+                        if order.startswith("door"):
+                            how = ("" if good else "NO ") + re.sub(r"[\d.]+ s$|, after [\d.]+ s", "", words).strip()
+                        elif not good and not how:
+                            how = f"NO {order}: {words}"
+                        if order == "where":
+                            where = words
+                except (OSError, ConnectionError) as wrong:
+                    how, where = f"NO {type(wrong).__name__}", ""
+                    one.stop()
+                scenes = [m[1] for line in joints.said_since(one, log, size) if (m := re.match(r"ror15scene plays (\S+)", line))] if where else []
+                place = re.search(r"at (-?\d+) (-?\d+)", where)
+                said[way] = (how, re.sub(r" at -?\d+ -?\d+( height -?\d+)?, \S+,?", "", where), scenes, tuple(map(int, place.groups())) if place else None)
+            old = said["2006"]
+            for way in paces:
+                new = said[way]
+                far = math.dist(old[3], new[3]) if old[3] and new[3] else 0.0
+                same = old[1] == new[1] and old[2] == new[2] and (far < 170 or not old[2])
+                bad += not same
+                print(f"{'same ' if same else 'WRONG'} {chapter}: {near} -> {room} at step {before}, {way}: {new[1] or new[0]}, {far:.0f} cm from there, scenes {' '.join(new[2]) or 'none'}" +
+                      ("" if same else f"\n      2006: {old[0]} | {old[1]} | {old[2]} | {old[3]}\n      now:  {new[0]} | {new[1]} | {new[2]} | {new[3]}"), flush=True)
+    print(f"{bad} of them are not the same" if bad else "All the same.")
+    return bad != 0
+
+
+LEAF = re.compile(r"([0-9a-f]+) model ([0-9a-f]+) at (-?\d+) (-?\d+) (-?\d+) turned (-?[\d.]+) between (-?\d+) and (-?\d+), (\w+)")
+
+
+def leaves(chapters: list[int]) -> int:
+    """Which door stands where in every room, asked of the game itself. The next room shows them before she is in it."""
+    import game                                         # noqa: PLC0415
+    import rooms                                        # noqa: PLC0415
+    file = playtest.game_folder() / "src/ror15/doors_leafs.inc"
+    old = [line for line in file.read_text().splitlines() if line.startswith("{") and int(line[1:].split(",")[0]) not in chapters] if file.is_file() else []
+    new, one = [], game.Game("a")
+    for chapter in chapters:
+        orders = ["fast on"]
+        for room in sorted(r for c, r in rooms.load() if c == chapter):
+            orders += [f"room {chapter} {room}", "doors"]
+        at = 0
+        while at < len(orders):
+            one.open()
+            try:
+                for order, good, words, listed in one.ask(orders[at:], 40.0):
+                    at += 1
+                    if order.startswith("room"):
+                        room = int(order.split()[2]) if good else 0
+                    if order == "doors" and room:
+                        new += [f"{{ {chapter}, {room}, 0x{m[1]}, 0x{m[2]}, {{ {m[3]}, {m[4]}, {m[5]} }}, {m[6]}f }}," for text in listed if (m := LEAF.search(text)) and m[9] == "seen"]
+            except (OSError, ConnectionError):
+                print(f"{orders[at]}: no answer", flush=True)
+                one.stop()
+                at += 2 - at % 2 if at % 2 == 0 else 2
+    head = ["/* Which door stands where: chapter, room, its number, its figure, the place, its turn (tools/doors.py leaves). */"]
+    file.write_text("\n".join(head + sorted({*old, *new}, key=lambda s: [int(x, 0) for x in s[1:].split(",")[:3]])) + "\n")
+    print(f"{len(new)} doors in chapters {', '.join(map(str, chapters))}: {file}")
+    return 0
+
+
+def through(starts: list[tuple[str, int]], rosepan: str | None = None) -> int:
+    folder = playtest.HOME.parent / "doors"
+    folder.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(2) as pool:
+        said = [line for lines in pool.map(lambda s: walk(s[0], s[1], folder, rosepan, True), starts) for line in lines]
+    new = passages(said)
+    open_ = [d for d in new if d["to"]]
+    if not open_:
+        print("She went through no door. Does the game run?")
+        return 1
+    keep(new)
+    steps = sorted(int(d["steps"]) for d in open_)
+    print(f"{len(open_)} doors: usually {steps[len(steps) // 2] / 30:.1f} s until she can move again, the slowest {steps[-1] / 30:.1f} s. "
+          f"{len(new) - len(open_)} stayed shut. All of them: {FILE.relative_to(ROOT)}. Pictures: {folder}/walk-…")
+    for d in new:
+        if d["to"] and int(d["steps"]) > SLOW or not d["to"] and d["how"] != "shut":
+            print(f"  chapter {d['chapter']}, room {d['room']} to {d['to'] or '?'}: {int(d['steps'] or 0) / 30:.1f} s, {d['how']}")
+    return 0
+
+
+def main(words: list[str]) -> int:
+    rosepan = None
+    if "--rosepan" in words[:-1]:
+        at = words.index("--rosepan")
+        rosepan, words = words[at + 1], words[:at] + words[at + 2:]
+    if words[:1] == ["test"]:
+        picked = [(w.split(":")[0], int(w.split(":")[1])) for w in words[1:]]
+        return test(picked or list(START.items()), rosepan)
+    if words[:1] == ["story"]:
+        only = [w for w in words[1:] if re.fullmatch(r"\d+-\d+", w)]
+        paces = [w for w in words[1:] if w.isalpha()] or ["stand", "sprint"]
+        return story_doors([int(w) for w in words[1:] if w.isdigit()] or [1, 2, 3, 4, 5], paces, only)
+    if words[:1] == ["leaves"]:
+        return leaves([int(w) for w in words[1:]] or [1, 2, 3, 4, 5])
+    if words[:1] == ["joined"]:
+        return joined([(w.split(":")[0], int(w.split(":")[1])) for w in words[1:]] or list(START.items()), rosepan)
+    if words[:1] == ["through"]:
+        return through([(w.split(":")[0], int(w.split(":")[1])) for w in words[1:]] or list(START.items()), rosepan)
+    every = measured()
+    if words[:1] == ["fit"]:
+        text = table(every)
+        if words[1:2] == ["--write"] and len(words) == 3:
+            Path(words[2]).expanduser().write_text(text)
+            print(f"{text.count('} },')} pairs of rooms written.")
+        else:
+            print(text, end="")
+        return 0
+    if words:
+        print(__doc__)
+        return 2
+    count = Counter(fits(gap) for doors in every.values() for *_, gap in doors)
+    print(f"{sum(count.values())} doors are measured from both sides: {count['good']} meet, {count['moved']} are a little off, {count['never']} lead somewhere far.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

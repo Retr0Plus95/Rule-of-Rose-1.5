@@ -1,0 +1,13 @@
+# Two steps in a row are fine, at the third she trips and lies there.
+room 1 168
+set view = behind
+her at 900 1500 facing 1600 1500
+wait 1.2
+press L1+LSDOWN 1
+wait 0.45
+press L1+LSDOWN 1
+wait 0.45
+expect her.fallen is no
+press L1+LSDOWN 1
+until her.move has dmgb within 1
+until her.state is 1 within 4

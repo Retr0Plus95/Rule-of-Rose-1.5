@@ -1,0 +1,11 @@
+# The same, one room further: he leads her to the door.
+room 5 171
+her at 90 -60
+brown here
+lay a39 at 0 0 in 172
+wait 1
+expect lost is 0
+brown go
+wait 1
+expect brown.does isn't gives up
+until brown.away > 150 within 20

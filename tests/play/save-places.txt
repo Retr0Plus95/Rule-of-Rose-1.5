@@ -1,0 +1,108 @@
+# long
+# Every save place of chapters 1 to 3 with two imps in the room: the page opens, saves, closes, and nobody hurts her meanwhile. The places come from
+# the scripts. Not here: 187 in chapter 1, 55 and 56 in chapter 3, which have theirs in another chapter; and the bedroom door in chapter 2, which
+# teaches saving the first time and is only a door afterwards. Room 53 by its door: a jump puts her on the stairs that lead out again.
+room 1 166 step 1013
+wait 1
+her life 3000
+wait 1
+touch 85a8
+save
+expect moves is 1
+room 1 173 step 1013
+wait 1
+her life 3000
+enemy 2 imp
+wait 1
+touch 8a4c
+save
+expect moves is 1
+room 1 193 step 1013
+wait 1
+her life 3000
+enemy 2 imp
+wait 1
+touch 8e50
+save
+expect moves is 1
+room 2 0 step 2003
+wait 1
+her life 3000
+enemy 2 imp
+wait 1
+touch a83c
+save
+expect moves is 1
+room 2 0 step 2013
+wait 1
+her life 3000
+enemy 2 imp
+wait 1
+touch bec8
+save
+expect moves is 1
+room 2 59 step 2013
+wait 1
+her life 3000
+enemy 2 imp
+wait 1
+touch 8488
+save
+expect moves is 1
+room 2 77 step 2013
+wait 1
+her life 3000
+enemy 2 imp
+wait 1
+touch 8cb4
+save
+expect moves is 1
+room 3 0 step 3012
+wait 1
+her life 3000
+enemy 2 imp
+wait 1
+touch a3cc
+save
+expect moves is 1
+room 3 19 step 3012
+wait 1
+her life 3000
+enemy 2 imp
+wait 1
+touch 8574
+save
+expect moves is 1
+room 3 27 step 3012
+wait 1
+her life 3000
+enemy 2 imp
+wait 1
+touch a620
+save
+expect moves is 1
+room 3 77 step 3012
+wait 1
+her life 3000
+enemy 2 imp
+wait 1
+touch 8cb4
+save
+expect moves is 1
+room 3 100 step 3012
+wait 1
+her life 3000
+enemy 2 imp
+wait 1
+touch 9714
+save
+expect moves is 1
+room 3 49 step 3012
+wait 1
+door to 53
+on skip
+her life 3000
+enemy 2 imp
+touch 8598
+save
+expect moves is 1

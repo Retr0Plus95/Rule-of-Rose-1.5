@@ -1,0 +1,13 @@
+# The classic cameras stay where they were in 2006, but turn a little so that one beside her isn't out of the picture.
+room 1 189
+set stealth = 0
+set view = original
+her unhurt on
+enemy 1 imp
+mark
+walk to place 2 run
+walk to place 3 run
+walk to place 1 run
+walk to place 4 run
+expect camera.hidden < 12
+expect camera.cuts < 3

@@ -1,0 +1,16 @@
+# Pressing over and over turns nothing aside: a second press within half a second is only a block.
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+enemy 1 imp at 900 1450
+hold R1
+until enemy.move has bite_in within 15
+wait 0.17
+press R1+CIRCLE 2
+hold R1
+wait 0.23
+hold R1+CIRCLE
+until said has blocks within 1
+expect her.life < 3000
+let go

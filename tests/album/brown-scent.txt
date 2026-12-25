@@ -1,0 +1,17 @@
+title Brown finds what she dropped
+about "Go" with nothing else to look for: Brown follows her own scent to what she lost when she died, from room to room.
+about He waits beside it. She takes it up herself.
+room 5:171
+puppet brown
+env ROR15_LOST=a39 171 -34 0 230
+env ROR15_AT=90 0 -60
+set view behind
+set hints 0
+seconds 60
+key F3
+when ror15brown go
+wait 1700
+show After the order "Go": he has found it
+when ror15brown room .* phase 16
+wait 300
+show He waits beside it and looks at her

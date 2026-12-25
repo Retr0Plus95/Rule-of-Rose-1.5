@@ -1,0 +1,42 @@
+# Walking with the keyboard (Ctrl): she never breaks into a run, not at a slant and not in a turn. Two keys at once push the stick 1.4 times as far
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1500 facing 1600 1500
+keys walk
+wait 0.5
+hold LSUP
+wait 0.4
+expect her.state is 2
+hold LSUP+LSRIGHT
+wait 0.2
+expect her.state is 2
+expect her.pace < 6
+wait 0.3
+expect her.state is 2
+hold LSRIGHT
+wait 0.4
+expect her.state is 2
+hold LSRIGHT+LSDOWN
+wait 0.4
+expect her.state is 2
+expect her.pace < 6
+hold LSLEFT+LSDOWN
+wait 0.5
+expect her.state isn't 3
+let go
+wait 0.8
+# from standing, at a slant
+hold LSLEFT+LSUP
+wait 0.2
+expect her.state is 2
+wait 0.3
+expect her.state is 2
+let go
+wait 0.8
+# and with the other keys she runs as before
+keys run
+hold LSUP+LSRIGHT
+wait 0.5
+expect her.state is 3
+let go

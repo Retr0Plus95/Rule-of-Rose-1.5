@@ -1,0 +1,47 @@
+# Balance: blows turned aside and heavy blows cost him his footing, then he goes down and one blow finishes him. Left alone he finds it again.
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+her unhurt on
+enemy 1 pig at 900 1450
+hold R1
+until enemy.move has bite_in within 15
+wait 0.7
+hold R1+CIRCLE
+until said has turns it aside within 0.4
+expect enemy.balance > 0.3
+hold R1
+press R1+CROSS 2
+wait 0.7
+expect enemy.balance > 0.6
+# once more, and he goes down
+until enemy.move has bite_in within 20
+wait 0.7
+hold R1+CIRCLE
+until enemy.balance > 0.7 within 1
+hold R1
+press R1+CROSS 2
+until said has is down within 2
+until enemy.move has sit within 1
+wait 0.6
+press R1+CROSS 2
+until said has the finishing blow within 1.5
+wait 0.4
+expect enemies is 0
+let go
+# a goat that is left alone finds it again
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+her unhurt on
+enemy 1 goat at 900 1560
+hold R1
+wait 0.6
+press R1+CROSS 2
+wait 0.5
+expect enemy.balance > 0.1
+let go
+wait 5
+expect enemy.balance < 0.05

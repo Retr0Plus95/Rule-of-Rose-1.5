@@ -1,0 +1,16 @@
+title Red scratches at the edge
+about One who is about to strike from outside the picture: three scratches in red crayon at the edge, on that side.
+puppet still
+room 1:189
+size 1830x879
+seconds 50
+set view eyes
+set hints 0
+env ROR15_ENEMIES=3 imp
+key F3
+when ror15edge
+wait 100
+show Somebody behind her is about to strike
+when ror15edge
+wait 100
+show And another one

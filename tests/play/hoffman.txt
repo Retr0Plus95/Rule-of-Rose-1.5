@@ -1,0 +1,40 @@
+# The first boss, from the scene that brings him to the one after him. Somebody who watches him wins without being hit once.
+room 3 36 step 3022
+wait 1
+her at -208 109
+wait 0.3
+hold toward -283 -120 run
+until scene is 1 within 6
+let go
+wait 3
+hold START
+wait 5
+let go
+wait 1
+press CROSS
+until enemies is 1 within 20
+free
+her holds iron pipe
+her life 3000
+enemy part 1
+lead boss
+until boss.part is 2 within 60
+until boss.part is 3 within 60
+until boss.part is 4 within 90
+until enemies is 0 within 60
+lead off
+# one blow at most: played with breath to spare it goes without any
+expect her.life > 2100
+until scene is 1 within 20
+wait 3
+hold START
+wait 5
+let go
+wait 1
+press CROSS
+wait 8
+expect step is 3024
+# what he leaves behind is hers with Cross, the text about it closes with Cross, and from a text that is open the next test begins as well
+until reads is 1 within 5
+room 3 40
+expect room is 40

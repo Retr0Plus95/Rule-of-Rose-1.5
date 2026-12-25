@@ -1,0 +1,34 @@
+# The whole chain on one imp that takes more than usual: sprint, shove, step aside, blow at its side, step at the last moment, counterblow. Unhurt, and with
+# breath left.
+room 1 168
+set stealth = 0
+her at 900 2050 facing 900 1500
+her holds iron pipe
+enemy 1 imp at 900 1500
+enemy life 2400
+hold toward 900 1500 sprint
+until enemy.away < 200 within 4
+let go
+hold R1+CROSS
+wait 0.1
+hold R1
+until enemy.move has dmg within 1
+expect said has a shove
+until enemy.move has bite_in within 12
+wait 0.2
+press R1+L1+LSLEFT 2
+hold R1
+wait 0.35
+press R1+CROSS 2
+wait 0.7
+expect said has at his side
+until enemy.move has bite_in within 12
+wait 0.45
+press R1+L1+LSRIGHT 2
+press R1+CROSS 2
+wait 0.7
+expect said has a counterblow
+expect enemy.life < 1600
+expect her.life is 3000
+expect her.breath > 0.7
+let go

@@ -1,0 +1,14 @@
+# Cross with R1 held during a leap: she strikes as soon as her weapon is up.
+room 1 168
+set view = behind
+her holds iron pipe
+her at -300 1500 facing 1600 1500
+wait 0.5
+hold LSUP
+wait 0.8
+press L1+LSUP 2
+wait 0.1
+hold R1
+press R1+CROSS 1
+until her.state is 10 within 1.5
+let go

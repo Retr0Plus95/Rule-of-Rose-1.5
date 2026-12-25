@@ -1,0 +1,236 @@
+title Light feet
+about Weapon up: the step aside, the step back and walking, each as it was and as it is now. Her feet stay under her, her hips turn into the way, her chest stays where it was.
+about Switch light_feet under Feel. How far she gets, how quickly and how long nothing hits her are the same.
+size 1320x740
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set light_feet = 0
+ask set view = behind
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1620
+ask her unhurt on
+ask hold R1
+ask wait 0.6
+ask stage 180 330 40 0 -70
+ask press R1+L1+LSLEFT 1
+ask hold R1+LSLEFT
+ask wait 0.1
+show Before: the step aside, in the middle of it
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set light_feet = 1
+ask set view = behind
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1620
+ask her unhurt on
+ask hold R1
+ask wait 0.6
+ask stage 180 330 40 0 -70
+ask press R1+L1+LSLEFT 1
+ask hold R1+LSLEFT
+ask wait 0.1
+show Now: the step aside, in the middle of it
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set light_feet = 0
+ask set view = behind
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1620
+ask her unhurt on
+ask hold R1
+ask wait 0.6
+ask stage 90 330 40 -60 0
+ask press R1+L1 1
+ask hold R1
+ask wait 0.12
+show Before: the step back, seen from her side
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set light_feet = 1
+ask set view = behind
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1620
+ask her unhurt on
+ask hold R1
+ask wait 0.6
+ask stage 90 330 40 -60 0
+ask press R1+L1 1
+ask hold R1
+ask wait 0.12
+show Now: the step back, seen from her side
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set light_feet = 0
+ask set view = behind
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1620
+ask her unhurt on
+ask hold R1
+ask wait 0.6
+ask stage 180 280 40 0 40
+ask hold R1+LSRIGHT
+ask wait 0.4
+show Before: walking to the side with the weapon up
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set light_feet = 1
+ask set view = behind
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1620
+ask her unhurt on
+ask hold R1
+ask wait 0.6
+ask stage 180 280 40 0 40
+ask hold R1+LSRIGHT
+ask wait 0.4
+show Now: walking to the side with the weapon up
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set light_feet = 0
+ask set view = behind
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1620
+ask her unhurt on
+ask hold R1
+ask wait 0.6
+ask press R1+L1+LSLEFT 1
+ask hold R1+LSLEFT
+ask wait 0.1
+show Before: the step aside over her shoulder
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set light_feet = 1
+ask set view = behind
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1620
+ask her unhurt on
+ask hold R1
+ask wait 0.6
+ask press R1+L1+LSLEFT 1
+ask hold R1+LSLEFT
+ask wait 0.1
+show Now: the step aside over her shoulder
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set light_feet = 0
+ask set view = eyes
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1620
+ask her unhurt on
+ask hold R1
+ask wait 0.6
+ask press R1+L1+LSLEFT 1
+ask hold R1+LSLEFT
+ask wait 0.1
+show Before: the step aside through her own eyes
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set light_feet = 1
+ask set view = eyes
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1620
+ask her unhurt on
+ask hold R1
+ask wait 0.6
+ask press R1+L1+LSLEFT 1
+ask hold R1+LSLEFT
+ask wait 0.1
+show Now: the step aside through her own eyes
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set light_feet = 0
+ask set view = original
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1620
+ask her unhurt on
+ask hold R1
+ask wait 0.6
+ask press R1+L1+LSLEFT 1
+ask hold R1+LSLEFT
+ask wait 0.1
+show Before: the step aside under the fixed camera
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set light_feet = 1
+ask set view = original
+ask her holds iron pipe
+ask her at 900 1700 facing 900 1620
+ask her unhurt on
+ask hold R1
+ask wait 0.6
+ask press R1+L1+LSLEFT 1
+ask hold R1+LSLEFT
+ask wait 0.1
+show Now: the step aside under the fixed camera
+ask stage off
+ask let go
+ask room 1 168
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask her holds iron pipe
+ask her at 700 1500 facing 900 1500
+ask her unhurt on
+ask enemy 1 imp at 860 1500
+ask enemy life 60000
+ask hold R1
+ask wait 0.6
+ask hold R1+LSLEFT
+ask wait 0.6
+show Round an imp, over her shoulder
+ask wait 0.4
+ask stage 230 260 60 25
+ask wait 0.1
+show The same from the side: she faces him, her hips are on their way
+ask stage off
+ask stage off
+ask let go

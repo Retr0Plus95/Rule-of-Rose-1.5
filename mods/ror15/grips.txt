@@ -1,0 +1,8 @@
+# How her fingers close, in degrees. The game reads this again by itself after a few seconds; "Her new hands" in ROR must be on.
+# relaxed: nothing to do. fist: both hands without a weapon. round: every weapon that has no line of its own.
+# A line for one weapon begins with its number (ROR's Items page): a05 ...
+#
+# name    knuckle middle tip    thumb: over the palm, then its three joints    the hand bent back at the wrist    closed when the disc's finger has turned so far
+relaxed   10 18 10              18  4  8  8    0   81
+fist      68 88 52              56 10 26 34    0   81
+round     50 55 55              44  6 20 26  -12  158

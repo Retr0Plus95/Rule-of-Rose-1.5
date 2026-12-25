@@ -1,0 +1,49 @@
+# Out of the block Cross pushes, as Triangle does at any time. A small one stumbles back.
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+enemy 1 imp at 900 1550
+hold R1
+wait 0.3
+hold R1+CIRCLE
+until enemy.away < 85 within 5
+press R1+CIRCLE+CROSS 2
+wait 0.3
+expect said has a shove
+until enemy.move has walk_b within 0.6
+until enemy.away > 95 within 1
+let go
+# a middle one stumbles: a pig that stands before her
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+enemy 1 pig at 900 1450
+hold R1
+until enemy.move has atk_wait within 15
+mark
+hold R1+CIRCLE
+wait 0.3
+until enemy.away < 95 within 8
+press R1+CIRCLE+CROSS 2
+wait 0.5
+expect said has a shove
+let go
+# a goat that runs at her pushes her: it costs breath and life
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+enemy 1 goat at 900 1450
+hold R1
+wait 0.3
+hold R1+CIRCLE
+until enemy.move has run within 10
+until enemy.away < 120 within 5
+press R1+CIRCLE+CROSS 2
+wait 0.4
+expect said has too big to push
+expect her.life < 3000
+expect her.breath < 0.8
+let go

@@ -1,0 +1,15 @@
+# Every blow knows which limb it touched, hers and theirs. Nothing uses it for the damage yet.
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds knife
+enemy 1 goat at 900 1570
+hold R1
+wait 0.6
+press R1+CROSS 2
+wait 0.6
+expect enemy.life < 3400
+expect enemy.part isn't nowhere
+let go
+until her.life < 2990 within 15
+expect her.part isn't nowhere

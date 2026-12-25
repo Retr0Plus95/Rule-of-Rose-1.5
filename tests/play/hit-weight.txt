@@ -1,0 +1,17 @@
+# A blow that lands makes everything stand still for a blink, hers and theirs. After theirs nothing hits her for a moment.
+room 1 168
+her holds iron pipe
+enemy 1 imp at 800 1700
+mark
+lead fight
+until said has hits within 20
+expect stops > 0
+until enemies is 0 within 60
+let go
+# now one hits her
+room 1 168
+enemy 2 imp at 800 1640
+until her.safe > 0 within 40
+expect stops > 1
+mark
+expect her.life < 3000

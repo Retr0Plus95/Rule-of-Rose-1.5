@@ -1,0 +1,24 @@
+# A stick swings faster than an axe. In 2006 both took the same time.
+room 1 168
+her holds a3d
+her at 900 1700 facing 900 1900
+hold R1
+wait 1
+press R1+CROSS 1
+wait 0.53
+expect her.state is 5
+let go
+room 1 168
+her holds a29
+her at 900 1700 facing 900 1900
+hold R1
+wait 1
+press R1+CROSS 1
+wait 0.57
+expect her.state is 10
+wait 1
+set weapon_pace = 0
+press R1+CROSS 1
+wait 0.65
+expect her.state is 5
+let go

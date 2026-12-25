@@ -1,0 +1,16 @@
+# Start in a scene: it waits, with her and everybody, and goes on. Held: its pages turn.
+scene 1 168 ev108
+wait 1
+expect scene is 1
+press START 6
+wait 0.5
+picture scene-waits
+wait 3
+expect waits is 1
+expect scene is 1
+press START 6
+wait 0.3
+expect waits is 0
+hold START
+until turning is 1 within 3
+let go

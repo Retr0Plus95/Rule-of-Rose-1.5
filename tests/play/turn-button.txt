@@ -1,0 +1,44 @@
+# The turn button while she runs: a tap, and she runs back the way she came. In the classic view the stick stays where it is.
+room 1 168
+set view = behind
+her at 0 1500 facing 1600 1500
+wait 0.5
+hold LSUP
+wait 0.7
+expect her.x > 100
+press R2+LSUP 2
+wait 0.7
+mark
+wait 0.5
+expect her.moved > 80
+wait 0.5
+expect her.x < 100
+let go
+# the classic view
+room 1 168
+set view = original
+her at 300 1500 facing 1600 1500
+wait 0.5
+mark
+hold LSUP
+wait 0.7
+expect her.moved > 80
+press R2+LSUP 2
+wait 0.8
+expect her.moved < 150
+let go
+wait 0.8
+# standing, in the classic view: a tap turns her round there too, held it is the other camera of 2006
+room 1 168
+set view = original
+her at 300 1500 facing 1600 1500
+wait 0.5
+expect her.turn > 80
+hold R2
+wait 0.6
+let go
+wait 0.8
+expect her.turn > 80
+press R2 3
+wait 1
+expect her.turn < -80

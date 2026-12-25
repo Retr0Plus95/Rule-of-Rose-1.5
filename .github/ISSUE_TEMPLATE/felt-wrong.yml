@@ -1,0 +1,45 @@
+name: Something felt wrong
+description: It looked wrong, read wrong or felt wrong. You don't have to know why.
+title: "Felt wrong: "
+labels: ["felt wrong"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. A few words are enough.
+        **Please attach no files, pictures or music of the game.** Your own words or a drawing are fine.
+  - type: dropdown
+    id: about
+    attributes:
+      label: What is it about?
+      options:
+        - This page, the roadmap, the diary or the site
+        - Our code or our tools
+        - The game with 1.5 (once there is a download)
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where was it?
+      placeholder: "A page, a file and its line, or a chapter and a room"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: instead
+    attributes:
+      label: What did you expect instead?
+    validations:
+      required: true
+  - type: input
+    id: with
+    attributes:
+      label: What do you use?
+      description: Only if it could matter.
+      placeholder: "For example Linux, a controller, the behind view"

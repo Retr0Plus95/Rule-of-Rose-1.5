@@ -1,0 +1,224 @@
+# Nobody before her: she strikes at the face of somebody as tall as she is, and not at her own lap
+room 1 171
+set stealth = 0
+set hints = 0
+her unhurt on
+her at -163 -200 facing -103 170
+hold R1
+wait 0.6
+# jab, right
+her strikes JAB right
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is JAB
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# jab, left
+her strikes JAB left
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is JAB
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# slap, right
+her strikes SLAP right
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is SLAP
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# slap, left
+her strikes SLAP left
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is SLAP
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# poke, right
+her strikes POKE right
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is POKE
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# poke, left
+her strikes POKE left
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is POKE
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# other, right
+her strikes OTHER right
+press CROSS 1
+wait 0.55
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is OTHER
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# other, left
+her strikes OTHER left
+press CROSS 1
+wait 0.55
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is OTHER
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# backhand, right
+her strikes BACKHAND right
+press CROSS 1
+wait 0.55
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is BACKHAND
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# backhand, left
+her strikes BACKHAND left
+press CROSS 1
+wait 0.55
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is BACKHAND
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# swing, right
+her strikes SWING right
+press CROSS 1
+wait 0.55
+press CROSS 1
+wait 0.55
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is SWING
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# swing, left
+her strikes SWING left
+press CROSS 1
+wait 0.55
+press CROSS 1
+wait 0.55
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is SWING
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# hammer, right
+her strikes HAMMER right
+press CROSS 1
+wait 0.55
+press CROSS 1
+wait 0.55
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is HAMMER
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# hammer, left
+her strikes HAMMER left
+press CROSS 1
+wait 0.55
+press CROSS 1
+wait 0.55
+press CROSS 1
+until her.beat > 6 within 1
+expect her.blow is HAMMER
+expect her.fist > 105
+expect her.fist < 175
+until her.beat > 11 within 1
+expect her.fist > 72
+wait 1
+# pressed as quickly as a hand can: every blow comes, and none twice running
+her strikes anything
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+press CROSS 3
+wait 0.07
+expect her.same is 0
+let go

@@ -1,0 +1,15 @@
+title Through her eyes
+about The game in the first person. R3 changes the view while playing.
+puppet curve
+set view eyes
+set hints 0
+key F3
+when ^ror15move \d+ 3
+wait 900
+show Through her eyes
+wait 1200
+show Running
+wait 1200
+show In a curve
+wait 1500
+show Running on

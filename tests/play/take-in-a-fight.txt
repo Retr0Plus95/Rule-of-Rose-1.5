@@ -1,0 +1,43 @@
+# She picks something up while five strike at her. The page that shows the thing takes her out of the room for a moment: a blow that lands
+# right then must not end the game.
+room 2 64 step 2025
+her unhurt on
+her at 205 -275
+until enemy.away < 150 within 15
+wait 0.1
+take 2670
+on skip
+wait 1
+room 2 64 step 2025
+her unhurt on
+her at 205 -275
+until enemy.away < 150 within 15
+wait 0.3
+take 2670
+on skip
+wait 1
+room 2 64 step 2025
+her unhurt on
+her at 205 -275
+until enemy.away < 150 within 15
+wait 0.5
+take 2670
+on skip
+wait 1
+room 2 64 step 2025
+her unhurt on
+her at 205 -275
+until enemy.away < 150 within 15
+wait 0.7
+take 2670
+on skip
+wait 1
+room 2 64 step 2025
+her unhurt on
+her at 205 -275
+until enemy.away < 150 within 15
+wait 0.9
+take 2670
+on skip
+wait 1
+her unhurt off

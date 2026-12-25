@@ -1,0 +1,23 @@
+# The drawing of the button comes where a press does something, and only there.
+room 1 173
+set door_marks = 1
+set stealth = 0
+wait 0.5
+her at 90 0 facing 250 0
+wait 1
+until button is none within 1
+her at 140 -70 facing 250 0
+until button is door within 3
+# turned away it is gone
+her at 140 -30 facing 0 -30
+wait 0.5
+until button is none within 1
+# a thing on the floor
+her at 40 0 facing 250 0
+lay knife beside
+until button is thing within 5
+set buttons = 0
+wait 0.3
+until button is none within 1
+set buttons = 2
+until button is thing within 1

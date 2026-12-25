@@ -1,0 +1,32 @@
+# With her hands down she steps aside too: back or to the side, and on into the run when the stick stays there. It costs nearly a petal, and without breath it is a stumble.
+room 1 168
+set view = behind
+her at 300 1500 facing 1600 1500
+wait 0.5
+mark
+press L1+LSDOWN 1
+wait 0.6
+expect her.moved > 80
+expect her.moved < 160
+expect her.breath < 0.91
+expect her.state is 1
+wait 3
+expect her.breath > 0.97
+mark
+press L1+LSLEFT 2
+wait 0.5
+expect her.moved > 80
+# two in a row, then a short pause
+mark
+press L1+LSDOWN 1
+wait 0.45
+press L1+LSDOWN 1
+wait 0.45
+press L1+LSDOWN 1
+wait 0.5
+expect her.moved < 330
+# spent: shorter
+hold LSUP
+until her.breath is 1 within 12
+press L1+LSUP 1
+let go

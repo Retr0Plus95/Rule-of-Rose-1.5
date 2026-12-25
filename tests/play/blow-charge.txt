@@ -1,0 +1,18 @@
+# Held, a blow is charged: it costs breath and hurts more. A tap is as quick as before. The imp comes from four metres away and runs into it.
+room 1 168
+set stealth = 0
+her at 900 1700 facing 900 1500
+her holds iron pipe
+her unhurt on
+enemy 1 imp at 900 1300
+enemy life 900
+hold R1
+until enemy.away < 360 within 6
+hold R1+CROSS
+until enemy.away < 100 within 2.4
+expect her.breath < 0.95
+hold R1
+wait 0.8
+expect said has a full charge
+expect enemy.life < 460
+let go
