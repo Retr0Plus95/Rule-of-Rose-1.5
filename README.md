@@ -11,6 +11,8 @@
 
 *1.5 is still being made, and there is nothing to install yet. What stands under "What is new" runs in our own version today and is still being tuned.*
 
+To hear when it can be played, choose **Watch**, **Custom**, **Releases** at the top of [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5). Which disc, which computer, how it differs from RosePan: [Questions and answers](FAQ.md).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/divider-dark.svg">
   <img alt="" src="pictures/divider-light.svg" width="830">
@@ -218,6 +220,7 @@ Finished on this day:
 |---|---|
 | [src/ror15](src/ror15) | Our own code for the game: how she moves and fights, doors, saving, and the windows we build it with |
 | [tools](tools), [tests](tests) | What builds, plays and checks the game by itself |
+| [docs/code.md](docs/code.md) | A guide to the code: what lies where |
 | [design](design) | How 1.5 should feel, and how it was made |
 | [page](page), [pictures](pictures) | What draws this page |
 

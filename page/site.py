@@ -4,7 +4,7 @@
     python3 page/site.py             write _site/
     python3 page/site.py show        write it and show it at http://127.0.0.1:8000 (only on this PC, until Ctrl+C)
 
-README.md becomes the first page, ROADMAP.md the roadmap, docs/diary the diary, CREDITS.md the credits; the other papers come along because
+README.md becomes the first page, ROADMAP.md the roadmap, docs/diary the diary, FAQ.md the questions, CREDITS.md the credits; the other papers come along because
 these link to them. A link to a file that is no page goes to GitHub.
 """
 
@@ -25,7 +25,7 @@ OUT = ROOT / "_site"
 HOME = "https://github.com/Retr0Plus95/Rule-of-Rose-1.5"
 BASE = f"/{HOME.rpartition('/')[2]}/"                                    # the folder GitHub Pages puts the site in
 SITE = f"https://retr0plus95.github.io{BASE}"
-NAV = (("index.html", "Home"), ("roadmap.html", "Roadmap"), ("diary/index.html", "Diary"), ("credits.html", "Credits"))
+NAV = (("index.html", "Home"), ("roadmap.html", "Roadmap"), ("diary/index.html", "Diary"), ("faq.html", "Questions"), ("credits.html", "Credits"))
 ABOUT = "A free fan mod for Rule of Rose (2006): the same story, a better way through it. Built on RosePan by wagrenier."
 
 
