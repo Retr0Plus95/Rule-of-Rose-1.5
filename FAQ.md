@@ -1,5 +1,12 @@
 # Questions and answers
 
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="pictures/questions-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="pictures/questions-phone-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/questions-dark.svg">
+  <img alt="A girl with a lantern and her dog look at each other under a big moon. Between them grows a question mark: a stem with thorns, and a rose as its dot." src="pictures/questions-light.svg" width="830">
+</picture>
+
 ## When can I play it?
 
 There is no date yet, and nothing to download. How far it is stands on the [roadmap](ROADMAP.md), and what happens from day to day in the [diary](docs/diary/README.md).
@@ -18,6 +25,11 @@ RosePan is there for Windows and for Linux, the Steam Deck too. 1.5 itself has o
 
 To play, no. RosePan is the game rebuilt as a real PC program, and 1.5 is a mod on top of it. The files it needs come from your own disc.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/divider-dark.svg">
+  <img alt="" src="pictures/divider-light.svg" width="830">
+</picture>
+
 ## What is the difference between RosePan and 1.5?
 
 [RosePan](https://github.com/wagrenier/RosePan), by wagrenier, brings the game of 2006 to the PC. 1.5 changes how it plays: how Jennifer moves and fights, the cameras, the doors, saving and dying. Without RosePan there would be no 1.5.
@@ -33,6 +45,11 @@ No. What happens, what is said and how scenes are staged stays as it is.
 ## Which chapters work?
 
 Our test program gets through chapters 1 to 3 without help. No person has played them with 1.5 from start to end yet. Chapters 4 and 5 come next, and the rest later.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/divider-dark.svg">
+  <img alt="" src="pictures/divider-light.svg" width="830">
+</picture>
 
 ## Does it cost anything?
 

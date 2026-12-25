@@ -1,5 +1,12 @@
 # A guide to the code
 
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../pictures/code-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="../pictures/code-phone-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../pictures/code-dark.svg">
+  <img alt="A girl with a lantern stands before shelves full of books, her dog behind her. The boards say Combat, Movement, Enemies, Doors, Models and Tools." src="../pictures/code-light.svg" width="830">
+</picture>
+
 What lies where, for whoever wants to read along. It names the files to begin with, not every one. Most files say in their first lines what they are for and how it was in 2006.
 
 You can't build the game from here yet; [CONTRIBUTING.md](../CONTRIBUTING.md) says what is missing.
@@ -16,6 +23,11 @@ You can't build the game from here yet; [CONTRIBUTING.md](../CONTRIBUTING.md) sa
 | [ask.cpp](../src/ror15/ask.cpp) | The running game takes orders and answers questions. The tests of the game go through it |
 
 Files that end in `.def` are tables: one thing on each line, and its numbers. Whoever wants another feel changes a number there.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../pictures/divider-dark.svg">
+  <img alt="" src="../pictures/divider-light.svg" width="830">
+</picture>
 
 ## Combat
 
@@ -74,6 +86,11 @@ Files that end in `.def` are tables: one thing on each line, and its numbers. Wh
 |---|---|
 | [models.cpp](../src/ror15/models.cpp), [models.py](../tools/models.py) | Our own models in the place of the game's, made in Blender |
 | [fingers.cpp](../src/ror15/fingers.cpp), [art/hands/make_hands.py](../art/hands/make_hands.py) | Her new hands |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../pictures/divider-dark.svg">
+  <img alt="" src="../pictures/divider-light.svg" width="830">
+</picture>
 
 ## ROR, the window we build it with
 

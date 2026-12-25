@@ -13,6 +13,7 @@ import sys
 import board
 import diary
 import draw
+import heads
 from blocks import fill, pic, write
 from ink import ROOT
 
@@ -37,6 +38,7 @@ def main() -> None:
         print("\n".join(f"{p.relative_to(ROOT)} is out of date: run python3 page/build.py" for p in late) or "Everything is drawn from what stands in the files.")
         sys.exit(1 if late else 0)
     draw.main()
+    heads.main()
     sys.argv[1:] = []
     board.main()
     boards()
