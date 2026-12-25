@@ -64,6 +64,55 @@ Each of these can be switched off, back to how it was in 2006.
   <img alt="" src="pictures/divider-light.svg" width="830">
 </picture>
 
+## 2006 and now
+
+The same place and the same moment, twice: first as the game was in 2006, then with 1.5. For "2006" we switched everything of ours off. All of it runs in [RosePan](https://github.com/wagrenier/RosePan), and we made the pictures brighter than the game is.
+
+**The room behind the door is already there.** In 2006 the picture went black at every door. Now she opens it, and you see where she is going.
+
+<img alt="Two rows of three pictures. 2006: she opens a door, the picture goes black, she stands in the next room, seen from above. 1.5: she opens the same door, the Reception Room can be seen through it, and the camera follows her in." src="pictures/shots/doors.jpg" width="830">
+
+**One moment, three cameras.** The camera of 2006 is still there. With one button you walk behind her, or look through her eyes.
+
+<img alt="One moment in a classroom, an imp with the head of a rabbit before her. 2006: from a corner under the ceiling. 1.5: from behind her, and through her own eyes with the iron pipe in her hands." src="pictures/shots/cameras.jpg" width="830">
+
+**She runs.** Both pictures show the same 1.6 seconds, one Jennifer for every 0.4. Running in 2006 took her 3 metres. Sprinting in 1.5 takes her nearly 5.
+
+<img alt="Jennifer runs along a wall, four moments in one picture. 1.5: in the same time she gets much further than in 2006." src="pictures/shots/running.jpg" width="830">
+
+<details>
+<summary><b>Five more:</b> her breath, step aside and block, bare hands, dying, and our tool</summary>
+<br>
+
+**You see her breath.** It is a rose in chalk. The line gets shorter while she sprints, and the petals fall.
+
+<img alt="She runs across a yard. 2006: nothing shows her breath. 1.5: a chalk rose with a line at the edge of the picture, and below it four stages, from full to nearly empty." src="pictures/shots/breath.jpg" width="830">
+
+**She doesn't have to stand there and be bitten.** She steps aside, or takes it on the iron pipe.
+
+<img alt="An imp bites. 2006: it gets her leg. 1.5: she has stepped aside and it bites the air, or she holds the iron pipe up against it." src="pictures/shots/step-aside.jpg" width="830">
+
+**Bare hands count.** She kicks, punches and shoves, and in her own eyes you see your fists.
+
+<img alt="Fights without a weapon. 2006: a kick in the attic. 1.5: a kick and a punch through her own eyes, a kick in the same attic, and a shove in the yard." src="pictures/shots/bare-hands.jpg" width="830">
+
+**Dying isn't the end of the evening.** In 2006 the game was over. Now she is back at the last door, and Brown leads her to what she dropped.
+
+<img alt="2006: the picture after dying, Brown beside her on black ground. 1.5: Brown stands in a classroom beside the iron pipe she lost, and she is behind him." src="pictures/shots/dying.jpg" width="830">
+
+**ROR, the tool we build it with.** This is its page of thanks, to wagrenier, who made RosePan.
+
+<img alt="The window of ROR, our tool. A page called Thanks says: Built on RosePan, by wagrenier. A chart shows 237,196 lines of RosePan and 63,801 lines of 1.5." src="pictures/shots/app.jpg" width="830">
+
+</details>
+
+*What you see in these pictures, the girl, the dog and the house, was made by Punchline. See [LEGAL.md](LEGAL.md).*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/divider-dark.svg">
+  <img alt="" src="pictures/divider-light.svg" width="830">
+</picture>
+
 ## How it plays
 
 With a controller or a keyboard, and always with your own original disc.

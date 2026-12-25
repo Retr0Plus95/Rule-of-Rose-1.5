@@ -12,7 +12,7 @@ RosePan is *Rule of Rose* rebuilt, function by function, as a real PC program. R
 
 ## The game
 
-*Rule of Rose* (2006) was made by Punchline. The story, the art, the music and the voices are theirs, and are not in this repository. See [LEGAL.md](LEGAL.md).
+*Rule of Rose* (2006) was made by Punchline. The story, the art, the music and the voices are theirs. Their files are not in this repository, only a few screenshots. See [LEGAL.md](LEGAL.md).
 
 ## Built with Claude
 
