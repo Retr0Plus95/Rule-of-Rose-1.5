@@ -87,6 +87,10 @@ class Site(unittest.TestCase):
         with tempfile.TemporaryDirectory() as room, contextlib.redirect_stdout(io.StringIO()):
             out = Path(room) / "_site"
             self.assertEqual(site.build(out), 0)
+            lost = (out / "404.html").read_text(encoding="utf-8")                                 # GitHub shows it at any address, also in diary/
+            self.assertIn('<base href="/Rule-of-Rose-1.5/">', lost)
+            self.assertLess(lost.index("<base "), lost.index("<link "))                           # it only counts for what comes after it
+            self.assertNotIn("<base ", (out / "index.html").read_text(encoding="utf-8"))
             first = out / "index.html"
             self.assertIn("Built on", first.read_text(encoding="utf-8"))
             self.assertTrue((out / "diary/2026-12-25.html").is_file())

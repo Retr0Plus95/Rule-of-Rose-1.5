@@ -23,6 +23,7 @@ from ink import DARK, LIGHT
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
 HOME = "https://github.com/Retr0Plus95/Rule-of-Rose-1.5"
+BASE = f"/{HOME.rpartition('/')[2]}/"                                    # the folder GitHub Pages puts the site in
 NAV = (("index.html", "Home"), ("roadmap.html", "Roadmap"), ("diary/index.html", "Diary"), ("credits.html", "Credits"))
 ABOUT = "A free fan mod for Rule of Rose (2006): the same story, a better way through it. Built on RosePan by wagrenier."
 
@@ -201,7 +202,7 @@ footer { padding-top: 1.4rem; padding-bottom: 2.5rem; font-size: .92rem; color: 
 PAGE = """<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8">{base}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{about}">
@@ -249,14 +250,15 @@ def turned(body: str, name: str, at: str, pages: dict[str, str]) -> str:
     return re.sub(r"\b(href|src|srcset)=\"([^\"]+)\"", one, body)
 
 
-def page(name: str, text: str, pages: dict[str, str], at: str = "") -> str:
+def page(name: str, text: str, pages: dict[str, str], at: str = "", base: str = "") -> str:
     at = at or pages[name]
     up = "../" * at.count("/")
     head = re.search(r"^# (.+)$", text, re.M)
     title = re.sub(r"[*`]", "", head[1]) if head and name != "README.md" else "Rule of Rose 1.5"
     nav = "".join(f"<a href=\"{up}{to}\"{' aria-current=\"page\"' if to == at or (to.startswith('diary') and at.startswith('diary')) else ''}>{words}</a>" for to, words in NAV)
     body = turned(markdown(text), name, at, pages)
-    return PAGE.format(title=html.escape(title if title == "Rule of Rose 1.5" else f"{title} · Rule of Rose 1.5"), about=html.escape(ABOUT), up=up, nav=nav, home=HOME, body=body)
+    return PAGE.format(title=html.escape(title if title == "Rule of Rose 1.5" else f"{title} · Rule of Rose 1.5"), about=html.escape(ABOUT), up=up, nav=nav, home=HOME, body=body,
+                       base=f"\n<base href=\"{base}\">" if base else "")
 
 
 def build(out: Path = OUT) -> int:
@@ -271,7 +273,8 @@ def build(out: Path = OUT) -> int:
     for name, at in pages.items():
         (out / at).parent.mkdir(parents=True, exist_ok=True)
         (out / at).write_text(page(name, (ROOT / name).read_text(encoding="utf-8"), pages), encoding="utf-8")
-    (out / "404.html").write_text(page("README.md", "# This page isn't here\n\nMaybe a door has closed. [Back to the beginning](README.md)\n", pages, "404.html"), encoding="utf-8")
+    # GitHub shows this one at the address that is missing, also in diary/: without the base its style and links would be looked for there
+    (out / "404.html").write_text(page("README.md", "# This page isn't here\n\nMaybe a door has closed. [Back to the beginning](README.md)\n", pages, "404.html", BASE), encoding="utf-8")
     return broken(out)
 
 
@@ -279,7 +282,7 @@ def broken(out: Path) -> int:
     """Every link inside the site leads to something."""
     bad = 0
     for file in out.rglob("*.html"):
-        text = file.read_text(encoding="utf-8")
+        text = re.sub(r"<base [^>]*>", "", file.read_text(encoding="utf-8"))
         for to in re.findall(r"\b(?:href|src|srcset)=\"([^\"]+)\"", text):
             if to.startswith("https://"):
                 continue
