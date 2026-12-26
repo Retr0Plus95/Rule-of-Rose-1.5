@@ -84,12 +84,73 @@ on skip
 door to 171
 on skip
 expect step is 1014
+# once round through our own rooms while the story waits: hallway, yard, washhouse, the shut wing and home over the bolt. It changes nothing
+yard has key glass bolt washkey wash
+door to 175
+on skip
+door to 170
+on skip
+door to 169
+on skip
+door to 185
+on skip
+door to 183
+on skip
+door to 186
+on skip
+door to 183
+on skip
+door to 181
+on skip
+door to 183
+on skip
+yard has homebolt
+wait 0.3
+door to 171
+on skip
+expect room is 171
+expect step is 1014
+# the gallery's door: up to here she has walked past it. Now she goes to it, he knocks, she knocks back, looks in and comes out again. The story doesn't notice
+# by the gallery's other door, for she stands down in the hall
+door to 191
+on skip
+door to 171
+on skip
+until ajar.is is ajar within 8
+go to -200 -230 walk
+until ajar.is is shut within 6
+go to -150 -530
+until ajar.is is knocks within 12
+until ajar.is is shut within 6
+press CROSS 3
+until ajar.is is open within 6
+free
+door to 194
+on skip
+expect hide.mood isn't nobody
+door to 171
+on skip
+expect step is 1014
 door to 199
 on skip
 door to 180
 on skip
 expect step is 1015
 go to 70 -425
+on skip
+expect step is 1016
+# and once from the stairs, down and back up: the step is still the same
+door to 175
+on skip
+door to 171
+on skip
+door to 183
+on skip
+door to 171
+on skip
+door to 175
+on skip
+door to 180
 on skip
 expect step is 1016
 door to 206
@@ -125,6 +186,23 @@ on skip
 door to 189
 on skip
 expect step is 1020
+# with all our doors open: the story has shut the hallway (3087) and the wing (3016) from the stairs, so they lead round nothing
+yard has key glass bolt washkey wash homebolt
+door to 180
+on skip
+go to -375 0
+press CROSS 3
+wait 3
+on skip
+expect room is 180
+her at 90 0 facing 150 0
+wait 0.3
+press CROSS 3
+wait 3
+on skip
+expect room is 180
+door to 189
+on skip
 touch 84fc
 hold START
 until chapter is 2 within 120

@@ -1,0 +1,25 @@
+# Behind some doors a child looks out at her and shuts the door again. Its move, the leaf's and hers go together, or the leaf goes through it (498).
+room 1 175 step 1001
+free
+door to 180
+free
+# a jump leaves this out: she is on the ground floor
+flag 192 on
+set view = behind
+her at 68 -13 facing 150 0
+wait 0.4
+expect door.child is none
+press CROSS 3
+wait 5
+free
+expect room is 180
+expect door.child < 0.02
+# once more, and with doors as fast as they get
+set door_speed = 5
+her at 68 -13 facing 150 0
+wait 0.4
+press CROSS 3
+wait 5
+free
+expect room is 180
+expect door.child < 0.02

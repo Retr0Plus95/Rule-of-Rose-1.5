@@ -2,6 +2,7 @@
  * has used herself: after a while by himself, or soon when she is loud near it. He doesn't look for her, he only walks about; killed here he is dead at home
  * as well (dead.cpp), and when she leaves he goes home. Imps, pigs and goats, never where one of the story's own is or while a scene runs. */
 #include "ror15/roams.h"
+#include "ror15/tuned.h"
 #include "ror15/boss.h"
 #include "ror15/feel.h"
 #include "ror15/fights.h"
@@ -28,7 +29,7 @@ namespace ror15::roams
 {
 namespace
 {
-#define PART(name, number, text) constexpr float name = number;
+#define PART(name, number, text) TUNED float name = number;
 #include "ror15/roams.def"
 #undef PART
 constexpr int SECOND = 30;
@@ -57,7 +58,7 @@ int between(float from, float to) { return utlRandRange((int)(from * SECOND), (i
 void remembers(int room)
 {
     Left here;
-    here.frame = g_magSystem.m_frame;
+    here.frame = gameStep();
     const std::string own = std::to_string(g_gamMan.m_chapter) + "." + std::to_string(room) + ".";
     for (EmyMain *emy : g_emyManager.m_emy)
     {
@@ -115,7 +116,7 @@ std::vector<Door> doors(int room)
 const Guest *anybody(int room)
 {
     const auto it = s_left.find({ g_gamMan.m_chapter, room });
-    if (it == s_left.end() || g_magSystem.m_frame - it->second.frame > (int)REMEMBERS * SECOND || g_magSystem.m_frame < it->second.frame)
+    if (it == s_left.end() || gameStep() - it->second.frame > (int)REMEMBERS * SECOND || gameStep() < it->second.frame)
         return nullptr;
     std::vector<const Guest *> can;
     for (const Guest &g : it->second.who)
@@ -169,7 +170,7 @@ bool calls(const Door &d, const float *noise, int steps)
     if (!comesThrough(*who, d.oid, d.inside, to, steps))
         return false;
     if (s_log)
-        std::fprintf(stderr, "ror15roams %d one of kind %x from room %d comes through door %x in %d steps, %s\n", g_magSystem.m_frame, (unsigned)who->kind, d.to, d.oid, steps,
+        std::fprintf(stderr, "ror15roams %d one of kind %x from room %d comes through door %x in %d steps, %s\n", gameStep(), (unsigned)who->kind, d.to, d.oid, steps,
                      noise != nullptr ? "he has heard her" : "by himself");
     s_next = between(AGAIN_FROM, AGAIN_TO);
     s_quiet = 0;
@@ -194,7 +195,7 @@ std::string soon()
 void step()
 {
     const MagLifePC &pc = g_magSystem.m_scene.m_pc;
-    if (feel().enemies_roam == 0.0f || feel().enemies_follow == 0.0f || pc.m_actor == nullptr || g_magSystem.m_frame - controlFrame() > 1)
+    if (feel().enemies_roam == 0.0f || feel().enemies_follow == 0.0f || pc.m_actor == nullptr || gameStep() - controlFrame() > 1)
         return;
     const int room = g_gamMan.getWrdNo();
     if (s_loads != loads())
@@ -219,7 +220,7 @@ void step()
     float where[4] = {};                        /* how fast she goes is only known to who listens at every step; in an empty room nobody else does */
     bool  hers = false;
     loudest(pc.m_actor->m_trans, where, &hers);
-    if (g_magSystem.m_frame % 10 != 0)
+    if (gameStep() % 10 != 0)
         return;
     remembers(room);
     if (!quiet())
@@ -234,7 +235,7 @@ void step()
         float     &ear = s_ears[d.oid];
         ear = std::max(ear + (loud ? 10.0f : -5.0f), 0.0f);
         if (s_log && loudness > 0.0f)
-            std::fprintf(stderr, "ror15roams %d at door %x she is %.2f loud, for %.0f steps, quiet for %d\n", g_magSystem.m_frame, d.oid, (double)loudness, (double)ear, s_quiet);
+            std::fprintf(stderr, "ror15roams %d at door %x she is %.2f loud, for %.0f steps, quiet for %d\n", gameStep(), d.oid, (double)loudness, (double)ear, s_quiet);
         if (s_quiet < (int)EAR_FROM * SECOND)
             ear = 0.0f;
         if (ear > EAR_LONG * SECOND && calls(d, where, between(COMES_FROM, COMES_TO)))

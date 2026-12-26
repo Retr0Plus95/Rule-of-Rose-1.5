@@ -1,0 +1,74 @@
+title The washhouse and the shut wing of chapter 1
+about In 2006 five furnished rooms stand behind doors that lead nowhere in this chapter. The key from the yard opens the washhouse, and through it goes the way home: hallway, Bathroom, Kitchen, and a bolt on the inside of the door that the front hall only rattles at.
+size 1600x900
+seconds 120
+window
+env ROR15_SLATE=off
+room 1:171
+key F3
+ask room 1 169 step 1014
+ask set backyard = 0
+ask set view = eyes
+ask her at 1900 -650 facing 1800 -650
+ask wait 1
+show Before: the washhouse door has no room behind it, on the disc as well
+ask set backyard = 1
+ask yard new
+ask yard has washkey
+ask set view = original
+ask her at 1880 -650 facing 1800 -650
+ask wait 0.8
+show After: with the key from the buried tin it opens
+ask room 1 185 step 1014
+ask yard new
+ask yard has wash
+ask set view = original
+ask her at 942 -900 facing 1010 -960
+ask wait 1
+show The washhouse. A corner of grey cloth hangs out of the trough
+ask press CROSS 3
+ask wait 0.7
+show Something is under the wet linen
+ask press CROSS 3
+ask wait 0.7
+show The cloth of her own dress, with a sewing machine stitched into it: it belongs to the Sewing Room
+ask press CROSS 3
+ask wait 0.5
+ask room 1 183 step 1014
+ask yard new
+ask yard has wash
+ask set view = eyes
+ask her at 860 -900 facing 800 -700
+ask look 0 16
+ask wait 0.8
+show Somebody small went here with bare wet feet
+ask set view = original
+ask her at 400 50 facing 0 50
+ask wait 0.8
+show The long hallway, as the camera of 2006 sees it
+ask set view = eyes
+ask her at -170 50 facing -300 56
+ask wait 0.8
+show The feet end before a door that is bolted on this side
+ask press CROSS 3
+ask wait 0.6
+ask her at -170 50 facing -300 56
+ask wait 0.6
+show The bolt is drawn. Behind the door is the front hall: the way is a ring
+ask room 1 186 step 1014
+ask yard has wash
+ask set view = original
+ask her at 1042 -500 facing 1042 -300
+ask wait 0.8
+show The Bathroom. Something of wood fell in here when she came along the hallway
+ask room 1 181 step 1014
+ask yard has wash
+ask set view = eyes
+ask her at -90 215 facing -30 60
+ask wait 0.8
+show The Kitchen
+ask her at -80 200 facing 0 128
+ask wait 0.5
+ask press CROSS 3
+ask wait 0.7
+show Who gets something to eat

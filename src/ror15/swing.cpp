@@ -10,6 +10,8 @@
  * What stays: a blow that has begun is dealt. Nothing ends it before it has counted.
  */
 #include "ror15/swing.h"
+#include "ror15/tuned.h"
+#include "ror15/ror15.h"
 
 #include "dog/dogactor.h"
 #include "emy/emy_main.h"
@@ -34,7 +36,7 @@ namespace ror15::swing
 namespace
 {
 constexpr int   TURNS = 9;              /* steps */
-constexpr float TURN = 0.36f;           /* 20 degrees in each */
+TUNED float TURN = 0.36f;           /* 20 degrees in each */
 
 int   s_circle = -1000, s_late = -1000;
 float s_to = NAN;
@@ -50,7 +52,7 @@ bool on()
 
 bool recent(int step)
 {
-    return g_magSystem.m_frame >= step && g_magSystem.m_frame - step <= chain::kept(chain::BLOW);
+    return gameStep() >= step && gameStep() - step <= chain::kept(chain::BLOW);
 }
 }
 
@@ -165,10 +167,11 @@ void pad(MagLifePC *pc, BedPad *pad, int *wants)
     if ((pad->m_hold & 0x800) && blows::asks(pc, pad))
     {
         *wants = 1;
-        s_late = g_magSystem.m_frame;
+        s_late = gameStep();
     }
     if (brawl::doing())
     {
+        brawl::asked(*wants != 0);
         if (*wants == 0 && pc->m_stick_mag > 0.5f && brawl::walks())
             pc->changeState(6, 0, 0);
         return;
@@ -231,7 +234,7 @@ bool dodges(MagLifePC *pc, BedPad *pad, float *to)
     const bool pressed = (pad->m_trig & 0x2000) != 0 && !block::ours(pc), stands = pc->m_state == 5 || pc->m_state == 6;
     if (pressed && pc->m_state == 10)
     {
-        s_circle = g_magSystem.m_frame;
+        s_circle = gameStep();
         s_to = *to;
     }
     if (pc->m_state != 10)
@@ -240,7 +243,7 @@ bool dodges(MagLifePC *pc, BedPad *pad, float *to)
     {
         if (!recent(s_sideAt) || !std::isnan(*to))
             s_side = *to;
-        s_sideAt = g_magSystem.m_frame;
+        s_sideAt = gameStep();
     }
     if (recent(s_sideAt) && over(pc))
     {
@@ -260,18 +263,18 @@ bool dodges(MagLifePC *pc, BedPad *pad, float *to)
 
 void inDodge(BedPad *pad)
 {
-    if (const float *me = g_magSystem.m_scene.m_pc.m_actor->m_trans; g_magSystem.m_frame - s_dodge > 1 || g_magSystem.m_frame < s_dodge)
+    if (const float *me = g_magSystem.m_scene.m_pc.m_actor->m_trans; gameStep() - s_dodge > 1 || gameStep() < s_dodge)
     {
         s_began[0] = me[0];
         s_began[1] = me[2];
     }
-    s_dodge = g_magSystem.m_frame;
+    s_dodge = gameStep();
     s_cross = s_cross || (on() && blows::asks(&g_magSystem.m_scene.m_pc, pad));
 }
 
 bool steps(float *back)
 {
-    if (g_magSystem.m_frame - s_dodge > 1 || g_magSystem.m_frame < s_dodge || g_magSystem.m_scene.m_pc.m_actor == nullptr)
+    if (gameStep() - s_dodge > 1 || gameStep() < s_dodge || g_magSystem.m_scene.m_pc.m_actor == nullptr)
         return false;
     const float *me = g_magSystem.m_scene.m_pc.m_actor->m_trans;
     back[0] = s_began[0] - me[0];

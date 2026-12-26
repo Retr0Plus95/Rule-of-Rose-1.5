@@ -1,0 +1,81 @@
+# The hand between the boards of the lavatory: she reaches in as long as the button is held, and draws back when it is let go. Something takes her by the
+# wrist, any button tears it loose, and she has the key. It costs no life, nobody is in the room, and it happens once.
+room 1 174 step 1014
+set hunt_tries = 1
+yard new
+yard has poster corner page1 page2 page3
+her at 186 275 facing 200 352
+wait 0.5
+mark
+expect yard.near is boards
+expect enemies is 0
+# let go too early: the hand comes out again and nothing has happened
+hold CROSS
+wait 1.2
+expect seize.is is reaches
+expect seize.part > 25
+let go
+wait 1.2
+expect seize.is is no
+expect yard.has hasn't key
+free
+# all the way in
+hold CROSS
+wait 3
+expect seize.is is held
+expect seize.arm is yes
+expect enemies is 0
+let go
+wait 0.3
+expect seize.is is held
+press CROSS 2
+wait 0.2
+press CIRCLE 2
+wait 0.2
+press CROSS 2
+wait 0.2
+press CIRCLE 2
+wait 0.2
+press CROSS 2
+wait 0.3
+expect seize.is isn't held
+wait 1.5
+expect seize.is is no
+expect seize.arm is no
+expect yard.has has key
+expect yard.has has grabbed
+expect her.life is marked
+free
+expect yard.near isn't boards
+# who does nothing is let go
+yard new
+yard has poster corner page1 page2 page3
+her at 186 275 facing 200 352
+wait 0.5
+hold CROSS
+wait 3
+let go
+expect seize.is is held
+wait 7.5
+expect seize.is is no
+expect yard.has has key
+expect her.life is marked
+free
+# the switch goes off in the middle of it: she stands there free
+yard new
+yard has poster corner page1 page2 page3
+her at 186 275 facing 200 352
+wait 0.5
+hold CROSS
+wait 3
+expect seize.is is held
+set hunt_tries = 0
+let go
+wait 0.3
+expect seize.is is no
+expect seize.arm is no
+free
+expect yard.near isn't boards
+door to 173
+free
+expect room is 173

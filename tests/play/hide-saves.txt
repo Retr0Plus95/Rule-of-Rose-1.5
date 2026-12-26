@@ -1,0 +1,35 @@
+# Hide and seek upstairs: a save, a load and dying in there. The way out is open afterwards, the child is on its round, and it hasn't kept anything against her.
+room 1 171 step 1014
+hide open
+wait 0.2
+door to 194
+free
+her at -300 300
+hide at 194 -300 -330 facing -300 400
+hide stop 2
+until hide.mood is hunting within 6
+reload
+free
+expect room is 194
+expect hide.door is open
+expect hide.mood is calm
+wait 1
+hide at 197 200 -30
+door to 196
+free
+die
+free
+expect hide.door is open
+expect hide.behind is rooms
+expect hide.mood isn't hunting
+wait 0.5
+door to 194
+free
+door to 171
+free
+expect room is 171
+expect step is 1014
+# the chapter from its beginning: shut again
+room 1 171 step 1014
+wait 0.2
+expect hide.door is locked

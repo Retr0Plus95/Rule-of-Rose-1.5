@@ -1,0 +1,46 @@
+# With the switch off both doors are as in 2006: the wooden one open, the glass one locked. Also in a save that was made with it on, and she can get out.
+room 1 170 step 1014
+yard new
+yard has key glass
+wait 0.3
+expect yard.wooden is locked
+expect yard.glass is open
+moment keep withyard
+set backyard = 0
+wait 0.3
+expect yard.wooden is open
+expect yard.glass is locked
+expect build.things is 0
+moment go withyard
+wait 0.5
+expect yard.wooden is open
+expect yard.glass is locked
+door to 169
+free
+expect room is 169
+# on again: what she had done is still known
+set backyard = 1
+wait 0.3
+expect yard.wooden is locked
+expect yard.glass is open
+# never on in this game: nothing of ours is touched
+set backyard = 0
+wait 0.2
+room 1 176 step 1014
+set backyard = 0
+wait 0.3
+expect build.things is 0
+expect yard.near is nothing
+# through the glass as well, and at once
+room 1 175 step 1014
+yard new
+set view = eyes
+her at 0 -1000 facing 0 -1100
+wait 2
+expect door.ours > 10
+set backyard = 0
+wait 0.5
+expect door.ours is 0
+set backyard = 1
+wait 1.5
+expect door.ours > 10

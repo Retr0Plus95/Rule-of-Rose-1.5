@@ -46,7 +46,7 @@ void sheet(ImDrawList *draw, ImVec2 a, ImVec2 b, ImVec2 whole_a, ImVec2 whole_b)
 constexpr ImU32 PAPER = IM_COL32(217, 204, 176, 255), INK = IM_COL32(43, 42, 38, 255), FADED = IM_COL32(93, 85, 68, 255), ROSE = IM_COL32(162, 53, 64, 255),
                 LEAF = IM_COL32(95, 122, 58, 255), OCHRE = IM_COL32(168, 112, 24, 255);
 ImU32 tone(ImU32 color);                                        // on paper: ink for chalk, a pencil's colour for what glows
-enum Icon { ALBUM, LIST, HEART, EYE, PIN, DOORWAY, HAND, BURST, MAP, SCREEN, GLASS, KNIFE, PENCIL, CHAIR };
+enum Icon { ALBUM, LIST, HEART, EYE, PIN, DOORWAY, HAND, BURST, MAP, SCREEN, GLASS, KNIFE, PENCIL, CHAIR, COAT };
 void icon(ImDrawList *draw, ImVec2 at, float size, Icon what, ImU32 color);
 void photo(ImDrawList *draw, ImVec2 a, ImVec2 b, ImTextureData *what, int seed, bool hot);         // glued in, a little askew
 

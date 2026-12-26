@@ -1,0 +1,142 @@
+title Her rows
+about Five short rows, never a long list to learn: three punches; two and a kick; a punch and a push; a kick and a stomp; a step aside and her elbow. And out of a sprint a running kick.
+about Between two blows she doesn't go back into her guard, and he takes them where they land.
+size 1320x740
+ask room 1 187
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask her at 10 136 facing 10 -278
+ask her unhurt on
+ask her holds bare hands
+ask hold R1
+ask wait 0.5
+ask enemy 1 goat at 10 50
+ask enemy life 60000
+ask press CROSS 1
+ask wait 0.45
+ask press CROSS 1
+ask wait 0.45
+ask press CROSS 1
+ask until her.beat > 7 within 1
+ask wait 0.1
+show The third punch: he sways
+ask let go
+ask room 1 187
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask her at 10 136 facing 10 -278
+ask her unhurt on
+ask her holds bare hands
+ask hold R1
+ask wait 0.5
+ask enemy 1 goat at 10 50
+ask enemy life 60000
+ask press CROSS 1
+ask wait 0.45
+ask press CROSS 1
+ask wait 0.45
+ask press SQUARE 1
+ask until her.beat > 11 within 1
+ask wait 0.05
+show Two punches and a kick: bent double
+ask let go
+ask room 1 202
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = original
+ask her at 1148 -200 facing 900 -200
+ask her unhurt on
+ask her holds bare hands
+ask hold R1
+ask wait 0.5
+ask enemy 1 goat at 1062 -200
+ask enemy life 60000
+ask press CROSS 1
+ask wait 0.45
+ask press CROSS 1
+ask wait 0.45
+ask press SQUARE 1
+ask wait 1
+show The same under the fixed camera: far back
+ask let go
+ask room 1 171
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask her at -34 96 facing -34 890
+ask her unhurt on
+ask her holds bare hands
+ask hold R1
+ask wait 0.5
+ask enemy 1 goat at -34 182
+ask enemy life 60000
+ask press CROSS 1
+ask wait 0.1
+ask press TRIANGLE 1
+ask until her.pushes is yes within 1
+ask wait 0.24
+show A punch, and the push at once
+ask let go
+ask room 1 187
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask her at 10 136 facing 10 -278
+ask her unhurt on
+ask her holds bare hands
+ask hold R1
+ask wait 0.5
+ask enemy 1 goat at 10 50
+ask enemy life 60000
+ask press R1+L1+LSLEFT 1
+ask hold R1
+ask wait 0.3
+ask press CROSS 1
+ask until her.beat > 7 within 1.5
+show A step aside, and her elbow
+ask let go
+ask room 1 187
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = eyes
+ask her at 10 136 facing 10 -278
+ask her unhurt on
+ask her holds bare hands
+ask hold R1
+ask wait 0.5
+ask enemy 1 goat at 10 50
+ask enemy life 60000
+ask press R1+L1+LSLEFT 1
+ask hold R1
+ask wait 0.3
+ask press CROSS 1
+ask until her.beat > 7 within 1.5
+show The same through her own eyes
+ask let go
+ask room 1 171
+ask set stealth = 0
+ask set hints = 0
+ask set attack_turns = 0
+ask set view = behind
+ask her at -34 96 facing -34 890
+ask her unhurt on
+ask her holds bare hands
+ask hold R1
+ask wait 0.5
+ask enemy 1 imp at -34 182
+ask enemy life 60000
+ask press R1+L1+LSLEFT 1
+ask hold R1
+ask wait 0.3
+ask press CROSS 1
+ask until her.beat > 6 within 1.5
+show At a small one: the back of her hand
+ask let go

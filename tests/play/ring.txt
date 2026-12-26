@@ -1,0 +1,35 @@
+# Five imps round her in the yard: two strike, the others stand close round her, spread, with their faces to her. Before, one was at her and
+# the rest stood on one side, up to 4.5 m away (a gap of 217 degrees after eight seconds)
+room 1 168
+set stealth = 0
+set hints = 0
+her holds iron pipe
+her life 3000
+her at 900 1700 facing 900 1300
+enemy 5 imp at 900 1350
+until ring is 5 within 2
+until ring.far < 260 within 5
+until ring.gap < 150 within 9
+expect ring.strike < 3
+expect ring.far < 300
+until ring.past < 30 within 1
+# it stays fair: standing still for ten seconds costs her two blows at most
+expect her.life > 2600
+# she goes away, and the ring goes with her
+her unhurt on
+hold toward 900 2100 walk
+until her.z > 1950 within 6
+let go
+until ring.far < 280 within 4
+until ring.gap < 190 within 6
+# not at one certain moment: who strikes just now isn't counted, and the way she came decides about 2 cm of where they stand first
+until ring is 5 within 1.5
+# the old way is a number away
+room 1 168
+set stealth = 0
+set hints = 0
+set attack_turns = 1
+her at 900 1700 facing 900 1300
+enemy 3 imp at 900 1350
+wait 4
+expect ring.strike < 2

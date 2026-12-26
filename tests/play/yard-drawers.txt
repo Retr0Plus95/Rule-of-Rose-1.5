@@ -1,0 +1,109 @@
+# Wrong drawers hold small things of the children and nothing happens to her. After the third somebody laughs next door; after five the next drawing
+# is clearer. Whoever knows the way may open the last drawer at once. While she looks at the drawers she doesn't walk, and a save remembers what was found.
+room 1 177 step 1014
+yard new
+her at -180 -355 facing -264 -355
+wait 0.3
+mark
+press CROSS 3
+wait 0.8
+expect yard.drawer is 1 1
+press RIGHT 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-button
+press CROSS 3
+wait 0.4
+press RIGHT 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-empty
+press CIRCLE 3
+wait 0.4
+expect yard.drawer is 3 1
+expect yard.laughs is 0
+press DOWN 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-ribbon
+expect yard.wrong is 3
+expect yard.laughs is 1
+press CROSS 3
+wait 0.4
+press LEFT 2
+wait 0.2
+press LEFT 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-moth
+press CROSS 3
+wait 0.4
+press DOWN 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-shell
+expect yard.wrong is 5
+press CROSS 3
+wait 0.4
+# past the edge the ring stays
+press LEFT 2
+wait 0.2
+expect yard.drawer is 1 3
+# now the drawing is clearer
+press RIGHT 2
+wait 0.2
+press RIGHT 2
+wait 0.2
+press DOWN 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-dress-more
+press CROSS 3
+wait 0.4
+# straight to the key
+press UP 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-key
+expect yard.has is page1 key
+press CROSS 3
+wait 0.4
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-empty
+press CROSS 3
+wait 0.4
+expect her.moved < 5
+# her papers, then away
+press SQUARE 3
+wait 0.5
+expect yard.shows has crayon-dress
+press CIRCLE 3
+wait 0.4
+press CIRCLE 3
+wait 0.8
+expect yard.drawer is none
+expect her.moved < 5
+moment keep drawers
+yard new
+wait 0.2
+moment go drawers
+wait 0.5
+expect yard.has is page1 key
+# in the bag too: Select shows her papers
+press START 4
+wait 1.5
+expect yard.papers is 1
+press SELECT 3
+wait 0.5
+expect yard.shows has crayon-dress
+press CIRCLE 3
+wait 0.5
+expect yard.shows is nothing

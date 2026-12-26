@@ -10,6 +10,7 @@
  * alert, 0..1, is how sure it is. Seeing her fills it, faster from near; a noise fills it up to "curious" only, and says where.
  * feel().stealth 0 is the 2006 game: nothing here is asked. */
 #include "ror15/balance.h"
+#include "ror15/tuned.h"
 #include "ror15/fights.h"
 #include "ror15/reacts.h"
 #include "ror15/ror15.h"
@@ -40,8 +41,8 @@ namespace ror15
 namespace
 {
 constexpr float PI = 3.14159265f, SECOND = 30.0f;
-constexpr float FRONT = PI / 3.0f, CORNER = PI * 0.56f;     /* to each side: sees well, sees something move near */
-constexpr float CURIOUS_AT = 0.35f, GOES_AT = 0.5f, CALM_AT = 0.1f;
+TUNED float FRONT = PI / 3.0f, CORNER = PI * 0.56f;     /* to each side: sees well, sees something move near */
+TUNED float CURIOUS_AT = 0.35f, GOES_AT = 0.5f, CALM_AT = 0.1f;
 constexpr int   STROLL = 8, LOSES_HER = 4 * 30, SEARCHES = 14 * 30, GIVES_UP = 9 * 30;
 
 struct Mind
@@ -81,10 +82,10 @@ float flat(const float *a, const float *b)
 void listen()
 {
     static float s_was[2], s_reach;
-    if (s_noiseFrame == g_magSystem.m_frame)
+    if (s_noiseFrame == gameStep())
         return;
-    const bool next = s_noiseFrame == g_magSystem.m_frame - 1;
-    s_noiseFrame = g_magSystem.m_frame;
+    const bool next = s_noiseFrame == gameStep() - 1;
+    s_noiseFrame = gameStep();
     s_noiseCount = 0;
     const MagLifePC &pc = g_magSystem.m_scene.m_pc;
     if (pc.m_actor == nullptr)
@@ -101,12 +102,12 @@ void listen()
         reach = std::max(reach, 260.0f);
     s_reach = std::max(reach, s_reach * 0.8f);      /* a step is a beat, not one frame */
     if (s_reach > 10.0f)
-        s_noises[s_noiseCount++] = { { at[0], at[1], at[2], 1.0f }, s_reach * feel().enemy_hearing, true };
+        s_noises[s_noiseCount++] = { { at[0], at[1], at[2], 1.0f }, s_reach, true };
     if (g_gamMan.m_dogPtr != NULL && magBwnIsBarkPhase3())
     {
         Noise &bark = s_noises[s_noiseCount++];
         g_gamMan.getObjPos(g_gamMan.m_dogPtr->m_oid, bark.at);
-        bark.reach = 700.0f * feel().enemy_hearing;
+        bark.reach = 700.0f;
         bark.her = false;
     }
     for (int i = 0; i < s_nextCount; i++)
@@ -117,7 +118,7 @@ void listen()
 void turnTo(Mind &m, Mood mood)
 {
     if (s_log)
-        std::fprintf(stderr, "ror15mood %d %x %s > %s alert %.2f\n", g_magSystem.m_frame, m.oid, NAMES[m.mood], NAMES[mood], m.alert);
+        std::fprintf(stderr, "ror15mood %d %x %s > %s alert %.2f\n", gameStep(), m.oid, NAMES[m.mood], NAMES[mood], m.alert);
     m.mood = mood;
     m.frames = m.step = m.wait = 0;
 }
@@ -170,10 +171,10 @@ void sense(EmyMain *emy, Mind &m)
     for (int i = 0; i < s_noiseCount; i++)
     {
         const Noise &noise = s_noises[i];
-        const float  way = flat(me, noise.at);
-        if (way >= noise.reach || (way >= noise.reach * 0.5f && wallBetween(me, noise.at)))
+        const float  way = flat(me, noise.at), reach = noise.reach * feel().enemy_hearing;
+        if (way >= reach || (way >= reach * 0.5f && wallBetween(me, noise.at)))
             continue;
-        const float loud = 1.0f - way / noise.reach;
+        const float loud = 1.0f - way / reach;
         if (loud <= m.heard)
             continue;
         m.heard = loud;
@@ -323,6 +324,11 @@ void forgetMind(const EmyMain *who)
             m = Mind();
 }
 
+bool enemiesHeld()
+{
+    return s_hold;
+}
+
 void holdEnemies(bool on)
 {
     s_hold = on;
@@ -432,7 +438,7 @@ int struck(u_int oid, int damage)
         u_short left = 0;
         g_gamMan.getObjParam(oid, 0x1b, &left);
         MagLifePC &pc = g_magSystem.m_scene.m_pc;
-        std::fprintf(stderr, "ror15strike %d %x %s damage %d of %d left, item %x weapon %d combo %d height %d%s\n", g_magSystem.m_frame, oid,
+        std::fprintf(stderr, "ror15strike %d %x %s damage %d of %d left, item %x weapon %d combo %d height %d%s\n", gameStep(), oid,
                      unseen ? "unseen" : "seen", does, left, (unsigned)pc.getEquipItem(), pc.m_weapon_type, pc.m_atk_combo, pc.m_atk_height, g_emyManager.testEmyHittable(oid) ? "" : " on the floor");
     }
     u_short life = 0, full = 0;
@@ -451,18 +457,20 @@ void standGuard(bool on)
 void makeNoise(const float *at, float reach)
 {
     if (s_nextCount < (int)std::size(s_next))
-        s_next[s_nextCount++] = { { at[0], at[1], at[2], 1.0f }, reach * feel().enemy_hearing, false };
+        s_next[s_nextCount++] = { { at[0], at[1], at[2], 1.0f }, reach, false };
 }
 
-float loudest(const float *me, float *at, bool *hers)
+float loudest(const float *me, float *at, bool *hers, float hears, float wall)
 {
+    if (hears < 0.0f)
+        hears = feel().enemy_hearing;
     listen();
     float best = 0.0f;
     for (int i = 0; i < s_noiseCount; i++)
     {
         const Noise &noise = s_noises[i];
-        const float  way = std::hypot(noise.at[0] - me[0], noise.at[2] - me[2]) * (wallBetween(me, noise.at) ? 1.6f : 1.0f);
-        const float  loud = noise.reach > 0.0f ? 1.0f - way / noise.reach : 0.0f;
+        const float  way = std::hypot(noise.at[0] - me[0], noise.at[2] - me[2]) * (wallBetween(me, noise.at) ? wall : 1.0f), reach = noise.reach * hears;
+        const float  loud = reach > 0.0f ? 1.0f - way / reach : 0.0f;
         if (loud <= best)
             continue;
         best = loud;
@@ -516,7 +524,7 @@ void logSpawn(int type, int kind, const _tagEnemyParam *prm, const _tagEnemyTran
 
 void logMinds()
 {
-    if (!s_log || feel().stealth == 0.0f || g_magSystem.m_frame % 15 != 0)
+    if (!s_log || feel().stealth == 0.0f || gameStep() % 15 != 0)
         return;
     for (int i = 0; i < EMY_MAX; i++)
     {
@@ -525,7 +533,7 @@ void logMinds()
             continue;
         float me[4] = {};
         g_emyManager.m_emy[i]->getBasePos(me);
-        std::fprintf(stderr, "ror15mind %d %x %s alert %.2f step %d seen %d heard %.2f at %.0f %.0f state %d her %.0f\n", g_magSystem.m_frame, m.oid,
+        std::fprintf(stderr, "ror15mind %d %x %s alert %.2f step %d seen %d heard %.2f at %.0f %.0f state %d her %.0f\n", gameStep(), m.oid,
                      NAMES[m.mood], m.alert, m.step, m.seen, m.heard, me[0], me[2], g_emyManager.m_emy[i]->m_state,
                      g_magSystem.m_scene.m_pc.m_actor != nullptr ? flat(me, g_magSystem.m_scene.m_pc.m_actor->m_trans) : -1.0f);
     }

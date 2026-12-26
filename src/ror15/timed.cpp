@@ -1,4 +1,6 @@
 #include "ror15/timed.h"
+#include "ror15/tuned.h"
+#include "ror15/ror15.h"
 
 #include "mag/magsystem.h"
 
@@ -24,7 +26,7 @@ struct Sum
 std::vector<Sum>   s_sums;
 unsigned long long s_last;
 const bool         s_log = std::getenv("ROR15_LOG") != nullptr;
-constexpr double   LONG = 12.0;                 /* ms: most of a picture */
+TUNED double   LONG = 12.0;                 /* ms: most of a picture */
 } // namespace
 
 Timed::Timed(const char *what) : m_what(what), m_since(s_log ? SDL_GetTicksNS() : 0)
@@ -65,7 +67,7 @@ void timedStep()
                 line += part;
             }
         if (!line.empty())
-            std::fprintf(stderr, "ror15long step %d took %.0f ms%s\n", g_magSystem.m_frame, whole, line.c_str());
+            std::fprintf(stderr, "ror15long step %d took %.0f ms%s\n", gameStep(), whole, line.c_str());
     }
     s_sums.clear();
 }

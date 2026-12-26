@@ -37,7 +37,7 @@ unsigned chosen;
 
 namespace
 {
-bool                               s_paused, s_stands;
+bool                               s_paused, s_stands, s_asked;
 int                                s_steps, s_slow = 1, s_wait;
 long                               s_frame;
 std::vector<std::function<void()>> s_later;
@@ -415,7 +415,8 @@ bool still()
     {
         ~Then() { unseenTick(); }
     } then;
-    if (askTick())                          /* a test game: nobody asks for anything */
+    s_asked = askTick();
+    if (s_asked)                            /* a test game: nobody asks for anything */
         return s_stands = true;
     if (markkey::stands())                  /* something was marked, and it asks what it was */
         s_stands = true;
@@ -439,6 +440,11 @@ bool still()
 bool stands()
 {
     return s_stands;
+}
+
+bool standsForTest()
+{
+    return s_asked;
 }
 
 void pause(bool on)
@@ -722,7 +728,7 @@ void reach(unsigned oid, const char *const *nodes, int count, float range, bool 
         const float old = std::hypot(hand[0] - her[0], hand[2] - her[2]) - range;
         b->gap = std::min(b->gap, touches < 0 ? old : hits::clawGap());
         if (s_log && touches >= 0)
-            std::fprintf(stderr, "ror15claw %d %x at %.0f gap %.0f old %.0f %s\n", g_magSystem.m_frame, oid, at, hits::clawGap(), old, touches ? "touches" : "misses");
+            std::fprintf(stderr, "ror15claw %d %x at %.0f gap %.0f old %.0f %s\n", gameStep(), oid, at, hits::clawGap(), old, touches ? "touches" : "misses");
     }
 }
 

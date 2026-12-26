@@ -1,0 +1,21 @@
+# Hide and seek upstairs: it never comes out of its rooms. She runs from it into the hall and it stays behind the door; the story hasn't moved. In again, it is
+# somewhere on its round, not right before her.
+room 1 194 step 1014
+hide open
+her at -300 200 facing -300 -300
+hide at 194 -300 -330 facing -300 400
+hide stop 2
+until hide.mood is hunting within 6
+door to 171 run
+free
+expect room is 171
+expect step is 1014
+wait 12
+expect hide.does is unseen
+expect hide.caught is 0.00
+door to 194
+free
+expect room is 194
+expect hide.mood is calm
+wait 1
+expect hide.caught is 0.00

@@ -1,12 +1,13 @@
 /* Fair fights: they take turns.
  *
  * In 2006 every enemy that sees her comes at once, and a blow while she still staggers from the last one hits as hard. Here a
- * few attack and the others circle her, near enough to be a threat; after a blow nothing touches her until she stands again
+ * few attack and the others stand close round her, an arm's length out of reach; after a blow nothing touches her until she stands again
  * and a moment longer, unless she strikes herself. Only for imps, pigs and goats: a boss keeps its own rules.
  *
  * A waiting one is taken out of its own behaviour the way stealth.cpp does it: its state becomes the stroll, and the sign that
  * would have made it attack is kept and given back when it is its turn. */
 #include "ror15/fights.h"
+#include "ror15/tuned.h"
 #include "ror15/ror15.h"
 #include "ror15/feel.h"
 #include "ror15/boss.h"
@@ -39,7 +40,7 @@ namespace
 {
 constexpr float PI = 3.14159265f, SECOND = 30.0f;
 constexpr int   STROLL = 8;
-#define PART(name, number, text) constexpr float name = number;
+#define PART(name, number, text) TUNED float name = number;
 #include "ror15/crowd.def"
 #undef PART
 constexpr int   ROW_ENDS = 120;                                         /* frames without a hit end a row */
@@ -58,6 +59,7 @@ struct Turn
     int            own = 0, want = -1, frames = 0, wait = 0, turn = 0;
     Step           step = STAND;
     float          side = 1.0f;
+    float          to[4] = {};                          /* where it walks */
 };
 Turn s_turns[EMY_MAX];
 int  s_lastEnd = -1000, s_lastThreat = -1000;
@@ -151,14 +153,14 @@ bool free(int slot, bool waiting)
     if (most <= 0)
         return true;
     static int s_held, s_heldAt = -9;
-    if (const bool held = g_magSystem.m_scene.m_pc.m_state == 8 || g_magSystem.m_scene.m_pc.m_state == 9; s_heldAt != g_magSystem.m_frame)
+    if (const bool held = g_magSystem.m_scene.m_pc.m_state == 8 || g_magSystem.m_scene.m_pc.m_state == 9; s_heldAt != gameStep())
     {
-        s_heldAt = g_magSystem.m_frame;
+        s_heldAt = gameStep();
         s_held = held ? s_held + 1 : 0;
     }
     if (s_held > 0 ? s_held < (int)HELD || now > most : now >= most)
         return false;
-    if (s_safe > 0 || g_magSystem.m_frame - s_lastEnd < (int)BREATHER)
+    if (s_safe > 0 || gameStep() - s_lastEnd < (int)BREATHER)
         return false;
     const float mine = waiting ? claim(slot) : -awayFrom(g_emyManager.m_emy[slot]) * FAR_COSTS;
     for (int i = 0; i < EMY_MAX; i++)
@@ -190,7 +192,7 @@ void end(EmyMain *emy, Turn &t, int want, bool called)
     t.hit = false;
     t.turn = 0;
     if (s_log)
-        std::fprintf(stderr, "ror15turn %d %x waited %d, %s\n", g_magSystem.m_frame, t.oid, t.frames, called ? "its turn" : "let go");
+        std::fprintf(stderr, "ror15turn %d %x waited %d, %s\n", gameStep(), t.oid, t.frames, called ? "its turn" : "let go");
 }
 
 /* Out of what it does and into the ring. want: the sign that makes it attack from there; -1 when it was at it already. */
@@ -223,23 +225,59 @@ bool motionOver(u_int oid)
     return !const_cast<DogActor &>(actor).isModeSet() || const_cast<DogActor &>(actor).getMotionTimeRatio() >= 0.95f;
 }
 
-/* Round her, now to one side and now to the other, and always with its face to her in the end. */
-void circle(EmyMain *emy, Turn &t, float ring)
+/* Its place in the ring: how far round her, and which way, it has to go until it stands in the middle between its neighbours. 0: alone, or right already. */
+float evenly(int slot, float around)
+{
+    float left = 2.0f * PI, right = 2.0f * PI;
+    bool  any = false;
+    for (int i = 0; i < EMY_MAX; i++)
+    {
+        EmyMain *emy = g_emyManager.m_emy[i];
+        if (i == slot || emy == nullptr || emy->GetType() > 2 || emy->m_emy_out == nullptr || !alive(emy) || awayFrom(emy) > IN_FIGHT || !(turnOf(i).waiting || isAttack(emy, emy->m_state)))
+            continue;
+        float at[4] = {};
+        if (turnOf(i).waiting && turnOf(i).step == WALK)
+            std::copy_n(turnOf(i).to, 4, at);                       /* where it will be */
+        else
+            emy->getBasePos(at);
+        const float *she = her();
+        float        off = std::remainder(std::atan2(at[0] - she[0], at[2] - she[2]) - around, 2.0f * PI);
+        if (std::fabs(off) < 0.02f)                                 /* one behind the other: each to his side */
+            off = i < slot ? -0.02f : 0.02f;
+        any = true;
+        left = std::min(left, off > 0.0f ? off : off + 2.0f * PI);
+        right = std::min(right, off < 0.0f ? -off : 2.0f * PI - off);
+    }
+    return any ? (left - right) * 0.5f : 0.0f;
+}
+
+/* Close round her, each with its own piece of the ring and its face to her: that nobody can be got past is what frightens. It stands and threatens, steps aside, comes
+ * a step nearer and draws back; and when she goes, the ring goes with her. */
+void circle(int slot, EmyMain *emy, Turn &t, bool near)
 {
     EmyOut      *out = emy->m_emy_out;
     const float *she = her();
     float        me[4] = {};
     emy->getBasePos(me);
-    const float dist = flat(me, she);
-    const int   now = g_magSystem.m_frame;
+    const float dist = flat(me, she), ring = near ? RING + (emy->GetType() == 0 ? 0.0f : LONG_ARMS) : FAR_RING, slack = near ? FOLLOWS : 3.0f * FOLLOWS;
+    const float around = std::atan2(me[0] - she[0], me[2] - she[2]);
+    const int   now = gameStep();
     t.wait--;
     switch (t.step)
     {
     case WALK:
-        if (out->m_move_done == 0 && t.wait > 0)
+        if (dist > ring + 2.0f * FOLLOWS || flat(me, t.to) > 2.0f * FOLLOWS)
+            g_magSystem.m_scene.m_actors[g_gamMan.getActorNo(t.oid)].m_motion.m_speed = (emy->m_agl == 0.0f ? 1.0f : emy->m_agl) / 60.0f * CLOSES_UP;
+        if (out->m_move_done == 0 && t.wait > 0 && std::fabs(flat(t.to, she) - ring) < slack + 2.0f * FOLLOWS)      /* else she has gone, and it needs another place */
             return;
         emy->m_move->stop();
         out->setBaseMotion();
+        if (std::fabs(dist - ring) > slack + 2.0f * FOLLOWS)
+        {
+            t.step = STAND;
+            t.wait = 0;
+            break;
+        }
         emyStartTurn(PI / 8.0f, out, 0);
         t.step = FACE;
         t.wait = 40;
@@ -272,20 +310,36 @@ void circle(EmyMain *emy, Turn &t, float ring)
     case STAND:
         break;
     }
-    const bool feint = ring < FAR_RING && utlRandRange(0, 99) < (int)FEINTS;
-    if (t.wait > 0 && dist > TOO_NEAR && std::fabs(dist - ring) < 220.0f)
+    const float shift = near ? evenly(slot, around) : 0.0f, past = std::fabs(std::remainder(around + PI - g_magSystem.m_scene.m_actors[g_gamMan.getActorNo(t.oid)].m_rotate[1], 2.0f * PI));
+    const bool  placed = dist > TOO_NEAR && std::fabs(dist - ring) < slack && std::fabs(shift) < 0.35f;
+    if (placed && past > 0.4f)                      /* she has gone round it: it turns with her */
+    {
+        emyStartTurn(PI / 8.0f, out, 0);
+        t.step = FACE;
+        t.wait = 25;
         return;
-    const float around = std::atan2(me[0] - she[0], me[2] - she[2]);
+    }
+    if (placed && t.wait > 0)
+        return;
+    const bool feint = placed && near && utlRandRange(0, 99) < (int)FEINTS;
+    if (placed && !feint && utlRandRange(0, 99) >= (int)SHUFFLES)
+    {
+        t.step = FACE;                              /* it stays, and maybe threatens her */
+        t.wait = 0;
+        return;
+    }
     if (utlRandRange(0, 99) < 35)
         t.side = -t.side;
     for (int i = 0; i < 10; i++)
     {
-        const float way = around + (i % 2 == 0 ? t.side : -t.side) * utlRandRangeF(0.35f, 0.95f), far = feint && i < 4 ? FEINT_TO : ring + utlRandRangeF(-50.0f, 60.0f) - (float)(i / 4) * 60.0f;
+        const float aside = near ? std::clamp(shift, -1.4f, 1.4f) + (i % 2 == 0 ? t.side : -t.side) * utlRandRangeF(0.05f, 0.12f + 0.09f * (float)i) : (i % 2 == 0 ? t.side : -t.side) * utlRandRangeF(0.35f, 0.95f);
+        const float way = around + (feint ? 0.0f : aside), far = feint && i < 4 ? FEINT_TO : ring + utlRandRangeF(-12.0f, 18.0f) - (float)(i / 4) * (near ? 15.0f : 60.0f);
         float       to[4] = { she[0] + std::sin(way) * far, me[1], she[2] + std::cos(way) * far, 1.0f };
         to[1] = g_gamMan.getFloorY(to);
-        if (flat(me, to) < 50.0f || g_gamMan.pickSectaCell(to, 0) == NULL || !emyCanReach(me, to))
+        if (flat(me, to) < 25.0f || g_gamMan.pickSectaCell(to, 0) == NULL || !emyCanReach(me, to))
             continue;
-        emyStartMove(25.0f, out, to);
+        std::copy_n(to, 4, t.to);
+        emyStartMove(15.0f, out, to);
         t.step = WALK;
         t.wait = 75;
         return;
@@ -314,7 +368,7 @@ bool waits(int slot)
         if (common && !t.called && !isAttack(emy, emy->m_state))
             t.holds = false;
         if (t.attacked && !attacks)
-            s_lastEnd = g_magSystem.m_frame;
+            s_lastEnd = gameStep();
         t.attacked = attacks;
         t.turn = attacks ? t.turn + 1 : 0;
         if (t.holds && attacks && emy->m_state == 3 && emy->m_emy_out->m_step == 0 && feel().attack_turns > 0.0f)
@@ -330,8 +384,8 @@ bool waits(int slot)
         if (!arrives && !over)
             return false;
         if (s_log)
-            std::fprintf(stderr, "ror15turn %d %x %s\n", g_magSystem.m_frame, t.oid, arrives ? "arrives and has to wait" : t.hit ? "has hit her and steps back" : "gives its turn away");
-        s_lastEnd = g_magSystem.m_frame;
+            std::fprintf(stderr, "ror15turn %d %x %s\n", gameStep(), t.oid, arrives ? "arrives and has to wait" : t.hit ? "has hit her and steps back" : "gives its turn away");
+        s_lastEnd = gameStep();
         t.attacked = false;
         begin(emy, t, -1);
     }
@@ -347,7 +401,7 @@ bool waits(int slot)
         end(emy, t, t.want, true);
         return false;
     }
-    circle(emy, t, near ? RING : FAR_RING);
+    circle(slot, emy, t, near);
     return true;
 }
 
@@ -364,7 +418,7 @@ bool mustWait(int slot)
         return false;
     begin(emy, t, emy->m_req);
     if (s_log)
-        std::fprintf(stderr, "ror15turn %d %x has to wait, %d attack\n", g_magSystem.m_frame, t.oid, attackers(slot));
+        std::fprintf(stderr, "ror15turn %d %x has to wait, %d attack\n", gameStep(), t.oid, attackers(slot));
     return true;
 }
 
@@ -394,7 +448,7 @@ int hurtState(int state, int damage)
     if (state == 2 || (most > 0 && s_row >= most))
     {
         if (s_log)
-            std::fprintf(stderr, "ror15row %d she falls after %d\n", g_magSystem.m_frame, s_row);
+            std::fprintf(stderr, "ror15row %d she falls after %d\n", gameStep(), s_row);
         s_row = 0;
         return 2;
     }
@@ -440,7 +494,7 @@ void hurtHer(u_int oid, int damage)
     g_gamMan.getPcParam(0x1c, &full);
     blowHurts(damage, full);
     if (s_log)
-        std::fprintf(stderr, "ror15hurt %d by %x, her state %d\n", g_magSystem.m_frame, oid, g_magSystem.m_scene.m_pc.m_state);
+        std::fprintf(stderr, "ror15hurt %d by %x, her state %d\n", gameStep(), oid, g_magSystem.m_scene.m_pc.m_state);
     for (int i = 0; i < EMY_MAX; i++)
         if (g_emyManager.m_emy[i] != nullptr && s_turns[i].who == g_emyManager.m_emy[i] && s_turns[i].oid == oid)
             s_turns[i].hit = true;
@@ -460,7 +514,7 @@ void metHer(u_int oid)
 void warns(u_int oid, int sound)
 {
     if (s_log)
-        std::fprintf(stderr, "ror15warns %d %x sound %d\n", g_magSystem.m_frame, oid, sound);
+        std::fprintf(stderr, "ror15warns %d %x sound %d\n", gameStep(), oid, sound);
 }
 
 bool safeFrom(u_int oid)
@@ -477,7 +531,7 @@ bool safeNow(const char *what)
     if (s_safe <= 0)
         return false;
     if (s_log)
-        std::fprintf(stderr, "ror15safe %d a %s does nothing, %d left\n", g_magSystem.m_frame, what, s_safe);
+        std::fprintf(stderr, "ror15safe %d a %s does nothing, %d left\n", gameStep(), what, s_safe);
     return true;
 }
 
@@ -512,7 +566,7 @@ static void setBack(const float *she)
             done = true;
         }
         if (s_log)
-            std::fprintf(stderr, "ror15behind %d %x stood %.0f cm from the door she came in by%s\n", g_magSystem.m_frame, emy->m_oid, (double)near, done ? ": set back" : ", and there is no room to set it back");
+            std::fprintf(stderr, "ror15behind %d %x stood %.0f cm from the door she came in by%s\n", gameStep(), emy->m_oid, (double)near, done ? ": set back" : ", and there is no room to set it back");
     }
 }
 
@@ -543,7 +597,7 @@ static void arrives(const MagLifePC &pc)
         s_new = true;
     s_room = room;
     s_scene = scene;
-    if (!s_new || scene || pc.m_state < 1 || pc.m_state > 6 || g_magSystem.m_frame - controlFrame() > 2)
+    if (!s_new || scene || pc.m_state < 1 || pc.m_state > 6 || gameStep() - controlFrame() > 2)
         return;
     s_new = false;
     float near = 1.0e6f;
@@ -555,7 +609,7 @@ static void arrives(const MagLifePC &pc)
             count++;
         }
     if (s_log && count > 0)
-        std::fprintf(stderr, "ror15arrives %d room %d: %d there, the nearest %.0f cm from her\n", g_magSystem.m_frame, room, count, (double)near);
+        std::fprintf(stderr, "ror15arrives %d room %d: %d there, the nearest %.0f cm from her\n", gameStep(), room, count, (double)near);
     if (feel().safe_time <= 0.0f || count == 0 || !onlyCommon())
         return;
     s_safe = std::max(s_safe, (int)std::lround(ARRIVES * SECOND));
@@ -565,9 +619,9 @@ static void arrives(const MagLifePC &pc)
 void fairTick()
 {
     static int s_frame = -1;
-    if (s_frame == g_magSystem.m_frame)
+    if (s_frame == gameStep())
         return;
-    s_frame = g_magSystem.m_frame;
+    s_frame = gameStep();
     const MagLifePC &pc = g_magSystem.m_scene.m_pc;
     const bool       held = pc.m_state == 8;
     getUp(g_magSystem.m_scene.m_pc);
@@ -596,6 +650,36 @@ void fairTick()
         s_safe = 0;
     else if (pc.m_state >= 1 && pc.m_state <= 6)
         s_safe--;
+}
+
+/* For tests: those that fight her or wait for their turn. How many, the furthest of them, the widest gap between two of them as she sees it (degrees; 360 for one), and
+ * the one of those that stand and wait that looks past her the most (degrees). */
+Ring ringNow()
+{
+    Ring               ring;
+    std::vector<float> ways;
+    const float       *she = her();
+    for (int i = 0; i < EMY_MAX && she != nullptr; i++)
+    {
+        EmyMain *emy = g_emyManager.m_emy[i];
+        if (emy == nullptr || emy->GetType() > 2 || emy->m_emy_out == nullptr || !alive(emy) || !(turnOf(i).waiting || isAttack(emy, emy->m_state)))
+            continue;
+        float me[4] = {};
+        emy->getBasePos(me);
+        const float way = std::atan2(me[0] - she[0], me[2] - she[2]);
+        ways.push_back(way);
+        ring.count++;
+        ring.strike += !turnOf(i).waiting && inFight(emy);
+        ring.far = std::max(ring.far, flat(me, she));
+        const float *turn = g_magSystem.m_scene.m_actors[g_gamMan.getActorNo(emy->m_oid)].m_rotate;
+        if (turnOf(i).waiting && (turnOf(i).step == STAND || turnOf(i).step == THREAT))
+            ring.past = std::max(ring.past, std::fabs(std::remainder(way + PI - turn[1], 2.0f * PI)) * 180.0f / PI);
+    }
+    std::sort(ways.begin(), ways.end());
+    for (std::size_t i = 0; i < ways.size(); i++)
+        ring.gap = std::max(ring.gap, (i + 1 < ways.size() ? ways[i + 1] : ways[0] + 2.0f * PI) - ways[i]);
+    ring.gap *= 180.0f / PI;
+    return ring;
 }
 
 std::vector<Threat> threats()

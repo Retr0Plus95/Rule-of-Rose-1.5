@@ -1,0 +1,22 @@
+# Hide and seek upstairs: it comes along the hallway and sees her. First it isn't sure, then it starts, runs, reaches her, stands and looks at her, and lets her
+# go. It costs nothing. Its feet don't slide.
+room 1 194 step 1014
+hide open
+her at -300 380 facing -300 -300
+hide at 194 -300 -330 facing -300 400
+hide stop 2
+until hide.mood is curious within 4
+until hide.mood is hunting within 6
+until hide.does is startled within 2
+until hide.speed > 150 within 4
+wait 0.8
+expect hide.slip < 2.5
+until hide.mood is found within 5
+expect hide.far > 45
+expect hide.caught is 1.00
+until hide.mood is calm within 6
+expect her.life is 3000
+# for a while it leaves her alone
+wait 3
+expect hide.mood is calm
+expect hide.met is 1.00

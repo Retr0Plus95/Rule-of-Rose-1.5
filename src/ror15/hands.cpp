@@ -1,6 +1,7 @@
 /* Bare hands: a scared girl, no fighter. Punch, swipe, and a kick that puts a weak one on the floor, so she can run or finish it.
  * And the grab: she tears herself loose with any button or the stick, as long as her breath lasts. All with her own moves. */
 #include "ror15/fights.h"
+#include "ror15/tuned.h"
 #include "ror15/hits.h"
 #include "ror15/moves.h"
 #include "ror15/ror15.h"
@@ -31,7 +32,7 @@ namespace
 {
 constexpr int   EMPTY = 0xa00, KICK = 4, SWIPE = 3;     /* the item of empty hands; heights in the game's own table of attacks */
 const int       KICK_BREATH = (int)std::lround(chain::breath(chain::KICK) * (float)PETAL);       /* of 1000 */
-constexpr float NEED = 8.0f, SLIPS = 0.06f;             /* tugs to get free; what the grip wins back every frame */
+TUNED float NEED = 8.0f, SLIPS = 0.06f;             /* tugs to get free; what the grip wins back every frame */
 constexpr int   LIES = 45;                              /* frames one that was thrown off stays down longer */
 
 constexpr int STEPS = 8;            /* frames of a step in */
@@ -80,7 +81,8 @@ void aimBlow(MagLifePC *pc, int combo)
     if (combo >= 2 && hand)
         hintDone(HINT_HANDS);
     const float *me = pc->m_actor->m_trans;
-    float        best = 170.0f, at[2] = {}, turn = 0.0f;
+    const bool   runs = hand && brawl::runsIn();
+    float        best = runs ? 300.0f : 170.0f, at[2] = {}, turn = 0.0f;
     unsigned     who = 0;
     for (EmyMain *emy : g_emyManager.m_emy)             /* also one on the floor, as long as it lives */
     {
@@ -98,19 +100,25 @@ void aimBlow(MagLifePC *pc, int combo)
         at[1] = pos[2];
         who = emy->GetOid();
     }
+    if (who == 0 && runs)           /* nobody there: her run carries the kick on */
+    {
+        s_way[0] = std::sin(pc->m_actor->m_rotate[1]) * 8.0f, s_way[1] = std::cos(pc->m_actor->m_rotate[1]) * 8.0f;
+        s_step = FOLLOWS;
+    }
     if (who == 0)
         return;
     pc->m_actor->m_rotate[1] = std::remainder(pc->m_actor->m_rotate[1] + std::clamp(turn, -0.9f, 0.9f), 6.2831853f);
     if (!hand)                      /* with a weapon she only turns: it reaches far enough */
         return;
     const bool  lies = brawl::on(*pc) ? brawl::falls(who) : g_emyManager.testEmyHittable(who) == 0;
-    const float near = lies ? 40.0f : 62.0f;                                        /* on the floor: right beside it */
+    const float near = lies ? 40.0f : runs ? 80.0f : 62.0f;                         /* on the floor: right beside it */
     if (best > near)
     {
-        const float go = std::min(best - near, brawl::on(*pc) && lies ? 105.0f : 60.0f) / (float)STEPS;
+        const int   steps = runs ? FOLLOWS : STEPS;
+        const float go = std::min(best - near, runs ? 190.0f : brawl::on(*pc) && lies ? 105.0f : 60.0f) / (float)steps;
         s_way[0] = (at[0] - me[0]) / best * go;
         s_way[1] = (at[1] - me[2]) / best * go;
-        s_step = STEPS;
+        s_step = steps;
     }
     else if (const float room = 60.0f - best; brawl::on(*pc) && !lies && room > 4.0f && best > 5.0f)     /* he hangs on her coat: she gives way half a step, or his head is in her chest */
     {
@@ -141,7 +149,7 @@ static void logFoot(MagLifePC *pc)
             continue;
         float body[4] = {};
         emyGetNodePos(g_gamMan.getActorNo(emy->GetOid()), "Bip01 Spine1", body);
-        std::fprintf(stderr, "ror15foot %d %x frame %.0f away %.0f reach %.0f%s%s%s\n", g_magSystem.m_frame, emy->GetOid(), frame,
+        std::fprintf(stderr, "ror15foot %d %x frame %.0f away %.0f reach %.0f%s%s%s\n", gameStep(), emy->GetOid(), frame,
                      std::hypot(body[0] - foot[0], body[1] - foot[1], body[2] - foot[2]), radius + g_emyManager.getEmyTypeDist(emy->GetOid()),
                      g_emyManager.testEmyHittable(emy->GetOid()) ? "" : " floor", g_emyManager.isEmyDamaging(emy->GetOid()) ? " reacting" : "",
                      (who->m_flags & 0x400) != 0 ? " safe" : "");
@@ -237,6 +245,7 @@ int handDamage(unsigned oid, int damage)
     if (!bare(pc))
         return damage;
     float times = feel().hand_damage;
+    brawl::lands(oid);
     if (brawl::doing() && g_emyManager.testEmyHittable(oid) != 0)
         times *= brawl::times();
     else if (s_kick)
@@ -252,7 +261,7 @@ bool struggle(MagLifePC *pc, BedPad *pad)
     static float s_force;
     if (feel().hands == 0.0f)
         return false;
-    const int now = g_magSystem.m_frame;
+    const int now = gameStep();
     if (now - s_last > 5 || now < s_last)
     {
         s_force = 0.0f;
@@ -290,13 +299,13 @@ void thrownOff(unsigned oid)
     const u_short now = (u_short)std::max(1, (int)left - hurt);         /* never dead of it: she has to do that herself */
     g_gamMan.setObjParam(oid, 0x1b, &now);
     s_thrown = oid;
-    s_liesUntil = g_magSystem.m_frame + 60 + LIES;
+    s_liesUntil = gameStep() + 60 + LIES;
     std::fprintf(stderr, "ror15grab threw off %x, %d of %d left\n", oid, now, full);
 }
 
 bool liesThere(unsigned oid)
 {
-    return oid == s_thrown && g_magSystem.m_frame < s_liesUntil;
+    return oid == s_thrown && gameStep() < s_liesUntil;
 }
 
 bool lightEnemy(unsigned oid)

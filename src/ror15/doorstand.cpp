@@ -2,6 +2,7 @@
  * deep, and lets her look a quarter turn to each side. Now it counts a little further out as well, when she looks at the door, the
  * floor goes on all the way and nothing else there answers to Cross. The script takes her to its spot (doorrun.cpp, spotStep). */
 #include "ror15/feel.h"
+#include "ror15/tuned.h"
 #include "ror15/ror15.h"
 
 #include "game/gamman.h"
@@ -38,9 +39,9 @@ float nearestDoor(float x, float z, unsigned *oid)
 
 namespace
 {
-constexpr float ASIDE = 35.0f, BACK = 40.0f;                        /* so much further, cm */
-constexpr float STRAIGHT = 0.6f;                                    /* she means the door, she doesn't pass it */
-constexpr float LOOKS = 0.9f, BESIDE = 1.45f, SLANT = 1.2f;         /* at the middle of the door, right beside it, and along the way through it */
+TUNED float ASIDE = 35.0f, BACK = 40.0f;                        /* so much further, cm */
+TUNED float STRAIGHT = 0.6f;                                    /* she means the door, she doesn't pass it */
+TUNED float LOOKS = 0.9f, BESIDE = 1.45f, SLANT = 1.2f;         /* at the middle of the door, right beside it, and along the way through it */
 constexpr u_int INSIDE = 0x1, FACING = 0x8, CROSS = 0x10;           /* the trigger's conditions */
 
 /* The doors she has been through, from both sides: chapter, room, and where it is there (a door changes its number). */
@@ -99,6 +100,13 @@ bool doorReaches(const GamArea &area, const GamAreaTrg &trg, const float *pos, c
     return true;
 }
 
+/* A test begins: she has been through no door yet. */
+void doorsForget()
+{
+    s_known.clear();
+    s_waits = false;
+}
+
 /* She is through: the door at this place in this room is one she knows. */
 void doorLearned(int room, const float *at)
 {
@@ -117,7 +125,7 @@ bool doorGives(const GamAreaTrg &trg)
     constexpr u_int  DOOR = INSIDE | FACING | CROSS;
     const MagLifePC &pc = g_magSystem.m_scene.m_pc;
     if ((trg.m_flags & DOOR) != DOOR || feel().door_known == 0.0f || someoneComes() || pc.m_actor == nullptr || (pc.m_state != 2 && pc.m_state != 3) ||
-        pc.m_stick_mag <= 0.0f || s_known.empty() || s_waits || g_magSystem.m_frame - s_gave < 60)
+        pc.m_stick_mag <= 0.0f || s_known.empty() || s_waits || gameStep() - s_gave < 60)
         return false;
     const float mid[2] = { (trg.m_rect[0] + trg.m_rect[2]) / 2.0f, (trg.m_rect[1] + trg.m_rect[3]) / 2.0f };
     unsigned    oid = 0;
@@ -130,7 +138,7 @@ bool doorGives(const GamAreaTrg &trg)
     const float  before = x * way[0] + z * way[1], aside = std::fabs(x * way[1] - z * way[0]);
     if (before > 70.0f || before < 0.0f || aside > 45.0f || off(trg.m_angle, turn) > STRAIGHT || s_known.count(known(g_gamMan.getWrdNo(), door)) == 0)
         return false;
-    s_gave = g_magSystem.m_frame;
+    s_gave = gameStep();
     s_which = known(g_gamMan.getWrdNo(), door);
     s_waits = true;
     return true;
@@ -138,13 +146,13 @@ bool doorGives(const GamAreaTrg &trg)
 
 bool doorGave()
 {
-    return g_magSystem.m_frame - s_gave <= 4;
+    return gameStep() - s_gave <= 4;
 }
 
 /* The way she takes now leads through a door she knows: the name of the room behind it is no news. */
 bool doorNoNews()
 {
-    return g_magSystem.m_frame - s_gave < SHUT;
+    return gameStep() - s_gave < SHUT;
 }
 
 /* Once a step. ROR15_KNOWN=1: she knows every door from the start. ROR15_TRIGGERS=1: whatever answers to Cross in this room, once she has been in it for a second. */
@@ -154,7 +162,7 @@ void triggersStep(GamArea &area)
     static int        s_room = -1, s_steps;
     if (feel().door_known == 0.0f)
         s_known.clear();                                            /* switched off and on again she knows none */
-    if (s_waits && g_magSystem.m_frame - s_gave > SHUT)
+    if (s_waits && gameStep() - s_gave > SHUT)
         s_known.erase(s_which), s_waits = false;                    /* she rattles at it once, not whenever she comes near */
     static const bool s_all = std::getenv("ROR15_KNOWN") != nullptr;
     if (!s_on && !s_all)

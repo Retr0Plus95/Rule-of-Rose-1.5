@@ -2,9 +2,9 @@
 # the first imp of all, in the hall: a kick ends it
 # its flags are set back first: a room is set up by them
 flag 7488 off
-wait 0.1
+wait 1
 flag 7489 off
-wait 0.1
+wait 0.2
 room 2 3 step 2009
 wait 0.3
 touch a13c
@@ -23,10 +23,11 @@ let go
 free
 # a stomp on the floor ends it; the kick before it doesn't
 # its flags are set back first: a room is set up by them
+wait 1
 flag 7488 off
-wait 0.1
+wait 0.2
 flag 7489 off
-wait 0.1
+wait 0.2
 room 2 3 step 2009
 wait 0.3
 touch a13c
@@ -71,10 +72,11 @@ on skip
 expect room is 32
 # the push hurts nobody: one who has hardly any life left is still there after it, and she can end it
 # its flags are set back first: a room is set up by them
+wait 1
 flag 7488 off
-wait 0.1
+wait 0.2
 flag 7489 off
-wait 0.1
+wait 0.2
 room 2 3 step 2009
 wait 0.3
 touch a13c

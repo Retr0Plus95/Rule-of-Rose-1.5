@@ -1,12 +1,12 @@
 # Both rooms are one place at a door: she walks over the doorstep on her own feet. No fade, no picture in another one, no jump of her or of the
 # camera. Pushed and pulled, standing, running and sprinting, in all views.
+# through her eyes, running at a door to push
+room 1 173
 set door_one = 1
 set door_known = 0
 set hints = 0
 set stealth = 0
-# through her eyes, running at a door to push
 set view = eyes
-room 1 173
 her unhurt on
 her at 40 0 facing 250 0
 wait 0.5
@@ -20,8 +20,12 @@ expect door.melts is 0
 expect door.body < 26
 expect door.eye < 60
 # behind her, sprinting
-set view = behind
 room 1 173
+set door_one = 1
+set door_known = 0
+set hints = 0
+set stealth = 0
+set view = behind
 her unhurt on
 her at 40 0 facing 250 0
 wait 0.5
@@ -34,11 +38,15 @@ let go
 expect door.melts is 0
 expect door.body < 26
 expect door.eye < 60
-# the cameras of 2006, walking
-set view = original
+# the cameras of 2006, walking. The stick goes by the camera there and she drifts aside: from further away she stood before the door to 174
 room 1 173
+set door_one = 1
+set door_known = 0
+set hints = 0
+set stealth = 0
+set view = original
 her unhurt on
-her at 40 0 facing 250 0
+her at 130 0 facing 250 0
 wait 0.5
 hold toward 250 0 walk
 until her.x > 172 within 5
@@ -49,8 +57,12 @@ let go
 expect door.melts is 0
 expect door.body < 26
 # a door to pull: standing, behind her
-set view = behind
 room 1 171
+set door_one = 1
+set door_known = 0
+set hints = 0
+set stealth = 0
+set view = behind
 her unhurt on
 her at -250 300 facing -300 300
 wait 0.5
@@ -62,8 +74,12 @@ expect door.melts is 0
 expect door.body < 26
 expect door.eye < 60
 # behind her, running
-set view = behind
 room 1 171
+set door_one = 1
+set door_known = 0
+set hints = 0
+set stealth = 0
+set view = behind
 her unhurt on
 her at -120 300 facing -300 300
 wait 0.5
@@ -77,8 +93,12 @@ expect door.melts is 0
 expect door.body < 26
 expect door.eye < 60
 # through her eyes, sprinting
-set view = eyes
 room 1 171
+set door_one = 1
+set door_known = 0
+set hints = 0
+set stealth = 0
+set view = eyes
 her unhurt on
 her at -120 300 facing -300 300
 wait 0.5

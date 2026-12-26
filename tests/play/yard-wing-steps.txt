@@ -1,0 +1,88 @@
+# At every step at which the story lets her walk about downstairs, she can go once round: front hall, wing, washhouse, side path, yard, hallway, front hall.
+# The step afterwards is the one that the same walk through the hallway of 2006 has. Where the story has shut the stairs, the round is out of reach (way-1).
+room 1 171 step 1010
+yard new
+yard has key glass bolt washkey wash homebolt
+wait 0.3
+door to 183
+on skip
+door to 185
+on skip
+door to 169
+on skip
+door to 170
+on skip
+door to 175
+on skip
+door to 171
+on skip
+expect room is 171
+expect step is 1010
+room 1 171 step 1011
+yard has key glass bolt washkey wash homebolt
+wait 0.3
+door to 183
+on skip
+door to 185
+on skip
+door to 169
+on skip
+door to 170
+on skip
+door to 175
+on skip
+door to 171
+on skip
+expect room is 171
+expect step is 1011
+room 1 183 step 1015
+yard has key glass bolt washkey wash homebolt
+wait 0.3
+door to 171
+on skip
+expect step is 1015
+door to 175
+on skip
+door to 180
+on skip
+expect room is 180
+room 1 183 step 1017
+yard has key glass bolt washkey wash homebolt
+wait 0.3
+door to 171
+on skip
+door to 175
+on skip
+door to 180
+on skip
+expect room is 180
+expect step is 1017
+# the steps that the front hall sets by itself when she comes in: from the wing as from the hallway of 2006
+room 1 175 step 1013
+yard has key glass bolt washkey wash homebolt
+wait 0.3
+door to 171
+on skip
+expect step is 1014
+room 1 183 step 1013
+yard has key glass bolt washkey wash homebolt
+wait 0.3
+door to 171
+on skip
+expect step is 1014
+room 1 175 step 1009
+yard has key glass bolt washkey wash homebolt
+wait 0.3
+door to 171
+on skip
+go to -50 -100
+on skip
+expect step is 1010
+room 1 183 step 1009
+yard has key glass bolt washkey wash homebolt
+wait 0.3
+door to 171
+on skip
+go to -50 -100
+on skip
+expect step is 1010

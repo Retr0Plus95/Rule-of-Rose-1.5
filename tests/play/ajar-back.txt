@@ -1,0 +1,36 @@
+# The gallery's door in chapter 1: she knocks back, with the button for everything, and the lock turns. The door stays open, also in a save and after dying.
+room 1 191 step 1014
+door to 171
+free
+until ajar.is is ajar within 6
+go to -200 -230 walk
+until ajar.is is shut within 4
+go to -150 -530
+# before it has knocked there is nothing to answer
+expect ajar.sign is none
+until ajar.is is knocks within 4
+until ajar.is is shut within 6
+until ajar.sign is hand within 1
+press CROSS 3
+until ajar.is is answers within 1
+expect her.state is 1
+until hide.door is open within 4
+until ajar.is is open within 2
+free
+expect ajar.sounds is 4
+expect step is 1014
+door to 194
+free
+expect room is 194
+expect hide.mood isn't nobody
+door to 171
+free
+reload
+free
+expect hide.door is open
+die
+free
+expect hide.door is open
+expect ajar.is is open
+wait 5
+expect ajar.there is no

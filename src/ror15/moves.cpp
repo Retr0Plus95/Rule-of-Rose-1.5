@@ -1,5 +1,6 @@
 /* How she moves. See moves.h; the dodge itself and the turn-around are in ror15.cpp. */
 #include "ror15/moves.h"
+#include "ror15/tuned.h"
 #include "ror15/about.h"
 #include "ror15/acts.h"
 #include "ror15/feel.h"
@@ -65,7 +66,7 @@ bool  s_weakDive;
 
 /* ---- the leap ---- */
 constexpr int   AIR = (int)chain::LEAP_LASTS;
-constexpr float HIGH = chain::LEAP_HIGH;
+TUNED float HIGH = chain::LEAP_HIGH;
 int   s_leap = -1;
 bool  s_sprints, s_stumbles;        /* the sprint button is down now */
 Wish  s_wish;
@@ -77,7 +78,7 @@ bool  s_held;                       /* her stride is held open */
 /* ---- pace ---- */
 float s_run = 1.0f, s_walk = 1.0f;
 float s_way[2];                     /* cm in the last step */
-constexpr float RUN_PACE = 6.84f, WALK_PACE = 3.74f;       /* cm in one step of the motions at their own speed, on the whole */
+TUNED float RUN_PACE = 6.84f, WALK_PACE = 3.74f;       /* cm in one step of the motions at their own speed, on the whole */
 constexpr float QUICK_TURN = 1.6f;                          /* as slow as the move for turning round gets for the sake of her pace: 1 is the 2006 game */
 float s_even;                       /* the length of her steps, without the ups and downs within one stride */
 
@@ -723,13 +724,13 @@ void watchCuts(MagLifePC *pc)
     const bool  holds = pc->m_stick_mag > 0.0f;
     if (!holds || (s_kept != 0.0f && std::fabs(wrap(stick - s_keptStick)) > 0.6f))
         s_kept = 0.0f;
-    if (const float cut = wrap(s_cameraWas - now); holds && s_watched >= g_magSystem.m_frame - 2 && std::fabs(cut) > 0.3f)
+    if (const float cut = wrap(s_cameraWas - now); holds && s_watched >= gameStep() - 2 && std::fabs(cut) > 0.3f)
     {
         s_kept = wrap(s_kept + cut);
         s_keptStick = stick;
     }
     s_cameraWas = now;
-    s_watched = g_magSystem.m_frame;
+    s_watched = gameStep();
 }
 
 float keptTurn()
@@ -810,7 +811,8 @@ const sceVu0FMATRIX *headless(DogActor *who, const sceVu0FMATRIX *nodes)
     static std::vector<float> s_copy;
     if (mirror::on())
         return nodes;
-    const bool hers = nodes != nullptr && who == g_magSystem.m_scene.m_pc.m_actor;
+    const DogActor *she = g_magSystem.m_scene.m_pc.m_actor;
+    const bool hers = nodes != nullptr && who == (she != nullptr ? she : doorOpener()) && !meltHeld();      /* at a door the scene has her; between two rooms nobody sees her */
     if (nodes == nullptr || feel().eyes_body == 0.0f || !throughHerEyes(who))
     {
         if (hers)

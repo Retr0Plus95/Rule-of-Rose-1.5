@@ -1,0 +1,82 @@
+# The washhouse stands on the disc of 2006 without a way in. The key out of the buried tin opens its door from the side path; it stays open, in a save, after
+# dying and from both sides. Without the key she rattles at it, as in 2006.
+room 1 169 step 1014
+yard new
+wait 0.3
+expect yard.wash is locked
+her at 1880 -650 facing 1800 -650
+wait 0.4
+expect yard.near is nothing
+press CROSS 3
+wait 2.5
+free
+expect room is 169
+expect yard.has is nothing
+yard has washkey
+her at 1880 -650 facing 1800 -650
+wait 0.4
+expect yard.near is washlock
+press CROSS 3
+wait 0.6
+expect yard.wash is open
+expect room is 169
+moment keep washopen
+door to 185
+free
+expect room is 185
+door to 169
+free
+expect room is 169
+expect step is 1014
+# dying in there: she is back, and the door still open
+door to 185
+free
+yard has toy
+wait 0.3
+die
+wait 3
+free
+wait 0.5
+expect yard.has has wash
+expect yard.wash is open
+# through her own eyes and from behind
+moment go washopen
+wait 0.5
+set view = eyes
+door to 185
+free
+expect room is 185
+set view = behind
+door to 169
+free
+expect room is 169
+# a save from before knows nothing of it, one from after does
+yard new
+wait 0.2
+expect yard.wash is locked
+moment go washopen
+wait 0.5
+expect yard.wash is open
+# saved and loaded inside
+door to 185
+free
+reload
+wait 0.5
+free
+expect room is 185
+expect yard.wash is open
+# switched off while she is in there: she can go out, and behind her it is shut as in 2006
+set backyard = 0
+wait 0.3
+expect yard.wash is open
+door to 169
+free
+expect room is 169
+wait 0.3
+expect yard.wash is locked
+her at 1880 -650 facing 1800 -650
+wait 0.4
+press CROSS 3
+wait 2.5
+free
+expect room is 169

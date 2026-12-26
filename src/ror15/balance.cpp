@@ -1,6 +1,7 @@
 /* Nobody sees a bar. Who loses his balance shows it: he sways, he breathes hard, then he goes down, and one blow ends it. So waiting,
  * blocking and hitting at the right moment all lead to the same end, and hurrying doesn't. */
 #include "ror15/balance.h"
+#include "ror15/tuned.h"
 #include "ror15/controls.h"
 #include "ror15/blows.h"
 #include "ror15/boss.h"
@@ -58,7 +59,7 @@ constexpr Breaks WEAPONS[] = {
 #undef BREAKS
 #undef PART
 #define BREAKS(item, name, much)
-#define PART(name, number, text) constexpr float name = number;
+#define PART(name, number, text) TUNED float name = number;
 #include "ror15/balance.def"
 #undef BALANCE
 #undef BREAKS
@@ -109,7 +110,7 @@ void loses(unsigned oid, float much, const char *why)
     m.lost = std::min(1.0f, m.lost + much / most);
     m.calm = 0;
     if (s_log)
-        std::fprintf(stderr, "ror15balance %d %x %s: %.2f\n", g_magSystem.m_frame, oid, why, (double)m.lost);
+        std::fprintf(stderr, "ror15balance %d %x %s: %.2f\n", gameStep(), oid, why, (double)m.lost);
 }
 
 bool ended(DogActor *actor)
@@ -237,13 +238,13 @@ float weighs()
 void shows(unsigned oid, float lost, int calm)
 {
     const bool sways = lost >= SWAYS && lost < 1.0f;
-    leans(actorOf(oid), sways ? std::sin((float)g_magSystem.m_frame * 0.19f) * SWAY * lost : 0.0f);
+    leans(actorOf(oid), sways ? std::sin((float)gameStep() * 0.19f) * SWAY * lost : 0.0f);
     const bool boss = boss::ours(oid);
     if (!sways || calm % ((int)BREATH_EVERY * (boss ? 2 : 1)) != 10)
         return;
     const int se = boss ? GROANS : BREATHES, played = emyPlaySE(oid, se);
     if (s_log)
-        std::fprintf(stderr, "ror15balance %d %x sways at %.2f, breath %x plays as %d\n", g_magSystem.m_frame, oid, (double)lost, se, played);
+        std::fprintf(stderr, "ror15balance %d %x sways at %.2f, breath %x plays as %d\n", gameStep(), oid, (double)lost, se, played);
 }
 
 float bossLoses()
@@ -265,7 +266,7 @@ int struck(unsigned oid, int damage)
         loses(oid, weighs(), "her blow");
         return damage;
     }
-    s_finishAt = g_magSystem.m_frame;
+    s_finishAt = gameStep();
     debug::tell("Jennifer: the finishing blow");
     controls::did(controls::FINISH_DOES);
     if (boss::ours(oid))
@@ -279,7 +280,7 @@ int struck(unsigned oid, int damage)
     g_gamMan.getObjParam(oid, 0x1c, &full);
     const int does = std::max((int)std::lround((float)damage * FINISHES), (int)std::lround((float)full * FINISHES_MIN));
     if (s_log)
-        std::fprintf(stderr, "ror15balance %d %x finished: %d\n", g_magSystem.m_frame, oid, does);
+        std::fprintf(stderr, "ror15balance %d %x finished: %d\n", gameStep(), oid, does);
     return does;
 }
 
@@ -306,7 +307,7 @@ float now(unsigned oid)
 
 int finishStands()
 {
-    const int since = g_magSystem.m_frame - s_finishAt;
+    const int since = gameStep() - s_finishAt;
     return since >= 0 && since <= 1 ? (int)FINISH_STANDS : 0;
 }
 } // namespace ror15::balance

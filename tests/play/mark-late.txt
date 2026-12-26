@@ -1,6 +1,10 @@
 # More than thirty seconds of play: the mark begins in the middle of it, where she last stood still before that, as tired as she was then. In every view she goes
 # the same way again, to the centimetre.
 room 1 171
+# doors she knows from a test before this one would open when she runs against them, and she would leave the room
+set door_known = 0
+wait 0.1
+set door_known = 1
 set view = behind
 her at -200 0 facing 0 0
 moment forget

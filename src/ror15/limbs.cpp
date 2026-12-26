@@ -1,5 +1,6 @@
 /* The lengths and the bends of her limbs (limbs.h). */
 #include "ror15/limbs.h"
+#include "ror15/ror15.h"
 #include "ror15/acts.h"
 
 #include <algorithm>
@@ -24,8 +25,8 @@ const char *const NAMES[JOINTS] = { "Bip01 R UpperArm", "Bip01 R Forearm", "Bip0
 const int         BONE[BONES][2] = { { 0, 1 }, { 1, 2 }, { 3, 4 }, { 4, 5 }, { 6, 7 }, { 7, 8 }, { 9, 10 }, { 10, 11 }, { 12, 13 } };
 
 const I3rRoot *s_root;
-int            s_node[JOINTS], s_frame = -1, s_steps, s_wrong;
-float          s_rest[BONES], s_hinge[4][3], s_off, s_wrist, s_spread;
+int            s_node[JOINTS], s_frame = -1, s_last = -1, s_steps, s_wrong;
+float          s_rest[BONES], s_hinge[4][3], s_off, s_wrist, s_spread, s_swing, s_were[2][3], s_knee = -99.0f;
 std::string    s_worst = "nowhere";
 
 float length(const float *a, const float *b)
@@ -36,7 +37,7 @@ float length(const float *a, const float *b)
 void says(const char *what, int joint, float value)
 {
     char text[160];
-    std::snprintf(text, sizeof(text), "%s %s %.1f in step %d, state %d", NAMES[joint] + 6, what, value, g_magSystem.m_frame, (int)g_magSystem.m_scene.m_pc.m_state);
+    std::snprintf(text, sizeof(text), "%s %s %.1f in step %d, state %d", NAMES[joint] + 6, what, value, gameStep(), (int)g_magSystem.m_scene.m_pc.m_state);
     s_worst = text;
     std::fprintf(stderr, "ror15limb %s\n", text);
 }
@@ -45,7 +46,7 @@ void says(const char *what, int joint, float value)
 void look(DogActor *her, const float *nodes)
 {
     static const bool s_log = std::getenv("ROR15_LOG") != nullptr;
-    if (s_frame == g_magSystem.m_frame)
+    if (s_frame == gameStep())
         return;
     if (s_root != her->m_i3r_root)
     {
@@ -56,7 +57,7 @@ void look(DogActor *her, const float *nodes)
         for (float(&hinge)[3] : s_hinge)
             std::fill_n(hinge, 3, 0.0f);
     }
-    s_frame = g_magSystem.m_frame;
+    s_frame = gameStep();
     if (*std::min_element(s_node, s_node + JOINTS) < 0)
         return;
     const auto at = [&](int joint) { return nodes + s_node[joint] * 16 + 12; };
@@ -113,9 +114,25 @@ void look(DogActor *her, const float *nodes)
     for (int k = 0; k < 6; k += 3)                  /* her model looks along z, x is to the side */
         out = std::min(out, (k == 0 ? 1.0f : -1.0f) * (at(k + 2)[0] - at(k)[0]) / std::max(length(at(k), at(k + 1)) + length(at(k + 1), at(k + 2)), 1.0f));
     s_spread = std::max(s_spread, out * 100.0f);
+    for (int k = 0; k < 6; k += 3)
+    {
+        const float is[3] = { at(k + 1)[0] - at(k)[0], at(k + 1)[1] - at(k)[1], at(k + 1)[2] - at(k)[2] }, *was = s_were[k / 3];
+        const float is_ = std::hypot(is[0], is[1], is[2]), was_ = std::hypot(was[0], was[1], was[2]);
+        if (gameStep() - s_last == 1 && was_ > 1.0f)
+            if (const float by = std::acos(std::clamp((is[0] * was[0] + is[1] * was[1] + is[2] * was[2]) / std::max(is_ * was_, 0.001f), -1.0f, 1.0f)) * 180.0f / 3.14159265f; by > s_swing)
+            {
+                s_swing = by;
+                if (by > 50.0f)
+                    says("turned in one step by", k, by);
+            }
+        std::copy_n(is, 3, s_were[k / 3]);
+    }
+    s_last = gameStep();
+    for (const int hip : { 6, 9 })
+        s_knee = std::max(s_knee, at(hip)[1] - at(hip + 1)[1]);
     if (s_log)
     {
-        std::fprintf(stderr, "ror15limbs %d %d %.1f %.1f %.3f", g_magSystem.m_frame, (int)g_magSystem.m_scene.m_pc.m_state, her->m_trans[0], her->m_trans[2], std::atan2(her->m_matrix[2][0], her->m_matrix[2][2]));
+        std::fprintf(stderr, "ror15limbs %d %d %.1f %.1f %.3f", gameStep(), (int)g_magSystem.m_scene.m_pc.m_state, her->m_trans[0], her->m_trans[2], std::atan2(her->m_matrix[2][0], her->m_matrix[2][2]));
         for (int i = 0; i < JOINTS; i++)
             std::fprintf(stderr, " %.1f %.1f %.1f", at(i)[0], at(i)[1], at(i)[2]);
         /* how high the middle of her bones is over the floor, then her toes, and how much lower the ground is there: for tools/joints.py */
@@ -135,7 +152,8 @@ void mark()
 {
     s_off = 0.0f;
     s_wrong = 0;
-    s_wrist = s_spread = 0.0f;
+    s_wrist = s_spread = s_swing = 0.0f;
+    s_knee = -99.0f;
     s_worst = "nowhere";
 }
 
@@ -154,9 +172,19 @@ float wrist()
     return s_wrist;
 }
 
+float knee()
+{
+    return s_knee;
+}
+
 float spread()
 {
     return s_spread;
+}
+
+float swing()
+{
+    return s_swing;
 }
 
 std::string worst()

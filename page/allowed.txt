@@ -28,6 +28,7 @@ tools tools/controls.py
 tools tools/crash.py
 tools tools/doors.py
 tools tools/doorway.py
+tools tools/ears.py
 tools tools/enemy.py
 tools tools/films.py
 tools tools/film.py
@@ -46,10 +47,14 @@ tools tools/plays.py
 tools tools/playtest.py
 tools tools/rooms.py
 tools tools/sheet.py
+tools tools/sounds.py
 tools tools/speed.py
 tools tools/starts.py
 tools tools/story.py
 tools tools/things.py
+tools tools/touch.py
+tools tools/yard.py
+tools tools/yardart.py
 
 tools tests/play/*.txt
 tools tests/album/*.txt
@@ -64,4 +69,7 @@ tools art/weapons/poker.py
 tools art/weapons/poker.glb
 tools mods/ror15/grips.txt
 tools mods/ror15/hand.rh15
+tools mods/ror15/hide.txt
 tools mods/ror15/where.txt
+tools mods/ror15/yard/*.png
+tools mods/ror15/yard/places.txt

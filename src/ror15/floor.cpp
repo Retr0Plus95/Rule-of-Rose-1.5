@@ -108,7 +108,7 @@ bool standOnFloor()
 
 bool slipPast(MagLifePC *pc, const float *from, const float *move, float *out)
 {
-    s_blocked = g_magSystem.m_frame;
+    s_blocked = gameStep();
     s_length = std::hypot(move[0], move[2]);
     static float s_side = 1.0f;                     /* the side that worked last, so she doesn't tremble between two */
     if (feel().slip == 0.0f)
@@ -156,8 +156,8 @@ void unstick(MagLifePC *pc)
             else if (pc->sweepMove(pc->m_sweep_range, pc->m_sweep_radius, from, step, NULL) >= 0.0f)
                 ways[i] = '#';
         }
-        std::fprintf(stderr, "ror15stuck %d at %.0f %.0f ways %s blocked %d frames ago by %.1f, health %d motion %d %s frame %.1f speed %.4f mode %d level %d before %d\n", g_magSystem.m_frame, at[0], at[2], ways,
-                     g_magSystem.m_frame - s_blocked, s_length, pc->m_health,
+        std::fprintf(stderr, "ror15stuck %d at %.0f %.0f ways %s blocked %d frames ago by %.1f, health %d motion %d %s frame %.1f speed %.4f mode %d level %d before %d\n", gameStep(), at[0], at[2], ways,
+                     gameStep() - s_blocked, s_length, pc->m_health,
                      pc->m_actor->getMotionNo(), pc->m_actor->m_motion_data[std::max(pc->m_actor->getMotionNo(), 0)].m_name, pc->m_actor->getMotionFrame(),
                      pc->m_actor->getMotionSpeed(), pc->m_actor->getModeArg(), pc->m_move_level, pc->m_move_level_prev);
     }

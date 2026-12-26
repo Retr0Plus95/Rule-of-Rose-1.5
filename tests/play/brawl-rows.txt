@@ -1,0 +1,74 @@
+# The five short rows of her bare hands: three punches, two and a kick, a punch and a push, a step aside and her elbow; and a running kick
+room 1 168
+set attack_turns = 0
+set hints = 0
+her unhurt on
+her at 900 1700 facing 900 1620
+hold R1
+wait 0.6
+# two punches and a kick: a bigger one goes far back and stands
+enemy 1 goat at 900 1614
+enemy life 60000
+press CROSS 1
+wait 0.45
+press CROSS 1
+wait 0.45
+press SQUARE 1
+wait 0.1
+until her.beat > 0 within 0.3
+until enemy.away > 150 within 1.6
+expect enemy.move hasn't lie
+let go
+# a punch, and Triangle at once: the push comes as soon as the blow has counted
+room 1 168
+set attack_turns = 0
+set hints = 0
+her unhurt on
+her at 900 1700 facing 900 1620
+hold R1
+wait 0.6
+enemy 1 goat at 900 1614
+enemy life 60000
+press CROSS 1
+wait 0.1
+press TRIANGLE 1
+expect her.pushes is no
+until her.pushes is yes within 0.5
+expect enemy.life < 60000
+until enemy.away > 95 within 1
+let go
+# a step aside, and Cross: her elbow, at a small one the back of her hand
+room 1 168
+set attack_turns = 0
+set hints = 0
+her unhurt on
+her at 900 1700 facing 900 1620
+hold R1
+wait 0.6
+enemy 1 goat at 900 1614
+enemy life 60000
+press R1+L1+LSLEFT 1
+hold R1
+wait 0.3
+press CROSS 1
+until her.blow is ELBOWS within 0.5
+until enemy.life < 60000 within 0.6
+let go
+# out of a sprint Square is a kick, not a push
+room 1 168
+set attack_turns = 0
+set hints = 0
+her unhurt on
+her at 900 1900 facing 900 1400
+enemy 1 goat at 900 1500
+enemy life 60000
+hold L3+LSUP
+until enemy.away < 190 within 3
+press R1+L3+LSUP+SQUARE 2
+hold R1
+until her.beat > 0 within 0.3
+expect her.pushes is no
+expect her.blow has BELLY
+until enemy.life < 60000 within 0.7
+until enemy.away > 130 within 1.5
+let go

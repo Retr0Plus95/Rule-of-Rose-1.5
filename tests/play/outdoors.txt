@@ -1,0 +1,33 @@
+# The path before the house, the side path and the backyard are one place under one sky: the two she is not in stand there all the time (495, 496).
+room 1 168 step 1014
+set view = behind
+wait 1
+expect yards is 2
+mark
+door to 169 walk
+free
+wait 0.5
+expect room is 169
+expect yards is 2
+door to 168 walk
+free
+wait 0.5
+expect room is 168
+expect yards is 2
+# rattling at the bolted fence changes nothing
+room 1 169 step 1014
+her at 1100 -1726 facing 900 -1726
+wait 1
+expect yards is 2
+mark
+press CROSS 3
+wait 3
+expect room is 169
+expect yards is 2
+# in the house there is none of them, and outdoors they come back
+room 1 171 step 1014
+wait 0.5
+expect yards is 0
+room 1 170 step 1014
+wait 0.5
+expect yards is 2

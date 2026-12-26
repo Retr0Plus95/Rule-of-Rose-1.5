@@ -30,6 +30,7 @@ struct Thing
     float       turn[3] = {};                   /* degrees: round, nodding, leaning */
     float       size = 1.0f, light = 1.0f;
     int         blocks = BY_SIZE;
+    bool        views = false;                  /* only seen in the two new views: the cameras of 2006 look in from above it */
     bool        free = false;                   /* stands as it was put, not on the floor */
     int         old = -1;                       /* this is the moved piece of 2006 with that number */
 };

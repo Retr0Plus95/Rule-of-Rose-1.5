@@ -11,7 +11,11 @@
 #include "ror15/feel.h"
 #include "ror15/furnish.h"
 #include "ror15/nextroom.h"
+#include "ror15/tuned.h"
+#include "ror15/outdoors.h"
 #include "ror15/ror15.h"
+#include "ror15/twins.h"
+#include "ror15/crosslight.h"
 
 #include "bed/bedmemory.h"
 #include "dog/dogmodel.h"
@@ -73,6 +77,7 @@ struct Next
     int                       since = 0;
     void                     *pack = nullptr;
     std::unique_ptr<DogModel> model;
+    bool                      gate = false;     /* outdoors: all of it is in the picture anyway (outdoors.cpp), only the way through is ours */
     float                     at[3];            /* the door, on the floor, in the room she is in */
     float                     way[2];           /* into the next room: x, z */
     bool                      turned = false;   /* she is through, the camera is not: this is the room before */
@@ -81,8 +86,11 @@ struct Next
     Opening                   opening = DOORWAY;
     bool                      sky = false;      /* it has brought a sky, and this one has none */
     bool                      seen = true;      /* the panes are in the picture: else nothing of either room needs to be looked at */
+
+    bool there() const { return model != nullptr || gate; }
 } s_next;
 
+int         s_loads;                            /* for tests: how often a room was put behind a door or taken away again */
 std::string s_why = "never asked";              /* for the door test: the room that shows, or why none does */
 float s_eye[3];         /* the camera of this picture */
 float s_over;           /* for the tests: how far a piece of one room that begins at the wall with the door was seen in the other one, cm */
@@ -92,7 +100,7 @@ Uint64 s_meltSince;
 int    s_meltRoom;
 constexpr int      EMPTY = 40;                  /* pieces: fewer are no room */
 constexpr unsigned KEPT = 0x15151515u;          /* the name of the kept picture */
-constexpr double   MELT_TIME = 0.45, MELT_SHORT = 0.2, HOLD_MOST = 2.5, HURRY_MOST = 1.0;
+TUNED double   MELT_TIME = 0.45, MELT_SHORT = 0.2, HOLD_MOST = 2.5, HURRY_MOST = 1.0;
 
 const bool s_log = std::getenv("ROR15_LOG") != nullptr;
 
@@ -141,6 +149,7 @@ bool load(const WrdEntry *mine, const WrdEntry *next, const float *shift)
     if (s_next.pack == nullptr)
         return false;
     s_next.model = std::make_unique<DogModel>();
+    const twins::Beside beside;
     if (s_next.model->loadPack(&scene.m_tex_info, BedPfh(BedPfh(s_next.pack).getFile(0)), scene.m_sepia, 0) != 0)
     {
         s_next.model.reset();
@@ -148,6 +157,7 @@ bool load(const WrdEntry *mine, const WrdEntry *next, const float *shift)
         s_next.pack = nullptr;
         return false;
     }
+    s_loads++;
     s_next.model->setupNodeFlags();
     for (int i = 0; i < 3; i++)
         s_next.model->m_trans[i] = next->m_ofs[i] - mine->m_ofs[i] + shift[i];
@@ -191,6 +201,7 @@ void leaveBeyond()
         g_magSystem.m_scene.releaseTenkyuTex(SKY);
     if (s_next.model)
     {
+        s_loads++;
         s_next.model->release(1);
         g_utlMemory.free(s_next.pack);
     }
@@ -245,7 +256,8 @@ void doorOpens(unsigned oid)
         doorway::noWay();
         return;
     }
-    const bool shown = s_next.model && !s_next.turned && s_next.room == there;       /* she has just come out of it, or it showed through the glass */
+    const bool gate = outdoors::joined(here, there);
+    const bool shown = !gate && s_next.model && !s_next.turned && s_next.room == there;       /* she has just come out of it, or it showed through the glass */
     if (!shown)
         leaveBeyond();
     aheadStops();
@@ -259,7 +271,8 @@ void doorOpens(unsigned oid)
         over[i] = mine->m_ofs[i] - next->m_ofs[i] + back[i];
     doorway::begins(here, there, at, way, over);
     s_next.since = 0;
-    if (!shown && !load(mine, next, shift))
+    s_next.gate = gate;
+    if (!shown && !gate && !load(mine, next, shift))
         return;
     s_why = std::string(next->m_name) + " " + std::to_string(there);
     s_next.room = there;
@@ -312,6 +325,7 @@ static void shuts()
  * left out as at an open door. */
 static void glassStep()
 {
+    outdoors::step();
     static int  s_control = -1, s_room = -1, s_wait;
     const int   here = g_gamMan.getWrdNo();
     const bool  hers = controlFrame() != s_control;             /* she can be moved: no scene and no script */
@@ -320,7 +334,7 @@ static void glassStep()
     {
         BEDMEMINFO memory{};
         memory.m_max_free = SPARE;
-        if (g_magSystem.m_frame % 32 == 0)
+        if (gameStep() % 32 == 0)
             g_utlMemory.getInfo(&memory);
         if (memory.m_max_free < SPARE)
             s_wait = 300;                       /* this room needs it all itself */
@@ -333,7 +347,7 @@ static void glassStep()
         s_room = here, s_wait = 0;
     if (s_next.model && !s_next.turned && !s_next.behind && hers && s_next.since > 20 && !atDoor() && !doorway::walking() && glassDoor() != nullptr)
         return shuts();                         /* it was locked: it only shook */
-    if (s_next.model || !hers || atDoor() || doorway::walking() || here < 0 || feel().door_glass == 0.0f || feel().door_view == 0.0f || s_wait-- > 0)
+    if (s_next.there() || !hers || atDoor() || doorway::walking() || here < 0 || feel().door_glass == 0.0f || feel().door_view == 0.0f || s_wait-- > 0)
         return;
     s_wait = 30;
     FCHRstat *door = glassDoor();
@@ -409,6 +423,11 @@ std::string glassShows()
     return s_next.model && s_next.shut ? std::to_string(s_next.room) + (s_next.seen ? " seen" : " not in the picture") : "none";
 }
 
+int beyondLoads()
+{
+    return s_loads;
+}
+
 const char *beyondName()
 {
     return s_why.c_str();
@@ -416,12 +435,14 @@ const char *beyondName()
 
 void drawBeyond(i3dContext *ctx, I3dLayer *layer, const I3dView *view)
 {
-    if (!s_next.model)
+    outdoors::draw(ctx, layer, view);
+    if (!s_next.there())
         return;
     /* the room before stays as long as the camera looks out of it; a door that leads nowhere is forgotten after a while */
     if (s_next.shut)
     {
-        const bool seen = s_next.from == g_gamMan.getWrdNo() && doorwaySeen();
+        const float before = (view->m_inverse[3][0] - s_next.at[0]) * s_next.way[0] + (view->m_inverse[3][2] - s_next.at[2]) * s_next.way[1];
+        const bool  seen = s_next.from == g_gamMan.getWrdNo() && before < -5.0f && doorwaySeen();       /* a yard goes round the house: from behind the door's wall nothing is seen through its glass */
         s_next.since = 0;
         s_next.seen = seen;
         if (!seen)
@@ -437,6 +458,8 @@ void drawBeyond(i3dContext *ctx, I3dLayer *layer, const I3dView *view)
     }
     for (int i = 0; i < 3; i++)
         s_eye[i] = view->m_inverse[3][i];
+    if (s_next.gate)
+        return;
     layer = nextroom::layer(ctx, layer, view);
     s_next.model->m_dirty = 1;
     s_next.model->draw(layer, nullptr, nullptr);
@@ -494,8 +517,11 @@ void beyondBehind(int from, const float *at, const float *way)
     if (walks() || feel().door_view == 0.0f || mine == nullptr || old == nullptr || !shiftOf(here, from, shift))
         return;
     leaveBeyond();
-    if (!load(mine, old, shift))
+    outdoors::arrives();
+    const bool gate = outdoors::joined(here, from);
+    if (!gate && !load(mine, old, shift))
         return;
+    s_next.gate = gate;
     s_next.room = from;
     s_next.from = here;
     std::copy_n(at, 3, s_next.at);
@@ -513,7 +539,7 @@ void beyondShut()
 /* The rooms change while the next one shows: remember where the door is. */
 static void asksToCross()
 {
-    if (!walks() || !s_next.model || s_next.turned || s_next.shut || s_next.room != g_gamMan.getWrdNo())
+    if (!walks() || !s_next.there() || s_next.turned || s_next.shut || s_next.room != g_gamMan.getWrdNo())
         return;
     s_cross.asked = true;
     s_cross.from = s_next.from;
@@ -539,8 +565,13 @@ bool crossDoor(const float *her, float *over)
         at[i] = s_cross.at[i] + over[i];
     }
     const float past = (her[0] - at[0]) * s_cross.way[0] + (her[2] - at[2]) * s_cross.way[1];
-    if (past < 0.0f || std::hypot(her[0] - at[0], her[2] - at[2]) > 200.0f || std::fabs(her[1] - at[1]) > 60.0f || !load(mine, old, shift))
+    if (past < 0.0f || std::hypot(her[0] - at[0], her[2] - at[2]) > 200.0f || std::fabs(her[1] - at[1]) > 60.0f)
         return false;                       /* the story put her somewhere else */
+    outdoors::arrives();
+    const bool gate = outdoors::joined(s_cross.to, s_cross.from);
+    if (!gate && !load(mine, old, shift))
+        return false;
+    s_next.gate = gate;
     s_next.room = s_cross.from;
     s_next.from = s_cross.to;
     s_next.turned = true;
@@ -565,8 +596,9 @@ bool crossDoor(const float *her, float *over)
         mineIs->getPos(place);
         doorLearned(s_cross.to, place);
     }
+    crosslight::begins(s_cross.from, over, s_cross.door);
     if (s_log)
-        std::fprintf(stderr, "ror15beyond %d she is through, %.0f past the door; the camera follows\n", g_magSystem.m_frame, past);
+        std::fprintf(stderr, "ror15beyond %d she is through, %.0f past the door; the camera follows\n", gameStep(), past);
     return true;
 }
 
@@ -607,7 +639,7 @@ bool throughDoorway(const float *her, float *eye)
 /* The way through the door that opens now, as an angle; false: none, or it leads nowhere she can be followed to. */
 bool doorAhead(float *yaw)
 {
-    if (!walks() || !s_next.model || s_next.turned || s_next.shut)
+    if (!walks() || !s_next.there() || s_next.turned || s_next.shut)
         return false;
     *yaw = std::atan2(s_next.way[0], s_next.way[1]);
     return true;
@@ -616,7 +648,7 @@ bool doorAhead(float *yaw)
 /* The walls know of no open door: a line to the camera has to begin before it, also when she steps through already. */
 void beforeDoor(float *from)
 {
-    if (!s_next.model || s_next.turned || s_next.shut)
+    if (!s_next.there() || s_next.turned || s_next.shut)
         return;
     const float deep = (from[0] - s_next.at[0]) * s_next.way[0] + (from[2] - s_next.at[2]) * s_next.way[1], back = std::max(deep + 35.0f, 0.0f);
     from[0] -= s_next.way[0] * back;
@@ -764,7 +796,7 @@ void meltHold(bool kept)
     s_meltSince = SDL_GetTicksNS();
     s_meltRoom = g_gamMan.getWrdNo();
     if (s_log)
-        std::fprintf(stderr, "ror15beyond %d the picture is held, %s\n", g_magSystem.m_frame, kept ? "the one before" : "this one");
+        std::fprintf(stderr, "ror15beyond %d the picture is held, %s\n", gameStep(), kept ? "the one before" : "this one");
     if (!kept)
         RosePan_RendererCaptureWhole(KEPT, false);
 }
@@ -772,7 +804,7 @@ void meltHold(bool kept)
 void meltDrop()
 {
     if (s_log && s_melt == MELT_HOLD)
-        std::fprintf(stderr, "ror15beyond %d the picture stood for %.0f ms, from room %d to %d, and goes on\n", g_magSystem.m_frame, seconds(s_meltSince) * 1000.0, s_meltRoom, g_gamMan.getWrdNo());
+        std::fprintf(stderr, "ror15beyond %d the picture stood for %.0f ms, from room %d to %d, and goes on\n", gameStep(), seconds(s_meltSince) * 1000.0, s_meltRoom, g_gamMan.getWrdNo());
     if (s_melt == MELT_HOLD)
         s_melt = MELT_LAST;         /* what is drawn in this step is on the screen in the next one */
 }
@@ -782,10 +814,16 @@ void meltAway()
     if (s_melt != MELT_HOLD)
         return;
     if (s_log)
-        std::fprintf(stderr, "ror15beyond %d the picture stood for %.0f ms, from room %d to %d\n", g_magSystem.m_frame, seconds(s_meltSince) * 1000.0,
+        std::fprintf(stderr, "ror15beyond %d the picture stood for %.0f ms, from room %d to %d\n", gameStep(), seconds(s_meltSince) * 1000.0,
                      s_meltRoom, g_gamMan.getWrdNo());
     s_melt = MELT_AWAY;
     s_meltSince = SDL_GetTicksNS();
+}
+
+/* A jump to somewhere else: the picture from before has nothing to do with it. It goes by the clock, and a test plays ten doors while one melts. */
+void meltForget()
+{
+    s_melt = MELT_NOT;
 }
 
 bool meltHeld()
@@ -821,6 +859,7 @@ bool doorName(int room)
 void doorStep()
 {
     constexpr int COMES = 30, STAYS = 27, GOES = 15, LATEST = 120;         /* as TskSysFunc has it: it goes 27 steps after it began to come */
+    leafOpens(nullptr);                 /* nobody moved for it: a scene opens it */
     doorway::step();
     glassStep();
     if (s_nameRoom < 0)
@@ -875,7 +914,7 @@ void drawMelt()
     if (s_melt == MELT_LAST && (RosePan_RendererDrawsSoFar() > EMPTY || seconds(s_meltSince) > 0.4))
         s_melt = MELT_NOT;
     if (s_log && s_melt != MELT_NOT && s_melt != MELT_AWAY)
-        std::fprintf(stderr, "ror15beyond %d shows the held picture instead of %d pieces\n", g_magSystem.m_frame, RosePan_RendererDrawsSoFar());
+        std::fprintf(stderr, "ror15beyond %d shows the held picture instead of %d pieces\n", gameStep(), RosePan_RendererDrawsSoFar());
     if (s_melt != MELT_NOT)
         RosePan_RendererDrawCapturedScreen(KEPT, 0x80, 0x80, 0x80, (unsigned char)std::lround(left * 128.0));
 }

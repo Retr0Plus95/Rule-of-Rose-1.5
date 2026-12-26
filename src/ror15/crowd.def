@@ -1,11 +1,15 @@
-/* Several at once: one strikes, the others circle her and threaten. One line each: change a number, build, try.
+/* Several at once: two strike, the others stand close round her and threaten. One line each: change a number, build, try.
  * How many may strike at a time and how many come near at all are sliders (feel.def: attack_turns, awake_most). A step is 1/30 of a second.
  *
  *     PART(name, number, "what it means") */
 
-PART(RING,          290.0f, "cm from her: here the near ones circle until it is their turn")
-PART(FAR_RING,      560.0f, "cm: and here those that don't come near yet")
-PART(TOO_NEAR,      170.0f, "cm: nearer than this nobody waits")
+PART(RING,          175.0f, "cm from an imp in the ring to her: an arm's length outside the reach of its blow. The near ones stand here, all round her, until it is their turn")
+PART(LONG_ARMS,      20.0f, "cm more for a pig and a goat, that reach further")
+PART(FOLLOWS,        40.0f, "cm she may come nearer or go away before one of them takes a step")
+PART(CLOSES_UP,       1.7f, "times the pace of its walk, when the ring closes or has to catch up with her")
+PART(SHUFFLES,       38.0f, "of a hundred: so often one that has stood for a while takes a step aside instead of only threatening")
+PART(FAR_RING,      420.0f, "cm: and here those that don't come near yet")
+PART(TOO_NEAR,      125.0f, "cm: nearer than this nobody waits")
 PART(IN_FIGHT,      430.0f, "cm: whoever attacks from further away is only on its way and takes nobody's turn")
 PART(TURN_LOST,     620.0f, "cm: whoever has the turn and is further away than this has lost it")
 PART(FAR_COSTS,       0.4f, "steps of waiting that a cm of distance costs: the near ones are called first")
@@ -16,6 +20,6 @@ PART(BREATHER,       18.0f, "steps between the end of one turn and the next")
 PART(THREATENS,      34.0f, "of a hundred: so often one that stops in the ring threatens her instead of only looking")
 PART(THREAT_REST,    70.0f, "steps between two threats, whoever makes them")
 PART(FEINTS,         22.0f, "of a hundred: so often one comes nearer on its way round and draws back again")
-PART(FEINT_TO,      195.0f, "cm: as near as that")
+PART(FEINT_TO,      135.0f, "cm: as near as that")
 PART(BEHIND,     230.0f, "cm: whoever stands nearer to her than this when she comes in through a door is set back, before there is a picture. 0: nobody is")
 PART(ARRIVES,    1.0f,   "seconds in which nobody strikes when she comes in through a door, or when a scene is over. A blow of hers ends it")

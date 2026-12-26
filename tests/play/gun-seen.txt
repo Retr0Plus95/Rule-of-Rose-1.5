@@ -1,0 +1,26 @@
+# Through her own eyes with a gun up: she sees her hand and the gun over the edge of her sleeve (it was hidden, at 0 degrees), also after a
+# shot, looking up and looking down, and there is no open sleeve
+room 1 168
+set stealth = 0
+set hints = 0
+set view = eyes
+her at 900 1700 facing 900 1300
+her holds a3e
+wait 0.3
+hold R1
+wait 1.2
+mark
+expect eyes.cuff > 1
+press R1+CROSS 2
+hold R1
+wait 0.1
+expect eyes.cuff > -1
+wait 1.5
+expect eyes.cuff > 1
+look 0 35
+wait 0.6
+expect eyes.cuff > 1
+look 0 -60
+wait 0.6
+expect eyes.cuff > 1
+let go

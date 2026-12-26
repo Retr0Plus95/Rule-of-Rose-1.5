@@ -1,0 +1,19 @@
+# Hide and seek upstairs: she runs from it, through a door and behind the screen in the Sick Bay. It follows her in, looks for her, and gives up.
+room 1 194 step 1014
+hide open
+her at -300 440 facing -300 -300
+hide at 194 -300 -330 facing -300 400
+hide stop 2
+until hide.mood is hunting within 6
+door to 195 run
+free
+expect room is 195
+expect hide.mood is hunting
+go to -752 736
+until hide.room is 195.00 within 6
+until hide.mood is searching within 8
+until hide.does is looks within 6
+until hide.mood is calm within 25
+expect hide.caught is 0.00
+expect hide.met is 1.00
+expect her.life is 3000

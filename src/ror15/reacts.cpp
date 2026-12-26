@@ -1,5 +1,7 @@
 /* How somebody takes a blow of hers (reacts.h). Whether it hits and what it costs him is decided elsewhere. */
 #include "ror15/reacts.h"
+#include "ror15/brawl.h"
+#include "ror15/tuned.h"
 #include "ror15/balance.h"
 #include "ror15/blows.h"
 #include "ror15/debug.h"
@@ -45,7 +47,7 @@ constexpr Bends ALL[] = {
 #define BENDS(part, bone, to, degrees)
 #define SPRINGS(...) constexpr float SPRING[] = { __VA_ARGS__ };
 #undef PART
-#define PART(name, value, words) constexpr float name = value;
+#define PART(name, value, words) TUNED float name = value;
 #include "ror15/reacts.def"
 #undef BENDS
 #undef SPRINGS
@@ -101,7 +103,7 @@ void struck(unsigned oid)
     const EmyMain    *emy = g_emyManager.findEmy(oid);
     const DogActor   *he = actorOf(oid), *she = g_magSystem.m_scene.m_pc.m_actor;
     const hits::Touch at = hits::touched(oid);
-    if (feel().enemy_reacts == 0.0f || emy == nullptr || he == nullptr || she == nullptr || g_magSystem.m_frame - at.frame > 3)
+    if (feel().enemy_reacts == 0.0f || emy == nullptr || he == nullptr || she == nullptr || gameStep() - at.frame > 3)
         return;
     /* half of it the way the weapon goes, half away from her: nobody is pulled towards her */
     const float x = he->m_trans[0] - she->m_trans[0], z = he->m_trans[2] - she->m_trans[2], far = std::max(std::hypot(x, z), 1.0f), fast = std::hypot(at.way[0], at.way[2]);
@@ -114,11 +116,11 @@ void struck(unsigned oid)
     const float whole = std::hypot(to[0], to[1]);
     if (whole < 0.2f)
         return;
-    const float much = std::min(AT_LEAST + (1.0f - AT_LEAST) * balance::weighs() / ALL_OF_IT, 1.0f) * (emy->GetType() > 2 ? BIG_ONES : 1.0f);
-    s_blows[he] = { at.part, { to[0] / whole, 0.0f, to[1] / whole }, much, g_magSystem.m_frame };
+    const float much = std::min(AT_LEAST + (1.0f - AT_LEAST) * std::max(balance::weighs(), brawl::heavy()) / ALL_OF_IT, 1.0f) * (emy->GetType() > 2 ? BIG_ONES : 1.0f);
+    s_blows[he] = { at.part, { to[0] / whole, 0.0f, to[1] / whole }, much, gameStep() };
     static const bool s_log = std::getenv("ROR15_LOG") != nullptr;
     if (s_log)
-        std::fprintf(stderr, "ror15reacts %d %x %s goes with it %.2f, %.0f degrees from where he looks\n", g_magSystem.m_frame, oid, hits::partName(at.part), (double)much,
+        std::fprintf(stderr, "ror15reacts %d %x %s goes with it %.2f, %.0f degrees from where he looks\n", gameStep(), oid, hits::partName(at.part), (double)much,
                      (double)(std::remainder(std::atan2(to[0], to[1]) - const_cast<DogActor *>(he)->getRotY(), 2.0f * PI) * 57.3f));
 }
 
@@ -132,9 +134,9 @@ int stumbles(unsigned oid, bool behind)
     DogActor  *he = actorOf(oid);
     ACHRstat  *achr = g_gamMan.getAchr(oid);
     const auto blow = he != nullptr ? s_blows.find(he) : s_blows.end();
-    if (feel().enemy_reacts == 0.0f || achr == nullptr || blow == s_blows.end() || g_magSystem.m_frame - blow->second.frame > 15)       /* the world stood still in between */
+    if (feel().enemy_reacts == 0.0f || achr == nullptr || blow == s_blows.end() || gameStep() - blow->second.frame > 15)       /* the world stood still in between */
         return -1;
-    const float heavy = balance::weighs() + (blows::asksWide() ? WIDE : 0.0f), needs = STUMBLES * ((achr->m_attr[0] & 0xc00) != 0 ? LIGHT : 1.0f);
+    const float heavy = brawl::heavy() > 0.0f ? brawl::heavy() : balance::weighs() + (blows::asksWide() ? WIDE : 0.0f), needs = STUMBLES * ((achr->m_attr[0] & 0xc00) != 0 ? LIGHT : 1.0f);
     if (heavy < needs)
         return STAGGERS;
     const float faces = he->getRotY(), to = std::remainder(std::atan2(blow->second.way[0], blow->second.way[2]) - faces, 2.0f * PI);
@@ -146,7 +148,7 @@ int stumbles(unsigned oid, bool behind)
     const bool  free = g_gamMan.pickSectaCell(at, 0) != nullptr && emyCanReach(he->m_trans, at) != 0 && !wallBetween(he->m_trans, at);
     static const bool s_log = std::getenv("ROR15_LOG") != nullptr;
     if (s_log)
-        std::fprintf(stderr, "ror15stumbles %d %x weight %.2f, goes %d%s\n", g_magSystem.m_frame, oid, (double)heavy, goes, free ? "" : ", but something is in the way");
+        std::fprintf(stderr, "ror15stumbles %d %x weight %.2f, goes %d%s\n", gameStep(), oid, (double)heavy, goes, free ? "" : ", but something is in the way");
     float      rot[4] = { 0.0f, std::remainder(faces + to - side, 2.0f * PI), 0.0f, 0.0f };
     g_gamMan.setObjRot(oid, rot);               /* he is turned by it, so that he goes exactly that way; the motion blends in */
     unsigned   other = 0;
@@ -183,7 +185,7 @@ int stumbles(unsigned oid, bool behind)
 int bent(unsigned oid)
 {
     const auto it = s_blows.find(actorOf(oid));
-    const int  since = it != s_blows.end() ? g_magSystem.m_frame - it->second.frame : -1;
+    const int  since = it != s_blows.end() ? gameStep() - it->second.frame : -1;
     float      most = 0.0f;
     for (const Bends &b : ALL)
         if (since >= 0 && since < (int)std::size(SPRING) && b.part == it->second.part)
@@ -197,7 +199,7 @@ void bend(DogActor *who, unsigned char *poses, int count)
     if (it == s_blows.end())
         return;
     const Blow &blow = it->second;
-    const int   since = g_magSystem.m_frame - blow.frame;
+    const int   since = gameStep() - blow.frame;
     if (since < 0 || since >= (int)std::size(SPRING) || feel().enemy_reacts == 0.0f || who->getNodeMatrixPtr(0) == nullptr)
     {
         s_blows.erase(it);

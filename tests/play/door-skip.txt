@@ -21,8 +21,8 @@ until room is 173 within 0.4
 until her.state is 1 within 1
 expect her.x > 150
 expect her.x < 250
-set door_one = 1
 room 1 173
+set door_one = 1
 her at 40 0 facing 250 0
 wait 0.5
 hold toward 250 0 sprint

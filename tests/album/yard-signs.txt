@@ -1,0 +1,46 @@
+title What the button's sign points at
+about The small paper with the button stood right on what it was about and covered it: the chewed toy, the hanging cloth, the child's drawing. Now it stands above. Before the coats, which the camera of 2006 doesn't show in that closet, it has a drawing of a coat.
+size 1600x900
+seconds 90
+window
+env ROR15_SLATE=off
+room 1:171
+key F3
+ask room 1 177 step 1014
+ask yard new
+ask set buttons = 2
+ask set view = original
+ask her at -133 -400 facing -133 -478
+ask wait 1.2
+show The coat that was worn outside, from the camera of 2006
+ask set view = eyes
+ask wait 1
+show The same through her own eyes
+ask room 1 170 step 1014
+ask yard new
+ask set buttons = 2
+ask set view = original
+ask her at -235 -1955 facing -262 -2020
+ask wait 1.2
+show The chewed toy in the yard, with the kennel in its old wood
+ask her at 620 -1840 facing 680 -1885
+ask wait 1.2
+show Loose earth
+ask set view = eyes
+ask her at 930 -1720 facing 1050 -1705
+ask wait 1.2
+show The bolt of the wooden door
+ask room 1 185 step 1014
+ask yard has wash
+ask set buttons = 2
+ask set view = original
+ask her at 942 -900 facing 1010 -960
+ask wait 1.2
+show The cloth at the trough
+ask room 1 181 step 1014
+ask yard has wash
+ask set buttons = 2
+ask set view = eyes
+ask her at -90 200 facing 0 128
+ask wait 1.2
+show The drawing in the Kitchen

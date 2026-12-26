@@ -1,0 +1,113 @@
+# The shut wing: from the washhouse into the hallway, Bathroom and Kitchen, and at its end the bolt of the door to the front hall. Before that the front hall
+# has it shut as in 2006, afterwards the way is a ring. No step of the story changes by it.
+room 1 171 step 1014
+yard new
+wait 0.3
+expect yard.home is locked
+her at 160 300 facing 200 300
+wait 0.3
+press CROSS 3
+wait 2.5
+free
+expect room is 171
+room 1 169 step 1014
+yard new
+yard has washkey wash
+wait 0.3
+door to 185
+free
+expect room is 185
+door to 183
+free
+expect room is 183
+moment keep hallway
+# the hallway's own surprise, on the disc since 2006 and never heard: something of wood falls, once
+flag 6935 off
+go to 800 -440
+go to 800 -240
+wait 0.5
+flag 6935
+expect flag is 1
+door to 186
+free
+expect room is 186
+picture wing-bathroom
+door to 183
+free
+expect room is 183
+door to 181
+free
+expect room is 181
+her at -80 200 facing 0 128
+wait 0.4
+expect yard.near is supper
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-supper
+press CROSS 3
+wait 0.5
+picture wing-kitchen
+door to 183
+free
+expect room is 183
+go to -190 50
+her at -190 50 facing -300 60
+wait 0.4
+expect yard.near is homebolt
+picture wing-bolt
+press CROSS 3
+wait 0.6
+expect yard.home is open
+expect room is 183
+door to 171
+free
+expect room is 171
+door to 183
+free
+expect room is 183
+door to 171
+free
+expect room is 171
+expect step is 1014
+# a save from the front hall
+reload
+wait 0.5
+free
+expect yard.home is open
+door to 183
+free
+expect room is 183
+# what stays shut: classroom, men's lavatory, the rear stairway, and Martha's room in the kitchen
+her at -50 100 facing -50 150
+wait 0.3
+press CROSS 3
+wait 2.5
+free
+expect room is 183
+her at 700 100 facing 700 150
+wait 0.3
+press CROSS 3
+wait 2.5
+free
+expect room is 183
+her at 100 0 facing 100 -50
+wait 0.3
+press CROSS 3
+wait 2.5
+free
+expect room is 183
+her at 550 -950 facing 500 -950
+wait 0.3
+press CROSS 3
+wait 2.5
+free
+expect room is 183
+door to 181
+free
+her at 200 -40 facing 200 0
+wait 0.3
+press CROSS 3
+wait 2.5
+free
+expect room is 181
+expect yard.martha is locked

@@ -1,0 +1,26 @@
+# Hide and seek upstairs: what it hears, also from next door. Creeping past the door goes well; running calls it, and it comes in to look, then goes on with its round.
+room 1 194 step 1014
+hide open
+her at -300 450 facing -300 -300
+hide at 196 -655 170 facing -640 -70
+hide stop 3
+hold toward -300 60 sneak
+wait 2.5
+let go
+expect hide.mood is calm
+expect hide.heard is 0.00
+her at -300 450 facing -300 -300
+hide at 196 -655 170 facing -640 -70
+hide stop 3
+hold toward -300 -300 run
+until hide.alert > 0.52 within 3
+let go
+until hide.mood is curious within 1
+# out of the way, round the corner: it comes in through the door and finds nobody
+her at 200 500 facing 290 500
+until hide.room is 194.00 within 10
+until hide.does is looks within 10
+until hide.mood is calm within 10
+expect hide.met is 0.00
+# the slider of the enemies' ears isn't its own, and it needs none of their switches
+expect hide.caught is 0.00

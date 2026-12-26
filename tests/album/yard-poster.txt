@@ -1,0 +1,49 @@
+title The poster of the keys, drawn by a child
+about The plan of the key cabinet in the Headmaster's Room was a grown-up's, in thin ink. Now one of the children has drawn it, in the same wax crayon as the pages in the drawers.
+about Out of the mirror looks the face that the dress in the Closet Room hasn't got. It is the one thing that a page and the poster share: with it the rule can be learned.
+size 1600x900
+seconds 90
+window
+env ROR15_SLATE=off
+room 1:171
+key F3
+ask room 1 176 step 1014
+ask her at 130 200 facing -297 200
+ask set view = behind
+ask wait 1
+show Coming in from the hallway: the poster hangs on the left, beside the window
+ask set view = eyes
+ask her at -185 -130 facing -300 -136
+ask wait 0.4
+show From close by
+ask press CROSS 3
+ask wait 0.6
+show The poster, without its corner
+ask press CROSS 3
+ask yard has poster corner
+ask wait 0.4
+ask press CROSS 3
+ask wait 0.6
+show With the corner out of the coat held to it
+ask press CROSS 3
+ask wait 0.4
+ask room 1 177 step 1014
+ask yard has poster corner
+ask set view = eyes
+ask her at -180 -355 facing -264 -355
+ask wait 0.3
+ask press CROSS 3
+ask wait 0.9
+ask press RIGHT 2
+ask wait 0.2
+ask press RIGHT 2
+ask wait 0.2
+ask press DOWN 2
+ask wait 0.2
+ask press DOWN 2
+ask wait 0.2
+ask press DOWN 2
+ask wait 0.4
+ask press CROSS 3
+ask wait 0.6
+show The first page. The face above the dress is the one in the mirror

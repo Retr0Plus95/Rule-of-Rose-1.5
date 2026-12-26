@@ -1,0 +1,100 @@
+title The yard, drafts
+about The first drawings for the backyard of chapter 1 and the key puzzle that leads there. All of it lies in files: pictures in mods/ror15/yard, drawn by tools/yardart.py, places in mods/ror15/yard/places.txt. Both can be changed without building the game.
+size 1600x900
+seconds 90
+window
+env ROR15_SLATE=off
+room 1:171
+key F3
+ask room 1 176 step 1014
+ask set view = eyes
+ask her at -185 -130 facing -300 -136
+ask wait 0.4
+show The poster on the wall of the Headmaster's Room, by the window. One corner is torn off
+ask press CROSS 3
+ask wait 0.6
+show The poster from close by: twelve drawers, a thing of a room on each. The lock and the key above say what it is for
+ask press CROSS 3
+ask room 1 177 step 1014
+ask set view = eyes
+ask set view = eyes
+ask her at -70 -330 facing -120 -478
+ask wait 0.3
+ask look 0 22
+ask wait 0.5
+show The closet next door. Only the brown coat has mud and straw at its hem
+ask set view = eyes
+ask her at -80 -400 facing -140 -480
+ask wait 0.4
+ask press CROSS 3
+ask wait 0.6
+show In the pocket of that coat: the torn corner
+ask press CROSS 3
+ask wait 0.6
+show The corner shows a kennel. So the lowest drawer on the right belongs to the backyard
+ask press CROSS 3
+ask wait 0.4
+ask her at -180 -355 facing -264 -355
+ask wait 0.3
+ask press CROSS 3
+ask wait 0.9
+ask press RIGHT 2
+ask wait 0.2
+ask press RIGHT 2
+ask wait 0.2
+ask press DOWN 2
+ask wait 0.2
+ask press DOWN 2
+ask wait 0.2
+ask press DOWN 2
+ask wait 0.6
+show The cabinet of twelve drawers, the ring in chalk round the one she means
+ask press CROSS 3
+ask wait 0.6
+show The first drawing of the children: the dress in the Closet Room, a lady without a head
+ask press CROSS 3
+ask wait 0.4
+ask press UP 2
+ask wait 0.2
+ask press UP 2
+ask wait 0.2
+ask press LEFT 2
+ask wait 0.6
+show The drawing stays beside the drawers. The Closet Room is the drawer with the mirror
+ask press CROSS 3
+ask wait 0.6
+show The second drawing: the owl in the drawing room
+ask press CROSS 3
+ask wait 0.4
+ask press UP 2
+ask wait 0.2
+ask press LEFT 2
+ask wait 0.2
+ask press CROSS 3
+ask wait 0.6
+show The third drawing: the door in the lavatory that is nailed shut
+ask press CROSS 3
+ask wait 0.4
+ask press DOWN 2
+ask wait 0.2
+ask press DOWN 2
+ask wait 0.2
+ask press RIGHT 2
+ask wait 0.2
+ask press RIGHT 2
+ask wait 0.2
+ask press CROSS 3
+ask wait 0.6
+show The last drawer: the key of the glass door
+ask press CROSS 3
+ask wait 0.4
+ask press CIRCLE 3
+ask wait 1
+ask press START 4
+ask wait 2
+show Her papers lie at the edge of her bag. Select opens them
+ask room 1 175 step 1014
+ask set view = eyes
+ask her at 0 -1040 facing -60 -1300
+ask wait 1.5
+show Through the glass door: the kennel, and something in it that shines

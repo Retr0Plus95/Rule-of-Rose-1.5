@@ -39,7 +39,7 @@ Files that end in `.def` are tables: one thing on each line, and its numbers. Wh
 | [block.cpp](../src/ror15/block.cpp), [balance.cpp](../src/ror15/balance.cpp) | Blocking, and the hidden balance of everybody |
 | [reacts.cpp](../src/ror15/reacts.cpp) | How somebody takes a blow of hers |
 | [lockon.cpp](../src/ror15/lockon.cpp) | Locking on to an enemy |
-| [hands.cpp](../src/ror15/hands.cpp), [brawl.cpp](../src/ror15/brawl.cpp), [fists.cpp](../src/ror15/fists.cpp) | Her bare hands |
+| [hands.cpp](../src/ror15/hands.cpp), [brawl.cpp](../src/ror15/brawl.cpp), [fists.cpp](../src/ror15/fists.cpp) | Her bare hands, and the rows her blows go together in |
 | [boss.cpp](../src/ror15/boss.cpp) | The first boss |
 
 ## Movement and cameras
@@ -68,7 +68,20 @@ Files that end in `.def` are tables: one thing on each line, and its numbers. Wh
 | [doorway.cpp](../src/ror15/doorway.cpp) | She walks through a door without a black picture |
 | [beyond.cpp](../src/ror15/beyond.cpp), [nextroom.cpp](../src/ror15/nextroom.cpp) | The room behind an open door, in its own light |
 | [ahead.cpp](../src/ror15/ahead.cpp) | The rooms next door are made ready while she walks about |
+| [outdoors.cpp](../src/ror15/outdoors.cpp) | The three yards of chapter 1 are one place |
+| [crosslight.cpp](../src/ror15/crosslight.cpp) | From the light of one room into the light of the next |
 | [build.cpp](../src/ror15/build.cpp), [furnish.cpp](../src/ror15/furnish.cpp), [reach.cpp](../src/ror15/reach.cpp) | Building in a room, and whether she can still get everywhere afterwards |
+
+## Puzzles, and the child upstairs
+
+| File | What it does |
+|---|---|
+| [yard.cpp](../src/ror15/yard.cpp), [places.txt](../mods/ror15/yard/places.txt) | The backyard, the washhouse and the shut wing: what stands where, and what it does |
+| [hide.cpp](../src/ror15/hide.cpp), [hide.txt](../mods/ror15/hide.txt) | Hide and seek upstairs: the child's way, its eyes and its ears |
+| [child.cpp](../src/ror15/child.cpp), [ajar.cpp](../src/ror15/ajar.cpp) | A child that walks by itself, and the door it looks out of |
+| [hunt.cpp](../src/ror15/hunt.cpp), [seize.cpp](../src/ror15/seize.cpp) | The treasure hunt, still in the making |
+| [ears.cpp](../src/ror15/ears.cpp), [cuts.cpp](../src/ror15/cuts.cpp) | Where a sound comes from |
+| [yardart.py](../tools/yardart.py), [yard.py](../tools/yard.py) | Draw the papers and the things of the yard, and make models of them |
 
 ## Saving, dying and her bag
 
@@ -114,6 +127,7 @@ All in Python; a few need Pillow for pictures. Most need the built game or your 
 | [doorway.py](../tools/doorway.py), [camera.py](../tools/camera.py) | Does anything jump at a door, and how calm is the camera |
 | [hard.py](../tools/hard.py) | How hard a boss is, for somebody who makes mistakes |
 | [story.py](../tools/story.py) | The way of the story, read from the scripts on your own disc |
+| [touch.py](../tools/touch.py) | Which tests a change touches, so that only those have to run |
 | [speed.py](../tools/speed.py), [crash.py](../tools/crash.py) | Where it is slow, and where it crashed |
 | [looks.py](../tools/looks.py), [film.py](../tools/film.py), [sheet.py](../tools/sheet.py) | Pictures and films of a move, to look at |
 

@@ -80,16 +80,16 @@ void write()
 void show(int which)
 {
     if (s_now >= 0)
-        s_last = g_magSystem.m_frame;
+        s_last = gameStep();
     s_now = which;
-    s_since = g_magSystem.m_frame;
+    s_since = gameStep();
     s_doneAt = 0;
     if (which < 0)
         return;
     s_known[which].shown++;
     s_known[which].today = true;
     write();
-    std::fprintf(stderr, "ror15hint %d %s\n", g_magSystem.m_frame, NAMES[which]);
+    std::fprintf(stderr, "ror15hint %d %s\n", gameStep(), NAMES[which]);
 }
 
 /* The nearest one alive; how many stand within that far? */
@@ -434,9 +434,9 @@ void hintDone(Hint which)
         return;
     s_known[which].done = true;
     if (s_now == which)
-        s_doneAt = g_magSystem.m_frame;
+        s_doneAt = gameStep();
     write();
-    std::fprintf(stderr, "ror15hint %d %s done\n", g_magSystem.m_frame, NAMES[which]);
+    std::fprintf(stderr, "ror15hint %d %s done\n", gameStep(), NAMES[which]);
 }
 
 void hintsAgain()
@@ -452,25 +452,25 @@ void hintTick()
 {
     leftTells();
     static int s_frame = -1;
-    if (s_frame == g_magSystem.m_frame)
+    if (s_frame == gameStep())
         return;
-    s_frame = g_magSystem.m_frame;
+    s_frame = gameStep();
     if (!s_read)
         read();
     MagScene  &scene = g_magSystem.m_scene;
     MagLifePC &pc = scene.m_pc;
-    const bool plays = feel().hints != 0.0f && pc.m_actor != nullptr && (int)scene.m_menu_id == -1 && g_magSystem.m_frame - controlFrame() < 45 && g_gamMan.m_chapter > 0 && g_gamMan.m_chapter < 90;
+    const bool plays = feel().hints != 0.0f && pc.m_actor != nullptr && (int)scene.m_menu_id == -1 && gameStep() - controlFrame() < 45 && g_gamMan.m_chapter > 0 && g_gamMan.m_chapter < 90;
     s_ran = plays && pc.m_state == 3 ? s_ran + 1 : s_ran;
     s_stood = plays && pc.m_state == 1 ? s_stood + 1 : 0;
     if (s_now >= 0)
     {
-        const int since = g_magSystem.m_frame - s_since;
+        const int since = gameStep() - s_since;
         if (s_now == HINT_BREATH && breathLeft() > 0.8f)
             hintDone(HINT_BREATH);
-        if (!plays || since > SHOWS || (s_known[s_now].done && since > LEAST && g_magSystem.m_frame - s_doneAt > SECOND))
+        if (!plays || since > SHOWS || (s_known[s_now].done && since > LEAST && gameStep() - s_doneAt > SECOND))
             show(-1);
     }
-    if (!plays)
+    if (!plays || enemiesHeld())                                /* a test sets them down: for one step they stand right next to her */
         return;
     for (int i = 0; i < HINTS; i++)
     {
@@ -479,7 +479,7 @@ void hintTick()
         const bool urgent = i <= HINT_LOCK;
         if (s_now >= 0 && !(i == HINT_LOOSE))                   /* being held can't wait for a drawing about running */
             continue;
-        if (g_magSystem.m_frame - s_last < (urgent ? SECOND : REST) || !helps(i, pc))
+        if (gameStep() - s_last < (urgent ? SECOND : REST) || !helps(i, pc))
             continue;
         show(i);
         return;

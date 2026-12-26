@@ -37,6 +37,7 @@ constexpr float PAST = 48.0f, MOST_PAST = 80.0f;        /* cm behind the door wh
 constexpr float SIDE = 20.0f;                           /* so far from the middle of the doorway at most */
 constexpr float WALK = 3.74f, RUN = 6.84f;              /* cm in one step of the motions at their own speed (moves.cpp) */
 constexpr float GAINS = 1.4f, TURNS = 0.22f;            /* cm a step quicker, and radians round, in each step */
+constexpr float LETS_PASS = -72.0f;                     /* cm before the door */
 constexpr float SWINGS = 1.8f;                          /* times: a leaf she has pulled swings on by itself when she lets go */
 constexpr float HERS = 0.72f;                           /* this part of the opening is the hand's; then she walks */
 constexpr float STILL = 1e-7f;                         /* the game's own pause */
@@ -82,7 +83,8 @@ void goes(float *pos, float *turn, float *pace)
     const float d = deep(pos), b = beside(pos), want = s.pulled && std::fabs(b) > 6.0f ? std::copysign(SIDE, b) : std::clamp(b, -SIDE, SIDE), ahead = std::max(PAST - d, 30.0f);
     const float to[2] = { s.way[0] * ahead + s.way[1] * (want - b), s.way[1] * ahead - s.way[0] * (want - b) };
     *turn = wrap(*turn + std::clamp(wrap(std::atan2(to[0], to[1]) - *turn), -TURNS, TURNS));
-    *pace += std::clamp(s.goal - *pace, -GAINS, GAINS);
+    const float gains = s.pulled && !s.runs && d < LETS_PASS ? 0.35f * GAINS : GAINS;      /* the edge of the leaf goes by before her first */
+    *pace += std::clamp(s.goal - *pace, -gains, gains);
     const float far = std::hypot(to[0], to[1]);
     pos[0] += to[0] / far * *pace;
     pos[2] += to[1] / far * *pace;
@@ -136,7 +138,7 @@ void begins(int from, int to, const float *at, const float *way, const float *ov
     std::copy_n(at, 3, s.at);
     std::copy_n(way, 2, s.way);
     std::copy_n(over, 3, s.over);
-    s.since = g_magSystem.m_frame;
+    s.since = gameStep();
     s_told = "opened only";
 }
 
@@ -162,7 +164,7 @@ const char *told()
 
 bool joined()
 {
-    return feel().door_one != 0.0f && s.phase != NO && (s.phase != OPENS || g_magSystem.m_frame - s.since < 300);
+    return feel().door_one != 0.0f && s.phase != NO && (s.phase != OPENS || gameStep() - s.since < 300);
 }
 
 int opens(int steps)
@@ -180,7 +182,7 @@ int walksOn(DogActor *she)
     s.phase = WALKS;
     s_told = "no other room came";
     s.she = she;
-    s.since = g_magSystem.m_frame;
+    s.since = gameStep();
     std::copy_n(she->m_trans, 3, s.pos);
     s.turn = she->m_rotate[1];
     s.runs = doorRunning() ? !doorWalking() : doorHurried();
@@ -204,7 +206,7 @@ int walksOn(DogActor *she)
     s.asks = true;
     s_hides = 60;
     if (s_log)
-        std::fprintf(stderr, "ror15way %d walks on, %.0f through and %.0f beside, %d steps at %.1f (now %.1f), %s\n", g_magSystem.m_frame, deep(s.pos), beside(s.pos), s.steps, s.goal, s.pace,
+        std::fprintf(stderr, "ror15way %d walks on, %.0f through and %.0f beside, %d steps at %.1f (now %.1f), %s\n", gameStep(), deep(s.pos), beside(s.pos), s.steps, s.goal, s.pace,
                      motionOf(she));
     moves_();                                           /* the first one now: her motion has already had its own */
     return s.steps;
@@ -232,7 +234,7 @@ void step()
     s_hides = std::max(s_hides - 1, 0);
     if (DogActor *she = g_magSystem.m_scene.m_pc.m_actor; she != nullptr && s.phase == THERE)
         s.phase = NO;                                   /* nobody took her over in time */
-    if (s.phase == CHANGES && g_magSystem.m_frame - s.since > 90)
+    if (s.phase == CHANGES && gameStep() - s.since > 90)
         s.phase = NO;
     if (s.phase == OPENS)
     {
@@ -253,7 +255,7 @@ void step()
         if (s.pulled && s.leafMotion > 0 && s.leafTime + leaf->m_motion.m_speed * 3.0f > leaf->getMotionLength(s.leafMotion))
             leaf->m_motion.m_speed = STILL;             /* at its very end the move would begin anew: shut */
     }
-    if (s.she == nullptr || !s.she->isAlive() || g_magSystem.m_frame - s.since > 120)
+    if (s.she == nullptr || !s.she->isAlive() || gameStep() - s.since > 120)
     {
         s.phase = NO;
         return;
@@ -266,7 +268,7 @@ void leaves()
     if (s.phase != WALKS)
         return;
     s.phase = CHANGES;
-    s.since = g_magSystem.m_frame;
+    s.since = gameStep();
     s.stride = s.she->m_motion.m_frame;
     std::snprintf(s.motion, sizeof(s.motion), "%s", motionOf(s.she));
     s.she = nullptr;
@@ -444,7 +446,7 @@ void placed()
     {
         DogActor *leaf = doorLeaf();
         if (s_log)
-            std::fprintf(stderr, "ror15way %d walks: she %s%s%s at %.1f %.1f in motion %d; the leaf %s in motion %d at %.3f, before it %d at %.3f\n", g_magSystem.m_frame, s.she->isAlive() ? "alive" : "gone",
+            std::fprintf(stderr, "ror15way %d walks: she %s%s%s at %.1f %.1f in motion %d; the leaf %s in motion %d at %.3f, before it %d at %.3f\n", gameStep(), s.she->isAlive() ? "alive" : "gone",
                          s.she->isHide() ? " hidden" : "", s.she->getParent() != nullptr ? " held" : "", s.she->m_trans[0], s.she->m_trans[2], s.she->m_motion.getNo(), leaf == nullptr ? "gone" : leaf->isHide() ? "hidden" : "there",
                          leaf != nullptr ? leaf->m_motion.getNo() : -1, leaf != nullptr ? (double)leaf->m_motion.m_frame : 0.0, s.leafMotion, (double)s.leafTime);
         if (leaf != nullptr && s.leafMotion > 0 && leaf->m_motion.getNo() != s.leafMotion)          /* the script shuts it: in 2006 the picture was black by now */
@@ -461,7 +463,7 @@ void placed()
     float       to[4] = { s.pos[0] + s.over[0], now[1], s.pos[2] + s.over[2], 1.0f };
     const float off = std::hypot(now[0] - to[0], now[2] - to[2]), high = std::fabs(now[1] - (s.pos[1] + s.over[1]));
     if (s_log)
-        std::fprintf(stderr, "ror15way %d in room %d of %d, the script sets her down %.0f cm away and %.0f higher, over %.0f %.0f %.0f\n", g_magSystem.m_frame, g_gamMan.getWrdNo(), s.to, off, high,
+        std::fprintf(stderr, "ror15way %d in room %d of %d, the script sets her down %.0f cm away and %.0f higher, over %.0f %.0f %.0f\n", gameStep(), g_gamMan.getWrdNo(), s.to, off, high,
                      s.over[0], s.over[1], s.over[2]);
     s.phase = NO;
     s_told = g_gamMan.getWrdNo() != s.to ? "another room than the one behind it" : off > ELSEWHERE ? "the script puts her " + std::to_string((int)off) + " cm away" : high > 60.0f ? "the script puts her " + std::to_string((int)high) + " cm higher or lower" : "one place";
@@ -558,6 +560,15 @@ void seen(const float *eye, const float *her)
     if (s_sees != 0 || s_leaf.oid != 0)
     {
         DogActor *she = g_magSystem.m_scene.m_pc.m_actor != nullptr ? g_magSystem.m_scene.m_pc.m_actor : doorOpener();
+        static float s_along[2];
+        static int   s_at = -10;
+        if (float hinge[2], along[2]; s_leaf.oid == 0 && acts::leafAt(doorLeaf(), hinge, along))
+        {
+            if (gameStep() - s_at == 1)
+                s_shown.swing = std::max(s_shown.swing, std::acos(std::clamp(along[0] * s_along[0] + along[1] * s_along[1], -1.0f, 1.0f)) * 180.0f / PI);
+            std::copy_n(along, 2, s_along);
+            s_at = gameStep();
+        }
         for (DogActor *leaf : { s_leaf.oid != 0 ? nullptr : doorLeaf(), leafOf(s_leaf.oid) })
         {
             const char *part = "nothing";
@@ -565,7 +576,7 @@ void seen(const float *eye, const float *her)
             if (in > s_shown.in)
                 s_shown.in = in, s_shown.part = part;
             if (s_log && in > 1.0f)
-                std::fprintf(stderr, "ror15in %d %.1f of her %s in the leaf, %s, she at %.0f %.0f turned %.2f, falls shut %d\n", g_magSystem.m_frame, in, part, s_leaf.oid != 0 ? "behind her" : "before her", she->m_trans[0], she->m_trans[2], she->m_rotate[1], s_leaf.shuts);
+                std::fprintf(stderr, "ror15in %d %.1f of her %s in the leaf, %s, she at %.0f %.0f turned %.2f, falls shut %d\n", gameStep(), in, part, s_leaf.oid != 0 ? "behind her" : "before her", she->m_trans[0], she->m_trans[2], she->m_rotate[1], s_leaf.shuts);
         }
     }
     const int    room = g_gamMan.getWrdNo();
@@ -588,7 +599,7 @@ void seen(const float *eye, const float *her)
         s_shown.off = std::max(s_shown.off, off);
         s_shown.stood = std::max(s_shown.stood, ms);
         if (s_log)
-            std::fprintf(stderr, "ror15pass %d room %d her %.1f %.1f moved %.1f eye moved %.1f, %.0f from her, %.0f ms, %s %.3f%s\n", g_magSystem.m_frame, room, her[0], her[2], body, look, off, ms,
+            std::fprintf(stderr, "ror15pass %d room %d her %.1f %.1f moved %.1f eye moved %.1f, %.0f from her, %.0f ms, %s %.3f%s\n", gameStep(), room, her[0], her[2], body, look, off, ms,
                          g_magSystem.m_scene.m_pc.m_actor != nullptr ? motionOf(g_magSystem.m_scene.m_pc.m_actor) : "door", (double)(g_magSystem.m_scene.m_pc.m_actor != nullptr ? g_magSystem.m_scene.m_pc.m_actor->m_motion.m_frame : 0.0f),
                          melting() ? " MELTS" : "");
     }

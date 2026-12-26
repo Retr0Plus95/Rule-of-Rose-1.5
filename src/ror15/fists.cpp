@@ -1,5 +1,6 @@
 /* Her bare hands in her own picture, and the push in every view (fists.h). */
 #include "ror15/fists.h"
+#include "ror15/tuned.h"
 #include "ror15/block.h"
 #include "ror15/debug.h"
 #include "ror15/blows.h"
@@ -38,7 +39,7 @@ namespace
 using namespace bones;
 using namespace figure;
 #define PLACE(name, right, down, ahead, palm, bent) constexpr Place name = { { right, down, ahead }, palm, bent };
-#define PART(name, value, words)                    constexpr float name = value;
+#define PART(name, value, words)                    TUNED float name = value;
 #include "ror15/fists.def"
 #undef PLACE
 #undef PART
@@ -215,9 +216,9 @@ void shape(DogActor *who)
     }
     if ((!now && s_fades > 3) || !learn(who))
         return;
-    if (!now && g_magSystem.m_frame != s_frame)
+    if (!now && gameStep() != s_frame)
         s_fades++;
-    s_frame = g_magSystem.m_frame;
+    s_frame = gameStep();
     M          *all = reinterpret_cast<M *>(who->getNodeMatrixPtr(0));
     const float t = (float)s_step, k = now ? 1.0f : 1.0f - (float)s_fades / 4.0f;
     const V     base[2] = { all[s_f->leg[0].end].at(), all[s_f->leg[1].end].at() };
@@ -255,7 +256,7 @@ void shape(DogActor *who)
             s_shape.foot[side] = foot - base[side];
         }
         if (s_log)
-            std::fprintf(stderr, "ror15push %d step %d gone %.0f of %.0f, hands %.0f %.0f %.0f (chest %.0f %.0f %.0f, his %.0f %.0f %.0f), feet %.1f %.1f, %.1f %.1f\n", g_magSystem.m_frame, s_step, (double)s_gone, (double)s_far,
+            std::fprintf(stderr, "ror15push %d step %d gone %.0f of %.0f, hands %.0f %.0f %.0f (chest %.0f %.0f %.0f, his %.0f %.0f %.0f), feet %.1f %.1f, %.1f %.1f\n", gameStep(), s_step, (double)s_gone, (double)s_far,
                          (double)s_shape.hand[1].x, (double)s_shape.hand[1].y, (double)s_shape.hand[1].z, (double)chest.x, (double)chest.y, (double)chest.z, (double)he.x, (double)he.y, (double)he.z, (double)toWorld(who, base[0] + s_shape.foot[0]).x, (double)toWorld(who, base[0] + s_shape.foot[0]).z,
                          (double)toWorld(who, base[1] + s_shape.foot[1]).x, (double)toWorld(who, base[1] + s_shape.foot[1]).z);
     }
@@ -317,7 +318,7 @@ Place between(const Place &a, const Place &b, float t)
 /* Where both of them are in this step, for a right hand each. Worked out once a step. */
 void plans()
 {
-    const int  frame = g_magSystem.m_frame;
+    const int  frame = gameStep();
     MagLifePC &pc = g_magSystem.m_scene.m_pc;
     if (s_seenAt == frame)
         return;
@@ -441,7 +442,7 @@ float foot(float *at)
 void view(float *pitch, float *yaw, float *roll)
 {
     *pitch = *yaw = *roll = 0.0f;
-    if (feel().own_fists == 0.0f || g_magSystem.m_frame - s_seenAt > 1 || g_magSystem.m_frame < s_seenAt)
+    if (feel().own_fists == 0.0f || gameStep() - s_seenAt > 1 || gameStep() < s_seenAt)
         return;
     const float one = TURNS_WITH * GRAD, both = std::min(s_out[0], s_out[1]);
     *yaw = (s_out[1] - s_out[0]) * one;

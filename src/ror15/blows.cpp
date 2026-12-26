@@ -82,10 +82,10 @@ float lifeOf(unsigned oid)
 void comes(From from)
 {
     /* a dodge at the last moment is worth more than the step it was */
-    if (from == STEP && s_move == DODGED && g_magSystem.m_frame - s_moveAt <= counts(DODGED))
+    if (from == STEP && s_move == DODGED && gameStep() - s_moveAt <= counts(DODGED))
         return;
     s_move = from;
-    s_moveAt = g_magSystem.m_frame;
+    s_moveAt = gameStep();
     if (from == PUSH)                           /* whatever the blow before it was */
         s_nextWide = false;
 }
@@ -113,9 +113,15 @@ bool heldNow(MagLifePC *pc, BedPad *pad)
     return true;
 }
 
+From growsFrom()
+{
+    const int since = gameStep() - s_moveAt;
+    return since >= 0 && since <= counts(s_move) ? s_move : NOTHING;
+}
+
 bool shoveComes()
 {
-    const int since = g_magSystem.m_frame - s_moveAt;
+    const int since = gameStep() - s_moveAt;
     return (s_move == PUSH || (s_move == SPRINT && !s_nextWide)) && since >= 0 && since <= counts(s_move);
 }
 
@@ -140,13 +146,13 @@ int swings(MagLifePC *pc, int height, int combo)
     s_charge = s_hits = 0;
     s_speed = 0.0f;
     s_let = false;
-    const int since = g_magSystem.m_frame - s_moveAt;
+    const int since = gameStep() - s_moveAt;
     s_from = s_melee && combo == 0 && since >= 0 && since <= counts(s_move) ? s_move : NOTHING;
     s_move = NOTHING;
     if (!s_melee)
         return combo;
     if (s_log)
-        std::fprintf(stderr, "ror15blow %d %s, %d of the row, %s\n", g_magSystem.m_frame, s_wide ? "wide" : "narrow", s_row + 1, s_from == NOTHING ? "standing" : NAMES[s_from]);
+        std::fprintf(stderr, "ror15blow %d %s, %d of the row, %s\n", gameStep(), s_wide ? "wide" : "narrow", s_row + 1, s_from == NOTHING ? "standing" : NAMES[s_from]);
     if (!brawl::doing() || s_from != NOTHING)
         debug::tell(std::string("Jennifer: ") + (s_from != NOTHING ? NAMES[s_from] : s_wide ? "a wide swing" : "a narrow blow"));
     if (pc->m_weapon_type == HAND)
@@ -254,7 +260,7 @@ bool charges(MagLifePC *pc)
     if (s_charge > 3)                   /* a tap can last this long */
         debug::tell(s_charge >= FULL_AT ? "Jennifer: a full charge" : "Jennifer: charged a little");
     if (s_log)
-        std::fprintf(stderr, "ror15blow %d let go, charged %.2f after %d%s\n", g_magSystem.m_frame, (double)charged(), s_charge, breath ? "" : ", out of breath");
+        std::fprintf(stderr, "ror15blow %d let go, charged %.2f after %d%s\n", gameStep(), (double)charged(), s_charge, breath ? "" : ", out of breath");
     return false;
 }
 
@@ -292,7 +298,7 @@ int does(unsigned oid, int damage)
     times *= s_from == PUSH ? 0.0f : shoves() ? 0.25f : s_from == STEP ? 1.3f : s_from == DODGED ? 2.0f : 1.0f;
     times *= 1.0f + 0.9f * charged();
     if (s_log)
-        std::fprintf(stderr, "ror15blow %d hits %x, times %.2f, weight %.2f\n", g_magSystem.m_frame, oid, (double)times, (double)weight());
+        std::fprintf(stderr, "ror15blow %d hits %x, times %.2f, weight %.2f\n", gameStep(), oid, (double)times, (double)weight());
     return (int)std::lround((float)damage * times);
 }
 

@@ -1,0 +1,52 @@
+# In the washhouse a corner of grey cloth hangs out of the trough. Under the wet linen lies the cloth of her own dress, with a sewing machine stitched into it:
+# it belongs to the Sewing Room. It is kept with her papers, in a save and after dying, and the second look finds only linen.
+room 1 185 step 1014
+yard new
+yard has wash
+wait 0.5
+expect yard.file is good
+her at 1080 -890 facing 1010 -980
+wait 0.4
+expect yard.near is linen
+picture washhouse-linen
+press CROSS 3
+wait 0.5
+expect yard.shows is trough-cloth
+expect yard.has has cloth
+press CROSS 3
+wait 0.5
+expect yard.shows is cloth
+press CROSS 3
+wait 0.5
+expect yard.shows is nothing
+expect yard.papers is 1
+press CROSS 3
+wait 0.5
+expect yard.shows is trough-empty
+press CROSS 3
+wait 0.5
+expect yard.shows is nothing
+reload
+wait 0.5
+free
+expect room is 185
+expect yard.has has cloth
+expect yard.papers is 1
+die
+wait 3
+free
+wait 0.5
+expect yard.has has cloth
+expect room is 185
+# the bucket and the other two basins say nothing, and the room keeps the step
+her at 1200 -900 facing 1200 -980
+wait 0.4
+expect yard.near is nothing
+expect step is 1014
+# switched off nothing of ours is in there
+yard new
+set backyard = 0
+wait 0.4
+her at 1080 -890 facing 1010 -980
+wait 0.4
+expect yard.near is nothing

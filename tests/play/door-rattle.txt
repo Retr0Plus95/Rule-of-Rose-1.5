@@ -1,0 +1,29 @@
+# A locked door only shakes: nothing behind it is fetched, and what one sees over a low fence stays as it is (495). The bolted fence before the backyard, in all three views.
+room 1 169 step 1014
+set view = behind
+her at 1100 -1726 facing 900 -1726
+wait 1.5
+mark
+press CROSS 3
+wait 0.4
+expect door.loads is marked
+wait 2.5
+expect door.loads is marked
+press CROSS 3
+wait 3
+set view = eyes
+wait 0.2
+press CROSS 3
+wait 3
+set view = original
+wait 0.2
+press CROSS 3
+wait 3
+expect door.loads is marked
+expect room is 169
+# one that opens still shows what is behind it
+room 1 169 step 1014
+wait 1
+door to 168
+free
+expect room is 168

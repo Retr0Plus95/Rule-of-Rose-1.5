@@ -7,6 +7,7 @@
  * The enemies are a little thicker than they look, she a little thinner: in doubt for her. A boss's blows stay as they were until
  * each has been looked at. Off, all is as in 2006. */
 #include "ror15/hits.h"
+#include "ror15/tuned.h"
 #include "ror15/feel.h"
 #include "ror15/balance.h"
 #include "ror15/heavy.h"
@@ -41,14 +42,14 @@ namespace ror15::hits
 {
 namespace
 {
-constexpr float FINE = 6.0f;                    /* cm the blade goes between two looks */
+TUNED float FINE = 6.0f;                    /* cm the blade goes between two looks */
 constexpr int   LOOKS = 16;
-constexpr float SAME_FLOOR = 150.0f;            /* for the blows that don't ask how high they are */
+TUNED float SAME_FLOOR = 150.0f;            /* for the blows that don't ask how high they are */
 constexpr int   ENOUGH = 5;                      /* points: a bone that moves fewer is no part of its own */
-constexpr float BLADE = 2.0f;                   /* cm: a knife is thinner, but nobody aims by the millimetre */
-constexpr float SOLE = 8.0f;                    /* cm: a kick is aimed with less care than a blade */
+TUNED float BLADE = 2.0f;                   /* cm: a knife is thinner, but nobody aims by the millimetre */
+TUNED float SOLE = 8.0f;                    /* cm: a kick is aimed with less care than a blade */
 constexpr int   OUT_OF_BREATH = 250;            /* of 1000 */
-constexpr float SMALL = 1.2f;                   /* cm: fingers and the like */
+TUNED float SMALL = 1.2f;                   /* cm: fingers and the like */
 
 /* A part of a body in the space of its bone, measured on the model's own points: so it is as thick as the picture shows. */
 struct Limb
@@ -65,14 +66,14 @@ struct Shape
 std::map<const I3rRoot *, Shape> s_shapes;
 
 constexpr int   MOST = 64;                      /* points of a blow */
-constexpr float FAST = 4.0f;                    /* cm a step: what moves slower doesn't strike */
-constexpr float STEP_IN = 25.0f, QUICK = 3.5f;  /* cm in one blow, cm a step */
-constexpr float TOO_CLOSE = 30.0f;              /* cm from middle to middle */
-constexpr float LUNGE = 70.0f;                  /* cm nearer than where it began to draw back; drawing back carries it away again */
-constexpr float TURNS = 0.05f;                  /* how far it turns to her in a step while it draws back: she can still walk round it */
-constexpr float COMMITS = 0.65f;                /* of the draw-back: from there on it doesn't turn any more */
-constexpr float HELD_EASIER = 8.0f;             /* cm: another one holds her, she is bent down and can't get out of the way */
-constexpr float LEAP = 120.0f;                  /* cm that a leap to hold her can make up beside its own way */
+TUNED float FAST = 4.0f;                    /* cm a step: what moves slower doesn't strike */
+TUNED float STEP_IN = 25.0f, QUICK = 3.5f;  /* cm in one blow, cm a step */
+TUNED float TOO_CLOSE = 30.0f;              /* cm from middle to middle */
+TUNED float LUNGE = 70.0f;                  /* cm nearer than where it began to draw back; drawing back carries it away again */
+TUNED float TURNS = 0.05f;                  /* how far it turns to her in a step while it draws back: she can still walk round it */
+TUNED float COMMITS = 0.65f;                /* of the draw-back: from there on it doesn't turn any more */
+TUNED float HELD_EASIER = 8.0f;             /* cm: another one holds her, she is bent down and can't get out of the way */
+TUNED float LEAP = 120.0f;                  /* cm that a leap to hold her can make up beside its own way */
 constexpr float AIMS[3] = { 0.35f, 0.4f, 0.3f };  /* where she is, seen from its face, when the claw of an imp, a pig, a goat goes through her: measured */
 constexpr float ARRIVES[3] = { 32.0f, 62.0f, 66.0f };       /* from there the claw of an imp, a pig, a goat reaches her: measured */
 
@@ -319,7 +320,7 @@ float gapOf(const Way &way, const std::vector<Bone> &body, bool flat, int *node 
 /* The points of this step. After a pause there is no way yet. */
 void follow(Way &way, const float (*points)[3], const float *radius, int count)
 {
-    const int tick = g_magSystem.m_frame;
+    const int tick = gameStep();
     way.moved = way.count == count && tick - way.tick <= 2 && tick > way.tick;
     for (int j = 0; j < count; j++)
     {
@@ -456,7 +457,7 @@ int shot(const float *from, const float *dir, float reach, const UtlEnemyInfo &e
     const bool wall = wallBetween(g_magSystem.m_scene.m_pc.m_actor->m_trans, e.m_trans);
     static const bool s_log = std::getenv("ROR15_LOG") != nullptr;
     if (s_log)
-        std::fprintf(stderr, "ror15shot %d %x gap %.0f away %.0f%s\n", g_magSystem.m_frame, e.m_obj_id, gap, e.m_dist, wall ? " behind a wall" : "");
+        std::fprintf(stderr, "ror15shot %d %x gap %.0f away %.0f%s\n", gameStep(), e.m_obj_id, gap, e.m_dist, wall ? " behind a wall" : "");
     return gap < 0.0f && !wall ? 1 : 0;
 }
 
@@ -467,7 +468,7 @@ static float goNearer(DogActor &actor, unsigned oid, const DogActor &her, float 
     const float go = std::min(most, away - until);
     static const bool s_truth = std::getenv("ROR15_TRUTH") != nullptr;
     if (s_truth)
-        std::fprintf(stderr, "ror15nearer %d %x away %.0f until %.0f most %.1f turn %.2f frame %.0f\n", g_magSystem.m_frame, oid, away, until, most,
+        std::fprintf(stderr, "ror15nearer %d %x away %.0f until %.0f most %.1f turn %.2f frame %.0f\n", gameStep(), oid, away, until, most,
                      std::remainder(std::atan2(x, z) - actor.getRotY(), 6.2831853f), actor.getMotionFrame());
     if (feel().step_in == 0.0f || go <= 0.0f || std::fabs(std::remainder(std::atan2(x, z) - actor.getRotY(), 6.2831853f)) > 0.9f)
         return 0.0f;
@@ -565,12 +566,12 @@ void herWay(MagLifePC *pc, float *move)
         return;
     const bool stamp = pc->m_atk_height == 4;
     const float frame = pc->m_actor->getMotionFrame(), *me = pc->m_actor->m_trans, until = stamp ? 16.0f : pc->m_atk_weapon == 2 ? 50.0f : 80.0f;
-    if (g_magSystem.m_frame - s_last > 2 || g_magSystem.m_frame < s_last || frame < s_frame)
+    if (gameStep() - s_last > 2 || gameStep() < s_last || frame < s_frame)
     {
         s_gone = 0.0f;
         s_stamped.clear();
     }
-    s_last = g_magSystem.m_frame;
+    s_last = gameStep();
     s_frame = frame;
     const float    far = !stamp && blows::goesIn() ? 230.0f : 170.0f;
     float          best = far, x = 0.0f, z = 0.0f;
@@ -643,7 +644,7 @@ int height(MagLifePC *pc, int weapon, int height)
     if (best >= REACHES)
         return height;
     if (s_log)
-        std::fprintf(stderr, "ror15height %d the one before her is %.0f cm high at %.0f cm, height %d\n", g_magSystem.m_frame, top, best, height);
+        std::fprintf(stderr, "ror15height %d the one before her is %.0f cm high at %.0f cm, height %d\n", gameStep(), top, best, height);
     return top < DOWN || down ? LOW : height;
 }
 
@@ -718,7 +719,7 @@ void herStep()
         std::fprintf(stderr, "ror15tip w%d c%d h%d frame %.1f angle %.0f up %.0f far %.0f\n", pc.m_weapon_type, pc.m_atk_combo, pc.m_atk_height, pc.m_actor->getMotionFrame(),
                      tip[0] * 57.3f, tip[1], tip[2]);
         pc.getHitFrameRange(&from, &to);
-        std::fprintf(stderr, "ror15swing %d weapon %d combo %d height %d frame %.0f of %.0f counts %.0f to %.0f speed %.0f parts %d\n", g_magSystem.m_frame, pc.m_weapon_type, pc.m_atk_combo,
+        std::fprintf(stderr, "ror15swing %d weapon %d combo %d height %d frame %.0f of %.0f counts %.0f to %.0f speed %.0f parts %d\n", gameStep(), pc.m_weapon_type, pc.m_atk_combo,
                      pc.m_atk_height, pc.m_actor->getMotionFrame(), pc.m_actor->getMotionFrame() / std::max(pc.m_actor->getMotionTimeRatio(), 0.01f), from, to, fast, found / 2);
     }
 }
@@ -748,7 +749,7 @@ static void remembers(unsigned oid, int node, const Way *with = nullptr)
     if (node < 0 || no < 0)
         return;
     const std::string name = nameOf(g_magSystem.m_scene.m_actors[no], node);
-    Touch &t = s_touched[oid] = { node, g_magSystem.m_frame, partOf(name), {} };
+    Touch &t = s_touched[oid] = { node, gameStep(), partOf(name), {} };
     float  fast = 0.0f;
     for (int j = 0; with != nullptr && j < with->count; j++)
         if (const float v = std::hypot(with->is[j][0] - with->was[j][0], with->is[j][1] - with->was[j][1], with->is[j][2] - with->was[j][2]); v > fast)
@@ -758,13 +759,13 @@ static void remembers(unsigned oid, int node, const Way *with = nullptr)
                 t.way[i] = with->is[j][i] - with->was[j][i];
         }
     if (s_log)
-        std::fprintf(stderr, "ror15part %d %x %s: %s\n", g_magSystem.m_frame, oid, name.c_str(), partName(partOf(name)));
+        std::fprintf(stderr, "ror15part %d %x %s: %s\n", gameStep(), oid, name.c_str(), partName(partOf(name)));
 }
 
 Touch touched(unsigned oid)
 {
     const auto it = s_touched.find(oid);
-    return it != s_touched.end() && g_magSystem.m_frame >= it->second.frame ? it->second : Touch{};
+    return it != s_touched.end() && gameStep() >= it->second.frame ? it->second : Touch{};
 }
 
 void sprays(unsigned oid, float *pos)
@@ -772,7 +773,7 @@ void sprays(unsigned oid, float *pos)
     const Touch t = touched(oid);
     const int   no = g_gamMan.getActorNo(oid);
     float       at[4];
-    if (feel().enemy_reacts == 0.0f || t.node < 0 || no < 0 || g_magSystem.m_frame - t.frame > 3)
+    if (feel().enemy_reacts == 0.0f || t.node < 0 || no < 0 || gameStep() - t.frame > 3)
         return;
     g_magSystem.m_scene.m_actors[no].getNodeWorldPos(at, t.node);
     std::copy(at, at + 3, pos);
@@ -827,7 +828,7 @@ bool herBlow(const UtlEnemyInfo &e)
     static const bool s_truth = std::getenv("ROR15_TRUTH") != nullptr;
     if (s_truth)
     {
-        std::fprintf(stderr, "ror15truth %d her%x counts %.1f seen %.1f old %.1f frame %.0f\n", g_magSystem.m_frame, e.m_obj_id, gap,
+        std::fprintf(stderr, "ror15truth %d her%x counts %.1f seen %.1f old %.1f frame %.0f\n", gameStep(), e.m_obj_id, gap,
                      seenGap(s_with, g_magSystem.m_scene.m_actors[g_gamMan.getActorNo(e.m_obj_id)]),
                      std::hypot(e.m_pos[0] - s_hers.is[0][0], e.m_pos[1] - s_hers.is[0][1], e.m_pos[2] - s_hers.is[0][2]) - e.m_radius - s_hers.radius[0],
                      g_magSystem.m_scene.m_pc.m_actor->getMotionFrame());
@@ -872,7 +873,7 @@ void leaps(unsigned oid, int step, float reach)
             g_gamMan.setObjPos(oid, to);
     }
     if (s_log && (step == 1 || step == CATCHES || step == OVER))
-        std::fprintf(stderr, "ror15leap %d %x step %d from her %.0f, began at %.0f, reach %.0f\n", g_magSystem.m_frame, oid, step, away, way.leapFrom, reach);
+        std::fprintf(stderr, "ror15leap %d %x step %d from her %.0f, began at %.0f, reach %.0f\n", gameStep(), oid, step, away, way.leapFrom, reach);
 }
 
 /* It draws back for a blow: meanwhile it comes as near as the blow needs. So it hits what it aims at, unless she moves. */
@@ -882,9 +883,9 @@ void windUp(unsigned oid)
     if (!on() || emy == nullptr || emy->GetType() > 2 || g_magSystem.m_scene.m_pc.m_actor == NULL)
         return;
     Way &way = s_theirs[oid];
-    if (g_magSystem.m_frame - way.windTick > 2 || g_magSystem.m_frame < way.windTick)
+    if (gameStep() - way.windTick > 2 || gameStep() < way.windTick)
         way.wound = 0.0f;
-    way.windTick = g_magSystem.m_frame;
+    way.windTick = gameStep();
     DogActor       &actor = g_magSystem.m_scene.m_actors[g_gamMan.getActorNo(oid)];
     const DogActor &her = *g_magSystem.m_scene.m_pc.m_actor;
     if (way.wound == 0.0f)
@@ -937,7 +938,7 @@ void goesPast(unsigned oid, bool flat)
 {
     static int s_told = -1000;
     float      back[2];
-    if (g_gamMan.m_pcPtr == nullptr || g_magSystem.m_frame - s_told < 12 || !swing::steps(back) || std::hypot(back[0], back[1]) < 1.0f)
+    if (g_gamMan.m_pcPtr == nullptr || gameStep() - s_told < 12 || !swing::steps(back) || std::hypot(back[0], back[1]) < 1.0f)
         return;
     std::vector<Bone> was = bodyOf(g_gamMan.m_pcPtr->m_oid);
     for (Bone &bone : was)
@@ -948,9 +949,9 @@ void goesPast(unsigned oid, bool flat)
         }
     if (was.empty() || gapOf(s_theirs[oid], was, flat) >= STEP_IN)
         return;
-    s_told = g_magSystem.m_frame;
+    s_told = gameStep();
     if (dodged("blow"))
-        s_theirs[oid].past = g_magSystem.m_frame;
+        s_theirs[oid].past = gameStep();
 }
 
 float clawGap()
@@ -975,9 +976,9 @@ int theirBlow(unsigned oid, bool flat, unsigned target)
     int         node = -1;
     const bool  held = g_magSystem.m_scene.m_pc.m_state == 8 || g_magSystem.m_scene.m_pc.m_state == 9;
     const float gap = s_clawGap = gapOf(way, all, flat, &node) - (held ? HELD_EASIER : 0.0f);
-    if (const int since = g_magSystem.m_frame - way.past; since >= 0 && since <= 2)
+    if (const int since = gameStep() - way.past; since >= 0 && since <= 2)
     {
-        way.past = g_magSystem.m_frame;
+        way.past = gameStep();
         return 0;
     }
     static const bool s_truth = std::getenv("ROR15_TRUTH") != nullptr;
@@ -992,7 +993,7 @@ int theirBlow(unsigned oid, bool flat, unsigned target)
                 names += "+" + (fast.back().actor == &actor ? nameOf(actor, fast.back().node) : "held");
             }
         std::replace(names.begin(), names.end(), ' ', '_');
-        std::fprintf(stderr, "ror15truth %d %x counts %.1f seen %.1f frame %.0f by %s\n", g_magSystem.m_frame, oid, gap, seenGap(fast, her),
+        std::fprintf(stderr, "ror15truth %d %x counts %.1f seen %.1f frame %.0f by %s\n", gameStep(), oid, gap, seenGap(fast, her),
                      actor.getMotionFrame(), names.c_str());
     }
     if (gap >= 0.0f)

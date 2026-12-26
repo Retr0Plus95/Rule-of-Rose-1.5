@@ -6,6 +6,7 @@
  * the eye. So no open end of anything is ever to be seen. */
 #include "ror15/brawl.h"
 #include "ror15/eyes.h"
+#include "ror15/tuned.h"
 #include "ror15/bones.h"
 #include "ror15/feel.h"
 #include "ror15/fists.h"
@@ -36,9 +37,11 @@ float spins;
 namespace
 {
 constexpr float PI = 3.14159265f;
-constexpr float HIGHEST = 1.25f;
+TUNED float HIGHEST = 1.25f;
 constexpr int   AX = 0xa29;
-constexpr float LOW = 0.34f, HIGH = 0.02f, AHEAD = 34.0f;       /* how far below the middle of the picture her hand stays, radians; how far before the eye it rests, cm: the same for all weapons */
+constexpr int   KNIFE = 2, GUN = 1;
+TUNED float GUN_LOW = 11.0f, GUN_AHEAD = 36.0f, GUN_ELBOW = 31.0f, GUN_NEAR = 34.0f;       /* a gun is held straight out: seen along her arms, the sleeves hide it. Its hand rests so far below the eye and so far ahead, and her elbows stay so far below. A shot throws it back: not nearer than that */
+TUNED float LOW = 0.34f, HIGH = 0.02f, AHEAD = 34.0f;       /* how far below the middle of the picture her hand stays, radians; how far before the eye it rests, cm: the same for all weapons */
 
 Step  s_was, s_now;
 bool  s_on;
@@ -47,6 +50,9 @@ float s_arms[16], s_body[16], s_weapon[16];
 float s_handWas[3], s_handNow[3];               /* her right wrist */
 int   s_handAt = -10;
 float s_wristWas[3], s_wristNow[3];             /* how her right hand and what it holds are turned around that wrist, so that it goes on from the arm as it is drawn: axis times radians */
+float s_wall;                                   /* the nearest wall ahead, cm; 0: none that her arms or a weapon could reach */
+float s_cuff;                                   /* how far her right hand stands over the edge of its sleeve, degrees; below 0 the sleeve hides it */
+float s_dropWas, s_dropNow;                     /* with a gun: so much lower than her stance has it, cm */
 float s_pullWas, s_pullNow;                     /* and pulled back so far that her shoulders can stay outside of it, cm */
 float s_liftWas, s_liftNow;                     /* a blow goes down to her knees: her arms are swung up so far that hand and weapon stay in the picture, radians */
 float s_armsNow[16];                            /* the same at the end of this step, before any newer mouse */
@@ -157,7 +163,7 @@ float tune(const char *name, float value)
 
 void step(const Step &now, bool jump)
 {
-    s_was = jump || s_frame < g_magSystem.m_frame - 2 ? now : s_now;
+    s_was = jump || s_frame < gameStep() - 2 ? now : s_now;
     s_now = now;
     s_on = true;
     float much = 0.0f;
@@ -168,7 +174,7 @@ void step(const Step &now, bool jump)
         s_speed[i] = speed;
     }
     s_jolt = std::max(s_jolt, jump ? 0.0f : std::sqrt(much));
-    s_frame = g_magSystem.m_frame;
+    s_frame = gameStep();
 }
 
 void leaves()
@@ -200,7 +206,7 @@ static void places(float t, float geometry, const float *late, const float *eye,
     turn(where, by, turns);
     moved(axis[0] - where[0] - ahead[0] * back, 0.0f, axis[1] - where[2] - ahead[1] * back, place);
     times(turns, place, body);
-    const float forth = 15.0f * guard - back * (1.0f - guard) - between(s_pullWas, s_pullNow, geometry), up = 21.0f * guard, right = 2.0f * guard;
+    const float forth = 15.0f * guard - back * (1.0f - guard) - between(s_pullWas, s_pullNow, geometry), up = 21.0f * guard - between(s_dropWas, s_dropNow, geometry), right = 2.0f * guard;
     moved(axis[0] - where[0] + ahead[0] * forth + ahead[1] * right, -up, axis[1] - where[2] + ahead[1] * forth - ahead[0] * right, place);
     tilt(eye, heading, pitch * 0.8f * guard - between(s_liftWas, s_liftNow, geometry), bends);
     times(place, bends, place);
@@ -248,10 +254,15 @@ void picture(float t, float geometry, float *view)
     {
         const float heading = wrap(yaw + late[0]);
         const float fx = view[2], fy = view[6], fz = view[10], sign = fx * std::sin(heading) + fz * std::cos(heading) < 0.0f ? -1.0f : 1.0f;
-        std::fprintf(stderr, "ror15eye %d %.2f %.3f %.3f %.3f %.2f %.2f %.2f %.2f %.3f\n", g_magSystem.m_frame, t, std::atan2(fx * sign, fz * sign) * 180.0f / PI,
+        std::fprintf(stderr, "ror15eye %d %.2f %.3f %.3f %.3f %.2f %.2f %.2f %.2f %.3f\n", gameStep(), t, std::atan2(fx * sign, fz * sign) * 180.0f / PI,
                      std::asin(std::clamp(fy * sign, -1.0f, 1.0f)) * 180.0f / PI, std::asin(std::clamp(view[4], -1.0f, 1.0f)) * 180.0f / PI, to[0], to[1], to[2],
                      between(s_was.guard, s_now.guard, t), between(s_backWas, s_backNow, geometry));
     }
+}
+
+float before(int kind)
+{
+    return s_on && (kind == ARMS || kind == WEAPON) ? s_wall : 0.0f;
 }
 
 const float *body(int kind)
@@ -388,6 +399,20 @@ static V outward(V a)
     return of(to) - of(from);
 }
 
+/* What her arms and a weapon could stick in: how far ahead the nearest wall, piece of furniture or shut door is. In 2006 nobody looked along her arms, and she may stand 25 cm from a wall. */
+static float wallAhead()
+{
+    constexpr float REACH = 120.0f;
+    const float     sy = std::sin(s_now.yaw), cy = std::cos(s_now.yaw);
+    float           nearest = REACH;
+    for (const float side : { 0.0f, -0.25f, 0.25f, -0.6f, 0.6f })
+    {
+        const float to[3] = { s_now.eye[0] + (sy + cy * side) * REACH, s_now.eye[1], s_now.eye[2] + (cy - sy * side) * REACH };
+        nearest = std::min(nearest, freeShare(s_now.eye, to) * REACH);
+    }
+    return nearest < REACH ? std::max(nearest, 1.0f) : 0.0f;
+}
+
 /* She kicks: in her own picture the foot comes up to where she looks, instead of staying below its edge. Her hip is where it is. */
 static void lifts(float *nodes, const float *world, const float *unworld, const float *body, const float *to, float much)
 {
@@ -491,18 +516,20 @@ void hasBones(DogActor *her, float *nodes)
         s_apart = true;
     static const bool s_log = std::getenv("ROR15_LOG") != nullptr;
     if (s_log && s_apart)
-        std::fprintf(stderr, "ror15arms %d guard %.2f own %.2f need %.0f back %.0f neck %.0f %.0f %.0f%s\n", g_magSystem.m_frame, s_now.guard, s_now.own, need, s_backNow, at[0], at[1], at[2], s_noBody ? " no body" : "");
+        std::fprintf(stderr, "ror15arms %d guard %.2f own %.2f need %.0f back %.0f neck %.0f %.0f %.0f%s\n", gameStep(), s_now.guard, s_now.own, need, s_backNow, at[0], at[1], at[2], s_noBody ? " no body" : "");
     if (!s_apart)
     {
-        s_liftWas = s_liftNow = s_pullWas = s_pullNow = 0.0f;
+        s_liftWas = s_liftNow = s_pullWas = s_pullNow = s_dropWas = s_dropNow = s_wall = 0.0f;
         return;
     }
 
+    s_wall = wallAhead();
     /* the shoulders: down behind the corners of the picture */
     float nowhere[2] = {}, bodyNow[16], undone[16], unworld[16];
     s_liftWas = s_liftNow;
     s_pullWas = s_pullNow;
-    s_liftNow = s_pullNow = 0.0f;
+    s_dropWas = s_dropNow;
+    s_liftNow = s_pullNow = s_dropNow = 0.0f;
     places(1.0f, 1.0f, nowhere, s_now.eye, s_armsNow, bodyNow);
     fists::Place fist[2];
     const bool   mine[2] = { fists::sees(0, &fist[0]) && !s_noBody, fists::sees(1, &fist[1]) && !s_noBody };
@@ -520,18 +547,28 @@ void hasBones(DogActor *her, float *nodes)
         through(s_handNow, s_armsNow, wrist);
         seen(wrist, wrist);
         const float down = std::atan2(wrist[1], std::max(wrist[2], 1.0f));                  /* a block holds it above her eyes, a blow goes to her knees */
+        const bool  gun = g_magSystem.m_scene.m_pc.m_weapon_type == GUN;
+        static float s_lower = 7.0f;                        /* learned while it rests: a shot throws it up from there */
+        static float s_height;
+        if (gun)
+        {
+            if (up > 0.99f && std::fabs(wrist[1] - s_height) < 0.4f)
+                s_lower += (std::clamp(GUN_LOW - wrist[1], 0.0f, 20.0f) - s_lower) * 0.12f;
+            s_height = wrist[1];
+            s_dropNow = up * s_lower;
+        }
         s_liftNow = up * (down > LOW ? std::min(down - LOW, 0.75f) : down < HIGH ? std::max(down - HIGH, -0.9f) : 0.0f);
         places(1.0f, 1.0f, nowhere, s_now.eye, s_armsNow, bodyNow);
         {
             static std::map<int, float> s_evens;            /* each weapon has its own stance: how much further ahead it is held */
             static float                s_last[3];
-            float                      &even = s_evens[g_gamMan.m_equipItem];
+            float                      &even = s_evens.try_emplace(g_gamMan.m_equipItem, gun ? 17.0f : 0.0f).first->second;
             through(s_handNow, s_armsNow, wrist);
             seen(wrist, wrist);
             if (up > 0.99f && std::hypot(wrist[0] - s_last[0], wrist[1] - s_last[1], wrist[2] - s_last[2]) < 0.7f)       /* it rests */
-                even += (std::clamp(wrist[2] - AHEAD, -8.0f, 26.0f) - even) * 0.12f;
+                even += (std::clamp(wrist[2] - (gun ? GUN_AHEAD : AHEAD), -8.0f, 26.0f) - even) * 0.12f;
             std::copy_n(wrist, 3, s_last);
-            s_pullNow = up * even;
+            s_pullNow = up * (gun ? std::min(even, std::max(wrist[2] - GUN_NEAR, 0.0f)) : even);
         }
         places(1.0f, 1.0f, nowhere, s_now.eye, s_armsNow, bodyNow);
         float nearest = 1000.0f, more = 0.0f;
@@ -556,7 +593,6 @@ void hasBones(DogActor *her, float *nodes)
     const float much = s_noBody ? 1.0f : std::min(s_now.guard * 5.0f, 1.0f);
     bool        open = false;
     /* A knife's stance has her left hand at her mouth. Lifted into the picture like the other one it would lie before the knife: it stays low on the left, as with every other weapon */
-    constexpr int   KNIFE = 2;
     const float     low_ = g_magSystem.m_scene.m_pc.m_weapon_type == KNIFE ? 1.0f : 0.0f;
     static float    s_low;
     s_low = own_ <= 0.0f ? low_ : s_low + (low_ - s_low) * 0.3f;
@@ -615,7 +651,7 @@ void hasBones(DogActor *her, float *nodes)
         {   /* The hand has its turn from her move, so the arm comes to it as near as it can to the way it does there, else her wrist is broken. What it can't do: her elbow
              * doesn't come up before her eyes, and it stays so near the lower edge of the picture that the shoulder can be outside. */
             const V     edge = whole(V{ 0.0f, 1.0f, -0.95f });
-            const float elbow_down = 14.0f, outside = 12.0f / std::sqrt(1.0f + 0.95f * 0.95f);
+            const float elbow_down = g_magSystem.m_scene.m_pc.m_weapon_type == GUN ? GUN_ELBOW : 14.0f, outside = 12.0f / std::sqrt(1.0f + 0.95f * 0.95f);
             V           fore = own, upper;
             for (int i = 0; i < 6; i++)
             {
@@ -672,7 +708,7 @@ void hasBones(DogActor *her, float *nodes)
             const bones::V from = { b.x, b.y, b.z }, onto = bones::whole({ now[2].x - now[1].x, now[2].y - now[1].y, now[2].z - now[1].z }), hand = bones::whole({ is[0], is[1], is[2] });
             const auto     apart = [](bones::V p, bones::V q) { return std::atan2(bones::length(bones::cross(p, q)), bones::dot(p, q)); };
             const float    far = apart(from, onto);
-            const bones::R first_ = bones::arc(from, onto, side == 1 ? 1.0f : std::max(far - CAN, 0.0f) / std::max(far, 0.001f));
+            const bones::R first_ = bones::arc(from, onto, side == 1 && g_magSystem.m_scene.m_pc.m_weapon_type != GUN ? 1.0f : std::max(far - CAN, 0.0f) / std::max(far, 0.001f));
             const float    bends_ = apart(bones::by(hand, first_), onto);
             const bones::R turns_ = bones::then(first_, bones::arc(bones::by(hand, first_), onto, much * std::max(bends_ - MOST, 0.0f) / std::max(bends_, 0.001f)));
             /* the same turn as axis times radians */
@@ -684,14 +720,20 @@ void hasBones(DogActor *her, float *nodes)
             const bones::V at = all[s_wrist[side]].at(), zero = inside({ 0.0f, 0.0f, 0.0f });
             tree.moves(all, s_wrist[side], at, much_ < 1.0e-4f ? bones::NONE : bones::around(bones::whole(inside(turn_) - zero), much_), inside({ now[2].x, now[2].y, now[2].z }) - at);
         }
+        if (side == 0)
+        {   /* the edge of her sleeve and her hand, one above the other as she sees them */
+            constexpr float CUFF = 8.0f, THICK = 5.5f;
+            const V         edge = wrist + whole(elbow - wrist) * CUFF;
+            s_cuff = (std::atan2(edge.y - THICK, std::max(edge.z, 1.0f)) - std::atan2(wrist.y, std::max(wrist.z, 1.0f))) * 180.0f / PI;
+        }
         const float rim[3] = { shoulder.x, shoulder.y, shoulder.z };
         if (rim[2] > -2.0f && std::fabs(rim[0]) < rim[2] * 1.15f + 12.0f && std::fabs(rim[1]) < rim[2] * 0.7f + 10.0f)         /* the picture itself, wide window and rim of the sleeve included */
         {
             open = true;
-            std::fprintf(stderr, "ror15open %d %s shoulder %.0f %.0f %.0f wrist %.0f %.0f %.0f reach %.0f guard %.2f lift %.2f pull %.0f\n", g_magSystem.m_frame, side == 0 ? "R" : "L", rim[0], rim[1], rim[2], wrist.x, wrist.y, wrist.z, reach, s_now.guard, s_liftNow, s_pullNow);
+            std::fprintf(stderr, "ror15open %d %s shoulder %.0f %.0f %.0f wrist %.0f %.0f %.0f reach %.0f guard %.2f lift %.2f pull %.0f\n", gameStep(), side == 0 ? "R" : "L", rim[0], rim[1], rim[2], wrist.x, wrist.y, wrist.z, reach, s_now.guard, s_liftNow, s_pullNow);
         }
         if (s_log)
-            std::fprintf(stderr, "ror15arm %d %s shoulder %.0f %.0f %.0f elbow %.0f %.0f %.0f wrist %.0f %.0f %.0f long %.1f %.1f now %.1f %.1f\n", g_magSystem.m_frame, side == 0 ? "R" : "L", shoulder.x, shoulder.y, shoulder.z,
+            std::fprintf(stderr, "ror15arm %d %s shoulder %.0f %.0f %.0f elbow %.0f %.0f %.0f wrist %.0f %.0f %.0f long %.1f %.1f now %.1f %.1f\n", gameStep(), side == 0 ? "R" : "L", shoulder.x, shoulder.y, shoulder.z,
                          elbow.x, elbow.y, elbow.z, wrist.x, wrist.y, wrist.z, first, second, std::sqrt(dot(elbow - shoulder, elbow - shoulder)), std::sqrt(dot(wrist - elbow, wrist - elbow)));
     }
     s_open += open;
@@ -708,6 +750,11 @@ const char *parts(const float *nodes, unsigned count)
 bool apart()
 {
     return s_apart;
+}
+
+float cuff()
+{
+    return s_cuff;
 }
 
 bool noBody()

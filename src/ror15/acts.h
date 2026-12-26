@@ -39,6 +39,7 @@ bool trod(const void *who);                     /* one of those steps has just c
  * towards her: her hand draws it, swings it open with her weight, tears it, both hands haul at it. */
 enum Door { QUIET, PUSH, SHOULDER, WEIGHT, DRAW, PULL, TEAR, HAUL };
 void door(DogActor *she, Door how, int since, int leaf, DogActor *who);        /* every step of it; leaf: the step in which it gives way */
+void steps(DogActor *she, bool goes);                   /* every step in which a door has her and she isn't yet where its move wants her: on her own feet. goes: still on her way */
 float inLeaf(DogActor *she, DogActor *who, const char **part);  /* for the tests: cm that her body is in the leaf of this door, or a hand through it; and what of her */
 bool leafLine(DogActor *who, float hinge[2], float along[2], float shut[2]);     /* from its hinge along the leaf, and along the shut one; WIDE cm */
 constexpr float LEAF_WIDE = 84.0f;

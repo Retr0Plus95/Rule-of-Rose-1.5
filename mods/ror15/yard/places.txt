@@ -1,0 +1,187 @@
+# The backyard of chapter 1, the key puzzle and what is buried (design/backyard.md). The game reads this file again a second after it was changed.
+#
+# thing ROOM WHAT X Z [high CM] [turn DEGREES] [nod D] [lean D] [size N] [light N] [beyond N] [blocks] [views]
+#                                                                                                beyond: its light when it is seen through the glass, from the next room
+#                                                                                                own/yard-NAME: tools/yard.py makes it; other names are the disc's
+# spot NAME ROOM X Z HIGH REACH [shows PICTURE] [sounds NAME] [gives WORD] [opens drawers] [sign WHAT UP]        where Cross does something, REACH: from how far, cm;
+#                                                                                                sign: the button's sign shows an eye, a hand, a coat or a door, and stands UP cm higher
+# drawer ACROSS DOWN [shows PICTURE] [sounds NAME] [gives WORD] [wrong]                           1 1 is the one at the left top
+# cabinet ROOM  eye X Z HIGH  look at X Z HIGH  LENS  left top X Z HIGH  right top X Z HIGH  left bottom X Z HIGH       of all its drawers
+# paper PICTURE                                                                                   what she can look at again, in her bag too
+# Each line may end with "if WORD" or "unless WORD". Words: poster corner page1 page2 page3 key glass bolt toy dug washkey wash cloth homebolt grabbed; clearer: after five wrong drawers;
+#                                                                                                 tries: "The treasure hunt, tried out" is on (page Feel)
+# giggles NAME ...                                                                                the laughs, one after the other
+# giggle ROOM X Z HIGH LOUD                                                                       with her in this room it comes from there: the thing itself, or the door before it. LOUD: 0 to 127
+# map PICTURE  LEFT RIGHT TOP BOTTOM  X X Z Z  HIGH                                               where the house lies on this paper (parts of it, 0 to 1), and the same in cm; how high a figure on it is
+# reach ROOM  her X Z  gap X Z HIGH  deep X Z HIGH  arm X Z HIGH  eye X Z HIGH  look X Z HIGH  lens N  seconds N N       "opens reach" at a spot of this room: she stands at "her" and, as long as
+#                                                                                                 Cross is held, her hand goes through the gap and gets as far as deep. Something comes from "arm" and takes it. eye, look:
+#                                                                                                 the picture. seconds: until her hand is in, and until it lets go by itself
+# plan ROOM X Z                                                                                   the map shows this room; its own zero lies there in the house, which counts from the front hall's
+# other ROOM [near] X Z                                                                           with her in this room, somebody else is there on the map; near: counted from her
+# A picture is a file of this folder, NAME.png. Of several sounds with | between them the first is taken that the chapter has.
+
+# ---- the shut rooms upstairs have no ceiling on the disc: 2006 looked in from above, or never up. One of ours; views: only in the two new views, and also when the puzzle is off
+thing 194 own/yard-ceiling-194   -50 150   high 319  light 0.8  views
+thing 195 own/yard-ceiling-195  -551 525   high 349  light 0.22  views
+thing 196 own/yard-ceiling-196  -551 240   high 349  light 0.6  views
+
+# ---- the two doors
+spot  bolt    170  1040 -1700  115  130  sounds wo_lock_the_door|SE_DIAL_OPEN  gives bolt  sign hand 34   unless bolt
+thing 170 own/yard-bolt-shut   1044 -1694  high 112  turn -90  light 0.6   unless bolt
+thing 170 own/yard-bolt-drawn  1044 -1694  high 112  turn -90  light 0.6   if bolt
+spot  lock    175  0 -1100     100  115  sounds wo_open_key|SE_DIAL_OPEN  gives glass  sign hand 0   if key unless glass
+
+spot  washlock 169  1810 -650   160  120  sounds wo_open_key|SE_DIAL_OPEN  gives wash  sign hand 0   if washkey unless wash
+
+# ---- the poster in the Headmaster's Room, and the torn corner in a pocket next door
+thing 176 own/yard-poster        -297 -136  high 118  turn 90   unless corner
+thing 176 own/yard-poster-whole  -297 -136  high 118  turn 90   if corner
+spot  poster  176  -297 -136   150  130  shows poster        sounds open_paper  gives poster   unless corner
+spot  poster  176  -297 -136   150  130  shows poster-whole  sounds open_paper  gives poster   if corner
+thing 177 own/yard-mud           -130.5 -478  high 91   turn 90  light 1.5
+thing 177 own/yard-crumbs        -138 -470  high 0.8  turn 20  light 1.5
+spot  coat    177  -133 -478   110  105  shows pocket-corner shows corner  sounds SE_EV2_CLOTH_S  gives corner  sign coat 0   unless corner
+spot  coat    177  -133 -478   110  105  shows pocket-empty  sounds SE_EV2_CLOTH_S  sign coat 0   if corner
+spot  jacket  177  -165 -478   110  105  shows pocket-empty  sounds SE_EV2_CLOTH_S  sign coat 0
+spot  trousers 177  -65 -478   110  105  shows pocket-empty  sounds SE_EV2_CLOTH_S  sign coat 0
+
+# ---- the cabinet: four drawers are right, one after the other; each drawing is of a thing in another room, and the poster knows that room's drawer
+spot    cabinet 177  -264 -355  155  125  opens drawers
+cabinet 177  -190 -355 157   -264 -355 155   0.62   -263.5 -380.5 171.5   -263.5 -329.7 171.5   -263.5 -380.5 138
+drawer 3 4  shows crayon-dress       sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page1   unless clearer      # the yard's: a dress in the Closet Room
+drawer 3 4  shows crayon-dress-more  sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page1   if clearer
+drawer 2 2  shows crayon-owl         sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page2   unless clearer      # the Closet Room's: the owl in the drawing room
+drawer 2 2  shows crayon-owl-more    sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page2   if clearer
+drawer 1 1  shows crayon-stall       sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page3   unless clearer      # the drawing room's: the door in the lavatory that is nailed shut
+drawer 1 1  shows crayon-stall-more  sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page3   if clearer
+drawer 3 3  shows drawer-key         sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives key    unless key          # the lavatory's: the key of the glass door
+drawer 3 3  shows drawer-empty       sounds ev3_drawer|SE_OPEN   if key
+drawer 2 1  shows drawer-button      sounds ev3_drawer|SE_OPEN  wrong
+drawer 3 1  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong
+drawer 1 2  shows drawer-moth        sounds ev3_drawer|SE_OPEN  wrong
+drawer 3 2  shows drawer-ribbon      sounds ev3_drawer|SE_OPEN  wrong
+drawer 1 3  shows drawer-shell       sounds ev3_drawer|SE_OPEN  wrong
+drawer 2 3  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong
+drawer 1 4  shows drawer-tooth       sounds ev3_drawer|SE_OPEN  wrong
+drawer 2 4  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong
+laugh ev1_susan_laught|ev1_meg_laught|ev1_xavier_laught
+paper poster              if poster unless corner
+paper corner              if corner unless poster
+paper poster-whole        if poster if corner
+paper crayon-dress        if page1 unless clearer
+paper crayon-dress-more   if page1 if clearer
+paper crayon-owl          if page2 unless clearer
+paper crayon-owl-more     if page2 if clearer
+paper crayon-stall        if page3 unless clearer
+paper crayon-stall-more   if page3 if clearer
+
+# ---- the yard: what she sees through the glass, and what leads her along the wall
+thing 170 own/yard-kennel   -330 -2082  turn 24  light 0.95  beyond 0.5  blocks
+thing 170 own/yard-eye      -310 -2036  high 66  turn 24  size 0.8  light 0.9
+thing 170 own/yard-toy      -262 -2020  high 1.2  turn 35
+spot  toy     170  -262 -2020  10   105  shows toy  gives toy  sign eye 62
+thing 170 own/yard-thread   -190 -2000  high 1  turn 98  light 1.7
+thing 170 own/yard-prints   -110 -1985  high 1  turn 84  light 1.7
+thing 170 own/yard-thread    -20 -1975  high 1  turn 88  light 1.7
+thing 170 own/yard-prints     85 -1985  high 1  turn 95  light 1.7
+thing 170 own/yard-thread    190 -1995  high 1  turn 92  light 1.7
+thing 170 own/yard-prints    290 -2000  high 1  turn 90  light 1.7
+thing 170 own/yard-thread    390 -2005  high 1  turn 86  light 1.7
+thing 170 own/yard-prints    480 -1995  high 1  turn 82  light 1.7
+thing 170 own/yard-thread    585 -1950  high 1  turn 62  light 1.7
+thing 170 own/yard-soil      680 -1885  high 8  light 0.5   unless dug
+thing 170 own/yard-dug       680 -1885  high 4  light 0.45   if dug
+spot  earth   170  680 -1885   10   135  sounds SE_DOG_GARIGARI  sounds SE_BOX_NOTOPEN|SE_OPEN  shows tin-key  gives dug gives washkey  sign hand 62   unless dug
+
+# ---- the washhouse: under the wet linen somebody has hidden the cloth that belongs into the Sewing Room. It is the cloth of her own dress
+thing 185 own/yard-cloth   1010 -975.4  high 59   light 0.8   unless cloth
+spot  linen   185  1010 -976   85   135  sounds SE_EV2_CLOTH_S  shows trough-cloth shows cloth  gives cloth  sign hand 48   unless cloth
+spot  linen   185  1010 -976   85   135  sounds SE_EV2_CLOTH_S  shows trough-empty  sign hand 48   if cloth
+paper cloth               if cloth
+
+# ---- the shut hallway: small bare wet feet went from the trough to the door of the front hall. It is bolted on this side, and nobody is there
+thing 185 own/yard-feet    985 -930   high 0.7  turn -72
+thing 183 own/yard-feet    846 -893   high 0.7  turn -84
+thing 183 own/yard-feet    794 -838   high 0.7  turn 190
+thing 183 own/yard-feet    806 -736   high 0.7  turn 176
+thing 183 own/yard-feet    796 -622   high 0.7  turn 184
+thing 183 own/yard-feet    804 -506   high 0.7  turn 180
+thing 183 own/yard-feet    794 -372   high 0.7  turn 186
+thing 183 own/yard-feet    778 -224   high 0.7  turn 194
+thing 183 own/yard-feet    742 -84    high 0.7  turn 210
+thing 183 own/yard-feet    640 14     high 0.7  turn 250
+thing 183 own/yard-feet    478 44     high 0.7  turn 268
+thing 183 own/yard-feet    300 40     high 0.7  turn 272
+thing 183 own/yard-feet    104 54     high 0.7  turn 266
+thing 183 own/yard-feet    -92 46     high 0.7  turn 270
+thing 183 own/yard-feet    -236 50    high 0.7  turn 270
+spot  homebolt 183 -292 60    115  135  sounds wo_lock_the_door|SE_DIAL_OPEN  gives homebolt  sign hand 34   unless homebolt
+thing 183 own/yard-bolt-shut   -294 78  high 112  turn 90  light 0.95   unless homebolt
+thing 183 own/yard-bolt-drawn  -294 78  high 112  turn 90  light 0.95   if homebolt
+
+# ---- the kitchen: who gets something to eat
+thing 181 own/yard-supper  -1.6 128  high 104  turn -90  light 0.75
+spot  supper  181  -2 128     122  125  shows crayon-supper  sounds open_paper  sign eye 46
+
+# ---- the treasure hunt, tried out (design/treasure-hunt.md): three pieces of it, only with their own switch
+giggles ev1_meg_laught ev1_xavier_laught ev1_susan_laught
+giggle_first 2              # seconds after she has come in
+giggle_every 20             # and then again after 20 to 40
+giggle_until 40
+giggle_near 150             # cm: as loud as written up to there, and gone from there on
+giggle_far 1700
+giggle_sides 14             # decibels less in the ear that is turned away; 2006 has 9 at most
+giggle_behind 5             # and in both, when it is behind her
+giggle 172  -900 -440 120  120   if tries if page2 unless page3        # in the drawing room somebody is behind the curtain
+giggle 171  -300 -150 120  75    if tries if page2 unless page3        # from the front hall it comes through that door
+
+paper map-whole           if tries if poster if corner
+map map-whole  0.0897 0.9103  0.1231 0.9404   -1120 1560  1180 -2330   0.115
+plan 170 0 0
+plan 171 0 0
+plan 172 0 0
+plan 173 -550 300
+plan 174 -550 300
+plan 175 -200 -700
+plan 176 -500 -900
+plan 177 -500 -900
+plan 178 -600 -1600
+#                           somebody else is on it as well. Before the first drawing at the far end of the hall
+other 171  -50 1030     if tries unless page1
+other 173  -50 1030     if tries unless page1
+other 172  -50 1030     if tries unless page1
+other 175  -50 1030     if tries unless page1
+other 176  -50 1030     if tries unless page1
+other 177  -50 1030     if tries unless page1
+other 178  -50 1030     if tries unless page1
+#                           with the first drawing two rooms behind her
+other 171  -600 -860    if tries if page1 unless page2
+other 172  -190 -1200   if tries if page1 unless page2
+other 173  -190 -900    if tries if page1 unless page2
+other 174  -50 250      if tries if page1 unless page2
+other 175  -50 700      if tries if page1 unless page2
+other 176  -50 300      if tries if page1 unless page2
+other 177  -190 -1300   if tries if page1 unless page2
+other 178  -50 -300     if tries if page1 unless page2
+#                           with the second one room behind her
+other 171  -190 -900    if tries if page1 if page2 unless page3
+other 172  -50 -100     if tries if page1 if page2 unless page3
+other 173  -50 250      if tries if page1 if page2 unless page3
+other 174  -560 285     if tries if page1 if page2 unless page3
+other 175  -50 -430     if tries if page1 if page2 unless page3
+other 176  -190 -900    if tries if page1 if page2 unless page3
+other 177  -600 -870    if tries if page1 if page2 unless page3
+other 178  -190 -1500   if tries if page1 if page2 unless page3
+#                           with the third in the doorway of her room, and in the lavatory beside her
+other 171  -315 -150    if tries if page3
+other 172  -315 -150    if tries if page3
+other 173  -315 285     if tries if page3
+other 174  near -210 0   if tries if page3
+other 175  -190 -620    if tries if page3
+other 176  -320 -720    if tries if page3
+other 177  -640 -1145   if tries if page3
+other 178  -320 -1560   if tries if page3
+
+# ---- and in the lavatory the key hangs between the sacks behind the boards. She reaches in, and something takes her hand. Once
+spot  boards  174  200 352     140  125  sounds SE_EV2_CLOTH_S  gives key gives grabbed  opens reach  sign hand 0   if tries unless grabbed unless key
+reach 174  her 186 302  gap 206 345 142  deep 206 372 140  arm 208 379 128  eye 246 266 166  look 202 346 139  lens 0.85  seconds 2.5 6

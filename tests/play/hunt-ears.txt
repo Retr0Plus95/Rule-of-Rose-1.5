@@ -1,0 +1,16 @@
+# A sound with a place is heard from where the picture is seen: what is to the right of the picture is louder in the right ear. The two new views used to
+# reckon with the camera of 2006, which nobody sees there, and in some places left and right were swapped.
+room 1 172 step 1014
+set view = behind
+her at -400 -200 facing -900 -200
+wait 0.5
+expect ears.game.right > 20
+her at -400 -200 facing 400 -200
+wait 1
+expect ears.game.right > 20
+set view = eyes
+wait 0.5
+expect ears.game.right > 20
+her at -400 -200 facing -900 -200
+wait 1
+expect ears.game.right > 20

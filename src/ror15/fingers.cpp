@@ -1,6 +1,7 @@
 /* See fingers.h. The shape comes from mods/ror15/hand.rh15, written by art/hands/make_hands.py in the tools folder; how far the fingers
  * bend, for each weapon, stands in mods/ror15/grips.txt and is read again when it changes. */
 #include "ror15/fingers.h"
+#include "ror15/tuned.h"
 
 #include "ror15/debug.h"
 #include "ror15/feel.h"
@@ -25,7 +26,7 @@ namespace ror15::fingers
 namespace
 {
 constexpr int   JOINTS = 16;                            // the wrist, then thumb, index, middle, ring and little finger with three each
-constexpr float DEGREE = 0.017453293f;
+TUNED float DEGREE = 0.017453293f;
 
 using Turn = std::array<float, 12>;                     // three rows of a turn, each with its shift
 
@@ -180,7 +181,7 @@ void bend(float closed, const Grip &shut, std::array<Turn, JOINTS> &all)
 
 int step()
 {
-    return g_magSystem.m_frame;
+    return gameStep();
 }
 
 bool own()

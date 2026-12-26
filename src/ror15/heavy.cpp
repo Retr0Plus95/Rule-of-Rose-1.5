@@ -1,6 +1,8 @@
 /* Heavy, but responsive: a blow begins at once and can be thought better of until the weapon swings forward. Then its weight takes over:
  * it pulls her along, and where it lands the world stands still for a blink, as long as that weapon is heavy. */
 #include "ror15/heavy.h"
+#include "ror15/tuned.h"
+#include "ror15/ror15.h"
 #include "ror15/blows.h"
 #include "ror15/feel.h"
 
@@ -35,7 +37,7 @@ constexpr Weight WEIGHTS[] = {
 };
 #undef WEIGHT
 #define WEIGHT(item, name, stands, pulls, jolts, buzzes)
-#define PART(name, number, text) constexpr float name = number;
+#define PART(name, number, text) TUNED float name = number;
 #include "ror15/heavy.def"
 #undef PART
 #undef WEIGHT
@@ -64,14 +66,14 @@ bool breaksOff(MagLifePC *pc)
     pc->getHitFrameRange(&from, &to);
     const float frame = pc->m_actor->getMotionFrame();
     const bool  still = blows::heldBack() || frame < from - SWINGS;
-    if (s_log && s_said != g_magSystem.m_frame)
-        std::fprintf(stderr, "ror15swing %d frame %.1f counts %.0f to %.0f, %s\n", s_said = g_magSystem.m_frame, (double)frame, (double)from, (double)to, still ? "can turn back" : frame > to ? "has counted" : "swings");
+    if (s_log && s_said != gameStep())
+        std::fprintf(stderr, "ror15swing %d frame %.1f counts %.0f to %.0f, %s\n", s_said = gameStep(), (double)frame, (double)from, (double)to, still ? "can turn back" : frame > to ? "has counted" : "swings");
     return still;
 }
 
 void pulls(MagLifePC *pc, float *move)
 {
-    const int now = g_magSystem.m_frame;
+    const int now = gameStep();
     if (feel().blow_pull <= 0.0f || pc->m_state != BLOW || blows::shoves())
         return;
     float from, to;
@@ -112,7 +114,7 @@ void sounds(bool kills, float charged)
         const int volume = std::clamp((int)std::lround(loud * much), 0, 127);
         const int id = se > 0 ? g_gamMan.m_sndMan.playSE(utlGetSoundSE((u_int)se), volume, volume, deep, 0, 0, 0) : -1;
         if (s_log)
-            std::fprintf(stderr, "ror15sound %d hit %x loud %d deep %.2f as %d\n", g_magSystem.m_frame, (unsigned)se, volume, (double)deep, id);
+            std::fprintf(stderr, "ror15sound %d hit %x loud %d deep %.2f as %d\n", gameStep(), (unsigned)se, volume, (double)deep, id);
     };
     plays(pc.getAttackSeNo(0, 0, 1), DEEP_LOUD * (0.4f + 0.6f * jolt) * (big ? DEEP_KILLS : 1.0f), DEEP);
     if (jolt >= 1.0f || big)

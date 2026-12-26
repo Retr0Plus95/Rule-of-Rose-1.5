@@ -13,6 +13,8 @@ namespace ror15
 bool askTick();             // once a frame, also while the game stands; true: it stands, because nobody asks for anything
 bool askHolds();                                       // a film of every step waits for its picture: the same step is drawn again, and nothing may go on in it
 std::map<std::string, std::string> askFacts();         // everything a test can ask for, as it is now
+void askFromInside(const std::string &order);      // the same from the hand of a click test; ROR15_ASK must be set
+bool askInsideDone(bool *good, std::string *answer);
 double askClock();          // seconds of the game, for what a person times with a real clock; below 0: nobody asks here
 void unseenTick();          // scenes.cpp: once a frame, before anything of it is drawn
 bool unseen();              // nobody will see this frame: it needn't be drawn

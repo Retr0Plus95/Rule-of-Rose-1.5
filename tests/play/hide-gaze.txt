@@ -1,0 +1,16 @@
+# Hide and seek upstairs: what it thinks shows in its eyes. Its face goes to her as far as a neck turns; not round to its back.
+room 1 194 step 1014
+hide open
+her at -300 60 facing -300 -300
+hide at 194 -300 -90 facing -160 80
+hide still on
+wait 1
+expect hide.gaze < 10
+hide at 194 -300 -90 facing -440 80
+hide still on
+wait 1
+expect hide.gaze < 10
+hide at 194 -300 -90 facing -300 -400
+hide still on
+wait 1
+expect hide.gaze > 150

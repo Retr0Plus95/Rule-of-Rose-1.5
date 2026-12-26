@@ -133,15 +133,22 @@ bool  doorRunning();                                          /* she runs throug
 bool  doorHurried();                                          /* she came running, whatever the door */
 void  doorRanTest();                                          /* for the test of all doors: as if she were running where she stands */
 float doorRunSpeed();
+int   gameStep();                       /* MagSystem::m_frame goes on while a test makes the game stand between two steps, to film each of them; this doesn't */
+void  drawnAgain();                     /* the picture was the same step once more */
 float doorLoud();                       /* times the volume of a sound, while she opens a door */
+void  doorHeard(int se, int left, int right);       /* that sound begins, so loud: for the tests */
+int   doorLoudest();                                /* the loudest one at the last door */
 void  doorBangs();                      /* her shoulder: impact.cpp */
 int   doorRunWait(int frames);
+int           doorLate();                                        /* steps longer: she is still on her way to its handle */
 void  doorRunStep(DogActor *she);
 int   doorFade(int frames, bool in);
 int   doorWait(const void *thread, int frames, bool fresh);
 
 /* The heading "up" on the stick means: the drawn view's, when it isn't the game's own camera. */
 bool viewRotY(float *rot);
+bool behindHer(const float *at);                /* the view from behind: she stands between the picture and this place, so nobody sees it */
+void viewHears(float *eye, float *rot);         /* in the two new views: where the picture is seen from, for sounds with a place */
 void viewLooks(float *yaw, float *pitch);       /* where the two new views look, radians */
 void lookFrom(float yaw, float pitch);
 std::string viewKept();         /* how it is turning on by itself just now, for a mark, and back to that */
@@ -178,6 +185,7 @@ unsigned bringOne(int kind, const float *at, float facing);         /* one of th
 int  bringEnemies(int count, const std::string &who, bool guard = false, const float *at = nullptr); /* at: x z, there and beside it */
        // guard: for tests, standing with their backs to her
 void standGuard(bool on);
+bool  enemiesHeld();
 void  holdEnemies(bool on);     /* for tests: they come and do nothing yet */
 void testRoomTick();
 bool puppet(unsigned char *stick_x, unsigned char *stick_y, unsigned *buttons);
@@ -259,6 +267,12 @@ void                letGo(int slot);                    /* something else decide
 int                 huntersAllowed();                   /* how many may know of her at once; a large number: all */
 void                fairTick();
 std::vector<Threat> threats();
+struct Ring
+{
+    int   count = 0, strike = 0;        /* those that fight her or wait for it; those that are at it */
+    float far = 0.0f, gap = 0.0f, past = 0.0f;
+};
+Ring ringNow();
 void                nextWeapon(MagLifePC *pc, BedPad *pad);
 
 /* signs.cpp: the camera of this frame, and the marks over their heads. */
@@ -379,6 +393,8 @@ std::vector<unsigned char> ownFile(const char *name);        /* a file of ours i
 
 /* Doors without the black picture (beyond.cpp). */
 void          doorOpens(unsigned oid);                              /* loads the room behind it */
+float         doorChild();                                          /* for tests: a child stood behind a leaf, and so many seconds they were apart; -1: none */
+void          leafOpens(const char *hers);                          /* the leaf that was told to open: her own move says whether it is locked */
 void          leaveBeyond();
 void          roomLeaves();                                         /* before another room is loaded */
 bool          doorAhead(float *yaw);                                /* the way through the door that opens now */
@@ -400,6 +416,7 @@ void          beyondMark();
 const char   *skyShows();                                           /* for the tests */
 bool          beyondSky();                                          /* the sky of the next room, in a room without one */
 std::string   glassShows();                                         /* "170 seen": the room behind the glass of a shut door; "none" */
+int           beyondLoads();                                        /* for tests: how often a room was put behind a door, or taken away */
 const char   *beyondName();                                         /* the room that shows, or why none does */
 bool          doorReaches(const GamArea &area, const GamAreaTrg &trg, const float *pos, const float *rot);
 bool          doorGives(const GamAreaTrg &trg);                     /* one she knows: walking into it is enough */
@@ -413,6 +430,8 @@ void          meltKeeps();
 void          meltHold(bool kept = false);                                           /* the picture stays... */
 bool          meltHeld();                                           /* right now it stands */
 void          meltDrop();                                           /* no longer: the next picture is there at once */
+void          doorsForget();                                        /* she knows no door any more: a test begins */
+void          meltForget();                                         /* gone at once: a test jumps elsewhere */
 void          meltAway();                                           /* ...and melts into what is there now */
 bool          melting();
 bool          doorHurries();                                        /* the picture stands: nobody needs to wait for the steps behind it */

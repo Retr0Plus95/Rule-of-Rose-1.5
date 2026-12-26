@@ -1,0 +1,48 @@
+# The yard and the story: walking out through the yard while the story waits in the house changes no step. The chapter begun anew has forgotten all of it.
+# A strike is a strike, also before one of our things. (That the story shuts the hallway late in the chapter, and nothing of ours leads round it: way-1.)
+# out and back in the middle of the chapter
+room 1 170 step 1014
+yard new
+yard has key glass bolt
+wait 0.3
+door to 169
+free
+door to 168
+free
+expect step is 1014
+door to 169
+free
+door to 170
+free
+door to 175
+free
+expect room is 175
+expect step is 1014
+# struck, not looked at
+room 1 176 step 1014
+yard new
+her holds iron pipe
+her at -200 -136 facing -300 -136
+wait 0.4
+expect yard.near is poster
+hold R1
+wait 0.4
+press R1+CROSS 2
+wait 0.3
+expect yard.shows is nothing
+expect yard.has is nothing
+let go
+wait 1.5
+# the chapter from its beginning
+yard has poster corner key glass bolt washkey wash cloth homebolt
+wait 0.2
+expect yard.home is open
+chapter 1
+on skip
+wait 0.5
+expect yard.has is nothing
+expect yard.wooden is locked
+expect yard.glass is locked
+expect yard.wash is locked
+expect yard.home is locked
+expect yard.papers is 0

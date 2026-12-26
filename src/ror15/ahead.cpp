@@ -5,6 +5,7 @@
  * let go again. A room she has been in, or that was made ready once, is known by its packed pictures (rosepan_draw2d.cpp) and opens at
  * once. Nothing is loaded while a door, a scene or a page is open. */
 #include "ror15/ask.h"
+#include "ror15/tuned.h"
 #include "ror15/feel.h"
 #include "ror15/ror15.h"
 #include "ror15/timed.h"
@@ -35,7 +36,7 @@ namespace
 constexpr int    SPARE = 6 << 20;               /* what must stay free in the game's memory */
 constexpr int    NAMES = 90;                    /* places that must be free in the table of textures */
 constexpr int    PAUSE = 10;                     /* steps she could move, before the next room is read */
-constexpr double MOST = 2.0;                    /* ms of a picture that go into unpacking */
+TUNED double MOST = 2.0;                    /* ms of a picture that go into unpacking */
 
 struct Room
 {

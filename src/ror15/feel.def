@@ -62,7 +62,7 @@ SWITCH(door_things, 1.0f, "And what lies about in it", "Clothes, baskets, a broo
 SWITCH(door_glass, 1.0f, "And through the glass of a shut one", "The real yard. Off: the small flat picture of 2006, which ends where it isn't looked at straight")
 SWITCH(door_walk, 1.0f, "The camera goes through the door with her", "In the two new views, where the next room shows")
 SWITCH(door_run, 1.0f, "Running, she goes straight through a door", "One that opens away from her flies open, the others open quicker.\nEnemies near hear it. Off: she stops at every door, as in 2006")
-SWITCH(door_pace, 1.0f, "Doors follow her pace", "Walking she goes through quietly, and nobody hears it. Running it is loud.\nSprinting she bursts through with her shoulder: fast, very loud, and it costs a little breath")
+SWITCH(door_pace, 1.0f, "Doors follow her pace", "Walking she goes through quietly, and nobody hears it. Running she pushes it open, and who is near hears it.\nSprinting she bursts through with her shoulder: fast, very loud, and it costs a little breath")
 SWITCH(door_reach, 1.0f, "Doors don't need the exact spot", "Cross opens a door she looks at from 40 cm further away, too. Off: only right before it, as in 2006")
 SWITCH(enemies_roam, 1.0f, "Enemies walk between rooms", "One from next door may come in through a door she has used: after a while by himself, or soon when she is loud near it.\nNeeds the switch below. Off: everybody stays in his room, as in 2006")
 SWITCH(enemies_follow, 1.0f, "Some come after her through doors", "Imps, pigs and goats close behind her, two at most: first the handle moves, then they are in.\nStanding right at the door she holds it shut, as long as her breath lasts. Off: a door ends every chase, as in 2006")
@@ -96,8 +96,8 @@ SWITCH(brown_scent, 1.0f, "Brown finds what she dropped", "\"Go\" with nothing e
 SWITCH(where_page, 1.0f, "Where was I? after loading", "A page in her handwriting when you come back to a game: what she heard\nand read last, and what she lost. Any of the four buttons puts it away")
 
 TITLE("Fair fights")
-SLIDER(attack_turns, 0.0f, 1.0f, 0.0f, 6.0f, "Attack at once", "The others circle her and threaten until it is their turn. Bosses keep their own rules.\n0: all together, as in 2006")
-SLIDER(awake_most, 0.0f, 3.0f, 0.0f, 8.0f, "Come near at all", "The rest keeps its distance. 0: all")
+SLIDER(attack_turns, 0.0f, 2.0f, 0.0f, 6.0f, "Attack at once", "The others stand close round her and threaten until it is their turn. Bosses keep their own rules.\n0: all together, as in 2006")
+SLIDER(awake_most, 0.0f, 5.0f, 0.0f, 8.0f, "Come near at all", "The rest keeps its distance. 0: all")
 SLIDER(safe_time, 0.0f, 1.0f, 0.0f, 3.0f, "Safe after a hit", "Seconds, once she is on her feet. Striking back ends it. 0: none, as in 2006")
 SWITCH(quick_blows, 1.0f, "Her blows answer at once", "A press during a blow is kept, and a dodge or a step ends one that has counted.\nOff: only the last third of a blow listens, as in 2006")
 SLIDER(weapon_pace, 0.0f, 1.0f, 0.0f, 2.0f, "Each weapon its own pace", "Light ones swing faster, heavy ones slower. 0: all alike, as in 2006")
@@ -132,6 +132,10 @@ SWITCH(charge, 1.0f, "Hold a blow to charge it", "It hurts more and breaks their
 TITLE("Our own rooms")
 SWITCH(own_rooms, 1.0f, "Our furniture in the rooms", "What was set down, moved or hidden in the Build tab. Off: every room as it was in 2006, also in a save made with it on")
 
+SWITCH(backyard, 1.0f, "The backyard of chapter 1", "Its two doors, the puzzle that leads to the key, and what is buried out there. Off: both doors as in 2006, also in a save made with it on")
+SWITCH(hunt_tries, TRIED, "The treasure hunt, tried out", "Chapter 1: three pieces of what the hunt is to become. A giggle comes from where she should go; on the map she finds herself, and somebody else;\nand behind the boards in the lavatory something takes her hand. Off: the puzzle as it is")
+SWITCH(hide_and_seek, 1.0f, "Hide and seek upstairs", "Chapter 1: a child behind the shut door of the gallery walks its way, looks for her and runs after her. It costs no life, and the story doesn't need it. Off: the door stays shut, as in 2006")
+
 TITLE("Bosses")
 SWITCH(hoffman, 1.0f, "Hoffman: the new fight", "The first boss, in chapter 3: four parts, every blow warns. Off: the fight of 2006")
 
@@ -164,6 +168,7 @@ SWITCH(eyes_free, 1.0f, "Steps where the stick points", "Sideways and back witho
 SLIDER(eyes_sway, 0.0f, 1.0f, 0.0f, 2.0f, "Sway", "With her steps and her breath. 0: a steady view")
 SLIDER(eyes_wide, 0.0f, 78.0f, 0.0f, 110.0f, "Width", "Of the view, in degrees. 0: as the room's own camera, often narrow")
 SWITCH(own_blows, 1.0f, "She fights like a frightened girl", "Cross: blows that never look the same twice. Square: a kick, a stomp when somebody lies there or she looks down.\nThe same in every view. Off: punch, swipe and kick as before")
+SWITCH(fist_rows, 1.0f, "Her blows go together", "Punch, punch, swipe. Punch, punch, kick. Punch and push. Kick and stomp. A step aside and her elbow. Out of a sprint a running kick.\nBetween two of them she doesn't go back into her guard, and he takes them where they land. Off: each blow by itself")
 SWITCH(own_fists, 1.0f, "Bare hands: fists in the picture", "Guard, blows, kick and push are made for this view, with fingers that close. Off: the arms as the disc moves them")
 SWITCH(eyes_body, 1.0f, "Her hands and body show", "Off: nothing of her")
 SWITCH(own_hands, 0.0f, "Her new hands", "All fingers with their joints, in all three views. Off: the hands of 2006")

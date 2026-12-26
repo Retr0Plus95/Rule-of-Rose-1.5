@@ -8,6 +8,7 @@
  * tools/tester.py notes them with the presses that led there. While it walks by itself she is put back on the floor, so the
  * rest of the room is tested as well. */
 #include "ror15/ask.h"
+#include "ror15/tuned.h"
 #include "ror15/ror15.h"
 #include "ror15/feel.h"
 
@@ -35,7 +36,7 @@ namespace ror15
 {
 namespace
 {
-constexpr double BEAT = 1000.0 / 60.0, LATE = BEAT * 1.5, LONG = 50.0;      /* ms: 60 a second; one was missed; everybody sees it */
+TUNED double BEAT = 1000.0 / 60.0, LATE = BEAT * 1.5, LONG = 50.0;      /* ms: 60 a second; one was missed; everybody sees it */
 constexpr int    BINS = 400, SETTLES = 60, SECOND = 30;                     /* half a ms each; pictures after a door; steps */
 
 /* ---- speed ---- */
@@ -286,7 +287,7 @@ void watchPicture(double gap)
 void watchStep()
 {
     static int s_chapter = -1, s_room = -1, s_since;
-    const int  frame = g_magSystem.m_frame;
+    const int  frame = gameStep();
     if (s_chapter != g_gamMan.m_chapter || s_room != g_gamMan.m_wrdNo || frame < s_since)
     {
         s_chapter = g_gamMan.m_chapter;

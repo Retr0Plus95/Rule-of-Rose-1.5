@@ -104,6 +104,7 @@ expect her.slid < 2
 # Cross while she turns (original): the blow comes as soon as she faces him, and lands
 room 1 168
 set stealth = 0
+set attack_turns = 1
 set view = original
 her at 900 1700 facing 900 1900
 her holds iron pipe
@@ -125,6 +126,7 @@ until said has loses within 1
 # Cross while she turns (behind): the blow comes as soon as she faces him, and lands
 room 1 168
 set stealth = 0
+set attack_turns = 1
 set view = behind
 her at 900 1700 facing 900 1900
 her holds iron pipe
@@ -146,6 +148,7 @@ until said has loses within 1
 # Cross while she turns (eyes): the blow comes as soon as she faces him, and lands
 room 1 168
 set stealth = 0
+set attack_turns = 1
 set view = eyes
 her at 900 1700 facing 900 1900
 her holds iron pipe

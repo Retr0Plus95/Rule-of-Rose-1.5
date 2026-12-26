@@ -1,0 +1,23 @@
+# Hide and seek upstairs: it sees where it looks. Behind its back, creeping, it doesn't notice her; a wall, a shut door and the screen in the Sick Bay hide her too.
+room 1 194 step 1014
+hide open
+her at -300 60 facing -300 -300
+hide at 194 -300 -200 facing -300 -400
+hide stop 0
+wait 3
+expect hide.mood is calm
+expect hide.seen is 0.00
+expect hide.clear is 1.00
+her at 200 500
+wait 0.1
+expect hide.clear is 0.00
+room 1 195 step 1014
+hide open
+hide at 195 -478 500
+hide still on
+her at -752 736
+wait 0.1
+expect hide.clear is 0.00
+her at -662 484
+wait 0.1
+expect hide.clear is 1.00

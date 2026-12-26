@@ -1,0 +1,42 @@
+# The glass door in the hallway wants its key: without it she rattles, with it one press unlocks it and the next one opens it. It stays open.
+room 1 175 step 1014
+yard new
+wait 0.3
+expect yard.glass is locked
+her at 0 -1030 facing 0 -1100
+wait 0.4
+expect yard.near is nothing
+press CROSS 3
+wait 2.5
+free
+expect room is 175
+yard has key
+wait 0.3
+expect yard.near is lock
+press CROSS 3
+wait 0.5
+expect yard.glass is open
+expect room is 175
+door to 170
+free
+expect room is 170
+door to 175
+free
+expect room is 175
+# in a save, and after dying in the yard
+reload
+wait 0.5
+expect yard.glass is open
+door to 170
+free
+yard has toy bolt
+wait 0.3
+die
+wait 3
+free
+wait 0.5
+expect yard.has has glass
+expect yard.has has toy
+expect yard.has has bolt
+expect yard.glass is open
+expect yard.wooden is open

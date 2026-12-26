@@ -4,6 +4,7 @@
  * None of that has a place in the game's own save. It stands in cost.tsv beside the autosaves, one line per save image, found
  * again by the image's checksum: so it goes with an autosave and with the memory card alike. */
 #include "ror15/moments.h"
+#include "ror15/tuned.h"
 #include "ror15/ror15.h"
 #include "ror15/block.h"
 #include "ror15/debug.h"
@@ -41,7 +42,7 @@ namespace
 constexpr int   NOTHING = 0xa00, MOST_WEAR = 2, MOST_PETALS = 2, LINES = 400;
 constexpr int   STORY[] = { 0xa3b, 0xa3e, 0xa43 };      /* the rapier and the guns: the end of the story needs them */
 constexpr int   IMAGE = 0x2d00;                         /* of a save image, what its checksum here counts */
-constexpr float ARM = 90.0f;                            /* how near she must stand to take it up, cm */
+TUNED float ARM = 90.0f;                            /* how near she must stand to take it up, cm */
 constexpr float WORN[MOST_WEAR + 1] = { 1.0f, 0.85f, 0.7f };
 
 struct Lost                                             /* one thing that lies somewhere, or that the children have */
@@ -154,9 +155,9 @@ int bestHealing()
 void say(const std::string &words)
 {
     s_words = words;
-    s_wordsUntil = g_magSystem.m_frame + 180;
+    s_wordsUntil = gameStep() + 180;
     note(words.c_str());
-    std::fprintf(stderr, "ror15cost %d %s; petals %d, lies %x, taken %x\n", g_magSystem.m_frame, words.c_str(), s_now.petals,
+    std::fprintf(stderr, "ror15cost %d %s; petals %d, lies %x, taken %x\n", gameStep(), words.c_str(), s_now.petals,
                  (unsigned)s_now.lost.id, (unsigned)s_now.taken.id);
 }
 
@@ -475,7 +476,7 @@ std::string costName(int item)
 void costSay(const std::string &words, int frames)
 {
     say(words);
-    s_wordsUntil = g_magSystem.m_frame + frames;
+    s_wordsUntil = gameStep() + frames;
 }
 
 bool costDroppable(int item)
@@ -513,6 +514,6 @@ std::string costLost()
 
 const char *costWords()
 {
-    return g_magSystem.m_frame < s_wordsUntil && !s_words.empty() ? s_words.c_str() : nullptr;
+    return gameStep() < s_wordsUntil && !s_words.empty() ? s_words.c_str() : nullptr;
 }
 } // namespace ror15

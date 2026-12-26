@@ -30,6 +30,10 @@
  *   build put chest X Z [TURNED] | move 1 X Z | turn 1 90 | away 1 | hide PIECE | undo | text ...     our own things in the room (build.cpp)
  *   build try ...                the same, but it may be refused: the fact "build.said" is then the reason, else "yes"
  *   build slate on|off|never     the drawing kit's page over the picture (ui/slate.h); never: our drawings in the crayon of before
+ *   yard new | has key glass | hasn't bolt     what she has done for the backyard of chapter 1 (yard.cpp): its words are in mods/ror15/yard/places.txt
+ *   yard hunt giggle            the pieces of the treasure hunt that are tried out (hunt.cpp, "set hunt_tries = 1"): somebody giggles now
+ *   hide open | shut | new | at ROOM X Z [facing X Z] | stop N | still on|off | blind on|off     the child upstairs in chapter 1 (hide.cpp): the door to its rooms, where it is,
+ *                          which place of its round comes next; still: it only looks at her; blind: it notices nothing
  *   where                        one line: chapter, room, step, where she stands, what she has, what is going on
  *   go to X Z [walk]             on foot along the floor, round what stands in the way
  *   door to ROOM [walk|run|sprint [left|right]]     on foot to the door that leads there, through it, until she can move behind it. With a
@@ -54,7 +58,7 @@
  *   wait 2.5               seconds of the game
  *   until FACT < 5 [within 20]
  *   free                   until she can move again: after a door, a scene, dying, loading
- *   expect FACT is WORDS   also: < > <= >= isn't has. Facts: "facts" lists them; "said" has what the game told
+ *   expect FACT is WORDS   also: < > <= >= isn't has hasn't. Facts: "facts" lists them; "said" has what the game told
  *   mark                   her.moved and brown.moved count from here. "expect her.life is marked": as it was then
  *   picture NAME [of WHO]       the game stands still for it. of brown, enemy, lost, her: wrong when it doesn't show them
  *   show hits|walls|areas|sight [off]     drawn over the game, as on the Debug page
@@ -67,10 +71,13 @@
  *   moment ring X Y WIDE HIGH          a ring round a spot while it stands for a mark, 0 to 1 of the picture; the answer is what lies there. mark.ring
  *   moment same 1                      while it stands for a mark: it is the same as one from before. mark.same says how many there are
  *   moment key NAME | kind 1 to 6, or else | write WORDS      as F12, which goes on as well, as the key after it, and into its line. mark.stands, mark.count, mark.told and mark.plays are what came of it
- *   film NAME EVERY | off       from here on a picture every EVERY steps, whatever is asked meanwhile; no order takes longer by it
+ *   seams on | off             measure how far the parts of a figure come apart between two steps (fact: seams); it has to be drawn: film it
+ *   film NAME EVERY [sound] | off      from here on a picture every EVERY steps, whatever is asked meanwhile; no order takes longer by it. sound: NAME.raw is what one
+ *                               would hear meanwhile (s16, both ears, 48000 a second), 1600 of them for each step. tools/clip.py makes a film of it
+ *   whole on|off                pictures and films with what is drawn over the game: papers, signs, words
  *   who | facts [BEGINS] | told | places [HOW MANY] | places wall     two places with a wall between, to test what goes through it
  *   close r_hand DEGREES UP CM | close off     a piece of her from close by, view behind: from so many degrees round her (0: before her), so
- *                               many cm higher, so far away. head, chest, r_hand, l_hand, feet
+ *                               many cm higher, so far away. head, chest, r_hand, l_hand, feet, hip
  *   close at X Y Z DEGREES UP CM        the same of a place in the room; 0 degrees: from where the camera is now
  *   keys walk|run                as a tap on Ctrl: what the keyboard does from now on
  *   look RIGHT [DOWN]           turns the new views by so many degrees, as the mouse does
@@ -79,11 +86,19 @@
  *   trace on|off           every step, what changed among the facts, into the log: for "game.py compare"
  *   profile on | profile   where the time went in between
  */
+#include "ror15/crosslight.h"
 #include "ror15/markkey.h"
 #include "ror15/marks.h"
 #include "ror15/moments.h"
 #include "ror15/controls.h"
 #include "ror15/session.h"
+#ifdef ROR15_TOUCH
+extern "C" void __gcov_reset();
+extern "C" void __gcov_dump();
+#endif
+#ifdef __linux__
+extern char __executable_start, __data_start, _end;         /* the linker's: where the program lies */
+#endif
 #include "ror15/about.h"
 #include "ror15/ask.h"
 #include "ror15/balance.h"
@@ -102,6 +117,7 @@
 #include "ror15/debug.h"
 #include "ror15/feel.h"
 #include "ror15/nextroom.h"
+#include "ror15/outdoors.h"
 #include "ror15/furnish.h"
 #include "ror15/roams.h"
 #include "ror15/fists.h"
@@ -117,8 +133,11 @@
 #include "ror15/ror15.h"
 #include "ror15/doorway.h"
 #include "ror15/scan.h"
+#include "ror15/hide.h"
+#include "ror15/yard.h"
 #include "rosepan/rendering/rosepan_renderer.h"
 #include "rosepan/rosepan_eventtest.h"
+#include "sdk/iop_voice.h"
 #include "sequence/sequence.h"
 #include "task/tsk_man.h"
 #include "utl/utlrand.h"
@@ -160,6 +179,8 @@ struct Line
 std::mutex       s_lock;
 /* An order has come: a game that rests wakes up. Never torn down: at the end of the program somebody may still wait on it. */
 std::condition_variable &s_came = *new std::condition_variable;
+bool             s_insideDone = true, s_insideGood = true;      /* the last order from inside */
+std::string      s_insideAnswer;
 std::deque<Line> s_lines;           /* in: written by the socket's thread */
 int              s_left = -1;       /* this client is gone: what it still wanted is dropped */
 bool             s_open;            /* somebody can ask at all */
@@ -178,6 +199,7 @@ float       s_way, s_wayPush;       /* "hold toward": the way in the room, as an
 std::string s_numbers;              /* everything "set" since the room began */
 long        s_clock;                /* the game's frames, also while a scene waits; not while nobody asks */
 long        s_began, s_roomBegan, s_roomStep;   /* steps: this order, this room */
+int         s_stepBegan;            /* the same, as the game counts */
 float       s_length;               /* of the scene, seconds */
 unsigned    s_loadsBefore;          /* what was loaded before this room isn't this test's */
 std::size_t s_toldBefore;           /* of debug::happenedEver, before this room */
@@ -334,6 +356,8 @@ Facts facts()
     number("paused", (g_gamMan.m_flags & 0x10000) != 0 && g_gamMan.canOpenItemMenu() == 0);
     number("loads", loads() - s_loadsBefore);
     furnish::facts(&f);
+    yard::facts(&f);
+    hide::facts(&f);
     f["controls.lit"] = controls::lit();                        /* controls.def: pressed; done by the game; pressed for nothing */
     f["controls.done"] = controls::done();
     f["controls.nothing"] = controls::nothing();
@@ -345,20 +369,45 @@ Facts facts()
     f["menu"] = g_magSystem.m_scene.m_menu_id == -1 ? "none" : text("%x", (unsigned)g_magSystem.m_scene.m_menu_id);       /* 10000 the bag, 10003 saving */
     const auto &windows = g_magSystem.m_scene.m_window;
     number("windows", (double)std::count_if(std::begin(windows), std::end(windows), [](const MagLifeWindow *w) { return w != nullptr; }));  /* of text, open: four at most */
+    number("ahead", (gameStep() - s_stepBegan) - (int)(s_clock - s_roomBegan));    /* what counts by the step of the game, against the steps a test has let pass */
     number("modes", g_magSystem.m_scene.m_sub_mode.m_depth);      /* kept while a system text or a film stands before the game: 0 when she can move */
+    number("filmed", s_film.empty() ? -1.0 : (double)(s_clock - s_filmBegan));            /* steps since "film NAME" */
     number("film", g_taskMan.getTask(g_gamMan.m_movieTaskId) != 0);
     f["bag"] = bagWords();
     f["words"] = costWords() != nullptr ? costWords() : "";      /* what stands on the screen about her bag, her weapon, her food */
-    number("moves", controlFrame() == g_magSystem.m_frame || controlFrame() + 2 >= g_magSystem.m_frame);
+    number("moves", controlFrame() == gameStep() || controlFrame() + 2 >= gameStep());
     std::string said;
     const auto &all = debug::happened();
     for (std::size_t gone = debug::happenedEver() - all.size(), i = s_toldBefore > gone ? std::min(s_toldBefore - gone, all.size()) : 0; i < all.size(); i++)
         said += (said.empty() ? "" : "; ") + all[i].text;
     f["said"] = said;
+    f["door.child"] = doorChild() < 0.0f ? "none" : text("%.2f", (double)doorChild());      /* a child looked out at her: seconds between its move and the leaf's */
+    f["door.light"] = text("%.2f", (double)crosslight::share());        /* after a passage: so much of the new room's light is on her */
+    number("door.loads", beyondLoads());            /* how often a room was put behind a door, or taken away */
+    number("yards", outdoors::count());             /* how many of the other yards stand in the picture; how often one came or went; ms a picture */
+    number("yards.loads", outdoors::loads());
+    number("yards.ms", outdoors::cost());
     number("door.things", nextroom::figures());     /* doors and loose things of the room behind the door; ours in it; furniture that is gone there */
     number("door.ours", furnish::beside());
     number("door.gone", furnish::besideGone());
-    if (!alive())
+    const doorway::Shown &way = doorway::shown();       /* what the picture showed on the last way through a door */
+    number("door.body", way.body);                 /* cm she went between two pictures at most, both rooms counted as one */
+    number("door.eye", way.eye);                   /* and the camera */
+    number("door.off", way.off);                   /* cm the camera was away from her at most */
+    number("door.stood", way.stood);               /* ms the longest picture stood; at the pace of play */
+    number("door.melts", way.melts);               /* pictures with another one in them */
+    number("door.in", way.in);                     /* cm that her body was in the leaf at most */
+    f["door.part"] = way.part;
+    number("door.swing", way.swing);               /* how far the leaf turned in one step, degrees */
+    number("door.loud", doorLoudest());            /* the loudest sound of it, 100 at most in 2006 */
+    number("body.off", limbs::off());               /* her bones beside their lengths at rest, percent */
+    number("body.wrong", limbs::wrong());
+    number("body.wrist", limbs::wrist());
+    number("body.spread", limbs::spread());
+    number("body.swing", limbs::swing());
+    number("body.knee", limbs::knee());
+    f["body.worst"] = limbs::worst();
+    if (!alive())                                   /* a door or a scene has her */
         return f;
     const float *at = her().m_actor->m_trans;
     const auto   away = [&](const float *to) { return std::hypot(to[0] - at[0], to[2] - at[2]); };
@@ -388,7 +437,10 @@ Facts facts()
     f["her.part"] = hits::partName(hits::touched(g_gamMan.m_pcPtr->m_oid).part);        /* where a blow touched her last */
     number("camera.cuts", camera::cuts());
     number("camera.hidden", camera::hidden());     /* steps in which one beside her was outside of the classic picture */
+    number("seams", RosePan_RendererSeams() * 1000.0f);         /* since "seams on": the widest gap between two parts of a figure, thousandths of the picture's height */
     number("eyes.open", eyes::openEnds());
+    number("eyes.wall", eyes::before(eyes::ARMS));              /* a wall so near that her arms are drawn before it, cm; 0: none */
+    number("eyes.cuff", eyes::cuff());                          /* her right hand over the edge of its sleeve, degrees: below 0 it is hidden */
     for (int side = 0; side < 2; side++)        /* where her hands are in the picture through her eyes: 0 its middle, 100 its edge */
     {
         float right, down;
@@ -402,14 +454,6 @@ Facts facts()
     number("her.same", brawl::same());
     number("her.fist", brawl::fist());       /* cm over the floor: the hand that strikes */
     f["hint"] = hintNow();
-    const doorway::Shown &way = doorway::shown();       /* what the picture showed on the last way through a door */
-    number("door.body", way.body);                 /* cm she went between two pictures at most, both rooms counted as one */
-    number("door.eye", way.eye);                   /* and the camera */
-    number("door.off", way.off);                   /* cm the camera was away from her at most */
-    number("door.stood", way.stood);               /* ms the longest picture stood; at the pace of play */
-    number("door.melts", way.melts);               /* pictures with another one in them */
-    number("door.in", way.in);                     /* cm that her body was in the leaf at most */
-    f["door.part"] = way.part;
     {   /* cm that the camera is behind a wall, looked for at the height of her head */
         const float *at = her().m_actor != nullptr ? her().m_actor->m_trans : viewAt(), from[3] = { at[0], at[1] - 150.0f, at[2] }, to[3] = { viewAt()[0], from[1], viewAt()[2] };
         number("eye.behind", (1.0f - freeShare(from, to)) * std::hypot(to[0] - from[0], to[2] - from[2]));
@@ -425,11 +469,6 @@ Facts facts()
     number("her.low", acts::low());                /* what she holds hangs down before her: 0 held up, 1 low */
     number("her.stood", acts::stood());            /* the longest she went less than 0.6 cm a step, in steps */
     f["her.act"] = about::on() ? "turn" : !acts::on() ? "no" : acts::kind() == acts::ASIDE ? "step" : acts::kind() == acts::LEAP ? "leap" : acts::kind() == acts::RUNS ? "jump" : "hop";
-    number("body.off", limbs::off());               /* her bones beside their lengths at rest, percent */
-    number("body.wrong", limbs::wrong());
-    number("body.wrist", limbs::wrist());
-    number("body.spread", limbs::spread());
-    f["body.worst"] = limbs::worst();
     number("eyes.jolt", eyes::jolt());
     number("camera.asked", camera::asked());       /* cuts the game wanted */
     f["camera.leans"] = camera::leans() ? "yes" : "no";
@@ -533,6 +572,12 @@ Facts facts()
     }
     number("enemies", living);
     number("enemies.fallen", count - living);
+    const Ring ring = ringNow();                                /* those that fight her or wait for it (fair.cpp) */
+    number("ring", ring.count);
+    number("ring.strike", ring.strike);
+    number("ring.far", std::round(ring.far));                   /* the furthest, cm */
+    number("ring.gap", std::round(ring.gap));                   /* the widest gap between two of them, degrees */
+    number("ring.past", std::round(ring.past));                 /* whoever stands and waits looks past her by so many degrees at most */
     float lies[4];
     if (costLies(lies))
     {
@@ -581,6 +626,8 @@ void clean()
     debug::pause(false);
     debug::slow(1);
     costForget();                           /* what lay where, who was dead */
+    doorsForget();                          /* a door she knows opens when she only walks at it */
+    meltForget();
 }
 
 bool s_now = false;                         /* room ... now */
@@ -639,6 +686,10 @@ Done room(std::istringstream &in)
         if (g_gamMan.m_chapter != stage || g_gamMan.m_wrdNo != number)
             return no(text("she is in %d:%d instead", (int)g_gamMan.m_chapter, (int)g_gamMan.m_wrdNo));
         seed();
+        look::walks(false);
+        /* much is only looked at every fourth or tenth or thirtieth frame: each room begins with the same count, whatever was played before it */
+        constexpr int ROUND = 360;
+        g_magSystem.m_frame += (ROUND - g_magSystem.m_frame % ROUND) % ROUND;
         for (DogActor &someone : g_magSystem.m_scene.m_actors)      /* loading takes longer or shorter: whatever counts since then begins anew */
         {
             someone.m_eye_count = 0;
@@ -646,11 +697,11 @@ Done room(std::istringstream &in)
         }
         her().m_mode_frame = 0;
         freshBreath();
-        look::walks(false);
         u_short most = 0;
         g_gamMan.getPcParam(0x1c, &most);
         g_gamMan.setPcParam(0x1b, &most);
         s_roomBegan = s_clock;
+        s_stepBegan = gameStep();
         s_roomStep = debug::frame();
         s_loadsBefore = loads();
         mark();
@@ -788,8 +839,8 @@ bool holds(const std::string &what, std::string *now, std::string *wrong)
         const bool   same = !have.empty() && !want.empty() && *a == '\0' && *b == '\0' ? x == y : have == want;
         return same == (how == "is");
     }
-    if (how == "has")
-        return have.find(want) != have.npos;
+    if (how == "has" || how == "hasn't")
+        return (have.find(want) != have.npos) == (how == "has");
     char        *a = nullptr, *b = nullptr;
     const double x = std::strtod(have.c_str(), &a), y = std::strtod(want.c_str(), &b);
     if (have.empty() || want.empty() || *a != '\0' || *b != '\0')
@@ -803,7 +854,7 @@ bool holds(const std::string &what, std::string *now, std::string *wrong)
     else if (how == ">=")
         return x >= y;
     else
-        *wrong = "I know < > <= >= is isn't has";
+        *wrong = "I know < > <= >= is isn't has hasn't";
     return false;
 }
 
@@ -972,7 +1023,10 @@ Done enemy(std::istringstream &in)
     if (want == 0 || !alive())
         return no("enemy COUNT imp|pig|goat|any [guard | at X Z], or enemy life N");
     if (s_phase == 0)
+    {
         holdEnemies(true);                  /* their models come from the disc, in more or fewer steps: they all begin at the same one */
+        seed();                             /* who comes and where he looks is drawn by lot: two who looked away never noticed her */
+    }
     if (s_phase++ == 0)
         s_waited = bringEnemies(want, who, how == "guard", how == "at" ? at : nullptr);
     if (s_phase < 20)                       /* they come one step before they are in their places */
@@ -1146,7 +1200,7 @@ Done goesOn(const std::string &rest, long steps)
 /* Does this order let the game's time pass? */
 bool passes(const std::string &verb)
 {
-    for (const char *still : { "picture", "show", "expect", "who", "facts", "told", "moves", "places", "set", "scan", "triggers", "things", "doors", "scents", "where", "fast", "film", "note", "mark", "profile", "trace", "build" })
+    for (const char *still : { "picture", "show", "expect", "who", "facts", "told", "moves", "places", "set", "scan", "triggers", "things", "doors", "scents", "where", "fast", "film", "whole", "note", "mark", "profile", "trace", "build", "yard", "hide" })
         if (verb == still)
             return false;
     return true;
@@ -1254,7 +1308,11 @@ Done run(const std::string &line, std::string *more)
         const GoStep step = goStep(line, steps);
         s_push[0] = s_push[1] = 0.0f;
         if (step.push != 0.0f)
+        {
+            if (float eyes; feel().view == VIEW_EYES && viewNow(&eyes))     /* she looks where she goes, as a player's hand turns it: a door only opens for who looks at it */
+                look::turn(std::clamp(std::remainder(step.way - eyes, 6.2831853f), -0.2f, 0.2f), 0.0f);
             steer(step.way, step.push, s_push);
+        }
         s_pressed = step.buttons;
         s_answer = step.words;
         return step.how == GoHow::ON ? NOT_YET : step.how == GoHow::THERE ? YES : NO;
@@ -1291,6 +1349,7 @@ Done run(const std::string &line, std::string *more)
         RosePanEventStatus status;
         RosePanEventTest_GetStatus(&status);
         s_roomBegan = s_clock;
+        s_stepBegan = gameStep();
         return steps > 10 && !status.busy ? yes() : steps > 30 * 60 ? no("the chapter doesn't begin") : NOT_YET;
     }
     if (verb == "where")
@@ -1320,7 +1379,7 @@ Done run(const std::string &line, std::string *more)
         if (page && s_open++ == 0)
             s_life = life;
         s_pressed = 0;
-        if (s_open > 0 && !page && alive() && controlFrame() + 2 >= g_magSystem.m_frame)
+        if (s_open > 0 && !page && alive() && controlFrame() + 2 >= gameStep())
             return s_life == life ? yes(text("saved after %.0f s, unhurt", (double)steps / 30.0)) : no(text("while the page was open her life went from %.0f to ", (double)s_life) + text("%.0f", (double)life));
         if (steps > 30 * 90)
             return no(s_open == 0 ? "the page didn't open" : page ? "she doesn't get out of the page" : "the page is closed, but she can't move");
@@ -1342,7 +1401,7 @@ Done run(const std::string &line, std::string *more)
         if (asks)
             s_least = std::min<int>(s_least, life);
         s_pressed = 0;
-        s_calm = !asks && alive() && controlFrame() + 2 >= g_magSystem.m_frame ? s_calm + 1 : 0;
+        s_calm = !asks && alive() && controlFrame() + 2 >= gameStep() ? s_calm + 1 : 0;
         if (s_calm > 20)
             return s_open == 0 ? no("nothing asks her") : s_least < s_life ? no(text("while it asked her life went from %.0f to ", (double)s_life) + text("%.0f", (double)s_least)) : yes(text("asked after %.0f s", (double)(steps - s_open - s_chest) / 30.0) + (s_chest > 0 ? ", the chest opened" : "") + ", unhurt");
         if (steps > 30 * 100)
@@ -1373,6 +1432,16 @@ Done run(const std::string &line, std::string *more)
     {
         *more = rest == "all" ? goAllThings() : goThings();
         return yes();
+    }
+    if (verb == "yard")                     /* yard new | has WORD | hasn't WORD: what she has done for the backyard (yard.cpp) */
+    {
+        std::string why;
+        return yard::order(rest, &why) ? yes() : no(why);
+    }
+    if (verb == "hide")                     /* hide and seek upstairs (hide.cpp) */
+    {
+        std::string why;
+        return hide::order(rest, &why) ? yes() : no(why);
     }
     if (verb == "build")                    /* our own things in the room: furnish.h */
     {
@@ -1509,6 +1578,33 @@ Done run(const std::string &line, std::string *more)
         const std::string wrong = testFeel(s_numbers);
         return wrong.empty() ? yes() : no(wrong);
     }
+    if (verb == "touched")                  /* only in the program tools/touch.py builds: which lines ran since the last time */
+    {
+#ifdef ROR15_TOUCH
+        if (rest != "reset")
+            __gcov_dump();
+        __gcov_reset();
+        return yes();
+#else
+        return no("this program doesn't count its lines (tools/touch.py)");
+#endif
+    }
+#ifdef __linux__
+    if (verb == "number")                   /* number OFFSET BYTES VALUE: another number for a TUNED one; tools/game.py try knows where it is */
+    {
+        std::string at;
+        int         bytes = 0;
+        double      value = 0.0;
+        if (!(in >> at >> bytes >> value) || (bytes != 4 && bytes != 8))
+            return no("number OFFSET 4|8 VALUE");
+        char *const where = &__executable_start + std::strtoull(at.c_str(), nullptr, 16);
+        if (where < reinterpret_cast<char *>(&__data_start) || where + bytes > &_end)
+            return no("that is no number of ours");
+        const double was = bytes == 4 ? (double)*reinterpret_cast<float *>(where) : *reinterpret_cast<double *>(where);
+        bytes == 4 ? (void)(*reinterpret_cast<float *>(where) = (float)value) : (void)(*reinterpret_cast<double *>(where) = value);
+        return yes(text("%g", was));
+    }
+#endif
     if (verb == "fast")
     {
         s_fast = rest != "off";
@@ -1657,6 +1753,7 @@ Done run(const std::string &line, std::string *more)
         static const char *const s_dir = std::getenv("ROSEPAN_SHOT_DIR");
         std::string name;
         s_film.clear();
+        RosePan_VoiceFilm(nullptr);
         if (rest == "off")
             return yes();
         if (!(in >> name >> s_filmEvery) || s_dir == nullptr || name.find('/') != name.npos || s_filmEvery < 1)
@@ -1664,7 +1761,14 @@ Done run(const std::string &line, std::string *more)
         s_film = std::string(s_dir) + "/" + name;
         s_filmBegan = s_clock;
         s_filmLast = s_clock - s_filmEvery;
+        if (in >> name && name == "sound")
+            RosePan_VoiceFilm((s_film + ".raw").c_str());
         return yes(s_film);
+    }
+    if (verb == "whole")
+    {
+        RosePan_RendererKeepWhole(rest == "on");
+        return yes();
     }
     if (verb == "strip")
         return strip(in, steps);
@@ -1743,6 +1847,13 @@ Done run(const std::string &line, std::string *more)
         }
         return yes();
     }
+    if (verb == "keys")
+    {
+        std::string how;
+        in >> how;
+        look::walks(how == "walk");
+        return yes();
+    }
     if (verb == "look")                     /* degrees to the right, and down */
     {
         float right = 0.0f, down = 0.0f;
@@ -1776,17 +1887,15 @@ Done run(const std::string &line, std::string *more)
             *more += text("  %.1f s: ", (double)(all[i].frame - s_roomStep) / 30.0) + all[i].text + (all[i].times > 1 ? text(" (%d times)", all[i].times) : "") + "\n";
         return yes();
     }
+    if (verb == "seams")                    /* on: how far the parts of a figure come apart between two steps, from now on. Only pictures that are drawn count: film something */
+    {
+        RosePan_RendererMeasureSeams(rest != "off");
+        return yes();
+    }
     if (verb == "mark")
     {
         mark();
         s_marked = facts();
-        return yes();
-    }
-    if (verb == "keys")
-    {
-        std::string how;
-        in >> how;
-        look::walks(how == "walk");
         return yes();
     }
     if (verb == "profile")
@@ -1884,6 +1993,23 @@ bool opens() { return false; }
 std::map<std::string, std::string> askFacts()
 {
     return facts();
+}
+
+/* An order from inside, of a test that clicks in the windows as well (ui/hand.cpp). */
+void askFromInside(const std::string &order)
+{
+    const std::lock_guard<std::mutex> guard(s_lock);
+    s_lines.push_back({ order, -1 });
+    s_insideDone = false;
+    s_came.notify_all();
+}
+
+bool askInsideDone(bool *good, std::string *answer)
+{
+    const std::lock_guard<std::mutex> guard(s_lock);
+    *good = s_insideGood;
+    *answer = s_insideAnswer;
+    return s_insideDone;
 }
 
 double askClock()
@@ -1989,6 +2115,7 @@ bool askTick()
             if (!passes(words.substr(0, words.find(' '))))
                 return true;
             s_clock++;
+            RosePan_VoiceFilmStep();
             films(words);
             static float s_was[2], s_wayWas;
             if (float way = 0.0f; viewRotY(&way))
@@ -2012,6 +2139,8 @@ bool askTick()
         s_pressed = 0;
         s_push[0] = s_push[1] = 0.0f;
         const std::lock_guard<std::mutex> guard(s_lock);
+        if (line.client < 0)
+            s_insideDone = true, s_insideGood = done == YES, s_insideAnswer = more + s_answer;
         s_lines.pop_front();
         if (done == NO && words.compare(0, 5, "room ") == 0)        /* the rest would only fail as well */
             while (!s_lines.empty() && s_lines.front().client == line.client)
@@ -2054,7 +2183,7 @@ bool askStage(float *eye, float *at)
 
 bool askClose(DogActor *she, float *eye, float *at)
 {
-    static const struct { const char *what, *node; } PIECES[] = { { "head", "Bip01 Head" }, { "chest", "Bip01 Spine1" }, { "r_hand", "b_fg_r" }, { "l_hand", "b_fg_l" }, { "feet", "Bip01 R Foot" } };
+    static const struct { const char *what, *node; } PIECES[] = { { "head", "Bip01 Head" }, { "chest", "Bip01 Spine1" }, { "r_hand", "b_fg_r" }, { "l_hand", "b_fg_l" }, { "feet", "Bip01 R Foot" }, { "hip", "Bip01 Pelvis" } };
     if (!s_open || s_close.what.empty() || s_close.what == "off")
         return false;
     if (s_close.what == "at")

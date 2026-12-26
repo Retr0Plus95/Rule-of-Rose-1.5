@@ -1,0 +1,42 @@
+# The wooden door into the backyard is bolted from inside: from the fence road it only rattles. From inside the bolt is drawn, and then it is a door
+# like any other, from both sides, in a save as well and after dying.
+room 1 169 step 1014
+yard new
+wait 0.3
+expect yard.wooden is locked
+go to 1100 -1750
+her at 1110 -1750 facing 1050 -1750
+wait 0.3
+press CROSS 3
+wait 3
+free
+expect room is 169
+expect yard.has is nothing
+# from inside
+room 1 170 step 1014
+yard new
+her at 940 -1720 facing 1040 -1700
+wait 0.4
+expect yard.near is bolt
+# the time stands still, as for a picture or a mark: the press after it is for the bolt alone, the door stays shut
+picture yard-bolt
+press CROSS 3
+wait 0.6
+expect yard.has is bolt
+expect yard.wooden is open
+expect room is 170
+moment keep unbolted
+door to 169
+free
+expect room is 169
+door to 170
+free
+expect room is 170
+# a save from before knows nothing of it, one from after does
+yard new
+wait 0.2
+expect yard.wooden is locked
+moment go unbolted
+wait 0.5
+expect yard.wooden is open
+expect yard.has is bolt

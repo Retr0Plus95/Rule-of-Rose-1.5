@@ -35,6 +35,7 @@ struct Shown
     int   steps = 0;                                /* from the button until she can be moved again */
     float in = 0.0f;                                /* cm that her body was in the leaf at most */
     const char *part = "nothing";                    /* and what of her */
+    float swing = 0.0f;                             /* how far the leaf turned between two pictures, degrees */
 };
 const Shown &shown();
 const char  *told();                                /* how the last door went: one place, or why not */

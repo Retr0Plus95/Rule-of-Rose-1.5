@@ -153,7 +153,7 @@ static void drawThreats()
             continue;
         still[one.oid] = alpha;
         if (alpha >= 1.0f && old != s_shown.end() && old->second < 1.0f)
-            std::fprintf(stderr, "ror15edge %d %x at %.0f, %d in all\n", g_magSystem.m_frame, one.oid, one.near * 100.0f, (int)threats().size());
+            std::fprintf(stderr, "ror15edge %d %x at %.0f, %d in all\n", gameStep(), one.oid, one.near * 100.0f, (int)threats().size());
         float c[4];
         for (int i = 0; i < 4; i++)
             c[i] = s_clip[0][i] * one.at[0] + s_clip[1][i] * one.at[1] + s_clip[2][i] * one.at[2] + s_clip[3][i];

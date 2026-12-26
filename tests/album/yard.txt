@@ -1,0 +1,69 @@
+title The backyard of chapter 1
+about In 2006 the glass door in the hallway never opens, and the yard behind it holds three texts. Now its wooden door is bolted from inside, the glass door has a key, and the way to that key goes through the rooms of the house. Before and after, from the same places.
+size 1600x900
+seconds 120
+window
+env ROR15_SLATE=off
+room 1:171
+key F3
+ask room 1 175 step 1014
+ask set backyard = 0
+ask set view = eyes
+ask her at 0 -1040 facing -60 -1300
+ask wait 1.5
+show Before, through the glass of the hallway: a yard with nothing in it
+ask set backyard = 1
+ask wait 1
+show After: a kennel, and something on it that shines. Now there is a reason to want in
+ask room 1 170 step 1014
+ask set backyard = 0
+ask set view = original
+ask her at -235 -1955 facing -262 -2020
+ask wait 0.8
+show Before, the yard as the camera of 2006 sees it
+ask set backyard = 1
+ask wait 0.8
+show After, the same place: the kennel, the chewed toy before it, and a red thread that leads away
+ask press CROSS 3
+ask wait 0.6
+show The toy. Its thread is the trail
+ask press CROSS 3
+ask set view = eyes
+ask her at 100 -1900 facing 400 -1980
+ask wait 0.6
+show Threads and paws lead along the wall
+ask set view = original
+ask her at 620 -1840 facing 680 -1885
+ask wait 0.8
+show Loose earth where the trail ends
+ask press CROSS 3
+ask wait 0.7
+show What was buried: a tin with the key of the washhouse
+ask press CROSS 3
+ask wait 0.6
+show The hole stays
+ask set view = eyes
+ask her at 930 -1720 facing 1050 -1705
+ask wait 0.6
+show The wooden door from inside: bolted
+ask press CROSS 3
+ask wait 0.6
+ask her at 930 -1720 facing 1050 -1705
+ask wait 0.6
+show The bolt is drawn. From now on yard and fence road are one
+ask room 1 177 step 1014
+ask yard new
+ask set view = eyes
+ask her at -180 -355 facing -264 -355
+ask wait 0.3
+ask press CROSS 3
+ask wait 0.9
+ask press DOWN 2
+ask wait 0.2
+ask press CROSS 3
+ask wait 0.6
+show A wrong drawer: a dead moth
+ask press CROSS 3
+ask wait 0.4
+ask press CIRCLE 3
+ask wait 0.8

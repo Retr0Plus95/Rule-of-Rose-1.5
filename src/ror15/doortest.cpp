@@ -124,7 +124,7 @@ bool doorWalk(bool listens, bool *press)
     if (s_go.step == 12)
     {
         s_go.since = SDL_GetTicksNS();
-        s_go.frame = g_magSystem.m_frame;
+        s_go.frame = gameStep();
     }
     *press = s_go.step < 15;
     if (*press && s_runs)
@@ -144,7 +144,7 @@ bool doorWalk(bool listens, bool *press)
     {
         if (!listens)
             return s_go.step > TOO_LONG ? over("no control behind it") : true;
-        s_go.steps = g_magSystem.m_frame - s_go.frame;
+        s_go.steps = gameStep() - s_go.frame;
         s_go.ms = (int)((SDL_GetTicksNS() - s_go.since) / 1000000);
     }
     if (++s_go.arrived == 3)                /* the camera has been drawn by now */

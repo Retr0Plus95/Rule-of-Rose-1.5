@@ -40,7 +40,7 @@ void feels(float hard, bool hers, int stands, float jolts, int buzzes)
     if (const int buzz = (int)std::lround((float)buzzes * feel().hit_buzz); buzz > 0)
         g_magSystem.startVibration(buzz);       /* hers has one in 2006 already */
     if (s_log)
-        std::fprintf(stderr, "ror15impact %d %s hard %.2f stands %d shakes %.2f\n", g_magSystem.m_frame, hers ? "her" : "enemy", hard, stop, s_shake);
+        std::fprintf(stderr, "ror15impact %d %s hard %.2f stands %d shakes %.2f\n", gameStep(), hers ? "her" : "enemy", hard, stop, s_shake);
 }
 } // namespace
 
@@ -87,6 +87,11 @@ void standsStill(int steps)
     s_stop += feel().hit_weight > 0.0f ? steps : 0;
 }
 
+void jolts(float strength)
+{
+    s_shake = std::max(s_shake, std::min(strength * feel().hit_shake, 2.0f));
+}
+
 bool impactStands()
 {
     s_stands = s_stop > 0;
@@ -116,7 +121,7 @@ ShakeGuard::ShakeGuard(MagScene *scene)
     DogCamera &cam = scene->m_camera_entity;
     m_scene = scene;
     std::copy_n(cam.m_rotate, 4, m_rotate);
-    const float side = (g_magSystem.m_frame & 1) != 0 ? (float)s_side : (float)-s_side;
+    const float side = (gameStep() & 1) != 0 ? (float)s_side : (float)-s_side;
     for (int i = 0; i < 3; i++)
         cam.m_rotate[i] += with[i];
     if (shakes)

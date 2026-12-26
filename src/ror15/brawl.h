@@ -1,5 +1,5 @@
 /* Her bare hands: which blow comes, when it counts, and how she looks while she deals it, in every view (brawl.cpp; the numbers in brawl.def).
- * Switch own_blows; off: punch, swipe and kick as they were before, or as in 2006. */
+ * Switch fist_rows: they grow out of each other, and out of a step and a sprint. Switch own_blows; off: punch, swipe and kick as they were before, or as in 2006. */
 #pragma once
 
 class MagLifePC;
@@ -24,11 +24,16 @@ bool leg();                                     /* she strikes with a leg */
 bool weak();                                    /* a kick without breath: nobody falls */
 float times();                                  /* what this place in the row does, times the usual */
 
+bool runsIn();                                  /* the blow that begins now is a kick out of a sprint */
+float heavy();                                  /* how hard it looks on him, 0 to 1: the kick bends him double, the end of a row sends him stumbling. Not what it costs him */
+void lands(unsigned oid);                       /* it has just hurt him */
+
 /* its beats */
 void steps(MagLifePC *pc);                      /* once a step, before anything is asked */
 bool counts();
 bool drawn();                                   /* drawn back: a held button keeps her here */
 void holds(bool still);
+void asked(bool more);                          /* the next one is asked for already: she doesn't go back into her guard between the two */
 bool next();                                    /* the next one may begin */
 bool drawing();                                 /* it hasn't swung forward yet */
 bool spent();                                   /* it has counted: block and step may begin */

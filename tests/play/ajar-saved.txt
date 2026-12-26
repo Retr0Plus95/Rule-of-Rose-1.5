@@ -1,0 +1,20 @@
+# The gallery's door in chapter 1: saved after it was shut and before she has knocked. Loaded, it is shut still, and it knocks again; nobody looks out twice.
+room 1 191 step 1014
+door to 171
+free
+until ajar.is is ajar within 6
+go to -200 -230 walk
+until ajar.is is shut within 4
+reload
+free
+wait 5
+expect ajar.is is shut
+expect ajar.seen is yes
+expect ajar.there is no
+until ajar.is is knocks within 9
+# the chapter from its beginning: as if nothing had been
+room 1 191 step 1014
+door to 171
+free
+expect ajar.seen is no
+until ajar.is is ajar within 6

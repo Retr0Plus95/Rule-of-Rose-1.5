@@ -199,13 +199,22 @@ def at_work(name: str):
         yield
 
 
+def is_game(pid: int) -> bool:
+    """Whether this process is a hidden game of ours. The card of a game that ended badly stays, and its number may belong to any other program by then."""
+    try:
+        return b"playtest.py" in Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        return False
+
+
 def _open() -> list[tuple[float, str, int]]:
     """The open games of all folders: when last used, name, process."""
     found = []
     for card in GAMES.glob("*.json"):
         with contextlib.suppress(OSError, ValueError, KeyError):
             pid = json.loads(card.read_text(encoding="utf-8"))["pid"]
-            os.kill(pid, 0)
+            if not is_game(pid):
+                continue
             busy = GAMES / f"{card.stem}.busy"
             found.append((max(card.stat().st_mtime, busy.stat().st_mtime if busy.exists() else 0), card.stem, pid))
     return sorted(found)
@@ -219,7 +228,8 @@ def _close(name: str, pid: int) -> bool:
         except OSError:
             return False
         with contextlib.suppress(OSError):
-            os.kill(pid, signal.SIGTERM)                # playtest.py closes its game
+            if is_game(pid):
+                os.kill(pid, signal.SIGTERM)            # playtest.py closes its game
         for end in (".json", ".sock"):
             (GAMES / f"{name}{end}").unlink(missing_ok=True)
         playtest.feed_of(name).unlink(missing_ok=True)
@@ -246,7 +256,10 @@ def make_room(name: str = "") -> None:
 
 def tidy() -> None:
     """Folders of hidden games that ended long ago: they lie in the memory."""
-    used = {Path(json.loads(card.read_text(encoding="utf-8")).get("folder", "")).name for card in GAMES.glob("*.json")}
+    used = set()
+    for card in GAMES.glob("*.json"):
+        with contextlib.suppress(OSError, ValueError):          # another folder closes its game right now, or writes its card
+            used.add(Path(json.loads(card.read_text(encoding="utf-8")).get("folder", "")).name)
     for folder in Path(tempfile.gettempdir()).glob("ror15-playtest-*"):
         with contextlib.suppress(OSError):
             log = folder / "game.log"

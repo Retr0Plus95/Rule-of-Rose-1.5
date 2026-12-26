@@ -1,0 +1,19 @@
+# She walks from the hall into the night: the light on her and on the leaf goes over in less than a second, and does not change in one step (496).
+room 1 171 step 1014
+set view = behind
+expect door.light is 1.00
+door to 168 walk
+until room is 168 within 3
+wait 0.2
+expect door.light < 0.9
+expect door.light > 0
+free
+wait 1
+expect door.light is 1.00
+# the cameras of 2006 cut from one room to the next: there it changes with the picture
+room 1 171 step 1014
+set view = original
+door to 168
+free
+expect room is 168
+expect door.light is 1.00

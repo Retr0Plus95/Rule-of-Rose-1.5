@@ -33,9 +33,10 @@ CONTROL(MAP,      WALK,  KEYS(SELECT),           NONE,   ALWAYS,                
 CONTROL(KEEP,     WALK,  KEYS(MARK),             NONE,   ALWAYS,                                     "Something is wrong: keep it")
 
 CONTROL(BLOW,     FIGHT, KEYS(R1, CROSS),        BLOW,   ALWAYS,                                     "Strike at one")
-CONTROL(WIDE,     FIGHT, KEYS(R1, SQUARE),       BLOW,   feel().new_blows != 0.0f,                   "Strike all round")
+CONTROL(WIDE,     FIGHT, KEYS(R1, SQUARE),       BLOW,   feel().new_blows != 0.0f,                   "With a weapon: strike all round")
 CONTROL(CHARGE,   FIGHT, KEYS(R1, CROSS, HOLD),  CHARGE, feel().charge != 0.0f,                      "Held: draw back, strike harder")
-CONTROL(KICK,     FIGHT, KEYS(R1, CROSS),        KICK,   feel().hands != 0.0f,                       "Bare hands, the third time: kick")
+CONTROL(KICK,     FIGHT, KEYS(R1, SQUARE),       KICK,   feel().hands != 0.0f && feel().own_blows != 0.0f, "Bare hands: kick. He lies there, or she looks down: stomp")
+CONTROL(THIRD,    FIGHT, KEYS(R1, CROSS),        KICK,   feel().hands != 0.0f && feel().own_blows == 0.0f, "Bare hands, the third time: kick")
 CONTROL(SHOVE,    FIGHT, KEYS(R1, CIRCLE, CROSS), NONE,  feel().block != 0.0f,                       "Out of the block: push him")
 CONTROL(BLOCK,    FIGHT, KEYS(R1, CIRCLE),       NONE,   feel().block != 0.0f,                       "Block")
 CONTROL(ASIDE,    FIGHT, KEYS(R1, CIRCLE),       NONE,   feel().block != 0.0f,                       "Just before his blow: turn it aside")

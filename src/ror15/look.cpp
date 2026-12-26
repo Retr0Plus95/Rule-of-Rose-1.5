@@ -42,7 +42,7 @@ bool wanted()
         return false;                           /* the mouse sets down furniture */
     float yaw;
     const bool looks = feel().view != VIEW_ORIGINAL && viewRotY(&yaw), strikes = feel().view == VIEW_ORIGINAL && feel().lock_on != 0.0f;      /* the classic view: only for the fight */
-    return feel().mouse_look > 0.0f && (looks || strikes) && controlFrame() + 45 >= g_magSystem.m_frame;
+    return feel().mouse_look > 0.0f && (looks || strikes) && controlFrame() + 45 >= gameStep();
 }
 
 void give(bool ours)

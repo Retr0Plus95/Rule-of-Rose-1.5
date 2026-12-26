@@ -5,6 +5,7 @@
  * breath. Then they let go. Two at most, the small kinds only, never where one of the story's own is, never into her face. Killed in
  * another room they are dead in their own as well (dead.cpp); whoever loses her goes home. */
 #include "ror15/debug.h"
+#include "ror15/tuned.h"
 #include "ror15/feel.h"
 #include "ror15/moves.h"
 #include "ror15/roams.h"
@@ -36,8 +37,8 @@ constexpr int   HANDLE = 30;                            /* steps it rattles befo
 constexpr int   SLAMMED = 5 * 30;                       /* steps a slam holds them up */
 constexpr int   GIVES_UP = 8 * 30;                      /* steps it holds out at a door she keeps shut */
 constexpr int   LATER = 25;                             /* the second one, after the first */
-constexpr float AT_DOOR = 85.0f;                        /* as near as this she holds it shut */
-constexpr float HOLDS = 0.03f;                          /* petals a step that costs her */
+TUNED float AT_DOOR = 85.0f;                        /* as near as this she holds it shut */
+TUNED float HOLDS = 0.03f;                          /* petals a step that costs her */
 constexpr int   LOCKED = 1, OPENS = 2, SHUTS = 60;      /* the door's moves; steps until it falls shut again */
 
 struct Hunter
@@ -210,12 +211,12 @@ bool roams::comesThrough(const Guest &who, unsigned door, const float *at, const
 bool doorSlams(bool pressed)
 {
     const DogActor *she = g_magSystem.m_scene.m_pc.m_actor;
-    if (g_magSystem.m_frame - s_slamAt < 12)
+    if (gameStep() - s_slamAt < 12)
         return true;                                    /* the same press */
     if (!pressed || s_in < 8 || s_coming.empty() || s_slammed || s_set || she == nullptr || std::hypot(she->m_trans[0] - s_at[0], she->m_trans[2] - s_at[2]) > 130.0f)
         return false;
     s_slammed = true;
-    s_slamAt = g_magSystem.m_frame;
+    s_slamAt = gameStep();
     const bool stood = s_coming.front().steps == 0;     /* right behind it: it flies into its face */
     if (stood && s_coming.front().type == 0)
         s_coming.erase(s_coming.begin());
@@ -291,7 +292,7 @@ void afterStep()
         s_near = hunters();
         s_byDoor = false;
         if (s_log && was != s_near.size())
-            std::fprintf(stderr, "ror15after %d: %zu are after her in room %d\n", g_magSystem.m_frame, s_near.size(), room);
+            std::fprintf(stderr, "ror15after %d: %zu are after her in room %d\n", gameStep(), s_near.size(), room);
     }
     if (s_coming.empty())
         return;

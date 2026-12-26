@@ -1,0 +1,77 @@
+title Treasure hunt tries
+about Three pieces of the treasure hunt in chapter 1, built first to see whether they work at all: the giggle that leads her by ear, the map that changes while it is folded, and the hand behind the boards.
+about The films have the sound as well: Videos, Rule of Rose 1.5 treasure hunt tries.
+size 1920
+ask room 1 172 step 1014
+ask set hunt_tries = 1
+ask set view = behind
+ask whole on
+ask yard new
+ask yard has poster corner page1 page2
+ask her at -390 -300 facing -900 -440
+ask wait 1.5
+ask yard hunt giggle
+ask wait 0.5
+show Somebody giggles behind the left curtain. The nearer she looks at it, the more alike both ears are
+ask room 1 171 step 1014
+ask set hunt_tries = 1
+ask yard new
+ask yard has poster corner
+ask her at -60 330 facing -60 -600
+ask wait 1
+ask press START 4
+ask wait 1.5
+ask press SELECT 3
+ask wait 1
+show The map on the back of the poster: she is in the hall, and somebody else at its far end
+ask press CIRCLE 3
+ask wait 0.4
+ask press START 4
+ask wait 0.7
+ask room 1 174 step 1014
+ask set hunt_tries = 1
+ask yard new
+ask yard has poster corner page1 page2 page3
+ask wait 1.5
+ask press START 4
+ask wait 1.5
+ask press SELECT 3
+ask wait 1
+show Folded and opened again, in the lavatory: now it stands beside her
+ask press CIRCLE 3
+ask wait 0.4
+ask press START 4
+ask wait 0.7
+ask her at 186 275 facing 200 352
+ask wait 1
+show Behind these boards hangs the key
+ask hold CROSS
+ask wait 1.8
+show She reaches in, as long as the button is held
+ask wait 1.4
+show Something has her by the wrist
+ask let go
+ask press CROSS 2
+ask wait 0.2
+ask press CROSS 2
+ask wait 0.2
+ask press CROSS 2
+ask wait 0.2
+ask press CROSS 2
+ask wait 0.2
+ask press CROSS 2
+ask wait 0.2
+ask press CROSS 2
+ask wait 0.5
+show Five presses, and she tears loose
+ask wait 2
+ask room 1 174 step 1014
+ask set hunt_tries = 1
+ask set view = eyes
+ask yard new
+ask yard has poster corner page1 page2 page3
+ask her at 186 275 facing 200 352
+ask wait 1
+ask hold CROSS
+ask wait 3.4
+show The same through her own eyes

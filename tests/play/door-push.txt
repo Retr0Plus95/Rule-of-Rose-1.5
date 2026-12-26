@@ -1,0 +1,63 @@
+# Running at a door from one side her arm comes up to the leaf within three steps, pushes, and swings down beside her into her run. It was up in a single
+# step, which tore her sleeves open for one picture, reached across her chest after the leaf, and was far behind her two steps later.
+# In every view; her upper arm turned by 124 degrees from one step to the next. In her run it is 12.
+room 1 178
+set stealth = 0
+set hints = 0
+set view = behind
+set door_known = 0
+her at 150 160 facing 300 50
+wait 0.5
+hold toward 300 50 run
+until her.x > 246 within 5
+mark
+press CROSS 1
+until room is 175 within 2
+wait 0.6
+let go
+expect body.swing < 80
+expect body.wrong is 0
+expect door.in < 3
+room 1 178
+set view = eyes
+set door_known = 0
+her at 150 160 facing 300 50
+wait 0.5
+hold toward 300 50 run
+until her.x > 246 within 5
+mark
+press CROSS 1
+until room is 175 within 2
+wait 0.6
+let go
+# there her hand has to be before her at once, and nobody sees it come up
+expect body.wrong is 0
+expect her.leaf < 20
+room 1 178
+set view = original
+set door_known = 0
+her at 150 160 facing 300 50
+wait 0.5
+hold toward 300 50 run
+until her.x > 238 within 5
+mark
+press CROSS 1
+until room is 175 within 2
+wait 0.6
+let go
+expect body.swing < 80
+# sprinting: her arms fold for the shoulder
+room 1 178
+set view = behind
+set door_known = 0
+her at 150 160 facing 300 50
+wait 0.5
+hold toward 300 50 sprint
+until her.x > 238 within 5
+mark
+press CROSS 1
+until room is 175 within 2
+wait 0.6
+let go
+expect body.swing < 80
+expect body.wrong is 0

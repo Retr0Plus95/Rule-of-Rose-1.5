@@ -20,6 +20,7 @@ namespace ror15::debug
 /* ---- the clock ---- */
 bool still();                   // the game's loop asks once a frame; true: no step, only the same picture again
 bool stands();                  // the answer it got this frame
+bool standsForTest();                /* only because a test looks at this step, or asks nothing now */
 void pause(bool on);
 bool paused();
 void step(int frames);          // so many frames on, then it stands again

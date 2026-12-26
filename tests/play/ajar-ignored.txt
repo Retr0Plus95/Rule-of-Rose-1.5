@@ -1,0 +1,25 @@
+# The gallery's door in chapter 1, ignored: she goes on, nothing is in her way, it is quiet while a scene runs or she looks into her bag, and from step 1018 on it is over.
+room 1 191 step 1014
+door to 171
+free
+until ajar.is is ajar within 6
+go to -200 -230 walk
+until ajar.is is shut within 4
+until ajar.is is knocks within 9
+door to 191
+free
+expect room is 191
+expect ajar.is is waits
+door to 171
+free
+wait 0.5
+expect ajar.is is shut
+expect ajar.there is no
+expect hide.door is locked
+room 1 191 step 1018
+hide open
+door to 171
+free
+wait 4
+expect ajar.is isn't ajar
+expect hide.door is locked

@@ -50,6 +50,10 @@ MOVES["fist-row"] = (FISTS, f"her strikes anything;{CROSS};wait 0.5;{CROSS};wait
 MOVES["fist-kick"] = (FISTS, f"her strikes BELLY;{SQUARE}", 1.0)
 MOVES["fist-shin"] = (FISTS, f"her strikes SHIN;{SQUARE}", 1.0)
 MOVES["fist-row-kick"] = (FISTS, f"her strikes anything;{CROSS};wait 0.5;{CROSS};wait 0.5;{SQUARE}", 1.1)
+MOVES["fist-on"] = (FISTS, "her strikes SWING;press R1+CROSS 2;hold R1+LSUP", 1.4)                                      # she walks on after it
+MOVES["fist-push"] = ([*FISTS, "enemy 1 goat at 375 1500", "enemy life 60000"], "press R1+CROSS 2;hold R1;wait 0.1;press R1+TRIANGLE 2;hold R1", 1.3)
+MOVES["fist-aside"] = (FISTS, "press R1+L1+LSLEFT 1;hold R1;wait 0.3;press R1+CROSS 2;hold R1", 1.3)
+MOVES["fist-run"] = (["her holds bare hands", "hold L3+LSUP", "wait 1"], "press R1+L3+LSUP+SQUARE 2;hold R1", 1.2)
 NAMES = "right shoulder,right elbow,right hand,left shoulder,left elbow,left hand,right hip,right knee,right foot,left hip,left knee,left foot,neck,head".split(",")
 
 

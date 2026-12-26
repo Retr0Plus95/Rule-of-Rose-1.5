@@ -11,6 +11,7 @@ Usage:
     python3 tools/doors.py story 1 2      the doors behind which the story goes on by itself: does it do exactly the same as with the door of 2006?
                                           (story 1 204-206 walk: only this door, at this pace)
     python3 tools/doors.py leaves 1 2 3 4 5       a look into every room of these chapters: which door stands where, for the game (src/ror15/doors_leafs.inc)
+    python3 tools/doors.py loud           how loud a door is at every pace, from both sides. Nothing is heard: a silent game writes its sound into a file
     python3 tools/doors.py loose 1 2 3 4 5        the same for what lies and stands about in every room (src/ror15/rooms_loose.inc)
     python3 tools/doors.py test 3:3 1:168 only from these chapters and rooms on (through takes them too)
     ... --rosepan FOLDER                  with the game that is built there
@@ -22,6 +23,7 @@ difference. One that is far off is a lift, a ladder or a jump, and nothing can b
 
 from __future__ import annotations
 
+import array
 import json
 import math
 import os
@@ -29,11 +31,14 @@ import re
 import struct
 import subprocess
 import sys
+import tempfile
+import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import game
 import maps
 import playtest
 
@@ -237,7 +242,6 @@ def begins(chapter: int) -> list[tuple[int, int, int, int]]:
 
 def story_doors(chapters: list[int], paces: list[str], only: list[str] = ()) -> int:
     """She goes through each of these doors with the door of 2006 and with the connected one: the same step, room, place, things and scenes?"""
-    import game                                         # noqa: PLC0415
     import joints                                       # noqa: PLC0415
     one, bad = game.Game("a"), 0
     for chapter in chapters:
@@ -283,7 +287,6 @@ LOOSE = re.compile(r"model (\w+) at (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) turned (-?[
 
 def visits(chapters: list[int], order: str, found) -> list[str]:
     """A look into every room of these chapters, asked of the game itself: the lines `found` makes of the answers to this order."""
-    import game                                         # noqa: PLC0415
     import rooms                                        # noqa: PLC0415
     new, one = [], game.Game("a")
     for chapter in chapters:
@@ -355,6 +358,44 @@ def through(starts: list[tuple[str, int]], rosepan: str | None = None) -> int:
     return 0
 
 
+def loud() -> int:
+    """One door from both sides at every pace: how loud it is, in dB under the loudest there is. A silent game writes what one would hear into a file; the file
+    grows a megabyte at a time, so the end of it tells which moment is where."""
+    rate, marks = 48000, []
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder) / "sound"
+        os.environ["ROSEPAN_AUDIO_DUMP"] = str(file)
+        one = game.Game("loud")
+        one.stop()
+        try:
+            one.open()
+            for side, room, x, to, near in (("push", 173, 40, 250, "> 172"), ("pull", 171, -120, -300, "< -222")):
+                z = 0 if room == 173 else 300
+                for pace in ("walk", "run", "sprint"):
+                    said = list(one.ask(["let go", "fast off", f"room 1 {room}", "set stealth = 0", "set hints = 0", "set view = behind", "set door_known = 0", f"her at {x} {z} facing {to} {z}",
+                                         "wait 0.4", f"hold toward {to} {z} {pace}", f"until her.x {near} within 5"], 60))
+                    began = time.time()
+                    said += list(one.ask(["press CROSS 1", "wait 1.2"], 60))
+                    marks.append((f"{side} {pace}", began, time.time() + 0.2))
+                    if wrong := [line for line, good, *_ in said if not good]:
+                        print("  went wrong:", *wrong)
+            size = file.stat().st_size
+            while file.stat().st_size == size:
+                time.sleep(0.002)
+            now, end = time.time(), file.stat().st_size // 4
+            sound = array.array("h")
+            with file.open("rb") as f:
+                sound.frombytes(f.read(end * 4))
+        finally:
+            one.stop()
+            os.environ.pop("ROSEPAN_AUDIO_DUMP")
+    for name, a, b in marks:
+        part = sound[2 * max(int(end - (now - a) * rate), 0):2 * int(end - (now - b) * rate)]
+        pieces = [math.sqrt(sum(v * v for v in part[i:i + rate // 10]) / (rate // 10)) / 32768 for i in range(0, len(part) - rate // 10, rate // 10)]
+        print(f"{name:12s} {20 * math.log10(max(max(pieces, default=0), 1e-6)):6.1f} dB")
+    return 0
+
+
 def main(words: list[str]) -> int:
     rosepan = None
     if "--rosepan" in words[:-1]:
@@ -371,6 +412,8 @@ def main(words: list[str]) -> int:
         return leaves([int(w) for w in words[1:]] or [1, 2, 3, 4, 5])
     if words[:1] == ["loose"]:
         return loose([int(w) for w in words[1:]] or [1, 2, 3, 4, 5])
+    if words[:1] == ["loud"]:
+        return loud()
     if words[:1] == ["joined"]:
         return joined([(w.split(":")[0], int(w.split(":")[1])) for w in words[1:]] or list(START.items()), rosepan)
     if words[:1] == ["through"]:

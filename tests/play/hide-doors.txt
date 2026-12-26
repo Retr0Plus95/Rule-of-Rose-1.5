@@ -1,0 +1,49 @@
+# Hide and seek upstairs (hide.cpp): the door at the end of the gallery is shut as in 2006, until it is opened (how, comes later: a word for now), and only between
+# the steps in which nobody of the story is up there. Behind it hallway, Sick Bay and Sickroom are one round, the balcony hangs on it, and the stairs stay shut.
+room 1 191 step 1014
+door to 171
+free
+hide shut
+wait 0.3
+expect hide.file is good
+expect hide.door is locked
+go to -150 -530
+hold toward -150 -600 walk
+wait 0.4
+let go
+press CROSS 3
+wait 2.5
+free
+expect room is 171
+hide open
+wait 0.2
+expect hide.door is open
+set hide_and_seek = 0
+wait 0.2
+expect hide.door is locked
+expect hide.behind is nowhere
+set hide_and_seek = 1
+wait 0.2
+door to 194
+free
+expect room is 194
+hide still on
+hide at 197 200 0
+door to 195
+free
+expect room is 195
+door to 196
+free
+expect room is 196
+door to 194
+free
+expect room is 194
+door to 171
+free
+expect room is 171
+expect step is 1014
+# before and after its moments the door is shut, opened or not
+room 1 171 step 1011
+hide open
+wait 0.2
+expect hide.door is locked

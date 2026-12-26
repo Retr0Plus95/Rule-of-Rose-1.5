@@ -4,6 +4,7 @@
  * she comes running she now goes on running: a door that opens away from her flies open as she gets there; one she has to pull,
  * and a sliding one, begin with the hand on the knob, and go quicker. Behind it she keeps her pace. Who is near hears it. */
 #include "ror15/debug.h"
+#include "ror15/tuned.h"
 #include "ror15/acts.h"
 #include "ror15/doorway.h"
 #include "ror15/feel.h"
@@ -27,19 +28,19 @@ namespace ror15
 namespace
 {
 enum Run { NOT, THROUGH, QUICKER };
-constexpr float LEAF_TO = 1.35f;                /* seconds of the door's own move, until it is open */
-constexpr float LEAF_STEPS = 4.0f;              /* she needs no more for it */
-constexpr float LEAD_STEPS = 9.0f;              /* walking, her hand leads it */
-constexpr float STILL = 1e-7f;                  /* the game's own pause: at 0 a move counts as over */
+TUNED float LEAF_TO = 1.35f;                /* seconds of the door's own move, until it is open */
+TUNED float LEAF_STEPS = 9.0f;              /* running she pushes it: quick at first, then it swings out by itself. In half of it, as it was, it was a blow */
+TUNED float LEAD_STEPS = 9.0f;              /* walking, her hand leads it */
+TUNED float STILL = 1e-7f;                  /* the game's own pause: at 0 a move counts as over */
 constexpr int   BLEND = 5;                      /* the hand goes to the knob in the last steps of the reaching */
-constexpr float QUICK = 1.45f;                  /* times the other doors */
-constexpr float PAST = 45.0f, GOES_ON = 20.0f;  /* she arrives that far behind the door in the next room; both rooms one place: from here on doorway.cpp has her */
-constexpr float STEP = 1.0f / 60.0f;            /* of a move, for each step of the game */
+TUNED float QUICK = 1.45f;                  /* times the other doors */
+TUNED float PAST = 45.0f, GOES_ON = 20.0f;  /* she arrives that far behind the door in the next room; both rooms one place: from here on doorway.cpp has her */
+TUNED float STEP = 1.0f / 60.0f;            /* of a move, for each step of the game */
 constexpr int   JUST = 3, KEEPS = 12;
 constexpr int   OPENS = 2;                      /* the move of a door that opens */
-constexpr float NOISE = 900.0f, BANG = 1600.0f;                 /* heard from so far, running and sprinting */
-constexpr float BANG_STEPS = 2.0f, BANG_COSTS = 0.35f;          /* the leaf flies open; petals */
-constexpr float QUIET = 0.4f, LOUD = 1.3f;                      /* times the door's own sound */
+TUNED float NOISE = 900.0f, BANG = 1600.0f;                 /* heard from so far, running and sprinting */
+TUNED float BANG_STEPS = 2.0f, BANG_COSTS = 0.35f;          /* the leaf flies open; petals */
+TUNED float QUIET = 0.4f, PUSHED = 0.6f, LOUD = 1.25f;      /* times the door's own sound: walking, running, with the shoulder */
 const bool      s_log = std::getenv("ROR15_LOG") != nullptr;
 
 /* Her last steps, while she can be moved. */
@@ -55,27 +56,37 @@ struct
     Run   how = NOT;
     int   since = 0, steps = 0, leaf = 0;       /* until she is through; until the door gives way */
     int   waits = 0, reach = 35;                /* the script of a door waits for the reaching, then for the opening */
+    int   late = 0;                             /* the leaf waits so many steps until she stands before it */
     float turn = 0.0f;
     bool  bursts = false;
 } s_go;
 float s_loud = 1.0f;
+int   s_loudest;
 
-/* The script puts her on the one spot before the door, up to 75 cm away from one step to the next. In 2006 the camera cut hid it;
- * with the camera behind her she goes there in the first steps of the move, while the hand is still on its way. */
+/* The script puts her on the one spot before the door, up to 90 cm away from one step to the next. In 2006 the camera cut hid it.
+ * Now she goes there while the hand is still on its way, at the pace she came with and on her own feet (acts.cpp, steps): in a few steps
+ * with her feet standing it looked like the jump it was. */
 struct
 {
     int   frame = -1000;                        /* where she stood when she could last be moved */
     float at[2] = {}, turn = 0.0f;
     float off[2] = {}, aside = 0.0f;            /* what is missing to the spot, and to its turn */
     int   steps = 0, done = 0;
-    bool  asked = false;
+    bool  asked = false, walks = false, quick = false;
 } s_spot;
-constexpr float GOES = 12.0f, TURNS = 0.45f, FAR = 200.0f;          /* cm and radians for each step; further away the story moved her */
+TUNED float GOES = 7.0f, GOES_SLOW = 4.4f, TURNS = 0.3f, FAR = 200.0f;        /* cm and radians for each step; further away the story moved her */
+constexpr int   MOST_SLOW = 17, MOST_QUICK = 13;                    /* steps: then the hand is at the knob */
+constexpr int   HAND = 3;                                           /* and out of a run it is there so many steps before she stands */
 constexpr float PI = 3.14159265f;
 
 float wrapped(float angle)
 {
     return std::remainder(angle, 2.0f * PI);
+}
+
+int spotSteps(float far, float aside, bool slow)
+{
+    return std::clamp(std::max((int)std::ceil(far / (slow ? GOES_SLOW : GOES)), (int)std::ceil(std::fabs(aside) / TURNS)), slow ? 4 : 3, slow ? MOST_SLOW : MOST_QUICK);
 }
 
 void spotStep(DogActor *she)
@@ -84,26 +95,34 @@ void spotStep(DogActor *she)
     {
         s_spot.asked = false;
         s_spot.steps = s_spot.done = 0;
+        s_spot.walks = s_spot.quick = false;
         s_spot.off[0] = she->m_trans[0] - s_spot.at[0];
         s_spot.off[1] = she->m_trans[2] - s_spot.at[1];
         s_spot.aside = wrapped(she->m_rotate[1] - s_spot.turn);
         const float far = std::hypot(s_spot.off[0], s_spot.off[1]);
-        if (g_magSystem.m_frame - s_spot.frame > JUST || far > FAR || (far < 3.0f && std::fabs(s_spot.aside) < 0.05f))
+        if (gameStep() - s_spot.frame > JUST || far > FAR)
             return;
-        /* while the hand is on its way, in small steps; not in one jump */
-        const bool slow = feel().door_one != 0.0f && s_go.how == NOT;
-        s_spot.steps = slow ? std::clamp((int)std::ceil(far / 2.6f), 4, 13) : std::max({ (int)std::ceil(far / GOES), (int)std::ceil(std::fabs(s_spot.aside) / TURNS), 3 });
+        s_spot.walks = true;                    /* where she stands already, too: out of her stride into the stand before a door her feet step */
+        if ((far < 3.0f && std::fabs(s_spot.aside) < 0.05f))
+        {
+            acts::steps(she, false);
+            return;
+        }
+        s_spot.steps = spotSteps(far, s_spot.aside, s_go.how == NOT);
         she->m_trans[0] = s_spot.at[0];
         she->m_trans[2] = s_spot.at[1];
         she->m_rotate[1] = s_spot.turn;
         if (s_log)
-            std::fprintf(stderr, "ror15doorspot %d %.0f cm and %.1f to turn, in %d steps\n", g_magSystem.m_frame, far, s_spot.aside, s_spot.steps);
+            std::fprintf(stderr, "ror15doorspot %d %.0f cm and %.1f to turn, in %d steps\n", gameStep(), far, s_spot.aside, s_spot.steps);
     }
+    if (s_spot.walks)
+        acts::steps(she, s_spot.done < s_spot.steps);
     if (s_spot.done >= s_spot.steps)
         return;
-    const auto  part = [](int i) { const float t = (float)i / (float)s_spot.steps; return t * t * (3.0f - 2.0f * t); };
-    const float share = part(s_spot.done + 1) - part(s_spot.done);
-    s_spot.done++;
+    const auto  part = [](int i) { const float t = std::min((float)i / (float)s_spot.steps, 1.0f); return 0.5f * (t + t * t * (3.0f - 2.0f * t)); };
+    const int   by = s_spot.quick ? 2 : 1;
+    const float share = part(s_spot.done + by) - part(s_spot.done);
+    s_spot.done += by;
     she->m_trans[0] += s_spot.off[0] * share;
     she->m_trans[2] += s_spot.off[1] * share;
     she->m_rotate[1] += s_spot.aside * share;
@@ -131,7 +150,7 @@ void doorRan(const MagLifePC *pc, bool sprint)
         s_keeps--;
     if (pc->m_actor != nullptr)
     {
-        s_spot.frame = g_magSystem.m_frame;
+        s_spot.frame = gameStep();
         s_spot.at[0] = pc->m_actor->m_trans[0];
         s_spot.at[1] = pc->m_actor->m_trans[2];
         s_spot.turn = pc->m_actor->m_rotate[1];
@@ -141,8 +160,8 @@ void doorRan(const MagLifePC *pc, bool sprint)
     if ((pc->m_state != 3 && pc->m_state != 2) || pc->m_actor == nullptr)
         return;
     const float *at = pc->m_actor->m_trans, way = std::hypot(at[0] - s_ran.at[0], at[2] - s_ran.at[1]);
-    s_ran.pace = g_magSystem.m_frame - s_ran.frame > JUST ? 0.0f : s_ran.pace + (std::min(way, 25.0f) - s_ran.pace) * 0.25f;
-    s_ran.frame = g_magSystem.m_frame;
+    s_ran.pace = gameStep() - s_ran.frame > JUST ? 0.0f : s_ran.pace + (std::min(way, 25.0f) - s_ran.pace) * 0.25f;
+    s_ran.frame = gameStep();
     s_ran.at[0] = at[0];
     s_ran.at[1] = at[2];
     s_ran.stride = pc->m_actor->m_motion.m_frame;
@@ -156,9 +175,14 @@ bool keepsSprint()
     return s_keeps > 0 && s_keepsSprint;
 }
 
+/* For tests: a child stood behind the leaf of the last door, and so many seconds of the two moves they were apart at the worst. */
+static float s_apart;
+static bool  s_child;
+
 /* A door starts to move; hers begins right after it. */
 void doorRunLeaf(unsigned oid, int motion)
 {
+    s_child = false;
     s_leaf = oid;
     s_opens = motion == OPENS;
 }
@@ -171,17 +195,20 @@ int doorRuns(DogActor *she, int motion)
     if (name == nullptr || !(child || std::strncmp(name, "pc_door", 7) == 0) || std::strstr(name, "_open__") == nullptr || std::strstr(name, "mitugi") != nullptr)
         return motion;
     s_go = {};
-    const bool pace = feel().door_pace != 0.0f, comes = g_magSystem.m_frame - s_ran.frame <= JUST;
-    s_loud = !pace || (comes && !s_ran.walked && !s_ran.sprint) ? 1.0f : comes && s_ran.sprint ? LOUD : QUIET;
+    s_loudest = 0;
+    const bool pace = feel().door_pace != 0.0f, comes = gameStep() - s_ran.frame <= JUST;
+    s_loud = !pace ? 1.0f : !comes || s_ran.walked ? QUIET : s_ran.sprint ? LOUD : PUSHED;
+    s_spot.walks = false;
     s_spot.asked = !doorway::otherSide(she->m_trans) && (feel().door_one != 0.0f || (feel().door_walk != 0.0f && feel().view != VIEW_ORIGINAL));
     FCHRstat *stat = g_gamMan.getFchr(s_leaf);
-    if (feel().door_run == 0.0f || stat == nullptr || !s_opens || g_magSystem.m_frame - s_ran.frame > JUST || (s_ran.walked && !doorGave()))
+    if (feel().door_run == 0.0f || stat == nullptr || !s_opens || gameStep() - s_ran.frame > JUST || (s_ran.walked && !doorGave()))
     {
         if (s_log)
-            std::fprintf(stderr, "ror15doorrun %d no: opens %d, %d steps ago, walked %d, pace %.1f\n", g_magSystem.m_frame, (int)s_opens, g_magSystem.m_frame - s_ran.frame, (int)s_ran.walked, (double)s_ran.pace);
+            std::fprintf(stderr, "ror15doorrun %d no: opens %d, %d steps ago, walked %d, pace %.1f\n", gameStep(), (int)s_opens, gameStep() - s_ran.frame, (int)s_ran.walked, (double)s_ran.pace);
         return motion;                          /* walking she stops at a door, but not at one she knows */
     }
     s_go.how = QUICKER;
+    s_go.late = s_spot.asked ? std::max(spotSteps(std::hypot(she->m_trans[0] - s_ran.at[0], she->m_trans[2] - s_ran.at[1]), wrapped(she->m_rotate[1] - s_spot.turn), false) - HAND, 0) : 0;
     float door[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     stat->getPos(door);
     const float *stands = she->m_trans;                 /* where the script has put her */
@@ -209,7 +236,7 @@ int doorRuns(DogActor *she, int motion)
     if (s_go.bursts)
         debug::tell("She bursts through the door");
     if (s_log)
-        std::fprintf(stderr, "ror15doorrun %d %s, %.0f before it, pace %.1f, %d steps, the door after %d\n", g_magSystem.m_frame,
+        std::fprintf(stderr, "ror15doorrun %d %s, %.0f before it, pace %.1f, %d steps, the door after %d\n", gameStep(),
                      s_go.how == THROUGH ? "through" : "quicker", before, s_ran.pace, s_go.steps, s_go.leaf);
     return motion;
 }
@@ -234,7 +261,7 @@ void doorRanTest()
     const DogActor *she = g_magSystem.m_scene.m_pc.m_actor;
     if (she == nullptr)
         return;
-    s_ran.frame = g_magSystem.m_frame;
+    s_ran.frame = gameStep();
     s_ran.at[0] = she->m_trans[0];
     s_ran.at[1] = she->m_trans[2];
     s_ran.pace = 11.0f;
@@ -254,12 +281,26 @@ void doorLeafQuicker(float times)
     FCHRstat *stat = g_gamMan.getFchr(s_leaf);
     if (stat != nullptr && stat->m_actor >= 0)
         g_magSystem.m_scene.m_actors[stat->m_actor].m_motion.m_speed *= times;
+    s_spot.quick = times > 1.0f;
 }
 
 /* The sounds of a door she opens: hardly heard, as always, or a bang. */
 float doorLoud()
 {
     return atDoor() ? s_loud : 1.0f;
+}
+
+void doorHeard(int se, int left, int right)
+{
+    if (s_log)
+        std::fprintf(stderr, "ror15sound %d number %x at %d %d, at a door %d\n", gameStep(), (unsigned)se, left, right, (int)atDoor());
+    if (atDoor())
+        s_loudest = std::max({ s_loudest, left, right });
+}
+
+int doorLoudest()
+{
+    return s_loudest;
 }
 
 float doorRunSpeed()
@@ -280,6 +321,36 @@ int doorRunWait(int frames)
     return first ? std::max(frames - s_go.reach + BLEND, 2) : frames;
 }
 
+/* Steps the script waits longer for the first of the two. */
+int doorLate()
+{
+    return s_go.how == QUICKER && s_go.waits == 1 ? s_go.late : 0;
+}
+
+/* A child stands behind the leaf that moves: how far was the leaf ahead of it at the worst? */
+
+static void withChild()
+{
+    const DogActor *leaf = doorLeaf();
+    const char     *is = leaf != nullptr && leaf->m_motion.getNo() >= 0 ? leaf->getMotionName(leaf->m_motion.getNo()) : nullptr;
+    if (is == nullptr || std::strstr(is, "_susp") == nullptr)
+        return;
+    for (const DogActor &who : g_magSystem.m_scene.m_actors)
+    {
+        const int   no = who.isAlive() ? who.m_motion.getNo() : -1;
+        const char *name = no >= 0 ? who.getMotionName(no) : nullptr;
+        if (name == nullptr || std::strstr(name, "_susp_d") == nullptr)
+            continue;
+        s_apart = std::max(s_child ? s_apart : 0.0f, std::fabs(leaf->m_motion.m_frame - who.m_motion.m_frame));
+        s_child = true;
+    }
+}
+
+float doorChild()
+{
+    return s_child ? s_apart : -1.0f;
+}
+
 /* Every step of her move, before it is taken. */
 void doorRunStep(DogActor *she)
 {
@@ -291,11 +362,12 @@ void doorRunStep(DogActor *she)
         if (FCHRstat *stat = g_gamMan.getFchr(s_leaf); stat != nullptr && acts::leafAt(leaf, hinge, along))
         {
             stat->getPos(at);
-            std::fprintf(stderr, "ror15leafat %d %s of %s time %.3f: bone %.1f %.1f from its place, along %.2f %.2f, turned %.2f; she %.1f %.1f from it, turned %.2f\n", g_magSystem.m_frame,
+            std::fprintf(stderr, "ror15leafat %d %s of %s time %.3f: bone %.1f %.1f from its place, along %.2f %.2f, turned %.2f; she %.1f %.1f from it, turned %.2f\n", gameStep(),
                          leaf->getMotionName(leaf->m_motion.getNo()), she->getMotionName(she->m_motion.getNo()), leaf->m_motion.m_frame, hinge[0] - at[0], hinge[1] - at[2], along[0], along[1],
                          leaf->m_rotate[1], she->m_trans[0] - at[0], she->m_trans[2] - at[2], she->m_rotate[1]);
         }
     }
+    withChild();
     if (s_go.how == NOT)
         return;
     FCHRstat *stat = g_gamMan.getFchr(s_leaf);
@@ -303,11 +375,9 @@ void doorRunStep(DogActor *she)
     const float reached = (float)(s_go.reach - BLEND) * STEP;
     if (s_go.since == 0)
     {
-        she->setMotionTime(s_go.how == THROUGH ? s_ran.stride : reached);
+        she->setMotionTime(s_go.how == THROUGH ? s_ran.stride : std::max(reached - (float)s_go.late * she->m_motion.m_speed, 0.0f));
         if (door != nullptr)
             door->setMotionTime(s_go.how == THROUGH ? (float)s_go.reach * STEP : reached);
-        if (door != nullptr && s_go.how == QUICKER)
-            door->m_motion.m_speed = she->m_motion.m_speed;
         if (s_go.how == THROUGH)                /* not where the script put her: she comes from where she was */
         {
             const float at[4] = { s_ran.at[0], she->m_trans[1], s_ran.at[1], 1.0f };
@@ -316,8 +386,14 @@ void doorRunStep(DogActor *she)
             g_gamMan.setObjRot(g_gamMan.m_pcPtr->m_oid, rot);
         }
     }
+    if (s_go.how == QUICKER && door != nullptr && s_go.since <= s_go.late)
+        door->m_motion.m_speed = s_go.since < s_go.late ? STILL : she->m_motion.m_speed;
     if (s_go.how == THROUGH && door != nullptr)
-        door->m_motion.m_speed = s_go.since < s_go.leaf ? STILL : (LEAF_TO - reached) / (s_go.bursts ? BANG_STEPS : s_ran.walked ? LEAD_STEPS : LEAF_STEPS);
+    {
+        const float  steps = s_go.bursts ? BANG_STEPS : s_ran.walked ? LEAD_STEPS : LEAF_STEPS, done = (float)(s_go.since - s_go.leaf) / steps;
+        const float  swings = s_go.bursts || s_ran.walked ? 1.0f : std::max(1.3f - 0.65f * done, 0.5f);
+        door->m_motion.m_speed = done < 0.0f ? STILL : (LEAF_TO - reached) / steps * swings;
+    }
     if (s_go.how == THROUGH)
         acts::door(she, s_go.bursts ? acts::SHOULDER : s_ran.walked ? acts::QUIET : acts::PUSH, s_go.since, s_go.leaf, door);
     if (s_go.bursts && s_go.since == s_go.leaf)

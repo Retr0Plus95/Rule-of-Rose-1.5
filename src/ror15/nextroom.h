@@ -2,6 +2,8 @@
  * while she goes from one into the other (nextroom.cpp). */
 #pragma once
 
+#include "i3d/i3denv.h"
+
 #include <functional>
 #include <vector>
 
@@ -29,6 +31,13 @@ void      goes();                                           /* it is thrown away
 int       figures();                                        /* its doors and loose things that are there now */
 void      forgets();                                        /* another game was loaded: how she left the rooms isn't true any more */
 I3dLayer *layer(i3dContext *ctx, I3dLayer *other, const I3dView *view);     /* to draw it in: with its light and its fog */
+struct Look                                                 /* a room's light and its fog */
+{
+    float  ambient[3];
+    I3dFog fog;
+};
+bool      looks(int room, const BedPfh &files, Look *look);  /* as she left it, or as its file has it */
+I3dLayer *layer(i3dContext *ctx, I3dLayer *other, const I3dView *view, const Look &look);
 void      draw(I3dLayer *layer);                            /* its doors, its loose things and ours */
 void      leaves();                                         /* the rooms change now */
 void      arrives(const float *over);                       /* she goes on in the next room; over: a place of the old one counted from here */

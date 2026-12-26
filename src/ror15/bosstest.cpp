@@ -88,7 +88,7 @@ void eats(const MagLifePC &pc)
     const auto one = std::max_element(s_food.begin(), s_food.end());
     life = (u_short)std::min((int)full, (int)life + (int)full * *one / 100);
     g_gamMan.setPcParam(0x1b, &life);
-    std::fprintf(stderr, "ror15person %d eats %d percent, %d left\n", g_magSystem.m_frame, *one, (int)s_food.size() - 1);
+    std::fprintf(stderr, "ror15person %d eats %d percent, %d left\n", gameStep(), *one, (int)s_food.size() - 1);
     s_food.erase(one);
 }
 
@@ -157,14 +157,14 @@ bool leadCrowd(MagLifePC &pc, unsigned *buttons, unsigned char *stick_x, unsigne
     const Stick stick = { stick_x, stick_y, heading };
     if (comes != nullptr)
     {
-        if (comes->GetOid() != s_oid || g_magSystem.m_frame - s_last > 6 || g_magSystem.m_frame < s_last)
+        if (comes->GetOid() != s_oid || gameStep() - s_last > 6 || gameStep() < s_last)
         {
             s_oid = comes->GetOid();
             s_since = 0;
             s_answer = chooses();
             s_stepped = false;
         }
-        s_last = g_magSystem.m_frame;
+        s_last = gameStep();
         s_since++;
         const int at = s_answer == LATE ? REACTS * 2 + 4 : s_answer == EARLY ? 2 : REACTS;
         if (s_answer != GREEDY)
@@ -241,7 +241,7 @@ bool lead(MagLifePC &pc, unsigned *buttons, unsigned char *stick_x, unsigned cha
         if (s_errs + s_blocks > 0 && std::strcmp(sign.does, "strikes") == 0)
         {
             static constexpr const char *SAY[] = { "steps away", "blocks", "turns it aside", "steps too late", "steps too early", "strikes back" };
-            std::fprintf(stderr, "ror15person %d %s\n", g_magSystem.m_frame, SAY[s_answer]);
+            std::fprintf(stderr, "ror15person %d %s\n", gameStep(), SAY[s_answer]);
         }
     }
     s_did = sign.does;

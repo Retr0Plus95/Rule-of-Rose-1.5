@@ -123,6 +123,13 @@ const Look *s_look;                             /* the one under way, or the las
 int         s_clock, s_side, s_which;           /* step of the blow from 1, 0: none; 0: her right hand */
 int         s_same;                         /* for the tests: how often one look came twice running */
 bool        s_holds, s_tired, s_small;
+bool        s_more, s_runs, s_sureHit, s_third;     /* the next one is asked for; a kick out of a sprint; an answer to a blow that missed her; a kick after two punches */
+float       s_waits;                                /* steps her hand has waited out there, because the next blow is asked for */
+struct
+{
+    unsigned oid = 0;
+    float    left = 0.0f, x = 0.0f, z = 0.0f;
+} s_flies;                                          /* a bigger one goes back from her kick, further than his feet carry him */
 unsigned    s_him;
 float       s_wild, s_sure;                     /* 0 to 1: how frightened she fights; how used to it she has become */
 float       s_chance[8];                        /* what makes this blow unlike the last one with the same look, -1 to 1 */
@@ -131,6 +138,9 @@ int         s_onlySide = -1;
 
 const MagLifePC &she() { return g_magSystem.m_scene.m_pc; }
 const Beat      &beat() { return BEATS[s_look->place]; }
+bool             rows() { return feel().fist_rows != 0.0f; }
+int              homeAt() { return std::max(beat().out + 3, beat().until - 1); }        /* the step at which her hand goes home */
+float            shown() { return (float)s_clock - s_waits; }                           /* the step she is seen in */
 
 float lifeOf(unsigned oid)
 {
@@ -198,9 +208,21 @@ Before looksRound(const MagLifePC &pc)
     return out;
 }
 
+const Look *called(const char *id)
+{
+    for (const Look &l : looks())
+        if (!std::strcmp(l.id, id))
+            return &l;
+    return &looks().front();
+}
+
+const Look *s_last[PLACES];
+
+/* Out of a step or a run it isn't left to chance, only never the same one twice running. */
+const Look *oneOf(const char *usual, const char *otherwise) { return called(s_look == nullptr || std::strcmp(s_look->id, usual) != 0 ? usual : otherwise); }
+
 const Look *choose(Row place, const Before &who)
 {
-    static const Look *s_last[PLACES];
     std::vector<std::pair<const Look *, float>> could;
     float                                       all = 0.0f;
     const bool close = who.stands != 0 && fists::away(who.stands, g_gamMan.getAchr(who.stands)->m_pos) < CLOSE, aside = std::fabs(who.off) > ASIDE;
@@ -213,7 +235,7 @@ const Look *choose(Row place, const Before &who)
         if (who.stands == 0 && (l.with == ELBOW || l.with == FISTS || l.with == KNEE))
             continue;                           /* those need somebody */
         float often = l.often * (who.stands != 0 && who.tall < SMALL ? l.small : 1.0f) * (close ? l.close : 1.0f) * (aside ? l.side : 1.0f) * (1.0f + (l.wild - 1.0f) * s_wild);
-        if (&l == s_last[place])
+        if (&l == s_last[place] || (rows() && &l == s_look && place != STOMP))
             often = 0.0f;
         could.push_back({ &l, often });
         all += often;
@@ -248,9 +270,11 @@ int begins(MagLifePC *pc, int, int height)
     const bool after = doing();
     const Row  was = s_look != nullptr ? s_look->place : ENDS;
     s_clock = 0;
-    s_holds = false;
+    s_waits = 0.0f;
+    s_holds = s_more = s_runs = s_sureHit = s_third = false;
     if (!on(*pc) || blows::shoveComes())
         return height;
+    const blows::From from = after ? blows::NOTHING : blows::growsFrom();
     const Before who = looksRound(*pc);
     Row          place = OPENS;
     if (blows::asksWide())
@@ -269,7 +293,15 @@ int begins(MagLifePC *pc, int, int height)
     s_small = who.stands != 0 && who.tall < SMALL;
     s_him = place == STOMP ? who.lies : who.stands;
     static const Look *s_before[PLACES];
-    s_look = choose(place, who);
+    s_runs = rows() && place == KICK && from == blows::SPRINT;
+    s_sureHit = rows() && from == blows::DODGED && place != STOMP;
+    s_third = rows() && place == KICK && after && was == GOES_ON;
+    /* out of a step to the side: her elbow, which is over a small one's head, so he gets the back of her hand, and so does the air */
+    if (rows() && place == OPENS && (from == blows::STEP || from == blows::DODGED) && s_only.empty())
+        s_look = s_small || who.stands == 0 ? oneOf("BACKHAND", "SLAP") : oneOf("ELBOWS", "BACKHAND");
+    else
+        s_look = s_runs && s_only.empty() ? oneOf("BELLY", "SHIN") : choose(place, who);
+    s_last[place] = s_look;                     /* also when a step or a run has chosen it: the next one is another one */
     s_same += place != STOMP && s_look == s_before[place] && s_only.empty();
     s_before[place] = s_look;
     for (float &one : s_chance)
@@ -283,10 +315,10 @@ int begins(MagLifePC *pc, int, int height)
     pc->m_stamina = std::max(0, pc->m_stamina - (s_tired ? pc->m_stamina / 2 : breathOf));
     s_clock = 1;
     s_which++;
-    debug::tell(std::string("Jennifer: ") + s_look->name);
+    debug::tell(std::string("Jennifer: ") + s_look->name + (s_runs ? ", running" : ""));
     if (s_log)
-        std::fprintf(stderr, "ror15brawl %d %s, %s hand, place %d, stands %x at %.0f, lies %x at %.0f, wild %.2f sure %.2f%s\n", g_magSystem.m_frame, s_look->id, s_side == 0 ? "right" : "left", (int)place, who.stands,
-                     (double)who.standsAt, who.lies, (double)who.liesAt, (double)s_wild, (double)s_sure, s_tired ? ", tired" : "");
+        std::fprintf(stderr, "ror15brawl %d %s, %s hand, place %d, stands %x at %.0f, lies %x at %.0f, wild %.2f sure %.2f%s\n", gameStep(), s_look->id, s_side == 0 ? "right" : "left", (int)place, who.stands,
+                     (double)who.standsAt, who.lies, (double)who.liesAt, (double)s_wild, (double)s_sure, s_tired ? ", tired" : s_runs ? ", running" : s_sureHit ? ", he missed her" : s_third ? ", after two" : "");
     return place >= KICK ? LIES : 0;
 }
 
@@ -296,10 +328,43 @@ bool  leg() { return s_look != nullptr && s_look->with >= KNEE; }
 bool  weak() { return s_tired; }
 float times() { return !doing() ? 1.0f : s_look->place == ENDS ? TIMES_END : s_look->place == KICK ? TIMES_KICK * (s_tired ? NO_BREATH : 1.0f) : 1.0f; }
 
+bool runsIn() { return rows() && on(she()) && blows::asksWide() && blows::growsFrom() == blows::SPRINT && looksRound(she()).lies == 0; }
+float heavy() { return !rows() || !doing() ? 0.0f : s_look->place == KICK ? (s_tired ? HEAVY_HAND : HEAVY_KICK) : s_look->place == ENDS ? HEAVY_END : s_look->place == STOMP ? HEAVY_KICK : HEAVY_HAND; }
+void asked(bool more) { s_more = more; }
+
+void lands(unsigned oid)
+{
+    const EmyMain *emy = g_emyManager.findEmy(oid);
+    if (!kicks() || s_tired || !(s_third || s_runs) || emy == nullptr || const_cast<EmyMain *>(emy)->GetType() > 2)
+        return;                                 /* not a boss: he stands like a wall */
+    float at[4] = {};
+    g_gamMan.getObjPos(oid, at);
+    const float x = at[0] - she().m_actor->m_trans[0], z = at[2] - she().m_actor->m_trans[2], far = std::max(std::hypot(x, z), 1.0f);
+    s_flies.oid = oid, s_flies.left = FLIES, s_flies.x = x / far, s_flies.z = z / far;
+}
+
 void steps(MagLifePC *pc)
 {
     if (doing() && !s_holds)
+    {
         s_clock++;
+        if (rows() && s_more && s_look->place <= GOES_ON && shown() > (float)homeAt())
+            s_waits += WAITS;                               /* it hangs in the air and hardly moves, until the next one takes it from there */
+    }
+    if (s_flies.left > 1.0f && g_emyManager.findEmy(s_flies.oid) != nullptr && g_gamMan.getAchr(s_flies.oid) != nullptr)
+    {
+        const float go = std::max(s_flies.left * 0.22f, 1.0f);
+        float       at[4] = {};
+        g_gamMan.getObjPos(s_flies.oid, at);
+        const float to[4] = { at[0] + s_flies.x * go, at[1], at[2] + s_flies.z * go, 1.0f }, wide[4] = { at[0] + s_flies.x * (go + 30.0f), at[1], at[2] + s_flies.z * (go + 30.0f), 1.0f };
+        s_flies.left -= go;
+        if (emyCanReach(at, to) != 0 && !wallBetween(at, wide))
+            g_gamMan.setObjPos(s_flies.oid, to);
+        else
+            s_flies.left = 0.0f;
+    }
+    else
+        s_flies.left = 0.0f;
     if (counts() && s_look->place == STOMP && s_him != 0 && g_emyManager.findEmy(s_him) != nullptr && g_emyManager.testEmyHittable(s_him) != 0 && lying(s_him, pc->m_actor->m_trans[1]))
     {
         g_emyManager.setEmyDownFlg(s_him, 1);               /* on the floor, only not yet by the book: 2006 would not let him be hit */
@@ -332,7 +397,7 @@ bool touches(const UtlEnemyInfo &e)
                 near = std::min(near, std::hypot(p.x - me.m_trans[0], p.z - me.m_trans[2]));
         return near < REACH_DOWN && lying(e.m_obj_id, e.m_trans[1]);
     }
-    return std::fabs(off) < ANGLE && fists::away(e.m_obj_id, e.m_trans) < (s_look->with == FOOT ? REACH_FOOT : REACH);
+    return std::fabs(off) < (s_sureHit ? 2.0f * ANGLE : ANGLE) && fists::away(e.m_obj_id, e.m_trans) < (s_look->with == FOOT ? REACH_FOOT : REACH) + (s_sureHit ? REACH_SURE : 0.0f);
 }
 
 static V s_goes;                                /* how far her fist, her knee or her foot has gone in the last step, in the world */
@@ -366,7 +431,7 @@ template <class T, class Between, class At>
 T along(const T &from, const T &rest, const Between &between_, const At &at_, float early = 0.0f)
 {
     const Beat &b = beat();
-    const float t = std::min((float)s_clock + early, (float)b.over), drawn = (float)b.drawn, out = (float)b.out, past = out + (s_look->with == FOOT ? 5.0f : 3.0f), home = std::max(past + 1.0f, (float)b.until - 2.0f);
+    const float t = std::min(shown() + early, (float)b.over), drawn = (float)b.drawn, out = (float)b.out, past = out + (s_look->with == FOOT ? 5.0f : 3.0f), home = std::max(past + 1.0f, (float)b.until - 2.0f);
     if (t <= drawn)
         return between_(from, at_(DRAW), ease(t / drawn));
     if (t <= out)
@@ -400,16 +465,16 @@ V feet(int side, V home, bool free_)            /* home: in the world */
     Foot       &f = s_foot[side];
     const Foot &other = s_foot[1 - side];
     static int  s_frame[2] = { -100, -100 };
-    const bool  new_ = s_frame[side] != g_magSystem.m_frame;
-    if (!f.there || std::abs(g_magSystem.m_frame - s_frame[side]) > 6)
+    const bool  new_ = s_frame[side] != gameStep();
+    if (!f.there || std::abs(gameStep() - s_frame[side]) > 6)
         f = { home, home, 0, true };
-    s_frame[side] = g_magSystem.m_frame;
+    s_frame[side] = gameStep();
     if (free_)                                  /* it kicks: it stands wherever it comes down */
     {
         f = { home, home, 0, true };
         return home;
     }
-    const float off = std::hypot(home.x - f.at.x, home.z - f.at.z), may = doing() && s_clock < beat().until ? HOME : 4.0f;
+    const float off = std::hypot(home.x - f.at.x, home.z - f.at.z), may = doing() && s_clock < beat().until ? HOME : rows() ? 1.5f : 4.0f;       /* on her way back every foot takes one step to where it will stand */
     if (new_ && f.step == 0 && other.step == 0 && off > may)
     {
         f.from = f.at;
@@ -489,7 +554,7 @@ V           s_fist;
 /* Every picture passes here, blow or not: what begins, begins out of the pose she is in. How much of the new one is there already. */
 float comes(DogActor *who, const M *all)
 {
-    const int frame = g_magSystem.m_frame;
+    const int frame = gameStep();
     if (s_woreAt == frame)
         return ease((float)(frame - s_blendFrom + 1) / (float)s_blendOver);
     const bool goesOn = frame - s_woreAt >= 0 && frame - s_woreAt < 4;
@@ -514,7 +579,7 @@ void strikes(DogActor *who, const Figure &f, M *all)
         return;
     const Blow &blow = s_look->body;
     const Beat &b = beat();
-    const float t = (float)s_clock, side_ = s_side == 0 ? 1.0f : -1.0f, drawn = (float)b.drawn, out = (float)b.out, past = std::max((float)b.until - 1.0f, out + 3.0f), home_ = std::clamp((t - past) / ((float)b.over - past), 0.0f, 1.0f);       /* home_: how far on her way back, 0 to 1 */
+    const float t = shown(), side_ = s_side == 0 ? 1.0f : -1.0f, drawn = (float)b.drawn, out = (float)b.out, past = (float)homeAt(), home_ = std::clamp((t - past) / ((float)b.over - past), 0.0f, 1.0f);       /* home_: how far on her way back, 0 to 1 */
     const int   kicks = !doing() ? -1 : blow.how == LEG ? 0 : blow.how == LEFT ? 1 : -1;          /* the leg she strikes with, -1: none */
     const V     across = { 1, 0, 0 }, down = { 0, 1, 0 }, ahead_ = { 0, 0, 1 };
     const float much = doing() ? share(t, drawn - 1.0f, out) * (1.0f - ease(home_)) : 0.0f;
@@ -553,12 +618,14 @@ void strikes(DogActor *who, const Figure &f, M *all)
         if (const float big = bigger(); big > 1.0f)
             body = poses::mixed(rest, body, 1.0f + 0.5f * (big - 1.0f));
         /* no two are alike; and hurt or surrounded she throws more of herself into it */
-        const float yaw = -side_ * (TURNS * s_chance[6] + 8.0f * s_wild) * much + (s_holds ? 0.8f * more * std::sin((float)g_magSystem.m_frame * 2.3f) : 0.0f),
+        const float yaw = -side_ * (TURNS * s_chance[6] + 8.0f * s_wild) * much + (s_holds ? 0.8f * more * std::sin((float)gameStep() * 2.3f) : 0.0f),
                     lean = (0.7f * TURNS * s_chance[1] + 6.0f * s_wild) * much, bend = side_ * 0.7f * TURNS * s_chance[7] * much;
         poses::turns(body, poses::SPINE, then(then(around(ahead_, bend * GRAD), around(across, -lean * GRAD)), around(down, yaw * GRAD)));
         const float away = blow.away * (1.0f - s_sure) * (1.0f + 0.4f * s_chance[2]) * much;             /* her face behind her own shoulder, and down */
         poses::turns(body, poses::NECK, then(around(across, -0.5f * away * GRAD), around(down, -side_ * away * GRAD)));
         body.root = body.root + ahead_ * (blow.ahead * much);
+        if (rows() && s_look->place == ENDS)    /* and stumbles after it */
+            body.root = body.root + V{ 0.0f, 4.0f, 9.0f } * (s_wild * share(t, out, past) * (1.0f - ease(home_)));
     }
     const poses::Body wears = is < 1.0f ? poses::mixed(s_wasIn, body, is) : body;
     poses::wears(who, all, wears);
@@ -595,8 +662,9 @@ void strikes(DogActor *who, const Figure &f, M *all)
             if (const V from = { hips.x, std::min(foot.y, home.y - 12.0f), hips.z }; s_look->with == FOOT && s_look->place != STOMP)
                 foot = mix({ from.x, foot.y, from.z }, foot, freeOf(who, from, { foot.x, from.y, foot.z }, 14.0f));
             stands = ease(1.4f * home_);
+            const float down_ = foot.y + (home.y - foot.y) * (1.0f - std::pow(1.0f - stands, 4.5f));    /* first down, then back, as on the disc: straight back her knee would come up once more, and out of her skirt */
             foot = mix(foot, home, stands);
-            foot.y = std::min(foot.y, home.y - 11.0f * std::sin(PI * stands));
+            foot.y = std::min(down_, home.y - 7.0f * std::sin(PI * stands));
             feet(side, toWorld(who, foot), true);
         }
         else if (doing())
@@ -637,13 +705,13 @@ void strikes(DogActor *who, const Figure &f, M *all)
         }
     }
 
-    if (s_woreAt != g_magSystem.m_frame)
+    if (s_woreAt != gameStep())
     {
         const V fist = toWorld(who, all[s_look->with == KNEE ? f.leg[0].lower : kicks >= 0 ? f.leg[kicks].end : s_look->with == ELBOW ? f.arm[s_side].lower : f.arm[s_side].end].at());
         s_goes = s_clock > 1 ? fist - s_fist : V{ 0.0f, 0.0f, 0.0f };
         s_fist = fist;
         if (s_log && doing())
-            std::fprintf(stderr, "ror15pose %d %s step %d%s, hand %.0f %.0f %.0f, goes %.0f %.0f %.0f\n", g_magSystem.m_frame, s_look->id, s_clock, s_holds ? " held" : "", (double)fist.x, (double)fist.y, (double)fist.z,
+            std::fprintf(stderr, "ror15pose %d %s step %d%s, hand %.0f %.0f %.0f, goes %.0f %.0f %.0f\n", gameStep(), s_look->id, s_clock, s_holds ? " held" : "", (double)fist.x, (double)fist.y, (double)fist.z,
                          (double)s_goes.x, (double)s_goes.y, (double)s_goes.z);
     }
 }
@@ -668,10 +736,10 @@ void shape(DogActor *who)
         s_room = 100.0f * freeShare(from, to);
     }
     strikes(who, *f, all);
-    if (s_woreAt != g_magSystem.m_frame)
+    if (s_woreAt != gameStep())
     {
         s_wore = poses::seen(who, all);
-        s_woreAt = g_magSystem.m_frame;
+        s_woreAt = gameStep();
     }
 }
 
@@ -710,13 +778,13 @@ void eyes(const fists::Place *from, const fists::Place &rest, fists::Place *to, 
         return fists::Place{ { e.right2 + j * s_chance[3], e.down2 + j * s_chance[4] + 3.0f * s_wild, e.ahead2 + j * s_chance[5] }, 0.6f, s_look->with == KNEE ? e.bent : 1.0f };
     };
     const Beat &b = beat();
-    const float t = (float)s_clock;
+    const float t = shown();
     if (s_holds)
     {
         const float more = blows::charge();
         for (int side = 0; side < 2; side++)
             to[side] = mixed(from[side], placed(DRAW, side == s_side), 0.4f);
-        to[s_side].at[0] += 0.5f * more + 0.25f * more * std::sin((float)g_magSystem.m_frame * 2.3f);
+        to[s_side].at[0] += 0.5f * more + 0.25f * more * std::sin((float)gameStep() * 2.3f);
         to[s_side].at[2] -= 0.8f * more;
     }
     else
@@ -748,7 +816,7 @@ void aims(int side, const float *face, float *hand)
     if (side != s_side && s_look->with != FISTS)
         return;
     const Beat &b = beat();
-    const float t = (float)s_clock;
+    const float t = shown();
     if (s_clock <= b.out && face[2] > 20.0f)    /* from then on he goes his way, and her hand its own */
     {
         const Eye  &e = s_look->eye[OUT];
@@ -794,9 +862,9 @@ float lower()
 {
     static float s_much;
     static int   s_frame;
-    if (s_frame == g_magSystem.m_frame)
+    if (s_frame == gameStep())
         return s_much;
-    s_frame = g_magSystem.m_frame;
+    s_frame = gameStep();
     const MagLifePC &pc = she();
     float            to = 0.0f;
     if (on(pc) && pc.m_actor != nullptr && (pc.m_state == 5 || pc.m_state == 6 || pc.m_state == BLOW))

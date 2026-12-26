@@ -1,6 +1,7 @@
 /* She goes her way on foot, for tests that play the story: to a place, through the door to a room, to whatever a script of the room
  * waits for. Along the floor's own cells, as Brown finds his way; the stick is pushed, nothing carries her. */
 #include "ror15/ask.h"
+#include "ror15/ways.h"
 #include "ror15/moves.h"
 #include "ror15/ror15.h"
 
@@ -337,7 +338,7 @@ u_int entryOf(const GamAreaTrg &t)
 
 bool listens()
 {
-    return controlFrame() == g_magSystem.m_frame || controlFrame() + 2 >= g_magSystem.m_frame;
+    return controlFrame() == gameStep() || controlFrame() + 2 >= gameStep();
 }
 
 /* "door to 171 sprint left": from as far away as the room has space she comes straight at it, or on a slant from her left, at this pace, and
@@ -401,6 +402,46 @@ bool comes(GoStep *step, const GamAreaTrg &t, const float *at, const std::string
     return true;
 }
 } // namespace
+
+bool ways::open(const float *a, const float *b)
+{
+    return ror15::open(a, b);
+}
+
+std::vector<std::array<float, 3>> ways::over(const float *from, const float *to)
+{
+    std::vector<std::array<float, 3>> all, out;
+    const SctLayer &floor = g_magSystem.m_scene.m_8542c.m_list[0];
+    const GamSecta *a = cellAt(from[0], from[1], from[2]), *b = cellAt(to[0], to[1], to[2]);
+    if (a == nullptr || b == nullptr)
+        return out;
+    if (a->m_id != b->m_id)
+    {
+        std::vector<std::pair<float, float>> hung;              /* where she got stuck is no matter of anybody else */
+        hung.swap(s_way.hung);
+        const std::vector<int> cells = way((int)(a - floor.m_cells), (int)(b - floor.m_cells));
+        hung.swap(s_way.hung);
+        if (cells.empty())
+            return out;
+        for (const int i : cells)
+            all.push_back({ floor.m_cells[i].m_pos[0], floor.m_cells[i].m_pos[1], floor.m_cells[i].m_pos[2] });
+    }
+    const float goal[4] = { to[0], to[1], to[2], 1.0f };
+    if (g_gamMan.pickSectaCell(goal, 0) != nullptr)
+        all.push_back({ to[0], g_gamMan.getFloorY(goal), to[2] });
+    else if (all.empty())
+        return out;
+    std::array<float, 3> at = { from[0], from[1], from[2] };
+    for (std::size_t i = 0; i < all.size(); i++)                /* as far as it goes straight on, then the next corner */
+    {
+        std::size_t n = std::min(i + 14, all.size() - 1);
+        while (n > i && !ror15::open(at.data(), all[n].data()))
+            n--;
+        out.push_back(at = all[n]);
+        i = n;
+    }
+    return out;
+}
 
 std::string goTriggers()
 {

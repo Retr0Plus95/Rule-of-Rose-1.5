@@ -7,6 +7,7 @@
  * Fair (classic_fair): somebody beside her who is out of the picture, or she herself: the camera turns a little, sees a little wider, and
  * in the end goes back a little, until both are in it. It never leaves its place for another: the picture stays the one of 2006. */
 #include "ror15/camera.h"
+#include "ror15/tuned.h"
 #include "ror15/feel.h"
 #include "ror15/lockon.h"
 #include "ror15/moves.h"
@@ -30,11 +31,11 @@ namespace ror15
 namespace
 {
 constexpr float PI = 3.14159265f;
-constexpr float NEAR_BY = 340.0f, NEAR_TURN = 0.62f;     /* cm and radians: closer than this, two cameras are one that moves */
-constexpr float SOFT = 0.34f;
+TUNED float NEAR_BY = 340.0f, NEAR_TURN = 0.62f;     /* cm and radians: closer than this, two cameras are one that moves */
+TUNED float SOFT = 0.34f;
 constexpr int   STAYS = 30, NOT_BACK = 75;              /* steps a camera stays; and until the one before it may come back */
-constexpr float BESIDE = 260.0f, LEAVES = 340.0f;       /* cm: from here on somebody is beside her, and until there he stays it */
-constexpr float MOST_TURN = 0.55f, MOST_TILT = 0.35f, MOST_WIDE = 1.35f, MOST_BACK = 220.0f;
+TUNED float BESIDE = 260.0f, LEAVES = 340.0f;       /* cm: from here on somebody is beside her, and until there he stays it */
+TUNED float MOST_TURN = 0.55f, MOST_TILT = 0.35f, MOST_WIDE = 1.35f, MOST_BACK = 220.0f;
 
 float wrap(float a)
 {
@@ -147,9 +148,9 @@ bool beside(MagScene *scene, float *at)
     float           best = 0.0f;
     unsigned        who = 0;
     const float    *she = scene->m_pc.m_actor->m_trans;
-    if (g_magSystem.m_frame - s_last > 5)
+    if (gameStep() - s_last > 5)
         s_oid = 0;
-    s_last = g_magSystem.m_frame;
+    s_last = gameStep();
     for (EmyMain *emy : g_emyManager.m_emy)
     {
         if (emy == nullptr || g_gamMan.getAchr(emy->GetOid()) == nullptr || g_gamMan.getActorNo(emy->GetOid()) < 0 || !g_emyManager.testEmyHittable(emy->GetOid()))
@@ -260,7 +261,7 @@ void mark()
 
 bool held(float *yaw)
 {
-    if (g_magSystem.m_frame - s_heldAt > 1)
+    if (gameStep() - s_heldAt > 1)
         return false;
     *yaw = s_heldYaw;
     return true;
@@ -284,7 +285,7 @@ bool classic(MagScene *scene)
     static Lean  s_lean;
     DogCamera   &cam = scene->m_camera_entity;
     const int    mode = scene->m_camera_mode & 0xf;
-    const bool   free = (mode == 1 || (mode >= 3 && mode <= 5)) && cam.getParent() == nullptr && scene->m_pc.m_actor != nullptr && controlFrame() + 3 >= g_magSystem.m_frame;
+    const bool   free = (mode == 1 || (mode >= 3 && mode <= 5)) && cam.getParent() == nullptr && scene->m_pc.m_actor != nullptr && controlFrame() + 3 >= gameStep();
     const bool   soft = feel().classic_soft != 0.0f, fair = feel().classic_fair != 0.0f;
     s_leans = false;
     if (!free)
@@ -292,16 +293,16 @@ bool classic(MagScene *scene)
         s_frame = -10;
         return false;
     }
-    if (s_frame == g_magSystem.m_frame)             /* the same step once more: nothing goes on */
+    if (s_frame == gameStep())             /* the same step once more: nothing goes on */
     {
         if (soft || fair)
             put(cam, s_at);
         return soft || fair;
     }
-    const bool  goes_on = s_frame >= g_magSystem.m_frame - 2 && s_games.room == g_gamMan.m_wrdNo;
+    const bool  goes_on = s_frame >= gameStep() - 2 && s_games.room == g_gamMan.m_wrdNo;
     const Which game = mode == 1 ? Which{ -1, -1, g_gamMan.m_wrdNo } : Which{ scene->m_cam_map_no, scene->m_cam_path_no, g_gamMan.m_wrdNo };
     Pose        to = now(cam);
-    s_frame = g_magSystem.m_frame;
+    s_frame = gameStep();
     if (!goes_on)
     {
         s_follows = game;
@@ -411,9 +412,9 @@ float classicKeeps(const MagScene *scene)
     {
         s_path = scene->m_cam_path_no;
         s_map = scene->m_cam_map_no;
-        s_since = g_magSystem.m_frame;
+        s_since = gameStep();
     }
-    return g_magSystem.m_frame - s_since < STAYS ? 500000.0f : 0.0f;
+    return gameStep() - s_since < STAYS ? 500000.0f : 0.0f;
 }
 } // namespace moves
 } // namespace ror15

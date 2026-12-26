@@ -1,5 +1,6 @@
 # What lies about in the next room, and what we have put or taken away there, is seen through the open door and through the glass: not only once she is in it.
 room 1 176
+set backyard = 0        # what lies there for our own story is counted in other tests
 set view = behind
 her at -150 -190 facing -150 -300
 press CROSS 3
@@ -16,12 +17,14 @@ door to 177 run
 expect door.things is 5
 # our own furniture, and an old piece that was taken away
 room 1 177
+set backyard = 0        # what lies there for our own story is counted in other tests
 build folder /tmp/ror15-rooms-test
 build 2006
 build put chest -60 -330
 build hide 128
 build keep
 room 1 176
+set backyard = 0        # what lies there for our own story is counted in other tests
 set view = eyes
 her at -150 -190 facing -150 -300
 press CROSS 3
@@ -33,6 +36,7 @@ free
 expect build.stands is 1
 # our switch off: the room of 2006, from here too
 room 1 176
+set backyard = 0        # what lies there for our own story is counted in other tests
 set own_rooms = 0
 her at -150 -190 facing -150 -300
 press CROSS 3
@@ -41,12 +45,14 @@ expect door.things is 3
 expect door.ours is 0
 expect door.gone is 0
 free
-set own_rooms = 1
 room 1 177
+set own_rooms = 1
+set backyard = 0        # what lies there for our own story is counted in other tests
 build 2006
 build keep
 # through the glass of a shut door
 room 1 175
+set backyard = 0        # what lies there for our own story is counted in other tests
 set view = behind
 her at 0 -900 facing 0 -1100
 wait 0.6

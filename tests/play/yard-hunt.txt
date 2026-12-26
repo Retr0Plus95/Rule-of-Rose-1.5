@@ -1,0 +1,426 @@
+# The whole hunt on foot, from the poster to the bolt, in each of the three views: the torn corner in the coat, four drawers of the cabinet one after the
+# other, the key, the glass door, the toy, the loose earth, the bolt, and out to the fence road.
+room 1 176 step 1014
+yard new
+set view = original
+wait 0.3
+go to -200 -120
+her at -200 -136 facing -300 -136
+wait 0.3
+expect yard.near is poster
+press CROSS 3
+wait 0.5
+expect yard.shows is poster
+press CROSS 3
+wait 0.3
+expect yard.shows is nothing
+go to -120 -140
+door to 177
+free
+go to -90 -400
+her at -90 -410 facing -133 -478
+wait 0.3
+expect yard.near is coat
+expect yard.sign is coat
+press CROSS 3
+wait 0.5
+expect yard.shows is pocket-corner
+press CROSS 3
+wait 0.5
+expect yard.shows is corner
+press CROSS 3
+wait 0.3
+expect yard.has is poster corner
+go to -180 -355
+her at -180 -355 facing -264 -355
+wait 0.3
+expect yard.near is cabinet
+press CROSS 3
+wait 0.8
+expect yard.drawer is 1 1
+press RIGHT 2
+wait 0.15
+press RIGHT 2
+wait 0.15
+press DOWN 2
+wait 0.15
+press DOWN 2
+wait 0.15
+press DOWN 2
+wait 0.15
+expect yard.drawer is 3 4
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-dress
+expect yard.has has page1
+press CROSS 3
+wait 0.4
+press LEFT 2
+wait 0.15
+press UP 2
+wait 0.15
+press UP 2
+wait 0.15
+expect yard.drawer is 2 2
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-owl
+expect yard.has has page2
+press CROSS 3
+wait 0.4
+press LEFT 2
+wait 0.15
+press UP 2
+wait 0.15
+expect yard.drawer is 1 1
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-stall
+expect yard.has has page3
+press CROSS 3
+wait 0.4
+press RIGHT 2
+wait 0.15
+press RIGHT 2
+wait 0.15
+press DOWN 2
+wait 0.15
+press DOWN 2
+wait 0.15
+expect yard.drawer is 3 3
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-key
+expect yard.has has key
+press CROSS 3
+wait 0.4
+expect yard.wrong is 0
+press CIRCLE 3
+wait 0.8
+expect yard.drawer is none
+door to 176
+free
+go to 120 180
+door to 175
+free
+her at 0 -1000 facing 0 -1100
+wait 0.3
+expect yard.near is lock
+press CROSS 3
+wait 0.5
+door to 170
+free
+expect room is 170
+go to -235 -1965
+her at -235 -1965 facing -262 -2020
+wait 0.3
+expect yard.near is toy
+press CROSS 3
+wait 0.5
+expect yard.shows is toy
+press CROSS 3
+wait 0.3
+go to 620 -1840
+her at 620 -1840 facing 680 -1885
+wait 0.3
+expect yard.near is earth
+press CROSS 3
+wait 0.5
+expect yard.shows is tin-key
+press CROSS 3
+wait 0.3
+expect yard.has has washkey
+expect yard.near isn't earth
+go to 940 -1720
+her at 940 -1720 facing 1040 -1700
+wait 0.4
+expect yard.near is bolt
+press CROSS 3
+wait 0.5
+expect yard.wooden is open
+door to 169
+free
+expect room is 169
+# her view from behind
+room 1 176 step 1014
+yard new
+set view = behind
+wait 0.3
+go to -200 -120
+her at -200 -136 facing -300 -136
+wait 0.3
+expect yard.near is poster
+press CROSS 3
+wait 0.5
+expect yard.shows is poster
+press CROSS 3
+wait 0.3
+expect yard.shows is nothing
+go to -120 -140
+door to 177
+free
+go to -90 -400
+her at -90 -410 facing -133 -478
+wait 0.3
+expect yard.near is coat
+press CROSS 3
+wait 0.5
+expect yard.shows is pocket-corner
+press CROSS 3
+wait 0.5
+expect yard.shows is corner
+press CROSS 3
+wait 0.3
+expect yard.has is poster corner
+go to -180 -355
+her at -180 -355 facing -264 -355
+wait 0.3
+expect yard.near is cabinet
+press CROSS 3
+wait 0.8
+expect yard.drawer is 1 1
+press RIGHT 2
+wait 0.15
+press RIGHT 2
+wait 0.15
+press DOWN 2
+wait 0.15
+press DOWN 2
+wait 0.15
+press DOWN 2
+wait 0.15
+expect yard.drawer is 3 4
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-dress
+expect yard.has has page1
+press CROSS 3
+wait 0.4
+press LEFT 2
+wait 0.15
+press UP 2
+wait 0.15
+press UP 2
+wait 0.15
+expect yard.drawer is 2 2
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-owl
+expect yard.has has page2
+press CROSS 3
+wait 0.4
+press LEFT 2
+wait 0.15
+press UP 2
+wait 0.15
+expect yard.drawer is 1 1
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-stall
+expect yard.has has page3
+press CROSS 3
+wait 0.4
+press RIGHT 2
+wait 0.15
+press RIGHT 2
+wait 0.15
+press DOWN 2
+wait 0.15
+press DOWN 2
+wait 0.15
+expect yard.drawer is 3 3
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-key
+expect yard.has has key
+press CROSS 3
+wait 0.4
+expect yard.wrong is 0
+press CIRCLE 3
+wait 0.8
+expect yard.drawer is none
+door to 176
+free
+go to 120 180
+door to 175
+free
+her at 0 -1000 facing 0 -1100
+wait 0.3
+expect yard.near is lock
+press CROSS 3
+wait 0.5
+door to 170
+free
+expect room is 170
+go to -235 -1965
+her at -235 -1965 facing -262 -2020
+wait 0.3
+expect yard.near is toy
+press CROSS 3
+wait 0.5
+expect yard.shows is toy
+press CROSS 3
+wait 0.3
+go to 620 -1840
+her at 620 -1840 facing 680 -1885
+wait 0.3
+expect yard.near is earth
+press CROSS 3
+wait 0.5
+expect yard.shows is tin-key
+press CROSS 3
+wait 0.3
+expect yard.has has washkey
+expect yard.near isn't earth
+go to 940 -1720
+her at 940 -1720 facing 1040 -1700
+wait 0.4
+expect yard.near is bolt
+press CROSS 3
+wait 0.5
+expect yard.wooden is open
+door to 169
+free
+expect room is 169
+# through her eyes
+room 1 176 step 1014
+yard new
+set view = eyes
+wait 0.3
+go to -200 -120
+her at -200 -136 facing -300 -136
+wait 0.3
+expect yard.near is poster
+press CROSS 3
+wait 0.5
+expect yard.shows is poster
+press CROSS 3
+wait 0.3
+expect yard.shows is nothing
+her at -150 -170 facing -150 -250
+door to 177
+free
+go to -90 -400
+her at -90 -410 facing -133 -478
+wait 0.3
+expect yard.near is coat
+press CROSS 3
+wait 0.5
+expect yard.shows is pocket-corner
+press CROSS 3
+wait 0.5
+expect yard.shows is corner
+press CROSS 3
+wait 0.3
+expect yard.has is poster corner
+go to -180 -355
+her at -180 -355 facing -264 -355
+wait 0.3
+expect yard.near is cabinet
+press CROSS 3
+wait 0.8
+expect yard.drawer is 1 1
+press RIGHT 2
+wait 0.15
+press RIGHT 2
+wait 0.15
+press DOWN 2
+wait 0.15
+press DOWN 2
+wait 0.15
+press DOWN 2
+wait 0.15
+expect yard.drawer is 3 4
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-dress
+expect yard.has has page1
+press CROSS 3
+wait 0.4
+press LEFT 2
+wait 0.15
+press UP 2
+wait 0.15
+press UP 2
+wait 0.15
+expect yard.drawer is 2 2
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-owl
+expect yard.has has page2
+press CROSS 3
+wait 0.4
+press LEFT 2
+wait 0.15
+press UP 2
+wait 0.15
+expect yard.drawer is 1 1
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-stall
+expect yard.has has page3
+press CROSS 3
+wait 0.4
+press RIGHT 2
+wait 0.15
+press RIGHT 2
+wait 0.15
+press DOWN 2
+wait 0.15
+press DOWN 2
+wait 0.15
+expect yard.drawer is 3 3
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-key
+expect yard.has has key
+press CROSS 3
+wait 0.4
+expect yard.wrong is 0
+press CIRCLE 3
+wait 0.8
+expect yard.drawer is none
+her at -150 -320 facing -150 -250
+door to 176
+free
+her at 140 200 facing 200 200
+door to 175
+free
+her at 0 -1000 facing 0 -1100
+wait 0.3
+expect yard.near is lock
+press CROSS 3
+wait 0.5
+door to 170
+free
+expect room is 170
+go to -235 -1965
+her at -235 -1965 facing -262 -2020
+wait 0.3
+expect yard.near is toy
+press CROSS 3
+wait 0.5
+expect yard.shows is toy
+press CROSS 3
+wait 0.3
+go to 620 -1840
+her at 620 -1840 facing 680 -1885
+wait 0.3
+expect yard.near is earth
+press CROSS 3
+wait 0.5
+expect yard.shows is tin-key
+press CROSS 3
+wait 0.3
+expect yard.has has washkey
+expect yard.near isn't earth
+go to 940 -1720
+her at 940 -1720 facing 1040 -1700
+wait 0.4
+expect yard.near is bolt
+press CROSS 3
+wait 0.5
+expect yard.wooden is open
+door to 169
+free
+expect room is 169

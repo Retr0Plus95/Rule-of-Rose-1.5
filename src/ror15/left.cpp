@@ -2,6 +2,7 @@
  * L2 thinks of something else to leave, walking away forgets it. What she leaves lies there from then on, also after a save;
  * only the next chapter clears it away. Things the story needs are never offered. */
 #include "ror15/ror15.h"
+#include "ror15/tuned.h"
 #include "ror15/feel.h"
 
 #include "dog/dogactor.h"
@@ -25,7 +26,7 @@ namespace ror15
 namespace
 {
 constexpr int   NOTHING = 0xa00, SLOTS = 12, ASKS = 180, MOST = 40;
-constexpr float ARM = 90.0f;
+TUNED float ARM = 90.0f;
 
 struct Thing
 {
@@ -160,7 +161,7 @@ void put(int id, int number, const float *at)
     t.chapter = g_gamMan.m_chapter;
     t.room = g_gamMan.m_wrdNo;
     std::copy_n(at, 3, t.at);
-    t.since = g_magSystem.m_frame;
+    t.since = gameStep();
     lay(t);
     s_left.push_back(t);
     if (s_left.size() > (size_t)MOST)
@@ -169,7 +170,7 @@ void put(int id, int number, const float *at)
             g_gamMan.releaseChr(s_left.front().object);
         s_left.erase(s_left.begin());
     }
-    std::fprintf(stderr, "ror15left %d %x at %.0f %.0f, object %x, %d in all\n", g_magSystem.m_frame, (unsigned)id, at[0], at[2], t.object, (int)s_left.size());
+    std::fprintf(stderr, "ror15left %d %x at %.0f %.0f, object %x, %d in all\n", gameStep(), (unsigned)id, at[0], at[2], t.object, (int)s_left.size());
 }
 
 void ask()
@@ -182,7 +183,7 @@ void ask()
         return;
     }
     const int id = g_gamMan.getItemHavePtr()->m_begin[can[(size_t)s_asks.which % can.size()]].m_id;
-    s_asks.until = g_magSystem.m_frame + ASKS;
+    s_asks.until = gameStep() + ASKS;
     costSay("No room for " + (ofTheStory(s_asks.wanted) ? std::string("it") : "the " + costName(s_asks.wanted)) + ". Again: she leaves her " + costName(id) + (can.size() > 1 ? ".  L2: something else" : ""), ASKS);
 }
 
@@ -190,7 +191,7 @@ bool asking(const MagLifePC *pc)
 {
     if (s_asks.wanted == NOTHING)
         return false;
-    if (g_magSystem.m_frame < s_asks.until && pc->m_actor != nullptr && near(pc->m_actor->m_trans, s_asks.at, 60.0f))
+    if (gameStep() < s_asks.until && pc->m_actor != nullptr && near(pc->m_actor->m_trans, s_asks.at, 60.0f))
         return true;
     s_asks = Asking();
     return false;
@@ -211,14 +212,14 @@ int leftRoom(int item, bool make)
         return -1;
     g_gamMan.clearItemSlot(slot);
     s_tells = 15;
-    std::fprintf(stderr, "ror15left %d %x goes to the chest, for %x\n", g_magSystem.m_frame, (unsigned)out.m_id, (unsigned)item);
+    std::fprintf(stderr, "ror15left %d %x goes to the chest, for %x\n", gameStep(), (unsigned)out.m_id, (unsigned)item);
     return slot;
 }
 
 /* Once a step. She reads it when the thing's own page and its scene are over. */
 void leftTells()
 {
-    if (s_tells > 0 && controlFrame() + 2 >= g_magSystem.m_frame && --s_tells == 0)
+    if (s_tells > 0 && controlFrame() + 2 >= gameStep() && --s_tells == 0)
         costSay("Her bag was full: something she has finished with is in the storage chest now", 150);
 }
 
@@ -264,7 +265,7 @@ bool leftTakeUp(MagLifePC *pc)
     for (size_t i = 0; i < s_left.size(); i++)
     {
         const Thing t = s_left[i];
-        if (t.object == 0 || g_magSystem.m_frame - t.since < 90 || !near(pc->m_actor->m_trans, t.at, ARM))
+        if (t.object == 0 || gameStep() - t.since < 90 || !near(pc->m_actor->m_trans, t.at, ARM))
             continue;
         if (leftWants(pc, t.id))
             return true;
@@ -274,7 +275,7 @@ bool leftTakeUp(MagLifePC *pc)
         s_left.erase(s_left.begin() + (long)i);
         pc->playSe(1);
         costSay("She takes the " + costName(t.id), 60);
-        std::fprintf(stderr, "ror15left %d %x taken, %d left\n", g_magSystem.m_frame, (unsigned)t.id, (int)s_left.size());
+        std::fprintf(stderr, "ror15left %d %x taken, %d left\n", gameStep(), (unsigned)t.id, (int)s_left.size());
         return true;
     }
     return false;
@@ -284,7 +285,7 @@ bool leftTakeUp(MagLifePC *pc)
 bool leftLies(const float *her, float *at)
 {
     for (const Thing &t : s_left)
-        if (t.object != 0 && g_magSystem.m_frame - t.since >= 90 && near(her, t.at, ARM))
+        if (t.object != 0 && gameStep() - t.since >= 90 && near(her, t.at, ARM))
         {
             std::copy_n(t.at, 3, at);
             return true;

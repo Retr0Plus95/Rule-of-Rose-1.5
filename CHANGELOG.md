@@ -13,20 +13,31 @@ Nothing of this can be downloaded yet. Every change can be switched off, and the
 - She dodges, steps aside, jumps and leaps, with moves of their own.
 - With a weapon raised her feet stand on the ground and no longer slide.
 - Three views: the fixed cameras of 2006, over her shoulder, and through her own eyes.
+- Through her own eyes you see her hands and the gun, and they no longer go into a wall she stands before.
 
 ### Fights
 
 - A blow counts when it touches, as the picture shows it.
 - She locks on to the enemy before her, blocks, turns blows aside and pushes.
-- Bare hands: a frightened girl who fights for her life.
-- After a hit she gets a short safe moment, and only a few strike at the same time.
+- Bare hands: a frightened girl who fights for her life. Her blows go together in five short rows: a punch leads to the next one, to a kick or to a push.
+- After a hit she gets a short safe moment, and only a few strike at the same time. The others stand close round her and wait for their turn.
 - The first boss has a new fight in four parts, and every blow warns.
 
 ### Doors and rooms
 
 - In chapter 1 there is no black screen between two rooms any more: she opens the door and walks through. Two doors in the kitchen still work the old way.
+- She walks up to the handle on her own feet, and a door sounds as she goes through it: quiet at a walk, loud at a run.
 - Enemies can follow her through a door, and she can hold it shut.
 - Killed enemies stay dead.
+- The three yards of chapter 1 are one place outdoors: over the fence you see the real yard beyond it.
+
+### New in chapter 1
+
+- The backyard, with a puzzle for its key: a poster, drawings by the children, a cabinet full of drawers, and something buried.
+- The washhouse and the shut wing behind it. Both stood finished on the disc, and in this chapter nobody could get in.
+- Upstairs a child looks out of the gallery's door, shuts it and knocks. Whoever knocks back may come in.
+- Behind that door hide and seek begins: a child walks through the shut rooms, hears her, looks for her and runs after her. It costs no life. Hiding places and an end to the game are being made.
+- In the making, and still switched off: a treasure hunt with a giggle to follow, a map that changes while it is folded, and a gap between boards to reach into.
 
 ### Saving and dying
 

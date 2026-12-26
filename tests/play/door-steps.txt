@@ -1,0 +1,48 @@
+# The move of a door begins on one spot before it, up to 90 cm from where she stood. She goes there on her own feet, at the pace she came with, while her
+# arm already reaches; standing still in the pose of the reaching she slid there at twice her walk, and out of a run her arm was at the handle at once.
+# from as far as she can open it, standing: a door to pull, then one to push
+room 1 171
+set stealth = 0
+set hints = 0
+set view = original
+set door_known = 0
+her at -190 340 facing -300 300
+wait 0.6
+mark
+press CROSS 1
+wait 0.6
+expect door.body > 2
+expect door.body < 7.5
+expect body.swing < 25
+until room is 173 within 4
+wait 1
+expect door.in < 3
+room 1 173
+set view = original
+set door_known = 0
+her at 135 20 facing 250 0
+wait 0.6
+mark
+press CROSS 1
+wait 0.5
+expect door.body < 7.5
+until room is 171 within 4
+wait 1
+expect door.in < 4
+# running past it and round to it: the leaf waits until she is there
+room 1 175
+set view = behind
+set door_known = 0
+her at 0 -650 facing -40 -800
+wait 0.4
+hold toward -50 -850 run
+until her.z < -800 within 5
+mark
+press CROSS 1
+wait 0.5
+expect door.body < 11
+expect body.swing < 35
+until room is 178 within 3
+wait 0.6
+let go
+expect door.in < 3

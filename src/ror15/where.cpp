@@ -351,15 +351,15 @@ void whereTick()
     if (s_wanted && s_calm > 20 && g_gamMan.m_chapter == s_page.chapter)
     {
         s_wanted = false;
-        s_since = g_magSystem.m_frame;
+        s_since = gameStep();
         s_opened = SDL_GetTicks();
         readDoing();
-        std::fprintf(stderr, "ror15where %d chapter %d step %d, %d lines heard%s\n", g_magSystem.m_frame, s_page.chapter, s_page.step, (int)s_page.heard.size(),
+        std::fprintf(stderr, "ror15where %d chapter %d step %d, %d lines heard%s\n", gameStep(), s_page.chapter, s_page.step, (int)s_page.heard.size(),
                      s_doing.count(s_page.step) != 0 ? ", with a sentence" : "");
     }
     if (s_since < 0)
         return;
-    const int on = g_magSystem.m_frame - s_since;
+    const int on = gameStep() - s_since;
     if (on > STAYS || (on > 2 * SECOND && (g_magSystem.m_pad[0].m_trig & 0xf000) != 0) || (int)g_magSystem.m_scene.m_menu_id != -1)      /* one of the four buttons puts it away */
         s_since = -1;
 }

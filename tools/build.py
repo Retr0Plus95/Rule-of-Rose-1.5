@@ -3,6 +3,7 @@
 
     python3 tools/build.py                          # build only
     python3 tools/build.py step-aside dive          # build, then these tests of tests/play
+    python3 tools/build.py --changed                # build, then the tests that touch what has changed (tools/touch.py)
     python3 tools/build.py --all                    # build, then all quick tests
 
 Rule-of-Rose-1.5 builds RosePan, Rule-of-Rose-1.5-NAME builds RosePan-NAME. New source files are found by themselves.
@@ -118,14 +119,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("tests", nargs="*")
     parser.add_argument("--all", action="store_true", help="all quick tests afterwards")
+    parser.add_argument("--changed", action="store_true", help="the tests that touch what has changed")
     parser.add_argument("--jobs", type=int, default=0, help="threads; without it 6, and 2 while somebody plays")
     args = parser.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))     # "timeout" asks like that: the build ends too
     if not build(playtest.game_folder(), args.jobs):
         return 1
-    if not args.tests and not args.all:
+    if not args.tests and not args.all and not args.changed:
         return 0
-    return subprocess.run([sys.executable, str(Path(__file__).with_name("game.py")), "run", *args.tests], check=False).returncode
+    return subprocess.run([sys.executable, str(Path(__file__).with_name("game.py")), "run", *(["--changed"] if args.changed else args.tests)], check=False).returncode
 
 
 if __name__ == "__main__":

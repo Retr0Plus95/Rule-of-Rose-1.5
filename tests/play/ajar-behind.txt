@@ -1,0 +1,35 @@
+# From behind she is in the way: her back would hide the child in the gap of the gallery's door. While it looks out the camera goes to her other side, and
+# then back. Before one can really see it, it doesn't count as seen.
+room 1 191 step 1014
+set view = behind
+door to 171
+free
+her at -247 -60 facing -150 -600
+wait 0.5
+expect ajar.hidden is yes
+until ajar.is is ajar within 6
+expect ajar.hidden is yes
+until ajar.hidden is no within 1.2
+wait 0.5
+expect ajar.hidden is no
+expect ajar.is is ajar
+until ajar.is is shut within 8
+until ajar.hidden is yes within 3
+expect ajar.seen is yes
+# nearer, and further to the railing
+room 1 191 step 1014
+set view = behind
+door to 171
+free
+her at -200 -140 facing -150 -600
+until ajar.is is ajar within 6
+wait 1
+expect ajar.hidden is no
+room 1 191 step 1014
+set view = behind
+door to 171
+free
+her at -170 -60 facing -150 -600
+until ajar.is is ajar within 6
+wait 1
+expect ajar.hidden is no

@@ -38,6 +38,7 @@ bool lightEnemy(unsigned oid);                   /* one of the imps: small enoug
  * taken; blowHurts: one of theirs. impactStands: asked once a step, whether it stands now. */
 void blowLands(int damage, int left, int full);
 void blowHurts(int damage, int full);
+void jolts(float strength);                     /* the picture shakes, without a hit: 1 is a hard blow */
 void standsStill(int steps);                    /* so many steps longer */
 bool impactStands();
 int  impactStops();
@@ -58,5 +59,6 @@ private:
     MagScene *m_scene = nullptr;    // set only while it shakes
     float     m_rotate[4] = {};
 };
-float loudest(const float *me, float *at, bool *hers);         /* the loudest noise somebody here can hear now, 0 to 1, and where it was. hers: she made it */
+float loudest(const float *me, float *at, bool *hers, float hears = -1.0f, float wall = 1.6f);         /* the loudest noise somebody here can hear now, 0 to 1, and where it was. hers: she made it; hears: how well, -1: as the enemies do;
+                                                             wall: so many times further off it seems behind one */
 } // namespace ror15

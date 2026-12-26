@@ -524,6 +524,12 @@ void icon(ImDrawList *draw, ImVec2 at, float size, Icon what, ImU32 color)
         stroke(draw, at, s, { { 15, 66 }, { 34, 86 } }, color, w, seed + 1);
         stroke(draw, at, s, { { 62, 18 }, { 82, 36 } }, faded(ROSE, (float)(color >> 24) / 255.0f), w, seed + 2);
         break;
+    case COAT:                                  /* on its hook, one pocket */
+        stroke(draw, at, s, { { 42, 14 }, { 44, 5 }, { 54, 4 }, { 56, 12 }, { 50, 20 } }, ROSE, w, seed);
+        stroke(draw, at, s, { { 50, 20 }, { 28, 28 }, { 8, 62 }, { 20, 70 }, { 32, 50 }, { 28, 94 }, { 74, 95 }, { 68, 50 }, { 80, 70 }, { 92, 62 }, { 72, 28 }, { 50, 20 } }, color, w, seed + 1);
+        stroke(draw, at, s, { { 50, 20 }, { 51, 94 } }, color, w * 0.8f, seed + 2);
+        stroke(draw, at, s, { { 57, 64 }, { 58, 78 }, { 68, 77 }, { 67, 63 } }, color, w * 0.8f, seed + 3);
+        break;
     case CHAIR:
         stroke(draw, at, s, { { 24, 4 }, { 26, 52 }, { 22, 96 } }, color, w, seed);
         stroke(draw, at, s, { { 26, 54 }, { 74, 50 }, { 78, 94 } }, color, w, seed + 1);

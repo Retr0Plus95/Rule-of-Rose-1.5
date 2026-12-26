@@ -1,0 +1,24 @@
+# Hide and seek upstairs: with a child in the room she raises no weapon and no fist, and a blow never comes. When it is gone she can again.
+room 1 194 step 1014
+hide open
+her holds iron pipe
+her at -300 100 facing -300 -300
+hide at 194 -300 0 facing -300 -400
+hide still on
+wait 0.5
+hold R1
+wait 1
+expect her.move is pc_wait
+press CROSS+R1 3
+wait 0.2
+expect her.act is no
+expect her.move is pc_wait
+wait 0.3
+expect her.move is pc_wait
+let go
+hide at 197 200 -30
+wait 0.3
+hold R1
+wait 1
+expect her.move is pc_ax_wait
+let go

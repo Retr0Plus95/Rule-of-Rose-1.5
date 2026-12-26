@@ -1,0 +1,81 @@
+# Hide and seek upstairs in chapter 1 (design/chapter-one.md). The game reads this file again a second after it was changed.
+# Rooms: 194 the hallway, 195 the Sick Bay, 196 the Sickroom, 197 the balcony. Places in cm, as "where" on the Debug page shows them.
+
+child nic                   # the figure on the disc: nic, xbe or olv have all the moves
+steps 1014 1018             # of the story, in which the door can be open
+
+# ---- its round: stop ROOM X Z  LOOKS-AT-X LOOKS-AT-Z  SECONDS [looks]        looks: it looks round there
+stop 194  -300 -330   -200 -400   3
+stop 197   207  -30    330  -60   5
+stop 194  -300   60   -300  400   2  looks
+stop 196  -655  170   -640  -70   5
+stop 195  -755  520   -860  549   4  looks
+stop 194   120  500    290  500   3  looks
+
+# ---- where it looks when it has lost her, those nearest to where she was first
+search 194  -300 -330
+search 194   200  500
+search 195  -640  484       # from neither of the two it sees behind the screen
+search 195  -487  674
+search 196  -778  -40
+search 196  -748  232
+search 196  -523   90
+search 197   100  -20
+
+# ---- the door: how she gets in there. It stands ajar and the child looks out at her; when she has seen it, it shuts the door; it knocks; she knocks back
+peeks_after 3               # seconds after she can walk in the hall
+peek_x -142                 # where it stands behind the door, and which way it faces (degrees)
+peek_z -606
+peek_turn -16
+stays 1.6                   # so long it looks at her at least
+notices_from 1100           # cm; and so near the middle of the picture (parts of its height), so long (seconds), then she has seen it
+notices_in 0.25
+notices_after 0.7
+clears 38                   # from behind her: so many cm beside her middle one has to see it, else the camera goes to her other side for as long as it looks out. 0: never
+comes_near 420              # up in the gallery: it shuts the door also when she doesn't look
+knocks_after 7              # seconds after the door is shut
+knocks_near 2.5             # when she has come to the door at once
+knock_apart 1.15            # three times, so far apart
+knock_again 30              # seconds until it knocks again, and each time so many times longer
+knock_rarer 1.7
+knock_loud 70               # 0 to 127, and how far one hears it, cm
+knock_far 2600
+at_door 130                 # so near she can knock back; the game itself tries the handle from about 100
+answers 1.6                 # seconds until the lock turns
+
+# ---- how it moves: times the pace of its own moves, so its feet never slide; unseen_...: cm a second, in a room she isn't in
+walk 1
+run 1
+turn 1.6
+unseen_walk 75
+unseen_run 210
+door 0.7                    # seconds until a door is open
+
+# ---- what she hears of it: its steps are hers, lighter and higher, and the doors it goes through. Next door it is muffled, two rooms off there is nothing
+step_loud 34                # 0 to 127; running half as much more
+step_far 1500               # cm, there they are gone
+step_high 1.18              # times the pitch of hers
+door_loud 46
+muffled 0.4                 # so much is left of it through a door
+
+# ---- what it notices. Its own numbers: "They see" and "They hear" on the Feel page are for enemies
+sees 800                    # cm
+front 60                    # degrees to each side in which it sees well
+corner 100                  # and in which it only sees something near
+hears 1                     # times what enemies hear; 0: deaf
+wall 1.6                    # so many times further off a noise seems behind a wall
+curious 0.35                # how sure it is, 0 to 1: it stops and turns there
+goes 0.5                    # it goes to look
+forgets 0.12                # so much less sure each second
+
+# ---- seconds
+stares 1                    # before it goes to look
+loses 3.5                   # without a sign of her: it doesn't know any more where she is
+tires 25                    # so long it runs at most
+searches_for 14
+looks_at_her 3              # when it has reached her
+lets_go 12                  # and then it leaves her alone so long
+
+# ---- cm
+reaches 95
+far 200                     # when she comes in and it is nearer, it has gone on a bit already

@@ -118,7 +118,7 @@ def find_paths(args: argparse.Namespace) -> tuple[Path, Path]:
     if not rosepan or not data:
         sys.exit("First time: say where RosePan and your disc's files are, with --rosepan FOLDER --data FOLDER")
     folder, disc = Path(rosepan).expanduser().resolve(), Path(data).expanduser().resolve()
-    program = folder / "build/RosePan/RosePan"
+    program = folder / "build/RosePan" / os.environ.get("ROR15_PROGRAM", "RosePan")         # tools/touch.py has one of its own
     if not built(program):
         sys.exit(f"RosePan isn't built yet: {program} is missing or not finished")
     if not (disc / "DATA/CMNTEX").is_dir():
@@ -201,6 +201,15 @@ def report(log: Path, shots: Path) -> int:
     return 0 if pictures else 1
 
 
+def yard_things() -> None:
+    """The models of our own backyard (tools/yard.py), when a picture they are made of is newer. Without them the game only shows less."""
+    try:
+        import yard
+        yard.fresh()
+    except (ImportError, OSError, ValueError) as why:
+        print(f"The things of the backyard aren't made: {why}", file=sys.stderr)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--rosepan", metavar="FOLDER", help="where RosePan's source and build are")
@@ -254,6 +263,7 @@ def main() -> int:
     env.setdefault("ROR15_PROJECT", str(root))              # the station (F3) finds the rooms, the roadmap and the tools here
     env.setdefault("ROR15_THINGS", str(HOME.parent / "things"))     # what tools/things.py makes from the disc for the Build tab
     env.setdefault("ROR15_ROOMS", str(home / "rooms" if args.hidden else root / "mods/ror15/rooms"))      # a test begins with the rooms of 2006
+    yard_things()
     env["ROR15_OUTSIDE"] = json.dumps(dict(os.environ))     # what programs it starts get back: this one's own settings
     if not args.hidden:
         env.setdefault("ROR15_STATION", "1")

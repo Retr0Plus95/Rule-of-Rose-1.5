@@ -10,6 +10,7 @@
 #include "ror15/oldthings.h"
 #include "ror15/ror15.h"
 #include "ror15/timed.h"
+#include "ror15/yard.h"
 
 #include "bed/bedpfh.h"
 #include "dog/dogactor.h"
@@ -86,11 +87,12 @@ int                                           s_chapter = -1, s_number = -1;
 std::string                                   s_unit, s_folder;
 fs::file_time_type                            s_time;
 int                                           s_ticks;
+unsigned                                      s_yard;                   /* the backyard as it was when this room was set up */
 std::pair<int, std::vector<int>>              s_riders;                 /* what stands on the thing that is dragged now */
 Uint64                                        s_looked;
 double                                        s_cost;
 struct { std::string what; float round = 0.0f; std::unique_ptr<Stands> stands; } s_show;
-struct { int chapter = -1, room = -1; float shift[3] = {}; std::vector<Thing> has, coming; std::vector<Stands> all; int gone = 0; } s_beside;       /* ours in the room behind a door; still to be loaded */
+struct { int chapter = -1, room = -1; float shift[3] = {}; std::vector<Thing> has, coming; std::vector<Stands> all; int gone = 0; unsigned yard = 0; } s_beside;       /* ours in the room behind a door; still to be loaded */
 
 MagScene &scene()
 {
@@ -557,9 +559,9 @@ int s_within;
 void countsWithin()
 {
     static int s_step;
-    if (s_step == g_magSystem.m_frame || sceneRunsNow())
+    if (s_step == gameStep() || sceneRunsNow())
         return;
-    s_step = g_magSystem.m_frame;
+    s_step = gameStep();
     for (SeqNode<ACHRstat *> *node = g_gamMan.m_achrList.m_used.begin(); node != g_gamMan.m_achrList.m_used.end(); node = node->m_next)
     {
         float at[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -596,7 +598,10 @@ void apply()
 {
     unblock();
     std::vector<std::unique_ptr<Stands>> now;
-    for (const Thing &t : s_room.things)
+    std::vector<Thing>                   all = s_room.things, more = yard::things(s_chapter, s_number);
+    s_yard = yard::state();
+    all.insert(all.end(), more.begin(), more.end());                /* what belongs to a story of ours isn't in the room's file */
+    for (const Thing &t : all)
     {
         auto s = std::make_unique<Stands>();
         s->thing = t;
@@ -940,7 +945,8 @@ void tick()
         oldComes();
         reachComes();
         fromFile();
-        if (!s_room.empty())
+        s_yard = yard::state();
+        if (!s_room.empty() || !yard::things(s_chapter, s_number).empty())
             apply();
         return;
     }
@@ -965,6 +971,8 @@ void tick()
                 break;
             }
     }
+    if (s_yard != yard::state())
+        apply();
     if (s_stands.empty())
         return;
     countsWithin();
@@ -1473,7 +1481,7 @@ void draw(I3dLayer **stages)
     const Uint64 then = SDL_GetTicksNS();
     for (const auto &s : s_stands)
     {
-        if (s->model->model == nullptr || s->hides)
+        if (s->model->model == nullptr || s->hides || (s->thing.views && !moves::viewTurns()))
             continue;
         drawOne(layerOf(stages, *s), *s);
     }
@@ -1493,13 +1501,27 @@ void besideComes(int chapter, int number, DogModel &model, const BedPfh &files)
     s_beside.chapter = chapter;
     s_beside.room = number;
     std::copy_n(model.m_trans, 3, s_beside.shift);
-    s_beside.has = s_beside.coming = room.things;
+    const std::vector<Thing> more = yard::things(chapter, number, true);
+    s_beside.has = room.things;
+    s_beside.has.insert(s_beside.has.end(), more.begin(), more.end());
+    s_beside.coming = s_beside.has;
+    s_beside.yard = yard::state();
     s_beside.gone = oldHidesNext(model, files, room.hidden);
 }
 
 /* One a step, so that no picture waits for all of them. */
 void besideStep()
 {
+    if (s_beside.room >= 0 && s_beside.yard != yard::state())   /* the switch, or something she has done: what belongs to our own story comes and goes there as well */
+    {
+        const auto ours = [](const Thing &t) { return t.id >= yard::FIRST_THING; };
+        s_beside.yard = yard::state();
+        std::erase_if(s_beside.all, [&](const Stands &s) { return ours(s.thing); });
+        std::erase_if(s_beside.has, ours);
+        std::erase_if(s_beside.coming, ours);
+        for (const Thing &t : yard::things(s_beside.chapter, s_beside.room, true))
+            s_beside.has.push_back(t), s_beside.coming.push_back(t);
+    }
     if (s_beside.coming.empty())
         return;
     Stands s;

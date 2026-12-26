@@ -10,6 +10,7 @@
  *
  * No new animation: the second swing of each weapon begins with both arms before her face, and there it is held still. */
 #include "ror15/block.h"
+#include "ror15/tuned.h"
 #include "ror15/controls.h"
 #include "ror15/balance.h"
 
@@ -76,10 +77,10 @@ constexpr Enemy ENEMIES[] = {
 };
 #define WEAPON(item, name, pace, stops, breath, holds)
 #define ENEMY(type, name, stands, charges)
-#define PART(name, number, words) constexpr float name = number;
+#define PART(name, number, words) TUNED float name = number;
 #include "ror15/block.def"
 
-constexpr float QUICK = 2.4f;                   /* times the pace of that move */
+TUNED float QUICK = 2.4f;                   /* times the pace of that move */
 constexpr int CIRCLE = 0x2000, HAND = 0, GUN = 1, KNIFE = 2, STEPS = 6;
 constexpr int STAGGERS = 1, FALLS = 2, RUNS_ON = 7;     /* how a blow is taken (tsk_scene.cpp): anything else has hold of her */
 const bool    s_log = std::getenv("ROR15_LOG") != nullptr;
@@ -105,7 +106,7 @@ const Weapon &weapon(int item)
 
 int now()
 {
-    return g_magSystem.m_frame;
+    return gameStep();
 }
 
 float offOf(unsigned oid)                       /* how far beside her nose he stands */

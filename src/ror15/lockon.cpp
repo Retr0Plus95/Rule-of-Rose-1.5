@@ -7,6 +7,7 @@
  * The game already had the half of this: beginAttack chooses the nearest one as the weapon goes up (m_target_no), and she turns to him
  * once. Then he walks on, and she goes on looking at where he was. */
 #include "ror15/lockon.h"
+#include "ror15/tuned.h"
 
 #include "bed/bedpad.h"
 #include "dog/dogactor.h"
@@ -34,11 +35,11 @@ namespace ror15::lockon
 namespace
 {
 constexpr float PI = 3.14159265f;
-constexpr float SEES = 800.0f, KEEPS = 1000.0f, BESIDE = 200.0f;        /* cm: one that far away; the one she has; one behind her */
-constexpr float IN_THE_DARK = 260.0f;                                   /* a boss who hides in the dark is only felt when he is close */
+TUNED float SEES = 800.0f, KEEPS = 1000.0f, BESIDE = 200.0f;        /* cm: one that far away; the one she has; one behind her */
+TUNED float IN_THE_DARK = 260.0f;                                   /* a boss who hides in the dark is only felt when he is close */
 constexpr int   BLIND = 30, DOWN = 45;                                  /* steps out of sight, or on the floor with another one near, until she looks for the next */
 constexpr int   HURT = 45;                                             /* steps he stays the one while a blow has her, and nobody asks here */
-constexpr float TURNS = 0.32f;                                          /* radians a step */
+TUNED float TURNS = 0.32f;                                          /* radians a step */
 
 unsigned s_who, s_last;                 /* now; and the one before the weapon went down */
 int      s_lastAt = -1000, s_unseen, s_down, s_tickAt = -1000;
@@ -119,7 +120,7 @@ unsigned nearest(MagLifePC *pc, unsigned but)
         const float side = std::fabs(one.turn) / (PI * 0.5f);
         if (one.oid == but || one.away > SEES || (side > 1.0f && (s_frontOnly || one.away > BESIDE)))
             continue;
-        order.emplace_back(one.away + 130.0f * side * side + (one.stands ? 0.0f : 250.0f) - (one.oid == s_last && g_magSystem.m_frame - s_lastAt < 60 ? 150.0f : 0.0f), &one);
+        order.emplace_back(one.away + 130.0f * side * side + (one.stands ? 0.0f : 250.0f) - (one.oid == s_last && gameStep() - s_lastAt < 60 ? 150.0f : 0.0f), &one);
     }
     std::sort(order.begin(), order.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
     for (const auto &[much, one] : order)
@@ -173,7 +174,7 @@ void changes(unsigned to, const char *why)
 {
     if (to == s_who)
         return;
-    std::fprintf(stderr, "ror15lock %d %x, %s\n", g_magSystem.m_frame, to, why);
+    std::fprintf(stderr, "ror15lock %d %x, %s\n", gameStep(), to, why);
     s_who = to;
     s_unseen = s_down = 0;
     s_ring = 0.0f;
@@ -195,7 +196,7 @@ void stick(const BedPad *pad)
 
 unsigned who()
 {
-    return on() && g_magSystem.m_frame - s_tickAt <= HURT && find(s_who) != nullptr ? s_who : 0;
+    return on() && gameStep() - s_tickAt <= HURT && find(s_who) != nullptr ? s_who : 0;
 }
 
 bool at(float *trunk)
@@ -255,7 +256,7 @@ unsigned behind(MagLifePC *pc, float *to)
 void over(unsigned oid)
 {
     changes(oid, "she turns round to him");
-    s_tickAt = g_magSystem.m_frame;
+    s_tickAt = gameStep();
     s_frontOnly = false;
 }
 
@@ -281,12 +282,12 @@ void tick(MagLifePC *pc, BedPad *pad)
     stick(pad);
     if (!up)
     {
-        if (s_who != 0 && on() && state > 6 && !sceneRuns() && g_magSystem.m_frame - s_tickAt <= HURT)
+        if (s_who != 0 && on() && state > 6 && !sceneRuns() && gameStep() - s_tickAt <= HURT)
             return;                         /* she is hit, or thrown: he is still the one */
         if (s_who != 0)
         {
             s_last = s_who;
-            s_lastAt = g_magSystem.m_frame;
+            s_lastAt = gameStep();
             changes(0, "the weapon goes down");
         }
         if (pc->m_stance == 0)
@@ -294,7 +295,7 @@ void tick(MagLifePC *pc, BedPad *pad)
         s_next = s_up = 0;
         return;
     }
-    s_tickAt = g_magSystem.m_frame;
+    s_tickAt = gameStep();
     if (s_who != 0)
     {
         const std::vector<One> here = all(pc, front(pc));
@@ -306,7 +307,7 @@ void tick(MagLifePC *pc, BedPad *pad)
         }
         else
         {
-            s_unseen = g_magSystem.m_frame % 5 != 0 ? s_unseen : wallBetween(pc->m_actor->m_trans, now->at) ? s_unseen + 5 : 0;
+            s_unseen = gameStep() % 5 != 0 ? s_unseen : wallBetween(pc->m_actor->m_trans, now->at) ? s_unseen + 5 : 0;
             s_down = now->stands ? 0 : s_down + 1;
             if (s_unseen >= BLIND)
                 changes(nearest(pc, s_who), "a wall is between them");
@@ -319,7 +320,7 @@ void tick(MagLifePC *pc, BedPad *pad)
             }
         }
     }
-    if (s_who == 0 && (g_magSystem.m_frame % 4 == 0 || pc->m_mode_frame <= 1))
+    if (s_who == 0 && (gameStep() % 4 == 0 || pc->m_mode_frame <= 1))
         changes(nearest(pc, 0), "the nearest");
     if (s_who != 0 && (s_next != 0 || s_up != 0))
         if (const unsigned other = next(pc, s_next, s_up); other != 0)
@@ -360,9 +361,9 @@ float round(float heading, bool walks)
         s_ring = 0.0f;
         return heading;
     }
-    if (g_magSystem.m_frame - s_ringAt > 3)
+    if (gameStep() - s_ringAt > 3)
         s_ring = 0.0f;
-    s_ringAt = g_magSystem.m_frame;
+    s_ringAt = gameStep();
     s_ring = s_ring == 0.0f ? away : s_ring;
     const float closer = std::clamp((away - s_ring) / 40.0f, -0.4f, 0.4f), side = off > 0.0f ? 1.0f : -1.0f;
     /* at a slant it is the stick's own way again, little by little: it used to jump by a third of a right angle there */

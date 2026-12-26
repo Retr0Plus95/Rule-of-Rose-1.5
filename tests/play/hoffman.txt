@@ -19,7 +19,8 @@ her life 3000
 enemy part 1
 lead boss
 until boss.part is 2 within 60
-until boss.part is 3 within 60
+# he is played, not acted: this part took 51, 58, 59 and 72 seconds in four fights
+until boss.part is 3 within 120
 until boss.part is 4 within 90
 until enemies is 0 within 60
 lead off

@@ -2,9 +2,10 @@
  * into the game's own queue, so they take the way of real ones. tools/uitest.py writes the file and reads the log.
  *
  *   wait 500 | press LABEL | right LABEL | at X Y | drag X Y DX DY | text WORDS | key PageDown | picture NAME | see LABEL | gone LABEL | wide LABEL 200 |
- *   add FILE LINE | has FILE WORDS | ready | quit | carry LABEL to X Y | look X Y DX DY | wheel 3 | hold W 500
+ *   ask ORDER | add FILE LINE | has FILE WORDS | ready | quit | carry LABEL to X Y | look X Y DX DY | wheel 3 | hold W 500
  * carry: takes what has this label with the mouse and lets go of it there. look: drags with the right button. hold: a key stays down that long.
  * ready: the room is there and she can move. see, press and has wait by themselves until it is so: a "wait" before them only costs time. */
+#include "ror15/ask.h"
 #include "ror15/debug.h"
 #include "ror15/ui/ui.h"
 
@@ -313,6 +314,21 @@ void hand()
             nextLine();
         }
         s_next = ImGui::GetTime() + 0.04;
+    }
+    else if (verb == "ask")                 /* an order of ask.cpp: to somewhere, a moment, a button of the controller. Then the time stands until the next one */
+    {
+        bool        good;
+        std::string answer;
+        if (s_phase == 0)
+        {
+            askFromInside(rest);
+            s_phase = 1;
+        }
+        else if (askInsideDone(&good, &answer) || waited > 60.0)
+        {
+            say(good && waited <= 60.0, line + (answer.empty() ? "" : ": " + answer));
+            nextLine();
+        }
     }
     else if (verb == "key")
     {

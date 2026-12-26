@@ -1,0 +1,13 @@
+# The gallery's door in chapter 1 with the switch off: as in 2006. Nobody there, no knocking, no hand, the door is locked.
+room 1 191 step 1014
+set hide_and_seek = 0
+door to 171
+free
+wait 5
+expect ajar.is is waits
+expect ajar.there is no
+go to -150 -530
+expect ajar.sign is none
+wait 8
+expect ajar.knocks is 0
+expect hide.door is locked

@@ -64,9 +64,9 @@ int               s_frame = -10, s_motion = -1, s_since = STEPS;
 
 void softPose(DogActor *who, unsigned char *poses, int count)
 {
-    if (feel().soft_moves == 0.0f || who != g_magSystem.m_scene.m_pc.m_actor || g_magSystem.m_frame - controlFrame() > 45)
+    if (feel().soft_moves == 0.0f || who != g_magSystem.m_scene.m_pc.m_actor || gameStep() - controlFrame() > 45)
         return;
-    const int  frame = g_magSystem.m_frame, motion = who->getMotionNo();
+    const int  frame = gameStep(), motion = who->getMotionNo();
     const auto turn = [&](int i) -> Q & { return *reinterpret_cast<Q *>(poses + i * RECORD + TURN); };
     if (frame != s_frame)
     {

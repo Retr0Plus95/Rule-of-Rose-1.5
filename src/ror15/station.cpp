@@ -6,6 +6,7 @@
 #include "ror15/markkey.h"
 #include "ror15/moves.h"
 #include "ror15/ror15.h"
+#include "ror15/yard.h"
 
 #include <SDL3/SDL_events.h>
 #include <imgui.h>
@@ -300,6 +301,7 @@ void drawStation()
     slate::sample();
     controls::draw();
     drawHints();
+    yard::draw();
     markkey::draw();
     drawButtons();
     drawScene();

@@ -1,0 +1,47 @@
+# The map on the back of the poster: she is on it, and somebody else. Whoever that is moves while it is folded, never while she looks.
+room 1 171 step 1014
+set hunt_tries = 1
+yard new
+yard has poster corner
+her at -60 330 facing -60 -600
+wait 0.5
+expect hunt.map is folded
+expect hunt.unfolded is 0
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+expect yard.shows is map-whole
+expect hunt.map is out
+expect hunt.unfolded is 1
+expect hunt.she is -60 330
+expect hunt.other is -50 1030
+# another drawing found while she still holds it: nothing moves before her eyes
+yard has page1 page2
+wait 0.5
+expect hunt.other is -50 1030
+press CIRCLE 3
+wait 0.4
+expect hunt.map is folded
+press START 4
+wait 0.7
+free
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+expect hunt.unfolded is 2
+expect hunt.other isn't -50 1030
+press CIRCLE 3
+wait 0.4
+press START 4
+wait 0.7
+free
+# the switch off: the poster is the poster again, nobody walks over it
+set hunt_tries = 0
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+expect yard.shows isn't map-whole
+expect hunt.map is folded

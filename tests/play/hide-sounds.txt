@@ -1,0 +1,27 @@
+# One hears where the child is: its steps in her room, muffled from the next one, nothing from two rooms off; and the doors it goes through.
+room 1 194 step 1014
+hide open
+hide blind on
+her at 245 544 facing -300 500
+free
+hide new
+wait 0.2
+until hide.stop is 1.00 within 12
+until hide.does is walks within 4
+expect hide.carries is 1.00
+# out on the balcony, next door
+until hide.room is 197.00 within 12
+expect hide.steps > 2
+wait 1
+expect hide.carries < 0.45
+expect hide.carries > 0.05
+expect hide.doors > 0
+until hide.room is 194.00 within 30
+expect hide.steps > 12
+expect hide.carries is 1.00
+# in the Sick Bay she is next to the hallway and the Sickroom, and two rooms from the balcony
+door to 195
+free
+hide stop 1
+until hide.room is 197.00 within 20
+expect hide.carries is 0.00

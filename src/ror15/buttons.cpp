@@ -1,5 +1,6 @@
 /* The button that does something right now, drawn in crayon on a scrap of paper where it does it: at the door, over the thing on the floor, at him who has lost
  * his balance. Keyboard or controller, whichever was used last. It gets rarer with everything she has done that way: buttons.txt beside the autosaves. */
+#include "ror15/ajar.h"
 #include "ror15/balance.h"
 #include "ror15/controls.h"
 #include "ror15/buttons.h"
@@ -9,6 +10,7 @@
 #include "ror15/fists.h"
 #include "ror15/moves.h"
 #include "ror15/ror15.h"
+#include "ror15/yard.h"
 #include "ror15/ui/crayon.h"
 #include "ror15/ui/ui.h"
 
@@ -49,6 +51,7 @@ struct Mark
     unsigned id = 0;                                            /* the same one as before? */
     float    at[3] = {};
     bool     known = false;                                     /* a door that opens by itself when she walks into it */
+    int      icon = -1;                                         /* another small drawing than its kind has */
 };
 Mark s_found, s_now;
 int  s_foundAt = -100, s_there, s_uses[KINDS];
@@ -116,7 +119,18 @@ Mark looksFor(MagLifePC &pc)
     MagLifePCItemData things[10] = {};
     if (pc.collectNearItems(50.0f, things, 10) > 0)
         return { THING, (unsigned)things[0].m_obj_id, { things[0].m_pos[0], things[0].m_pos[1] - 45.0f, things[0].m_pos[2] } };
-    if (g_magSystem.m_frame - s_foundAt <= 1)
+    Mark ours = { LOOK, 0 };
+    if (int id = 0; yard::offers(&id, ours.at, &ours.icon))
+    {
+        ours.id = (unsigned)id;
+        return ours;
+    }
+    if (int id = 0; ajar::offers(&id, ours.at))                             /* she can knock */
+    {
+        ours.id = (unsigned)id, ours.icon = crayon::HAND;
+        return ours;
+    }
+    if (gameStep() - s_foundAt <= 1)
         return s_found;
     return {};
 }
@@ -153,10 +167,10 @@ void pressWorks(const GamAreaTrg &t)
         else
             m.at[0] = her[0], m.at[1] = her[1] - 175.0f, m.at[2] = her[2];
     }
-    if (g_magSystem.m_frame == s_foundAt && s_found.kind == DOOR)
+    if (gameStep() == s_foundAt && s_found.kind == DOOR)
         return;
     s_found = m;
-    s_foundAt = g_magSystem.m_frame;
+    s_foundAt = gameStep();
 }
 
 /* She pressed and it did something. */
@@ -178,14 +192,14 @@ const char *buttonNow()
 void buttonTick()
 {
     static int s_frame = -1;
-    if (s_frame == g_magSystem.m_frame)
+    if (s_frame == gameStep())
         return;
-    s_frame = g_magSystem.m_frame;
+    s_frame = gameStep();
     if (!s_read)
         read();
     MagScene  &scene = g_magSystem.m_scene;
     const int  how = (int)std::lround(feel().buttons);
-    const bool plays = how > 0 && scene.m_pc.m_actor != nullptr && (int)scene.m_menu_id == -1 && !sceneRuns() && g_magSystem.m_frame - controlFrame() < 6 && g_gamMan.m_chapter > 0 && g_gamMan.m_chapter < 90;
+    const bool plays = how > 0 && !yard::looks() && scene.m_pc.m_actor != nullptr && (int)scene.m_menu_id == -1 && !sceneRuns() && gameStep() - controlFrame() < 6 && g_gamMan.m_chapter > 0 && g_gamMan.m_chapter < 90;
     const Mark m = plays ? looksFor(scene.m_pc) : Mark();
     if (m.kind != s_now.kind || m.id != s_now.id)
     {
@@ -202,7 +216,7 @@ void buttonTick()
     const int uses = s_uses[m.kind], waits = how >= 2 || m.kind == FINISH || m.kind == SHOVE ? 1 : uses < NEW ? 5 : uses < KNOWN ? SECOND * 5 / 4 : SECOND * 3;
     const bool show = s_there >= (how < 2 && m.known ? std::max(waits, SECOND * 2) : waits);
     if (show && !s_shown)
-        std::fprintf(stderr, "ror15button %d %s, used %d times\n", g_magSystem.m_frame, NAMES[m.kind], uses);
+        std::fprintf(stderr, "ror15button %d %s, used %d times\n", gameStep(), NAMES[m.kind], uses);
     s_shown = show;
 }
 
@@ -369,7 +383,7 @@ void drawButtons()
         const float x = p.x + w * (float)i / TEARS;
         draw->AddRectFilled(ImVec2(x, p.y + crayon::wobble(s_mark.kind + 3, i) * 2.6f * u), ImVec2(x + w / TEARS + 1.0f, q.y + crayon::wobble(s_mark.kind + 8, i) * 3.0f * u), crayon::faded(crayon::PAPER, alpha));
     }
-    crayon::icon(draw, ImVec2(p.x + 12.0f * s, c.y - 19.0f * s), 38.0f * s, ICONS[s_mark.kind], crayon::faded(crayon::INK, alpha));
+    crayon::icon(draw, ImVec2(p.x + 12.0f * s, c.y - 19.0f * s), 38.0f * s, s_mark.icon >= 0 ? (crayon::Icon)s_mark.icon : ICONS[s_mark.kind], crayon::faded(crayon::INK, alpha));
     float x = p.x + 66.0f * s;
     if (push)                                                   /* away with him */
     {

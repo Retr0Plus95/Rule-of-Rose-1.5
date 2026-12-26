@@ -2,6 +2,7 @@
  * pages turn. A film ends as it did in 2006; everything else is really played to its end, unseen, silent and as fast as the
  * PC can, so nothing the scene does for the story is lost. It stops where she can move again or where something is asked. */
 #include "ror15/ask.h"
+#include "ror15/tuned.h"
 #include "ror15/controls.h"
 #include "ror15/ror15.h"
 #include "ror15/eyes.h"
@@ -33,7 +34,7 @@ namespace
 enum Kind { NONE, SCENE, FILM };
 
 constexpr unsigned short START = 8;
-constexpr double         HOLD = 0.9, LONGEST = 30.0, LOOK = 1.0 / 30.0;     /* seconds: to hold it, to turn pages at most, between two pictures meanwhile */
+TUNED double         HOLD = 0.9, LONGEST = 30.0, LOOK = 1.0 / 30.0;     /* seconds: to hold it, to turn pages at most, between two pictures meanwhile */
 
 bool   s_waits, s_hurries, s_held, s_used, s_down, s_unseen;
 double s_heldAt, s_tipUntil, s_since, s_shownAt, s_over = -10.0;
@@ -63,7 +64,7 @@ int s_fileAt = -1000;                           /* the step in which a scene fil
  * room, although she walks and may open her bag. But some scenes (1:8) play while the bag isn't forbidden: there the scene file says it. */
 bool taken()
 {
-    return (g_gamMan.m_flags & 0x10000) != 0 && (g_gamMan.canOpenItemMenu() == 0 || s_waits || std::abs(g_magSystem.m_frame - s_fileAt) <= 10);      /* it stands: the file stands too */
+    return (g_gamMan.m_flags & 0x10000) != 0 && (g_gamMan.canOpenItemMenu() == 0 || s_waits || std::abs(gameStep() - s_fileAt) <= 10);      /* it stands: the file stands too */
 }
 
 /* What runs. In a scene the game itself pauses her (the bit 0x10000), even while its script walks her about. */
@@ -87,7 +88,7 @@ double s_turnSince;                             /* since when nothing is pressed
 
 bool herTurn()
 {
-    return g_magSystem.m_frame - s_turnAt <= 15 && g_magSystem.m_frame >= s_turnAt;
+    return gameStep() - s_turnAt <= 15 && gameStep() >= s_turnAt;
 }
 
 bool asked()
@@ -99,7 +100,7 @@ void stand(bool on)
 {
     s_waits = on;
     RosePan_VoiceStand(on);
-    std::fprintf(stderr, "ror15scene %d %s\n", g_magSystem.m_frame, on ? "stands" : "goes on");
+    std::fprintf(stderr, "ror15scene %d %s\n", gameStep(), on ? "stands" : "goes on");
 }
 
 void hurry(bool on, const char *why)
@@ -111,12 +112,12 @@ void hurry(bool on, const char *why)
     if (on)
     {
         s_since = t;
-        s_from = g_magSystem.m_frame;
+        s_from = gameStep();
         s_steps = 0;
     }
     else
         s_over = t;
-    std::fprintf(stderr, "ror15scene %d %s, room %d", g_magSystem.m_frame, why, g_gamMan.m_wrdNo);
+    std::fprintf(stderr, "ror15scene %d %s, room %d", gameStep(), why, g_gamMan.m_wrdNo);
     if (!on)
         std::fprintf(stderr, ", %d steps in %.1f s", s_steps, t - s_since);
     std::fprintf(stderr, "\n");
@@ -166,7 +167,7 @@ void sceneListens(bool pressed)
 {
     if (!herTurn() || pressed)
         s_turnSince = now();
-    s_turnAt = g_magSystem.m_frame;
+    s_turnAt = gameStep();
 }
 
 /* In the chapters only: at the title Start stays what it was in 2006. */
@@ -189,19 +190,19 @@ bool sceneRuns()
  * a second and then for its text, and that is no scene. */
 void sceneFilePlays()
 {
-    s_fileAt = g_magSystem.m_frame;
+    s_fileAt = gameStep();
 }
 
 bool sceneOfStory()
 {
     static int s_at = -1, s_long;
     const Kind now = kind();
-    if (g_magSystem.m_frame != s_at)
+    if (gameStep() != s_at)
     {
         s_long = now != SCENE ? 0 : g_magSystem.m_scene.m_sub_mode.m_mode == 5 ? s_long : s_long + 1;       /* 5: a text stands there */
-        s_at = g_magSystem.m_frame;
+        s_at = gameStep();
     }
-    return now == FILM || std::abs(g_magSystem.m_frame - s_fileAt) <= 3 || s_long > 120;
+    return now == FILM || std::abs(gameStep() - s_fileAt) <= 3 || s_long > 120;
 }
 
 static bool s_frozen;
@@ -309,7 +310,7 @@ bool sceneTick()
     if (s_hurries)
     {
         s_steps++;
-        const bool listens = controlFrame() > s_from && g_magSystem.m_frame - controlFrame() <= 1 && !taken() && (g_gamMan.m_flags2 & 3) == 0;
+        const bool listens = controlFrame() > s_from && gameStep() - controlFrame() <= 1 && !taken() && (g_gamMan.m_flags2 & 3) == 0;
         s_quiet = listens && kind() == NONE ? s_quiet + 1 : 0;
         if (s_quiet >= 3)
             hurry(false, "she can move");

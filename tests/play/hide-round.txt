@@ -1,0 +1,30 @@
+# Hide and seek upstairs: its whole round, seen in every room. It gets to each of its places on foot and through each door, and its feet don't slide.
+room 1 194 step 1014
+hide open
+hide blind on
+her at 245 544 facing -300 500
+hide new
+wait 0.2
+until hide.stop is 1.00 within 12
+until hide.room is 197.00 within 12
+door to 197
+free
+until hide.stop is 2.00 within 20
+until hide.room is 194.00 within 15
+door to 194
+free
+until hide.room is 196.00 within 25
+expect hide.stop is 3.00
+door to 196
+free
+until hide.stop is 4.00 within 20
+until hide.room is 195.00 within 12
+door to 195
+free
+until hide.stop is 5.00 within 20
+until hide.room is 194.00 within 12
+door to 194
+free
+until hide.stop is 0.00 within 25
+expect hide.slip < 2
+expect hide.caught is 0.00

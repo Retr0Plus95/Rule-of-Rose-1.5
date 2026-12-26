@@ -1,0 +1,15 @@
+title Nicholas at the door, from behind
+about In the view from behind her shoulder hid half of the boy who looks out of the gallery's door, or all of him. While he looks out the camera goes to her other side.
+size 1920
+ask room 1 191 step 1014
+ask set view = behind
+ask door to 171
+ask free
+ask her at -247 -60 facing -150 -600
+ask until ajar.is is ajar within 6
+show Before: he looks out, and her head is right before him
+ask wait 1
+show Now: the camera has gone to her other side for as long as he is there
+ask until ajar.is is shut within 8
+ask wait 1.5
+show He has shut the door, and it is where it always is

@@ -72,3 +72,12 @@ set view = behind
 her at -200 -214 facing -200 -400
 wait 0.6
 expect door.glass is 180 seen
+# the yard goes round the house: from its far end the camera is behind the wall with the door, and the hallway stood black beside the path
+room 1 170 step 1014
+set view = eyes
+her at 860 -1850 facing 0 -1790
+wait 1
+expect door.glass is 175 seen
+her at 860 -1750 facing 700 -1750
+wait 1
+expect door.glass is 175 not in the picture

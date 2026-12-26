@@ -12,9 +12,9 @@ set hints = 1
 until hint is shove within 3
 press TRIANGLE 2
 until hint isn't shove within 9
-set hints = 0
 # with bare hands
 room 1 168
+set hints = 0
 set stealth = 0
 set attack_turns = 0
 her holds a00
@@ -34,6 +34,7 @@ expect enemy.life > 0
 until her.pushes is no within 0.5
 # with a weapon in her hand, raised
 room 1 168
+set attack_turns = 1
 her holds iron pipe
 her at 900 1700 facing 900 1300
 enemy 1 imp at 900 1635
@@ -44,15 +45,16 @@ expect button is shove
 press R1+TRIANGLE 2
 until enemy.z < 1605 within 1
 let go
-# into another one: he falls, and the other one is shaken
+# into another one: he falls, and the other one is shaken. At once: a moment later they have spread round her, and nobody stands behind him
 room 1 168
+set attack_turns = 1
 set hints = 0
 her holds iron pipe
 her at 900 1700 facing 900 1300
 enemy 1 imp at 900 1620
 enemy 2 imp at 900 1565
-wait 0.8
+wait 0.35
 press TRIANGLE 2
 until said has against another one within 1
-until enemy.move has dmgb within 1
+until enemy.move has lie within 1
 expect enemy.balance > 0.2

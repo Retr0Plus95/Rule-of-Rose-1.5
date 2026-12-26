@@ -102,7 +102,7 @@ void begins(MagLifePC *pc)
     hintDone(HINT_TURN);
     controls::did(controls::ABOUT_DOES);
     blows::comes(blows::TURN);
-    std::fprintf(stderr, "ror15about %d %x, %.0f degrees\n", g_magSystem.m_frame, s_foe, s_by * 57.2958f);
+    std::fprintf(stderr, "ror15about %d %x, %.0f degrees\n", gameStep(), s_foe, s_by * 57.2958f);
 }
 
 /* One step of it. False: she is free again, and what was pressed counts now. */
@@ -147,7 +147,7 @@ bool goes(MagLifePC *pc, BedPad *pad)
             acts::shifts(pc, LASTS + 1 - s_step);
         }
     }
-    s_at = g_magSystem.m_frame;
+    s_at = gameStep();
     const bool wants = (s_pressed & BUTTONS) != 0;
     if (s_step < (wants ? FREE : LASTS))
         return true;
@@ -166,14 +166,14 @@ bool ours(const MagLifePC *pc)
 bool on()
 {
     const int state = g_magSystem.m_scene.m_pc.m_state;
-    return s_step > 0 && g_magSystem.m_frame - s_at <= STILL && g_magSystem.m_frame >= s_at && (state == 5 || state == 6);
+    return s_step > 0 && gameStep() - s_at <= STILL && gameStep() >= s_at && (state == 5 || state == 6);
 }
 
 bool tick(MagLifePC *pc, BedPad *pad, bool stands)
 {
     static int  s_last = -1000;
     const Feel &f = feel();
-    const int   frame = g_magSystem.m_frame, state = pc->m_state;
+    const int   frame = gameStep(), state = pc->m_state;
     const bool  gone = frame - s_last > STILL || frame < s_last;        /* a scene, a fall, another room */
     s_last = frame;
     if (gone)

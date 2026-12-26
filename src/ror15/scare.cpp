@@ -28,6 +28,7 @@ constexpr u_int WALKS = 167838098, GASPS = 47;              /* SE_WO_JFS_IN_WOOD
 
 Clock::time_point s_began;
 bool              s_on;
+float             s_dims = 1.0f;
 std::size_t       s_step;
 
 float since()
@@ -76,7 +77,7 @@ float part()
         s_on = true;
         s_step = 0;
         s_began = Clock::now();
-        std::fprintf(stderr, "ror15scare %d the light goes\n", g_magSystem.m_frame);
+        std::fprintf(stderr, "ror15scare %d the light goes\n", gameStep());
     }
     if (!s_on)
         return 1.0f;
@@ -89,9 +90,11 @@ float part()
 }
 } // namespace
 
+void dims(float part) { s_dims = part; }
+
 Light::Light()
 {
-    const float u = part();
+    const float u = std::min(part(), s_dims);
     if (u >= 1.0f)
         return;
     m_on = true;

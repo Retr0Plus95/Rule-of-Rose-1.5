@@ -1,0 +1,84 @@
+# She can save and die in each of the new rooms, in every view, and the switch lets her out: nobody is ever shut in.
+room 1 183 step 1014
+yard new
+yard has washkey wash
+wait 0.3
+reload
+wait 0.5
+free
+expect room is 183
+die
+wait 3
+free
+expect room is 183
+expect yard.has has wash
+room 1 186 step 1014
+yard has washkey wash
+wait 0.3
+reload
+wait 0.5
+free
+expect room is 186
+die
+wait 3
+free
+expect room is 186
+door to 183
+free
+expect room is 183
+room 1 181 step 1014
+yard has washkey wash
+wait 0.3
+reload
+wait 0.5
+free
+expect room is 181
+die
+wait 3
+free
+expect room is 181
+door to 183
+free
+expect room is 183
+# through her own eyes, and from behind
+set view = eyes
+door to 186
+free
+expect room is 186
+door to 183
+free
+expect room is 183
+door to 181
+free
+expect room is 181
+set view = behind
+door to 183
+free
+expect room is 183
+door to 185
+free
+expect room is 185
+door to 183
+free
+expect room is 183
+# switched off in the kitchen: the way out is open, over the bolt as well, and behind her all is as in 2006
+set view = original
+# round the leaf of the washhouse door, which still stands open
+go to 760 -860
+door to 181
+free
+expect room is 181
+set backyard = 0
+wait 0.3
+door to 183
+free
+expect room is 183
+expect yard.home is open
+door to 171
+free
+expect room is 171
+wait 0.3
+expect yard.home is locked
+expect yard.kitchen is locked
+expect yard.wash is locked
+expect yard.wooden is open

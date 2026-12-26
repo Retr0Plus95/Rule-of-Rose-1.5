@@ -25,6 +25,7 @@ void pad(MagLifePC *pc, BedPad *pad);                   /* every step of a blow 
 bool charges(MagLifePC *pc);                            /* true: she holds it back, nothing hits yet */
 void carries(MagLifePC *pc, float *move);               /* a shove goes on in the way she ran */
 bool shoves();
+From growsFrom();                                       /* what a blow that began right now would grow out of */
 bool shoveComes();                                      /* the blow that begins now is going to be a push */
 bool  pushComes();                              /* the one on Triangle: whoever lies there, it is no stamp */
 bool runsIn();                                          /* and she comes running */

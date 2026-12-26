@@ -2,11 +2,13 @@
  * lights it up; a tick says that the game has done it, a small empty ring that it has not. It takes no clicks, and moves to the other side when
  * Jennifer stands behind it. The lines stand in controls.def (no ROM counterpart). */
 #include "ror15/controls.h"
+#include "ror15/tuned.h"
 #include "ror15/session.h"
 #include "ror15/acts.h"
 #include "ror15/ask.h"
 #include "ror15/block.h"
 #include "ror15/blows.h"
+#include "ror15/brawl.h"
 #include "ror15/buttons.h"
 #include "ror15/chain.h"
 #include "ror15/debug.h"
@@ -98,7 +100,7 @@ bool counts(int which)
     return false;
 }
 
-constexpr double SHINES = 0.5, ANSWERS = 0.75, SHOWS = 1.0, LONG = 0.35;        /* seconds: a press fades; the game may take so long to answer; tick and ring stay; "held" */
+TUNED double SHINES = 0.5, ANSWERS = 0.75, SHOWS = 1.0, LONG = 0.35;        /* seconds: a press fades; the game may take so long to answer; tick and ring stay; "held" */
 struct Now
 {
     double lit = -10.0, asked = -10.0, did = -10.0, nothing = -10.0;
@@ -279,7 +281,7 @@ void did(Control which)
     const double now = clock();
     if (now - s_lines[which].did > 0.25 && s_lines[which].waits)
     {
-        std::fprintf(stderr, "ror15control %d %s\n", g_magSystem.m_frame, LINES[which].name);
+        std::fprintf(stderr, "ror15control %d %s\n", gameStep(), LINES[which].name);
         session::event("did", LINES[which].name);
     }
     s_lines[which].did = now;
@@ -303,9 +305,9 @@ void sound()
 void step()
 {
     static int s_at = -1, s_view = -1, s_menu = -1;
-    if (g_magSystem.m_frame == s_at)
+    if (gameStep() == s_at)
         return;
-    s_at = g_magSystem.m_frame;
+    s_at = gameStep();
     const double     now = clock();
     const MagLifePC &pc = her();
     const When       when = moment();
@@ -345,7 +347,7 @@ void step()
         if (block::blocks())
             did(BLOCK_DOES);
         if (state == 10)
-            did(fists::pushing() ? PUSH_DOES : blows::shoves() ? SHOVE_DOES : blows::heldBack() ? CHARGE_DOES : g_gamMan.m_equipItem == 0xa00 && blows::row() == 2 ? KICK_DOES : blows::asksWide() ? WIDE_DOES : BLOW_DOES);
+            did(fists::pushing() ? PUSH_DOES : blows::shoves() ? SHOVE_DOES : blows::heldBack() ? CHARGE_DOES : brawl::doing() ? (blows::asksWide() ? KICK_DOES : BLOW_DOES) : g_gamMan.m_equipItem == 0xa00 && blows::row() == 2 ? THIRD_DOES : blows::asksWide() ? WIDE_DOES : BLOW_DOES);
         if (state == 20)
             did(RELOAD_DOES);
         if (s_down[RS] && feel().view != VIEW_ORIGINAL)
@@ -463,7 +465,7 @@ namespace
 {
 constexpr const char *TITLES[WHENS] = { "Walking", "Weapon up", "Somebody holds her", "A scene", "Something to read", "A menu" };
 float                 s_row = 27.0f;            /* a line; closer together when all of them are shown, so the letters can be bigger */
-constexpr float       KEYS_WIDE = 128.0f, PAD_WIDE = 104.0f, WORDS_WIDE = 236.0f, WHOLE = KEYS_WIDE + PAD_WIDE + WORDS_WIDE + 46.0f;
+TUNED float       KEYS_WIDE = 128.0f, PAD_WIDE = 104.0f, WORDS_WIDE = 236.0f, WHOLE = KEYS_WIDE + PAD_WIDE + WORDS_WIDE + 46.0f;
 
 float shines(double last)
 {

@@ -25,16 +25,25 @@ wait 1
 touch 8e50
 save
 expect moves is 1
-room 2 0 step 2003
+# in the hall there are two, one after the other: she gives the scarecrow its bucket (a83c), and from the next time she comes in on it stands there as the
+# one who saves (bec8). A jump to a room leaves the flag of that as it was, so it is taken off first
+flag 6416 off
+room 2 0 step 2013
 wait 1
 her life 3000
 enemy 2 imp
 wait 1
 touch a83c
 save
+on skip
 expect moves is 1
-room 2 0 step 2013
-wait 1
+flag 6416
+expect flag is 1
+door to 3
+on skip
+door to 0
+on skip
+expect room is 0
 her life 3000
 enemy 2 imp
 wait 1

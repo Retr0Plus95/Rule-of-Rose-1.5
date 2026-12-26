@@ -3,6 +3,8 @@
 
     python3 tools/game.py ask "room 5 171" "brown here" who       # orders and questions, one after the other
     python3 tools/game.py run brown-scent dodge                   # tests/play/NAME.txt; no name: all of them
+    python3 tools/game.py run --changed                           # only the tests that touch what has changed (tools/touch.py)
+    python3 tools/game.py try hits.REACH=40,55 dodge              # the test with other numbers, without building (src/ror15/tuned.h)
     python3 tools/game.py run --slow brown-scent                  # at the pace of play, to watch it in the test window
     python3 tools/game.py compare fight "set dodge = 0"           # plays it as it is and with this order: where do the two part?
     python3 tools/game.py rooms 1 2                               # goes to every room of these chapters: tests/standing.tsv
@@ -40,6 +42,7 @@ import crash
 import films
 import gently
 import playtest
+import touch
 
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests/play"
@@ -51,15 +54,7 @@ STARTS, LIMIT, TURN = 40, 170, 40                 # seconds: until it can be ask
 
 
 def program() -> Path:
-    return playtest.game_folder() / "build/RosePan/RosePan"
-
-
-def alive(number: int) -> bool:
-    try:
-        os.kill(number, 0)
-        return True
-    except OSError:
-        return False
+    return playtest.game_folder() / "build/RosePan" / os.environ.get("ROR15_PROGRAM", "RosePan")
 
 
 class Game:
@@ -77,7 +72,7 @@ class Game:
 
     def runs(self) -> bool:
         known = self.known()
-        return bool(known) and alive(known["pid"]) and self.reach() is not None
+        return bool(known) and gently.is_game(known["pid"]) and self.reach() is not None
 
     def reach(self) -> socket.socket | None:
         line = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -90,10 +85,10 @@ class Game:
 
     def stop(self) -> None:
         known = self.known()
-        if known and alive(known["pid"]):
+        if known and gently.is_game(known["pid"]):
             os.kill(known["pid"], signal.SIGTERM)       # playtest.py: it closes its game
             for _ in range(60):
-                if not alive(known["pid"]):
+                if not gently.is_game(known["pid"]):
                     break
                 time.sleep(0.05)
         for path in (self.socket, self.card, playtest.feed_of(self.name)):
@@ -197,6 +192,44 @@ def where_time_went(ways: list[str]) -> list[str]:
     line = lambda name, count: f"  {count * 100 / all_of_it:5.1f}%  {name[:90]}"
     return ([f"  {len(split)} ms of work. In the function itself:"] + [line(*x) for x in own.most_common(14)]
             + ["  With everything it calls:"] + [line(*x) for x in whole.most_common(45)])
+
+
+def tuned() -> dict[str, tuple[str, int]]:
+    """Every TUNED number of the program (src/ror15/tuned.h) as "file.NAME": where it lies and how many bytes it has."""
+    out, file = {}, ""
+    for line in subprocess.run(["readelf", "-sW", "--demangle", str(program())], capture_output=True, text=True, check=False).stdout.splitlines():
+        cell = line.split(None, 7)
+        if len(cell) < 8:
+            continue
+        if cell[3] == "FILE":
+            file = Path(cell[7]).stem
+        elif cell[3] == "OBJECT" and cell[2] in "48" and "ror15" in cell[7] and re.fullmatch(r"[A-Z][A-Z0-9_]*", name := cell[7].rsplit("::", 1)[-1]):
+            out[f"{file}.{name}"] = (cell[1], int(cell[2]))
+    return out
+
+
+def try_numbers(game: Game, words: list[str]) -> bool:
+    """Plays tests with other numbers, without building. "hits.REACH=40,55" plays them twice; what stands in the source is played first."""
+    known, tries, names = tuned(), [], []
+    for word in words:
+        name, _, values = word.partition("=")
+        if not values:
+            names.append(name)
+            continue
+        found = [one for one in known if one == name or one.split(".")[1] == name]
+        if len(found) != 1:
+            sys.exit(f"{name}: " + (f"which one? {', '.join(found)}" if found else "there is no TUNED number of that name. They are: " + ", ".join(sorted(known))))
+        tries.append((found[0], [float(value) for value in values.split(",")]))
+    if not tries or not names:
+        sys.exit("try NAME=NUMBER[,NUMBER...] TEST...")
+    good = True
+    for values in [(), *zip(*(values for _, values in tries))]:
+        orders = [f"number {known[name][0]} {known[name][1]} {value:g}" for (name, _), value in zip(tries, values)]
+        print(", ".join(f"{name} = {value:g}" for (name, _), value in zip(tries, values)) or "As it stands in the source")
+        for name in names:
+            good &= play(game, name, [*orders, *lines_of(TESTS / f"{name}.txt")], True, False)
+    game.stop()                                     # the next test gets the numbers of the source again
+    return good
 
 
 def lines_of(path: Path) -> list[str]:
@@ -482,11 +515,12 @@ def show(game: Game, names: list[str]) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["ask", "run", "compare", "rooms", "show", "stop", "log"])
+    parser.add_argument("what", choices=["ask", "run", "try", "compare", "rooms", "show", "stop", "log"])
     parser.add_argument("words", nargs="*")
     parser.add_argument("--game", default="a", help="the name of the game to use, when two run at the same time")
     parser.add_argument("--slow", action="store_true", help="at the pace of play")
     parser.add_argument("--long", action="store_true", help="run without names: the long ones as well")
+    parser.add_argument("--changed", action="store_true", help="run only what touches the changes (tools/touch.py)")
     parser.add_argument("--all", action="store_true", help="say every line, not only the wrong ones")
     parser.add_argument("--light", type=float, default=1.0, help="the sheet of pictures lighter: 2 for a dark room")
     args = parser.parse_args()
@@ -510,11 +544,21 @@ def main() -> int:
         tell_others(f"comparing {args.words[0]}")
         with gently.alone("a comparison"):
             return compare(game, args.words[0], lines_of(path), args.words[1:], args.slow)
+    if args.what == "try":
+        tell_others("trying numbers")
+        return 0 if try_numbers(game, args.words) else 1
     if args.what == "show":
         return show(game, args.words)
     if args.what == "ask":
         tell_others("questions")
         return 0 if play(game, "asked", args.words, not args.slow, True, args.light) else 1
+    if args.changed:
+        names, why = touch.selection(playtest.game_folder(), TESTS)
+        print(why if names is not None else f"All tests: {why}")
+        if names == []:
+            print("No quick test touches what has changed.")
+            return 0
+        args.words = names or []
     paths = [TESTS / f"{name}.txt" for name in args.words] or [path for path in sorted(TESTS.glob("*.txt")) if args.long or not is_long(path)]
     if missing := [path.stem for path in paths if not path.is_file()]:
         sys.exit(f"No such test: {', '.join(missing)}. There are: {', '.join(sorted(p.stem for p in TESTS.glob('*.txt')))}")

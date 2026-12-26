@@ -9,6 +9,7 @@
  * His life stops at the end of each part, so no weapon skips one.
  */
 #include "ror15/boss.h"
+#include "ror15/tuned.h"
 #include "ror15/balance.h"
 
 #include "dog/dogactor.h"
@@ -106,10 +107,10 @@ constexpr Blow HEAVY = { SWEEP, 7.0f, 11.0f, 60.0f, 0.29f, 1.0f, 120.0f, 85.0f, 
 constexpr Blow RAGES = { SLAP, 11.0f, 14.5f, 28.0f, 0.78f, 1.1f, 95.0f, 82.0f, 0x28, 0.26f, "blow in rage", SHOUT };   /* 16 */
 
 constexpr float FLOORS[5] = { 0.0f, 0.65f, 0.35f, 0.12f, 0.0f };        /* where his life stops in each part */
-constexpr float COMMITS = 0.6f;                 /* of the draw-back: from here his direction is fixed */
-constexpr float TURNS = 0.07f;                  /* a step, while he draws back */
-constexpr float WIDE = 4.0f;                    /* cm around his hand and the pointer: closer than that looks like a hit */
-constexpr float NEAR = 118.0f;                  /* cm: he begins a row */
+TUNED float COMMITS = 0.6f;                 /* of the draw-back: from here his direction is fixed */
+TUNED float TURNS = 0.07f;                  /* a step, while he draws back */
+TUNED float WIDE = 4.0f;                    /* cm around his hand and the pointer: closer than that looks like a hit */
+TUNED float NEAR = 118.0f;                  /* cm: he begins a row */
 constexpr int   SECOND = 30;
 
 float flat(const float *a, const float *b)
@@ -242,7 +243,7 @@ EmyMain               *s_who;
 void Fight::begin(Do what, const char *why)
 {
     if (s_log)
-        std::fprintf(stderr, "ror15boss %d part %d %s > %s %s from her %.0f balance %.2f breath %.2f life %d\n", g_magSystem.m_frame, m_part, DOES[m_doing], DOES[what], why,
+        std::fprintf(stderr, "ror15boss %d part %d %s > %s %s from her %.0f balance %.2f breath %.2f life %d\n", gameStep(), m_part, DOES[m_doing], DOES[what], why,
                      (double)away(), (double)m_balance, (double)m_breath, life());
     m_doing = what;
     m_cnt = 0;
@@ -281,7 +282,7 @@ void Fight::goes(float times, bool runs, float range, const float *to, int every
     if (m_stuck > (m_part == 3 ? 70 : 50))
     {
         if (s_log)
-            std::fprintf(stderr, "ror15boss %d gets nowhere at %.0f %.0f, she at %.0f %.0f: on his own feet\n", g_magSystem.m_frame, (double)me[0], (double)me[2], (double)her()[0],
+            std::fprintf(stderr, "ror15boss %d gets nowhere at %.0f %.0f, she at %.0f %.0f: on his own feet\n", gameStep(), (double)me[0], (double)me[2], (double)her()[0],
                          (double)her()[2]);
         halt();
         play(runs ? RUNS_ : STEPS, times, true);
@@ -327,7 +328,7 @@ void Fight::warns(int sound, const char *what)
 {
     const int heard = playSE(sound);
     if (s_log)
-        std::fprintf(stderr, "ror15warn %d %s, sound %x plays as %d\n", g_magSystem.m_frame, what, (unsigned)sound, heard);
+        std::fprintf(stderr, "ror15warn %d %s, sound %x plays as %d\n", gameStep(), what, (unsigned)sound, heard);
     debug::tell(std::string("Hoffman warns: ") + what);
 }
 
@@ -352,7 +353,7 @@ void Fight::says(unsigned when)
     m_speaks = (int)(m_line->lasts * 30.0f);
     m_quiet = m_speaks + pause->steps + utlRandRange(0, pause->steps / 2);
     if (s_log)
-        std::fprintf(stderr, "ror15says %d \"%s\", sound %x plays as %d, from her %.0f\n", g_magSystem.m_frame, m_line->words, (unsigned)m_line->sound, m_says, (double)away());
+        std::fprintf(stderr, "ror15says %d \"%s\", sound %x plays as %d, from her %.0f\n", gameStep(), m_line->words, (unsigned)m_line->sound, m_says, (double)away());
     debug::tell(std::string("Hoffman: \"") + m_line->words + "\"");
 }
 
@@ -411,7 +412,7 @@ bool Fight::striking()
     if (m_at >= b.from - 1.0f && m_at <= b.to + b.strikes && !m_tested)
         hit(b, touches);
     if (s_log && was <= b.to + b.strikes && m_at > b.to + b.strikes)
-        std::fprintf(stderr, "ror15boss %d the %s %s, %.0f cm between them, from her %.0f, off %.2f, she %d\n", g_magSystem.m_frame, b.name, m_tested ? "touched her" : "missed",
+        std::fprintf(stderr, "ror15boss %d the %s %s, %.0f cm between them, from her %.0f, off %.2f, she %d\n", gameStep(), b.name, m_tested ? "touched her" : "missed",
                      (double)m_gap, (double)away(), (double)offHer(), g_magSystem.getPCStateClass());
     return m_at < b.whole - 1.0f && ++m_since < 200 && !(m_at > b.from && g_gamMan.isAchrMotionEnd(m_oid) != 0);
 }
@@ -420,7 +421,7 @@ void Fight::hit(const Blow &b, bool touches)
 {
     m_gap = std::min(m_gap, hits::clawGap());
     if (s_log)
-        std::fprintf(stderr, "ror15boss %d %s at %.1f: %.0f cm, from her %.0f, off %.2f%s\n", g_magSystem.m_frame, b.name, (double)m_at, (double)hits::clawGap(), (double)away(),
+        std::fprintf(stderr, "ror15boss %d %s at %.1f: %.0f cm, from her %.0f, off %.2f%s\n", gameStep(), b.name, (double)m_at, (double)hits::clawGap(), (double)away(),
                      (double)offHer(), touches ? " TOUCH" : "");
     if (!touches && hits::on())
         hits::goesPast(m_oid, false);
@@ -936,7 +937,7 @@ void Fight::step()
 /* Her blow has landed. false: the game does what it does in 2006, and that is how he dies. */
 bool Fight::takes(int damage)
 {
-    const int  frame = g_magSystem.m_frame, combo = g_magSystem.m_scene.m_pc.m_atk_combo;
+    const int  frame = gameStep(), combo = g_magSystem.m_scene.m_pc.m_atk_combo;
     const bool same = frame - m_struckAt < 12 && combo == m_struckCombo;
     m_struckAt = frame;
     m_struckCombo = combo;

@@ -1,0 +1,29 @@
+# Her knee stays under her skirt in a kick, also when the leg goes back: the foot goes down first, as on the disc. Straight back
+# the knee came up once more, higher than in the kick itself (-15), and out through the cloth
+room 1 171
+set stealth = 0
+set hints = 0
+her holds a00
+her at -163 -100 facing -163 -400
+her strikes SHIN
+hold R1
+wait 0.6
+mark
+press SQUARE 1
+wait 0.1
+expect her.blow is SHIN
+wait 0.9
+expect body.knee > -30
+expect body.knee < -19
+expect body.wrong is 0
+her strikes BELLY
+mark
+press SQUARE 1
+wait 0.1
+expect her.blow is BELLY
+wait 0.9
+expect body.knee > -30
+expect body.knee < -19
+expect body.wrong is 0
+her strikes anything
+let go

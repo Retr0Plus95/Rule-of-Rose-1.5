@@ -63,11 +63,6 @@ constexpr int       SPARE = 10 << 20;           /* what must stay free in the ga
 std::map<int, std::vector<Lying>> s_left;       /* as she left it; a room she hasn't been in: as the table has it, at the beginning of the chapter */
 std::vector<Lying>  s_coming;                   /* still to be loaded, one figure a step, so that no picture waits for them */
 
-struct Look
-{
-    float  ambient[3];
-    I3dFog fog;
-};
 std::map<int, Look> s_known;                    /* chapter * 1000 + room: as it was when she was there last */
 Look                s_next, s_was;              /* the room behind the door; what the picture showed of this one before she was in it */
 bool                s_has = false;
@@ -196,29 +191,36 @@ int sameDoor(int here, const float *at, int model, const std::function<bool(int,
     return -1;
 }
 
+bool looks(int room, const BedPfh &files, Look *look)
+{
+    if (!now(look))
+        return false;
+    if (const auto found = s_known.find(key(room)); found != s_known.end())
+        *look = found->second;
+    else
+    {
+        const std::string name = files.getFileName(0);                                   /* its model's, as MagScene::load takes it */
+        if (const int no = files.getFileIndex((name.substr(0, name.find('.')) + "_l.bin").c_str()); no >= 0 && files.getFileSize(no) > 0)
+            std::copy_n(((const MagLightFile *)files.getFile(no))->m_ambient, 3, look->ambient);
+        if (const int no = files.getFileIndex("mapparam.bbb"); no >= 0)     /* as MagScene::load reads it */
+        {
+            const int *mp = (const int *)files.getFile(no);
+            if ((unsigned)(mp[0] - 1) < 0xffff)
+                look->fog = I3dFog{ { (float)mp[1] / 255.0f, (float)mp[2] / 255.0f, (float)mp[3] / 255.0f, 0.0f },
+                                     { (float)mp[4], (float)mp[5] / 100.0f, (float)mp[6], (float)mp[7] / 100.0f } };
+        }
+    }
+    return true;
+}
+
 void comes(int room, DogModel &model, const BedPfh &files)
 {
     const float *shift = model.m_trans;
     MagScene &scene = g_magSystem.m_scene;
     goes();
-    if (feel().door_one == 0.0f || !now(&s_next))
+    if (feel().door_one == 0.0f || !looks(room, files, &s_next))
         return;
     s_has = true;
-    if (const auto found = s_known.find(key(room)); found != s_known.end())
-        s_next = found->second;
-    else
-    {
-        const std::string name = files.getFileName(0);                                   /* its model's, as MagScene::load takes it */
-        if (const int no = files.getFileIndex((name.substr(0, name.find('.')) + "_l.bin").c_str()); no >= 0 && files.getFileSize(no) > 0)
-            std::copy_n(((const MagLightFile *)files.getFile(no))->m_ambient, 3, s_next.ambient);
-        if (const int no = files.getFileIndex("mapparam.bbb"); no >= 0)     /* as MagScene::load reads it */
-        {
-            const int *mp = (const int *)files.getFile(no);
-            if ((unsigned)(mp[0] - 1) < 0xffff)
-                s_next.fog = I3dFog{ { (float)mp[1] / 255.0f, (float)mp[2] / 255.0f, (float)mp[3] / 255.0f, 0.0f },
-                                     { (float)mp[4], (float)mp[5] / 100.0f, (float)mp[6], (float)mp[7] / 100.0f } };
-        }
-    }
     for (const Leaf &leaf : LEAFS)
     {
         if (leaf.chapter != g_gamMan.m_chapter || leaf.room != room)
@@ -285,17 +287,22 @@ void draw(I3dLayer *layer)
 
 I3dLayer *layer(i3dContext *ctx, I3dLayer *other, const I3dView *view)
 {
-    if (!s_has || g_magSystem.m_scene.m_sepia != 0)
+    return s_has ? layer(ctx, other, view, s_next) : other;
+}
+
+I3dLayer *layer(i3dContext *ctx, I3dLayer *other, const I3dView *view, const Look &look)
+{
+    if (g_magSystem.m_scene.m_sepia != 0)
         return other;
     I3dLightDesc desc;
     i3dLightDescInit(&desc);
-    std::copy_n(s_next.ambient, 3, desc.m_ambient);
+    std::copy_n(look.ambient, 3, desc.m_ambient);
     desc.m_ambient[3] = 1.0f;
     I3dLayer *own = i3dCtxCreateLayer(ctx, 499.0f);              /* before everything of this room: the panes of a door are drawn over what is behind them, and nothing gets behind them later */
     i3dLayerSetLight(own, i3dCtxCreateLight(ctx, &desc));
     i3dLayerSetView(own, const_cast<I3dView *>(view));
     if (g_magSystem.m_scene.m_2aa84 != 0)
-        i3dLayerSetFog(own, i3dCtxSetFog(ctx, &s_next.fog));
+        i3dLayerSetFog(own, i3dCtxSetFog(ctx, const_cast<I3dFog *>(&look.fog)));
     u_long *pkt = i3dLayerBeginPacket(own);             /* these six lines are RosePan's, by wagrenier: as MagScene::draw begins its own (src/mag/magscenerender.cpp) */
     pkt = i3dPktSetReg(pkt, SCE_GS_FBA_1, 0);
     pkt = i3dPktSetReg(pkt, SCE_GS_ALPHA_1, 0);
@@ -309,7 +316,7 @@ I3dLayer *layer(i3dContext *ctx, I3dLayer *other, const I3dView *view)
 void step()
 {
     s_since = std::min(s_since + 1, BLENDS);
-    if (g_magSystem.m_scene.m_pc.m_actor != nullptr && g_gamMan.getWrdNo() >= 0 && g_magSystem.m_frame % 10 == 0)
+    if (g_magSystem.m_scene.m_pc.m_actor != nullptr && g_gamMan.getWrdNo() >= 0 && gameStep() % 10 == 0)
         s_left[key(g_gamMan.getWrdNo())] = looseNow();
     furnish::besideStep();
     for (bool read = false; !read && !s_coming.empty() && (int)s_leafs.size() < MOST;)          /* a figure that is there already costs nothing */
@@ -321,7 +328,7 @@ void step()
         read = g_magSystem.m_scene.findActorById(l.model) < 0;
         const bool came = (!read || memory.m_max_free > SPARE) && sets(l.model, l.at, l.turn, l.pose, l.moment);
         if (s_log)
-            std::fprintf(stderr, "ror15loose %d: figure %x %s, %s, %d kB free, %zu to come\n", g_magSystem.m_frame, l.model, came ? "came" : "didn't come", read ? "read" : "there already", memory.m_max_free >> 10, s_coming.size());
+            std::fprintf(stderr, "ror15loose %d: figure %x %s, %s, %d kB free, %zu to come\n", gameStep(), l.model, came ? "came" : "didn't come", read ? "read" : "there already", memory.m_max_free >> 10, s_coming.size());
     }
     if (Look look; g_magSystem.m_scene.m_pc.m_actor != nullptr && g_gamMan.getWrdNo() >= 0 && now(&look))
         s_known[key(g_gamMan.getWrdNo())] = look;

@@ -1,0 +1,30 @@
+# The gallery's door in chapter 1: it stands ajar and a child looks out. She comes nearer, it shuts the door, and nothing of it is left but a knocking: three times.
+room 1 191 step 1014
+door to 171
+free
+expect ajar.is is waits
+expect hide.door is locked
+until ajar.is is ajar within 6
+expect ajar.there is yes
+# its look goes to and fro in the gap, until it falls on her
+until ajar.met is yes within 4
+wait 0.6
+expect ajar.gaze < 8
+expect ajar.is is ajar
+go to -200 -230 walk
+until ajar.is is shut within 4
+expect ajar.there is no
+expect ajar.seen is yes
+expect ajar.knocks is 0
+until ajar.is is knocks within 9
+until ajar.is is shut within 6
+expect ajar.knocks is 3
+expect ajar.sounds is 3
+expect hide.door is locked
+# and later again, more and more seldom
+expect ajar.pause > 27
+until ajar.is is knocks within 32
+until ajar.is is shut within 6
+expect ajar.knocks is 6
+expect ajar.pause > 48
+expect step is 1014

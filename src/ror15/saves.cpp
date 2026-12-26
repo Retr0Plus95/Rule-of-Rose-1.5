@@ -13,6 +13,9 @@
 #include "ror15/controls.h"
 #include "ror15/ror15.h"
 #include "ror15/feel.h"
+#include "ror15/hide.h"
+#include "ror15/hunt.h"
+#include "ror15/yard.h"
 
 #include "game/gamman.h"
 #include "game/gamstat.h"
@@ -152,6 +155,11 @@ void load(const File &from, bool death)
     g_sequence.endThread((1u << 30) | EVENT_THREAD, 0);
     g_sequence.endThread((2u << 30) | EVENT_THREAD, 0);
     g_magSystem.m_scene.m_eff_man.releaseAll();
+    if (death)
+    {
+        yard::dies();                           /* what she has opened stays open */
+        hide::dies();
+    }
     gam.readSaveData(from.image);
     if (death)                                  /* at least half her health: a door is no second chance if she can't pass it */
     {
@@ -180,6 +188,9 @@ void saveTick()
     controls::step();
     session::step();
     whereTick();
+    yard::step();
+    hunt::step();
+    hide::step();
     moments::tick();
     if ((gam.m_flags2 & 3) != 0 || gam.m_chapter != s_chapter || gam.m_wrdNo != s_room)
     {
