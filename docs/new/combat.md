@@ -28,7 +28,7 @@ How she defends herself, with a weapon and with bare hands.
 
 ## 2006 and now
 
-**Bare hands count.** She kicks, punches and shoves, and in her own eyes you see your fists.
+**Bare hands count.** She kicks, punches and shoves, and through her own eyes you see her fists.
 
 <img alt="Fights without a weapon. 2006: a kick in the attic. 1.5: a kick and a punch through her own eyes, a kick in the same attic, and a shove in the yard." src="../../pictures/shots/bare-hands.jpg" width="830">
 

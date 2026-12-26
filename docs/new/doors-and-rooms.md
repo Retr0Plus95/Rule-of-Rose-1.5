@@ -51,7 +51,7 @@ A poster, drawings by the children, a cabinet full of drawers, and something bur
 ## Still to come
 
 <!-- next: begin -->
-- **Now:** A treasure hunt in chapter 1, and hide and seek upstairs
+- **Now:** Hide and seek upstairs
 - The last two doors in the kitchen, and the doors of the other chapters
 - Doors to listen at, and places to hide
 - Chapter 1 first: dark, alive, made for sneaking

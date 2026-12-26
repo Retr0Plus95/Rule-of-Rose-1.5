@@ -79,7 +79,7 @@ Files that end in `.def` are tables: one thing on each line, and its numbers. Wh
 | [yard.cpp](../src/ror15/yard.cpp), [places.txt](../mods/ror15/yard/places.txt) | The backyard, the washhouse and the shut wing: what stands where, and what it does |
 | [hide.cpp](../src/ror15/hide.cpp), [hide.txt](../mods/ror15/hide.txt) | Hide and seek upstairs: the child's way, its eyes and its ears |
 | [child.cpp](../src/ror15/child.cpp), [ajar.cpp](../src/ror15/ajar.cpp) | A child that walks by itself, and the door it looks out of |
-| [hunt.cpp](../src/ror15/hunt.cpp), [seize.cpp](../src/ror15/seize.cpp) | The treasure hunt, still in the making |
+| [hunt.cpp](../src/ror15/hunt.cpp), [seize.cpp](../src/ror15/seize.cpp) | The treasure hunt, as it was first tried out |
 | [ears.cpp](../src/ror15/ears.cpp), [cuts.cpp](../src/ror15/cuts.cpp) | Where a sound comes from |
 | [yardart.py](../tools/yardart.py), [yard.py](../tools/yard.py) | Draw the papers and the things of the yard, and make models of them |
 

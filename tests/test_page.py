@@ -276,6 +276,13 @@ class Takeover(Folder):
             for key in (old, old[:22]):
                 self.assertIn(f"- [x] {new}", takeover.carry(text, "- [x] The same there\n", f"{key}\tThe same\n")[0])
 
+    def test_one_line_that_became_two(self):
+        theirs = "- [x] The treasure hunt, all of it\n- [ ] **Now:** Hide and seek, all of it\n- [ ] The hunt and hide and seek know each other\n"
+        text = "- [ ] **Now:** A treasure hunt in chapter 1\n- [ ] Hide and seek upstairs\n"
+        for keys in ("A treasure hunt in chapter 1, and hide and seek upstairs\tThe treasure hunt, three\n", "A treasure hunt\tHide and seek\n", "A treasure hunt in chapter 1\tThe treasure hunt\nHide and seek upstairs\tHide and seek\n"):
+            with self.subTest(keys):
+                self.assertEqual(takeover.carry(text, theirs, keys)[0], "- [x] A treasure hunt in chapter 1\n- [ ] **Now:** Hide and seek upstairs\n")
+
     def test_stops_at_a_private_word_and_changes_nothing(self):
         """The whole script, on a copy of this folder's scripts and a small game folder with one bad line."""
         for name in ("page/takeover.py", "page/private.py"):

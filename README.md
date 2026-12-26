@@ -9,7 +9,7 @@
 
 > **Built on [RosePan](https://github.com/wagrenier/RosePan) by [wagrenier](https://github.com/wagrenier).** RosePan is *Rule of Rose* rebuilt as a real PC program. 1.5 is a mod on top of it, made with wagrenier's permission. Without RosePan there would be no 1.5. If you want to thank somebody, [thank wagrenier](https://github.com/sponsors/wagrenier).
 
-*1.5 is still being made, and there is nothing to install yet. What stands under "What is new" runs in our own version today and is still being tuned.*
+*1.5 is still being made, and there is nothing to install yet. What stands under "How 1.5 differs" runs in our own version today and is still being tuned.*
 
 To hear when it can be played, choose **Watch**, **Custom**, **Releases** at the top of [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5). Which disc, which computer, how it differs from RosePan: [Questions and answers](FAQ.md).
 
@@ -18,7 +18,7 @@ To hear when it can be played, choose **Watch**, **Custom**, **Releases** at the
   <img alt="" src="pictures/divider-light.svg" width="830">
 </picture>
 
-## What is new
+## How 1.5 differs
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/run-dark.svg">
@@ -61,7 +61,7 @@ Her breath is a rose. It loses petals when she sprints, leaps or kicks, and they
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/yard-dark.svg">
-  <img alt="A girl with a lantern stands in a yard. A child hides behind the washing on the line; its shadow and its feet give it away. A key lies in the ground." src="pictures/yard-light.svg" align="left" width="35%">
+  <img alt="A girl with a lantern stands in a yard. A child hides behind the washing on the line; its shadow and its feet give it away." src="pictures/yard-light.svg" align="left" width="35%">
 </picture>
 
 ### New places in chapter 1
@@ -107,7 +107,7 @@ The same place and the same moment, twice: first as the game was in 2006, then w
 
 <img alt="An imp bites. 2006: it gets her leg. 1.5: she has stepped aside and it bites the air, or she holds the iron pipe up against it." src="pictures/shots/step-aside.jpg" width="830">
 
-**Bare hands count.** She kicks, punches and shoves, and in her own eyes you see your fists.
+**Bare hands count.** She kicks, punches and shoves, and through her own eyes you see her fists.
 
 <img alt="Fights without a weapon. 2006: a kick in the attic. 1.5: a kick and a punch through her own eyes, a kick in the same attic, and a shove in the yard." src="pictures/shots/bare-hands.jpg" width="830">
 
@@ -200,7 +200,7 @@ With a controller or a keyboard, and always with your own original disc.
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="pictures/board-phone-dark.svg">
   <source media="(max-width: 600px)" srcset="pictures/board-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="pictures/board-dark.svg">
-  <img alt="The roadmap on a school slate, sorted by what it is about. Chapters, 3 of 9 done: done, our test program gets through chapters 1 to 3, each from start to end; done, it gets through all three in one single game, without help; done, it finds no more traps on the main way; everything new in one version, at 60 pictures a second; the side rooms, and every scene seen to its end; a person plays it from start to end; what feels wrong is mended first; chapters 4 and 5, with their bosses; later: chapters 6 to 8 and all endings; a reason to play it again. Combat, 1 of 6 done: done, she blocks, steps aside and pushes, and her bare hands count; fair fights in chapters 1 to 3, the first boss too; every blow has weight and answers at once; every big blow is heard before it lands; weapons differ, wear out and can be mended; brown helps with tricks of his own. Movement, 2 of 3 done: done, she walks, runs and turns faster, and she can sprint; done, three views: the cameras of 2006, from behind, and through her own eyes; small rooms and tight turns without snags. Enemies, 2 of 3 done: done, they take turns instead of striking all together; done, killed enemies stay dead; enemies hear, see, search and come back. Doors and rooms, 3 of 10 done: done, in chapter 1 she walks through the doors, and the picture stays; done, the game saves at every door, and dying takes her back there; done, the backyard, the washhouse and the shut wing of chapter 1 open, with a puzzle for the key; now, a treasure hunt in chapter 1, and hide and seek upstairs; the last two doors in the kitchen, and the doors of the other chapters; doors to listen at, and places to hide; chapter 1 first: dark, alive, made for sneaking; the other closed rooms of chapter 1 open, the Sewing Room first; small new rooms and side stories; outfits and weapons behind puzzles. Models, light and sound, 0 of 3 done: new hands for her, then hair and dress; injuries you can see, and bandaging by hand; better light, surfaces and sound. Bag, map and menus, 1 of 3 done: done, with a full bag she swaps one thing for another on the spot; bag, chest and map that are easy to use; menus in the game's style, with help for everyone. Tools, 2 of 4 done: done, an app of our own: saves with photos, a map, and rooms to furnish; done, one key keeps what felt wrong, and shows it again before and after; a list of buttons that light up as you press them; mods by others: our tools explained. RosePan and the release, 1 of 5 done: done, wagrenier has seen it and said yes; what helps RosePan goes back to it, as a pull request; a page in the game that says who made RosePan; the best pictures and a short film, before and now; it installs in one step from your own disc." src="pictures/board-light.svg" width="830">
+  <img alt="The roadmap on a school slate, sorted by what it is about. Chapters, 3 of 9 done: done, our test program gets through chapters 1 to 3, each from start to end; done, it gets through all three in one single game, without help; done, it finds no more traps on the main way; everything new in one version, at 60 pictures a second; the side rooms, and every scene seen to its end; a person plays it from start to end; what feels wrong is mended first; chapters 4 and 5, with their bosses; later: chapters 6 to 8 and all endings; a reason to play it again. Combat, 1 of 6 done: done, she blocks, steps aside and pushes, and her bare hands count; fair fights in chapters 1 to 3, the first boss too; every blow has weight and answers at once; every big blow is heard before it lands; weapons differ, wear out and can be mended; brown helps with tricks of his own. Movement, 2 of 3 done: done, she walks, runs and turns faster, and she can sprint; done, three views: the cameras of 2006, from behind, and through her own eyes; small rooms and tight turns without snags. Enemies, 2 of 3 done: done, they take turns instead of striking all together; done, killed enemies stay dead; enemies hear, see, search and come back. Doors and rooms, 4 of 11 done: done, in chapter 1 she walks through the doors, and the picture stays; done, the game saves at every door, and dying takes her back there; done, the backyard, the washhouse and the shut wing of chapter 1 open, with a puzzle for the key; done, a treasure hunt in chapter 1; now, hide and seek upstairs; the last two doors in the kitchen, and the doors of the other chapters; doors to listen at, and places to hide; chapter 1 first: dark, alive, made for sneaking; the other closed rooms of chapter 1 open, the Sewing Room first; small new rooms and side stories; outfits and weapons behind puzzles. Models, light and sound, 0 of 3 done: new hands for her, then hair and dress; injuries you can see, and bandaging by hand; better light, surfaces and sound. Bag, map and menus, 1 of 3 done: done, with a full bag she swaps one thing for another on the spot; bag, chest and map that are easy to use; menus in the game's style, with help for everyone. Tools, 2 of 4 done: done, an app of our own: saves with photos, a map, and rooms to furnish; done, one key keeps what felt wrong, and shows it again before and after; a list of buttons that light up as you press them; mods by others: our tools explained. RosePan and the release, 1 of 5 done: done, wagrenier has seen it and said yes; what helps RosePan goes back to it, as a pull request; a page in the game that says who made RosePan; the best pictures and a short film, before and now; it installs in one step from your own disc." src="pictures/board-light.svg" width="830">
 </picture>
 </a>
 <!-- board: end -->

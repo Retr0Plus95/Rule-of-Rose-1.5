@@ -98,17 +98,23 @@ SAID_ANEW = {
     "Fair fights up to there, the first boss too": "Fair fights in chapters 1 to 3, the first boss too",
 }
 
+# One line of ours that became two, and how the lines there begin that they belong to. The list of keys still names the one.
+NOW_TWO = {"A treasure hunt in chapter 1, and hide and seek upstairs": (("A treasure hunt in chapter 1", "The treasure hunt"), ("Hide and seek upstairs", "Hide and seek"))}
+
 
 def carry(text: str, theirs: str, keys: str) -> tuple[str, list[str]]:
     """Our roadmap with their ticks and their "Now". What changed, in words."""
     state = []                                                          # its words, done, whether it is what goes on now
     for m in re.finditer(r"^\s*- \[([ x])\] (\*\*Now:\*\* )?(.+)$", theirs, re.M):
         state.append((plain(m[3]), m[1] == "x", bool(m[2])))
-    said = []
+    said, pairs = [], []
     for number, line in enumerate(keys.splitlines(), 1):
         if not line.strip() or line.startswith("#"):
             continue
         ours, _, begins = line.partition("\t")
+        two = next((two for old, two in NOW_TWO.items() if ours and old.startswith(ours) and two[1][0] in text), ((ours, begins),))
+        pairs += [(number, line, *pair) for pair in two if pair not in [p[2:] for p in pairs]]
+    for number, line, ours, begins in pairs:
         ours = next((new for old, new in SAID_ANEW.items() if ours and old.startswith(ours) and new in text), ours)
         here = re.search(rf"^- \[([ x])\] (\*\*Now:\*\* )?({re.escape(ours)}.*)$", text, re.M)
         there = [(done, now) for words, done, now in state if words.startswith(plain(begins))]

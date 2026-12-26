@@ -268,8 +268,6 @@ def yard(c):
         if low == 84:                                               # and his shadow on the sheet
             inside.append("".join(fill(place(part, X(214), Y(64), 1.45, True), c["far"] if not c["dark"] else c["soft"]) for part in CAP[:4]))
     inside.append(girl(c, X(62), Y(66), 1.55))
-    kx, ky = X(136), Y(34)                                          # what is buried in the yard
-    inside.append(f'<circle cx="{kx}" cy="{ky}" r="7" fill="none" stroke="{c["window"]}" stroke-width="3.2"/>' + stroke(f"M{kx + 7} {ky}L{kx + 32} {ky + 3}M{kx + 24} {ky + 2}L{kx + 23} {ky + 10}M{kx + 31} {ky + 3}L{kx + 30} {ky + 10}", c["window"], 3.2))
     return picture(360, 328, framed(h, x, y, w, hh, c, "".join(inside), "p4", 80), "A girl with a lantern in a yard, and a child hides behind the washing", defs(c))
 
 
