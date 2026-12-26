@@ -1,4 +1,4 @@
-# What has changed
+# What's new
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="pictures/changed-phone-dark.svg">

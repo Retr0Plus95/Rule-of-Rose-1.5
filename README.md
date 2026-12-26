@@ -72,7 +72,7 @@ The story doesn't need any of this. It is there for whoever looks around.
 
 <br clear="all">
 
-Each of these can be switched off, back to how it was in 2006.
+Each of these can be switched off, back to how it was in 2006. The whole list: [What's new](CHANGELOG.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/divider-dark.svg">
