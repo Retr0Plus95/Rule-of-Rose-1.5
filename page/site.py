@@ -4,7 +4,7 @@
     python3 page/site.py             write _site/
     python3 page/site.py show        write it and show it at http://127.0.0.1:8000 (only on this PC, until Ctrl+C)
 
-README.md becomes the first page, CHANGELOG.md what is new, ROADMAP.md the roadmap, docs/diary the diary, FAQ.md the questions, CREDITS.md the credits; docs/new the parts of what is new; the other papers come along because
+README.md becomes the first page, CHANGELOG.md what is new, ROADMAP.md the roadmap, docs/diary the diary, docs/app.md the app, FAQ.md the questions, CREDITS.md the credits; docs/new the parts of what is new; the other papers come along because
 these link to them. A link to a file that is no page goes to GitHub.
 """
 
@@ -25,7 +25,7 @@ OUT = ROOT / "_site"
 HOME = "https://github.com/Retr0Plus95/Rule-of-Rose-1.5"
 BASE = f"/{HOME.rpartition('/')[2]}/"                                    # the folder GitHub Pages puts the site in
 SITE = f"https://retr0plus95.github.io{BASE}"
-NAV = (("index.html", "Home"), ("changelog.html", "What's new"), ("roadmap.html", "Roadmap"), ("diary/index.html", "Diary"), ("faq.html", "Questions"), ("credits.html", "Credits"))
+NAV = (("index.html", "Home"), ("changelog.html", "What's new"), ("roadmap.html", "Roadmap"), ("diary/index.html", "Diary"), ("app.html", "The app"), ("faq.html", "Questions"), ("credits.html", "Credits"))
 ABOUT = "A free fan mod for Rule of Rose (2006): the same story, a better way through it. Built on RosePan by wagrenier."
 
 
@@ -199,9 +199,13 @@ li.done .box::after { content: ""; position: absolute; left: .24em; top: .02em; 
 .latest p { margin: 0 0 .4rem; font: 1.25rem/1.3 "Patrick Hand", cursive; } .latest p strong { font-weight: 400; color: var(--link); } .latest ul { padding: 0; margin: 0 0 .6rem; }
 .latest li { list-style: none; margin: .55rem 0; max-width: none; } .latest li strong { font: 1.08rem/1.2 "Patrick Hand", cursive; margin-right: .3rem; }
 .latest li a { display: inline-block; text-decoration: none; padding: .1rem .5rem; border: 1.5px solid var(--rose); border-radius: 7px 4px 8px 5px; } .latest li a:hover { background: var(--paper); }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.6rem 1.4rem; min-width: 0; } .cards tbody, .cards tr { display: contents; } .cards td { display: block; width: auto; border: 0; padding: 0; text-align: center; line-height: 1.5; text-wrap: balance; }
-.cards br { display: none; } .cards a { display: block; text-decoration: none; } .cards picture { margin: 0; } .cards img { width: 100%%; display: block; } .cards b { display: block; font: 400 1.5rem/1.25 "Patrick Hand", cursive; margin: .4rem 0 .15rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.6rem 1.4rem; min-width: 0; margin: 0 0 2rem; } .cards tbody, .cards tr { display: contents; } .cards td { display: block; width: auto; border: 0; padding: 0; text-align: center; line-height: 1.5; text-wrap: balance; }
+.cards br { display: none; } .cards a { display: block; text-decoration: none; } .cards picture { margin: 0; } .cards img { width: 100%%; display: block; aspect-ratio: 13 / 11; object-fit: contain; } .cards b { display: block; font: 400 1.5rem/1.25 "Patrick Hand", cursive; margin: .4rem 0 .15rem; }
 .cards a:hover b { text-decoration: underline; text-underline-offset: .18em; } .cards sub { display: block; font-size: .85rem; line-height: 1.5; vertical-align: baseline; opacity: .8; margin-top: .2rem; }
+.newest { display: flow-root; margin: 1.8rem 0 0; } .newest img { width: 40%%; margin: 0; } .newest > p, .newest > h2 { margin-left: 44%%; } .newest h2 { font-size: 2.3rem; margin-top: .1rem; margin-bottom: .5rem; } .newest br { display: none; }
+.newest h2 ~ p { max-width: none; } .newest > p:first-of-type { font: 1.35rem/1.3 "Patrick Hand", cursive; color: var(--link); margin-bottom: 0; } .newest > p strong { font-weight: 400; }
+.days { display: grid; gap: 2rem; margin: 1.4rem 0; min-width: 0; } .days tbody { display: contents; } .days tr { display: grid; grid-template-columns: 19rem 1fr; gap: 1.8rem; align-items: start; } .days td { display: block; width: auto; border: 0; padding: 0; max-width: 34rem; }
+.days picture { margin: 0; } .days img { width: 100%%; display: block; } .days h3 { font-size: 1.9rem; margin: 0 0 .2rem; } .days sub { display: block; font: 1.15rem/1.4 "Patrick Hand", cursive; margin-bottom: .6rem; } .days br { display: none; }
 summary { cursor: pointer; } details { margin: 0 0 1rem; }
 .draft { background: var(--rose); color: var(--paper); padding: .5rem 1rem; border-radius: 6px; }
 .bigger { display: block; margin: .6rem 0; cursor: zoom-in; } .bigger img { display: block; }
@@ -214,6 +218,7 @@ summary { cursor: pointer; } details { margin: 0 0 1rem; }
 footer { padding-top: 1.4rem; padding-bottom: 2.5rem; font-size: .92rem; color: var(--ink); }
 @media (max-width: 40rem) { main { padding: 1rem 1.1rem 2rem; border-radius: 0; border-width: 1px 0; } nav, footer { padding-left: 1.1rem; padding-right: 1.1rem; } nav a:last-child { margin-left: 0; }
   h1 { font-size: 2.2rem; } h2 { font-size: 1.7rem; } .latest { padding: .8rem 1rem .4rem; }
+  .newest img { float: none; width: 100%%; margin: 0 0 .8rem; } .newest > p, .newest > h2 { margin-left: 0; } .newest h2 { font-size: 1.9rem; } .days tr { grid-template-columns: 1fr; gap: .7rem; }
   .cards { grid-template-columns: 1fr; gap: 1.1rem; } .cards td { position: relative; min-height: 7.4rem; padding-left: 9.3rem; text-align: left; text-wrap: wrap; } .cards picture { position: absolute; left: 0; top: 0; width: 8.4rem; } .cards b { margin-top: 0; } }
 """
 SCRIPT = """// A tap on a screenshot shows it big; on a phone held upright it is pushed along with a finger. Without this script the tap opens the picture itself.

@@ -3,7 +3,7 @@
 Sorted by what it is about, not by when. Chapters 1 to 3 come first, and chapter 1 before all others; then 4 and 5. The rest of the game waits. **Now** stands before what is being worked on.
 A tick means that it runs in our own version today; it may still be tuned. The story stays untouched, and what 1.5 changes can be switched off.
 
-This file is the only source of the board on the [front page](README.md): whoever finishes something ticks it here, and the board is drawn anew.
+This file is the only source of the board, and of the small one on the [front page](README.md): whoever finishes something ticks it here, and both are drawn anew.
 
 <!-- board: begin -->
 <picture>

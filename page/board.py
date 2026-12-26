@@ -64,7 +64,7 @@ def in_words(steps: list[Step]) -> str:
         f"{s.head}, {s.done} of {len(s.items)} done: " + "; ".join(("done, " if i.done else "now, " if i.now else "") + lower(i.words) for i in s.items) + "." for s in steps)
 
 
-def draw_step(h, c, step, x, y, room, size=17, big=25):
+def draw_step(h, c, step, x, y, room, size=17, big=25, details=True):
     """One part of the roadmap: heading, a line that fills up, its details. Returns (chalk, clean lines, y below it).
     c: chalk, dim, now (colour), hot (colour of what is being worked on)."""
     head, items = step.head, [(i.done, i.now, i.words) for i in step.items]
@@ -88,7 +88,7 @@ def draw_step(h, c, step, x, y, room, size=17, big=25):
     out.append(stroke("".join(h.line(f"M{x + bar * k / len(items)} {y - 5} L{x + bar * k / len(items)} {y + 5}", .5) for k in range(len(items) + 1)), c["dim"], 1.4))
     out.append(text(count, x + room, y + 5, size - 1, c["dim"], right=True))
     y += size * 1.55
-    for d, w, words in items:
+    for d, w, words in items if details else ():
         box = size * .62
         by = y - box * 1.02
         out.append(stroke(h.line(f"M{x + 1} {by} L{x + 1 + box} {by} L{x + 1 + box} {by + box} L{x + 1} {by + box} L{x + 1} {by - 1}", .5, 4), c["hot"] if w else c["dim"] if not d else c["chalk"], 1.5))
@@ -160,6 +160,25 @@ def board(c, steps, phone=False):
     return picture(wide, high, folding(c, wide, high, 1 if phone else 2) + f'<g filter="url(#chalk)">{"".join(out)}</g>', in_words(steps), board_defs(c))
 
 
+def busiest(steps):
+    """The three parts for the small slate: the one being worked on, and those with the most behind them. In the order of the roadmap."""
+    first = sorted(steps, key=lambda s: (not any(i.now for i in s.items), -s.done))[:3]
+    return [s for s in steps if s in first]
+
+
+def small_words(steps):
+    return "The roadmap on a small slate. " + " ".join(f"{s.head}: {s.done} of {len(s.items)} done." for s in busiest(steps))
+
+
+def small(c, steps):
+    """For the front page: three parts, without their details."""
+    s, wide, high, h, out = SLATE, 390, 300, Hand(42), []
+    out.append(text("The roadmap", wide / 2, 66, 34, s["chalk"], middle=True))
+    for k, step in enumerate(busiest(steps)):
+        out.append(draw_step(h, s, step, 40, 112 + k * 56, 310, 16, 23, False)[0])
+    return picture(wide, high, folding(c, wide, high, 1) + f'<g filter="url(#chalk)">{"".join(out)}</g>', small_words(steps), board_defs(c))
+
+
 def main() -> None:
     steps = read(SOURCE.read_text(encoding="utf-8"))
     if not steps:
@@ -169,6 +188,7 @@ def main() -> None:
         return
     save("board", board(LIGHT, steps), board(DARK, steps))
     save("board-phone", board(LIGHT, steps, True), board(DARK, steps, True))
+    save("board-small", small(LIGHT, steps), small(DARK, steps))
 
 
 if __name__ == "__main__":

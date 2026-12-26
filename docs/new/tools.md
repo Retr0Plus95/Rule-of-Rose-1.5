@@ -22,7 +22,7 @@ The app we build and test 1.5 with.
 
 <img alt="Three pictures of the app. Above: a room to furnish, with a strip of small pictures: a garden gate, a sewing machine, a cage. Below: the map of a chapter with a number for each room, and the game at half speed with green lines where the walls are." src="../../pictures/shots/app-build.jpg" width="830">
 
-How we test with it stands on the [front page](../../README.md#the-app-and-how-we-test).
+How we test with it: [The app, and how we test](../app.md).
 
 *What you see in these pictures, the girl, the dog and the house, was made by Punchline. See [LEGAL.md](../../LEGAL.md).*
 

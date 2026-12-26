@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws and links everything on the page anew: the title, the board from ROADMAP.md, the diary, what's new.
+"""Draws and links everything on the page anew: the title, the board from ROADMAP.md, the diary, what's new, the front page.
 
     python3 page/build.py            do it
     python3 page/build.py check      only say whether something is out of date (nothing is changed)
@@ -13,6 +13,7 @@ import sys
 import board
 import diary
 import draw
+import front
 import heads
 import news
 import topics
@@ -20,12 +21,10 @@ from blocks import fill, pic, write
 from ink import ROOT
 
 
-def boards() -> None:
-    """The board with its words, on the front page and in the roadmap."""
-    alt = board.in_words(board.read(board.SOURCE.read_text(encoding="utf-8")))
-    for name, link in (("README.md", "ROADMAP.md"), ("ROADMAP.md", "")):
-        file = ROOT / name
-        write(file, fill(file.read_text(encoding="utf-8"), "board", pic("board", alt, True, link=link)))
+def big_board() -> None:
+    """The board with its words, at the top of the roadmap."""
+    text = board.SOURCE.read_text(encoding="utf-8")
+    write(board.SOURCE, fill(text, "board", pic("board", board.in_words(board.read(text)), True)))
 
 
 def main() -> None:
@@ -44,9 +43,10 @@ def main() -> None:
     topics.main()
     sys.argv[1:] = []
     board.main()
-    boards()
+    big_board()
     diary.main()
     news.main()
+    front.main()
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The diary: one page a day in docs/diary/2026-12-25.md, written like a scientific paper.
 
-    python3 page/diary.py                     the links between the pages, the index, the newest page on the front page
+    python3 page/diary.py                     the links between the pages, and the list of days
     python3 page/diary.py new 2026-12-26      an empty page to fill in
     python3 page/diary.py seen 2026-12-25     takes the word "draft" off a page
 
@@ -11,6 +11,7 @@ and after, the figure, the steps of the roadmap that were finished on that day, 
 
 from __future__ import annotations
 
+import html
 import re
 import sys
 from datetime import date
@@ -99,16 +100,19 @@ def way(all_days: list[str], day: str) -> str:
     return " · ".join(parts)
 
 
-def for_front(day: str, text: str) -> str:
-    """A page as it stands on the front page: smaller headings, and links that begin at the top folder."""
-    text = re.sub(r"<!-- pages: begin -->.*?<!-- pages: end -->\n*", "", text, flags=re.S)
-    text = re.sub(r"<!--.*?-->\n?", "", text)
-    text = re.sub(r"^# (.+)$", rf"### [\1](docs/diary/{day}.md)", text, count=1, flags=re.M)
-    text = re.sub(r"^## (\d\. .+)\n+", r"**\1.** ", text, flags=re.M)
-    text = re.sub(r"^## (?!References)(.+)\n+", r"**\1.** ", text, flags=re.M)
-    text = re.sub(r"^## (.+)$", r"**\1.**", text, flags=re.M)
-    text = text.replace("../../", "")
-    return re.sub(r"\n{3,}", "\n\n", text).strip()
+def parts(text: str) -> list[str]:
+    """The parts of the roadmap a page has to do with, from the links under its references."""
+    return list(dict.fromkeys(re.findall(r"\[Roadmap: (.+?)\]\(", text)))
+
+
+def entry(day: str, text: str) -> str:
+    """A day in the list: its figure, what it is about, and the abstract."""
+    say = lambda words: html.escape(words, quote=False)
+    abstract = re.search(r"^> \*\*Abstract\.\*\* (.+)$", text, re.M)
+    about = " · ".join([in_words(day), *(f'<a href="../new/{anchor(head)}.md">{say(head)}</a>' for head in parts(text))])
+    shown = pic(f"diary/{day}-figure", "Figure 1. " + caption(text), more='width="300"', up="../../") if figures.figure(day) else pic("writing-phone", "A girl writes at a desk, and her dog sleeps beside it.", more='width="300"', up="../../")
+    return "\n".join(["<tr>", '<td width="40%" valign="top">', shown, "</td>", '<td valign="top">', f'<h3><a href="{day}.md">{say(title(text))}</a>{" (draft)" if DRAFT in text else ""}</h3>',
+                      f"<sub>{about}</sub>", *([f"<br><br>{say(abstract[1])}"] if abstract else []), "</td>", "</tr>"])
 
 
 def main() -> None:
@@ -131,16 +135,10 @@ def main() -> None:
             if f"<!-- {name}: begin -->" in text:
                 text = fill(text, name, new)
         write(file, text)
-        index.append(f"- **{in_words(day)}**: [{title(text)}]({day}.md){' (draft)' if DRAFT in text else ''}")
-        abstract = re.search(r"^> \*\*Abstract\.\*\* (.+)$", text, re.M)
-        index.append(f"  <br>{abstract[1]}" if abstract else "")
-    head = "# The diary\n\nEvery day of work gets a page, written like a scientific paper and handed in to be marked. The newest one comes first.\n\n"
-    pairs = [index[i:i + 2] for i in range(0, len(index), 2)][::-1]
-    write(FOLDER / "README.md", head + "\n".join("\n".join(p for p in pair if p) for pair in pairs) + "\n\n[Back to the front page](../../README.md)\n")
-    if all_days:
-        front = ROOT / "README.md"
-        newest = all_days[-1]
-        write(front, fill(front.read_text(encoding="utf-8"), "diary", for_front(newest, (FOLDER / f"{newest}.md").read_text(encoding="utf-8"))))
+        index.append(entry(day, text))
+    top = pic("writing", "At night a girl sits at a desk and writes by the light of her lantern. Her dog sleeps beside her, and written sheets lie on the floor.", True, up="../../")
+    write(FOLDER / "README.md", "\n\n".join(["# The diary", top, "Every day of work gets a page, written like a scientific paper and handed in to be marked. The newest one comes first.",
+                                             '<table class="days">\n' + "\n".join(index[::-1]) + "\n</table>", "[Back to the front page](../../README.md)"]) + "\n")
 
 
 if __name__ == "__main__":

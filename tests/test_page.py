@@ -16,6 +16,7 @@ sys.path[:0] = [str(ROOT / "page"), str(ROOT / "tools")]
 import board
 import check
 import check_repo
+import front
 import news
 import notes
 import private
@@ -101,9 +102,14 @@ class Site(unittest.TestCase):
                 self.assertIn(f'<meta property="og:url" content="{site.SITE}{address}">', text)
                 self.assertIn(f'<meta property="og:image" content="{site.SITE}pictures/social-preview.png">', text)
             self.assertTrue((out / "pictures/social-preview.png").is_file())
-            shots = re.findall(r'<a class="bigger" href="(pictures/shots/[^"]+)"><img [^>]*></a>', first.read_text(encoding="utf-8"))
-            self.assertEqual(len(shots), len(list((ROOT / "pictures/shots").glob("*.jpg"))))                   # each can be made bigger
-            self.assertEqual(first.read_text(encoding="utf-8").count(' loading="lazy"'), len(shots))           # and comes only when it is near
+            shown = set()
+            for file in out.rglob("*.html"):
+                text = file.read_text(encoding="utf-8")
+                shots = re.findall(r'<a class="bigger" href="(?:\.\./)*pictures/shots/([^"]+)"><img [^>]*></a>', text)      # each can be made bigger
+                self.assertEqual(text.count("pictures/shots/"), 2 * len(shots), file)
+                self.assertEqual(text.count(' loading="lazy"'), len(shots), file)                              # and comes only when it is near
+                shown |= set(shots)
+            self.assertEqual(shown, {file.name for file in (ROOT / "pictures/shots").glob("*.jpg")})           # none has been forgotten on the way to another page
             self.assertIn('src="bigger.js"', first.read_text(encoding="utf-8"))
             self.assertNotIn("bigger.js", (out / "credits.html").read_text(encoding="utf-8"))
             self.assertTrue((out / "diary/2026-12-25.html").is_file())
@@ -200,7 +206,7 @@ class Board(unittest.TestCase):
         self.assertEqual(draw("check").returncode, 1, "the check must say that the board is out of date")
         self.assertEqual(draw().returncode, 0)
         changed = sorted(name for name, data in read().items() if before.get(name) != data)
-        self.assertEqual(changed, ["README.md", "board-dark.svg", "board-light.svg", "board-phone-dark.svg", "board-phone-light.svg"])
+        self.assertEqual(changed, ["README.md", "board-dark.svg", "board-light.svg", "board-phone-dark.svg", "board-phone-light.svg", "board-small-dark.svg", "board-small-light.svg"])
 
 
 class News(unittest.TestCase):
@@ -251,6 +257,33 @@ class News(unittest.TestCase):
         for wrong, tag, words in ((text, "v2.0.0", "doesn't name 2.0.0"), (text.replace("25 December", "25.12."), "v1.5.0", "should look like"), (text.replace("25 December", "1 December"), "v1.5.0", "Nothing in docs/new")):
             with self.subTest(words), self.assertRaisesRegex(ValueError, words):
                 notes.notes(wrong, topics, tag)
+
+
+class Front(unittest.TestCase):
+    def topic(self, name: str, text: str) -> news.Topic:
+        return news.read(News.STEP, name, text)
+
+    def test_the_newest_day_comes_first(self):
+        old = self.topic("movement", "# x\n\nWords.\n\n## 25 December 2026\n\n<!-- front: Old | run -->\n\n- One.\n- Two.\n- Three.\n")
+        many = self.topic("combat", News.PAGE)
+        asked = self.topic("enemies", "# x\n\nWords.\n\n## 26 December 2026\n\n<!-- front: A headline | yard -->\n\n- They wait.\n")
+        plain, told = front.newest([old, many]), front.newest([old, many, asked])
+        self.assertIn("**26 December 2026**\n\n## Combat\n\nShe ducks, and gets up.\n\nShe kicks.", plain)
+        self.assertIn("pictures/new/combat-light.svg", plain)
+        self.assertNotIn("One.", plain)
+        self.assertIn("## A headline\n\nThey wait.", told)
+        self.assertIn("pictures/yard-light.svg", told)
+        self.assertIn("docs/new/combat.md", told)
+        with self.assertRaisesRegex(ValueError, "no picture is called"):
+            front.newest([self.topic("enemies", asked.text.replace("yard", "moon"))])
+
+    def test_every_picture_leads_to_a_page(self):
+        table = front.ways(board.read(board.SOURCE.read_text(encoding="utf-8")))
+        self.assertEqual(table.count("<td "), 6)
+        for to in re.findall(r'<a href="([^"]+)"', table):
+            self.assertTrue((ROOT / to).is_file(), to)
+        for name in [*(f"{n}-light.svg" for n in front.PLATES)]:
+            self.assertTrue((ROOT / "pictures" / name).is_file(), name)
 
 
 class Takeover(Folder):

@@ -9,7 +9,14 @@
 
 What lies where, for whoever wants to read along. It names the files to begin with, not every one. Most files say in their first lines what they are for and how it was in 2006.
 
-You can't build the game from here yet; [CONTRIBUTING.md](../CONTRIBUTING.md) says what is missing.
+**You can read our code here, but you can't build the game from it yet.** Our changes inside RosePan's own files are missing, because that code is wagrenier's. How the two come together is still open; [CONTRIBUTING.md](../CONTRIBUTING.md) says more.
+
+| Folder | What is in it |
+|---|---|
+| [src/ror15](../src/ror15) | Our own code for the game: how she moves and fights, doors, saving, and the windows we build it with |
+| [tools](../tools), [tests](../tests) | What builds, plays and checks the game by itself |
+| [design](../design) | How 1.5 should feel, and how it was made |
+| [page](../page), [pictures](../pictures) | What draws this page |
 
 ## Where to begin
 

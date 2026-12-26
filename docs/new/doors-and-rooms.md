@@ -13,6 +13,8 @@ Doors to walk through, places to find, and where she wakes after dying.
 
 ## 26 December 2026
 
+<!-- front: Somebody hides in chapter 1 | yard -->
+
 - The backyard of chapter 1 is open. The puzzle for its key has grown into a treasure hunt: a giggle to follow, a map that changes while it is folded, and a gap between boards to reach into.
 - The washhouse and the shut wing behind it are open. Both stood finished on the disc, and in this chapter nobody could get in.
 - Upstairs a child looks out of the gallery's door, shuts it and knocks. Whoever knocks back may come in.

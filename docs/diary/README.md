@@ -1,12 +1,54 @@
 # The diary
 
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../pictures/writing-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="../../pictures/writing-phone-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../../pictures/writing-dark.svg">
+  <img alt="At night a girl sits at a desk and writes by the light of her lantern. Her dog sleeps beside her, and written sheets lie on the floor." src="../../pictures/writing-light.svg" width="830">
+</picture>
+
 Every day of work gets a page, written like a scientific paper and handed in to be marked. The newest one comes first.
 
-- **25 December 2026**: [On Walking Through a Door](2026-12-25.md)
-  <br>In 2006 a door turned the picture black. We asked whether it has to. It does not.
-- **24 December 2026**: [On the Cost of Dying](2026-12-24.md)
-  <br>In 2006, whoever died was sent back to the title. We looked for a better place, and for a fair price. The place is the last door. The price is a petal.
-- **23 December 2026**: [On Running Away](2026-12-23.md)
-  <br>In 2006 Jennifer crosses a room as if nobody were after her. We asked whether she can hurry. She can, until she is out of breath.
+<table class="days">
+<tr>
+<td width="40%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../pictures/diary/2026-12-25-figure-dark.svg">
+  <img alt="Figure 1. From room A to room B, seen from above." src="../../pictures/diary/2026-12-25-figure-light.svg" width="300">
+</picture>
+</td>
+<td valign="top">
+<h3><a href="2026-12-25.md">On Walking Through a Door</a></h3>
+<sub>25 December 2026 · <a href="../new/doors-and-rooms.md">Doors and rooms</a> · <a href="../new/chapters.md">Chapters</a> · <a href="../new/rosepan-and-the-release.md">RosePan and the release</a></sub>
+<br><br>In 2006 a door turned the picture black. We asked whether it has to. It does not.
+</td>
+</tr>
+<tr>
+<td width="40%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../pictures/diary/2026-12-24-figure-dark.svg">
+  <img alt="Figure 1. The way of a mistake, from above: a) here she fell, and here it lies, b) here she wakes." src="../../pictures/diary/2026-12-24-figure-light.svg" width="300">
+</picture>
+</td>
+<td valign="top">
+<h3><a href="2026-12-24.md">On the Cost of Dying</a></h3>
+<sub>24 December 2026 · <a href="../new/doors-and-rooms.md">Doors and rooms</a> · <a href="../new/enemies.md">Enemies</a></sub>
+<br><br>In 2006, whoever died was sent back to the title. We looked for a better place, and for a fair price. The place is the last door. The price is a petal.
+</td>
+</tr>
+<tr>
+<td width="40%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../pictures/diary/2026-12-23-figure-dark.svg">
+  <img alt="Figure 1. Three ways to see her, from above: a) with the camera of 2006, b) from behind, c) through her own eyes." src="../../pictures/diary/2026-12-23-figure-light.svg" width="300">
+</picture>
+</td>
+<td valign="top">
+<h3><a href="2026-12-23.md">On Running Away</a></h3>
+<sub>23 December 2026 · <a href="../new/movement.md">Movement</a></sub>
+<br><br>In 2006 Jennifer crosses a room as if nobody were after her. We asked whether she can hurry. She can, until she is out of breath.
+</td>
+</tr>
+</table>
 
 [Back to the front page](../../README.md)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the pictures that stand at the top of single pages: the questions, the guide to the code, the credits, how to help, the app, and what has changed. Wide ones, and narrow ones for phones.
+"""Draws the pictures that stand at the top of single pages: the questions, the guide to the code, the credits, how to help, the app, the diary, and what has changed. Wide ones, and narrow ones for phones.
 And one plate for the front page, the yard, because she has her lantern there.
 
     python3 page/heads.py
@@ -16,6 +16,13 @@ from ink import *
 SITS = ("M-16 0 C-23 -4 -21 -16 -13 -24 C-7 -31 0 -34 3 -39 C5 -47 11 -51 17 -50 C22 -49 25 -45 32 -43 C33 -39 28 -38 23 -38 C18 -36 16 -32 15 -27 C16 -18 14 -8 14 -2 L18 0 L9 0 L8 -14 C6 -10 6 -6 5 -3 L8 0 Z"
         "M-13 -1 C-22 0 -30 -3 -35 -10 C-29 -6 -23 -6 -15 -8 Z")
 SITS_EAR = "M13 -49 C8 -46 7 -39 9 -35 C13 -37 16 -42 16 -47 Z"
+# He sleeps, rolled up, his nose to the right.
+SLEEPS = ("M-24 2 C-33 -3 -32 -14 -22 -18 C-13 -22 0 -21 8 -16 C12 -20 19 -21 24 -17 C29 -14 36 -10 37 -6 C37 -3 32 -2 28 -2 L20 2 Z"
+          "M-24 2 C-34 3 -39 -3 -36 -9 C-34 -5 -30 -3 -24 -4 Z")
+SLEEPS_EAR = "M17 -18 C11 -16 9 -8 13 -3 C18 -5 21 -12 20 -18 Z"
+# The girl again, on a stool and bent over what she writes: head, dress, legs, arm.
+WRITES = ("M2 -43 C-4 -42 -8 -47 -7 -53 C-7 -60 0 -63 6 -61 C12 -60 14 -54 13 -49 C12 -45 9 -42 5 -42 Z", "M-1 -44 C-7 -38 -12 -28 -13 -15 L12 -15 C17 -15 18 -20 15 -22 C10 -24 7 -26 7 -30 C7 -36 8 -40 6 -44 Z",
+          "M5 -17 L8 -3 L7 1 L17 1 C17 -1 14 -2 13 -3 L12 -17 Z", "M2 -41 L13 -33 L22 -36 L23 -33 L13 -29 L-1 -36 Z")
 # Other children, as big as the girl: one with braids, one with a cap. Each part is a shape of its own.
 ARMS = ("M3 -42 L16 -35 L18 -36 L18 -33 L15 -32 L2 -37 Z", "M-6 -42 L-12 -30 L-10 -28 L-4 -36 Z")
 BRAIDS = (GIRL, "M-8 -54 C-15 -52 -17 -43 -15 -36 L-11 -37 C-12 -43 -11 -47 -6 -50 Z")
@@ -244,6 +251,43 @@ def testing(c, wide, high):
     return picture(wide, high, framed(h, x, y, w, hh, c, "".join(inside), "frame", 70), "A girl rings something in a picture on an easel, a dog watches, and three sheets hang on a line", defs(c))
 
 
+def writing(c, wide, high):
+    """She writes the day down by the light of her lantern. Her dog has heard it all and sleeps."""
+    h = Hand(39)
+    x, y, w, hh = 14, 14, wide - 28, high - 28
+    big = wide > 600
+    X, Y = lambda v: x + v * w, lambda v: y + hh - v
+    inside = [f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" fill="url(#sky)"/>']
+    inside += [f'<circle cx="{n(X(.80 if big else .82))}" cy="{n(Y(190 if big else 214))}" r="{r}" fill="{c["sun"]}" opacity="{o}"/>' for r, o in ((58, .13), (38, .95))]
+    inside.append(fill(f"M{x} {Y(88)}C{n(X(.2))} {Y(70)} {n(X(.4))} {Y(108)} {n(X(.62))} {Y(84)}C{n(X(.78))} {Y(68)} {n(X(.9))} {Y(98)} {x + w} {Y(84)}L{x + w} {y + hh}L{x} {y + hh}Z", c["far"]))
+    if big:
+        inside.append(house(X(.20), Y(76), .74, c | dict(near=c["mid"]), (4,)))      # one window still has light
+    for at, foot, tall, lean in ((.045, 50, 205, .07), (.955, 50, 220, -.07), (.345, 56, 150, .05)) if big else ((.96, 50, 190, -.06),):
+        inside.append(fill(h.tree(X(at), Y(foot), tall, lean, 6), c["mid"]))
+    inside.append(fill(f"M{x} {Y(46)}C{n(X(.25))} {Y(58)} {n(X(.42))} {Y(42)} {n(X(.62))} {Y(43)}C{n(X(.78))} {Y(44)} {n(X(.9))} {Y(40)} {x + w} {Y(52)}L{x + w} {y + hh}L{x} {y + hh}Z", c["near"]))
+    gx, gy, s = X(.47 if big else .25), Y(44), 2.05 if big else 1.8
+    at = lambda px, py: (gx + px * s, gy + py * s)
+    lx, ly = at(54, -40)
+    inside += [f'<circle cx="{n(lx)}" cy="{n(ly)}" r="{n(r * s)}" fill="{c["lamp"]}" opacity="{o}"/>' for r, o in ((44, .20), (25, .34), (12, .5))]
+    inside.append(fill(place("M14 -31 L68 -31 L68 -27.5 L14 -27.5 Z M18 -28 L21 -28 L19.5 2 L17 2 Z M62 -28 L65 -28 L66 2 L63.5 2 Z M44 -28 L62 -28 L62 -20 L44 -20 Z", gx, gy, s), c["near"]))      # the desk
+    inside.append(fill(place("M-17 -16 L5 -16 L5 -13.5 L-17 -13.5 Z M-15 -14 L-12.5 -14 L-14 2 L-16.5 2 Z M1 -14 L3.5 -14 L5 2 L2.5 2 Z", gx, gy, s), c["near"]))                               # and the stool
+    inside.append(fill(place("M23 -32.5 L40 -33.5 L42 -31 L25 -31 Z", gx, gy, s), c["page"]))
+    inside.append(f'<rect x="{n(lx - 4 * s)}" y="{n(ly - 4 * s)}" width="{n(8 * s)}" height="{n(13 * s)}" rx="2" fill="{c["lamp"]}" stroke="{c["near"]}" stroke-width="{n(1.5 * s)}"/>'
+                  + stroke(f"M{n(lx - 4 * s)} {n(ly - 4 * s)}C{n(lx - 3 * s)} {n(ly - 12 * s)} {n(lx + 3 * s)} {n(ly - 12 * s)} {n(lx + 4 * s)} {n(ly - 4 * s)}", c["near"], 1.2 * s))
+    inside.append(stroke("M{} {}L{} {}".format(*map(n, (*at(21, -36), *at(29, -32.5)))), c["red"], 1.7 * s))              # the pencil: red, like all that is written here
+    for part in WRITES:
+        inside.append(fill(place(part, gx, gy, s), c["near"]))
+    for px, turn in ((-34, .5), (-48, -.3), (76, .2)) if big else ((78, .2),):                                          # what is finished lies about
+        fx, fy = at(px, 6)
+        inside.append(fill(f"M{n(fx - 13)} {n(fy + 3 * turn)}L{n(fx + 9)} {n(fy - 4)}L{n(fx + 17)} {n(fy + 3)}L{n(fx - 6)} {n(fy + 8 + 3 * turn)}Z", c["page"], 'opacity=".9"'))
+        inside.append(stroke(f"M{n(fx - 5)} {n(fy + 2)}L{n(fx + 7)} {n(fy - 1)}M{n(fx - 2)} {n(fy + 5)}L{n(fx + 10)} {n(fy + 1.5)}", c["red"], 1.2))
+    dx, dy, ds = X(.775 if big else .84), Y(41), 1.7 if big else 1.25
+    inside.append(fill(place(SLEEPS, dx, dy, ds, True), c["near"]) + fill(place(SLEEPS_EAR, dx, dy, ds, True), c["mid"]))
+    for k, (zx, zy, size) in enumerate(((-34, -30, 15), (-27, -42, 19), (-37, -56, 24)) if big else ((-26, -30, 14), (-19, -42, 18))):
+        inside.append(text("z", dx + zx * ds, dy + zy * ds, size, c["near"]))
+    return picture(wide, high, framed(h, x, y, w, hh, c, "".join(inside), "frame", 70), "A girl writes at a desk by the light of a lantern, and a dog sleeps beside her", defs(c))
+
+
 def yard(c):
     """The backyard, and hide and seek: she looks round with her lantern, and somebody stands behind the washing. A plate for the front page."""
     h = Hand(36)
@@ -314,6 +358,7 @@ HEADS = {
     "helpers": lambda c: helpers(c, 830, 290), "helpers-phone": lambda c: helpers(c, 390, 300),
     "testing": lambda c: testing(c, 830, 290), "testing-phone": lambda c: testing(c, 390, 300),
     "changed": lambda c: changed(c, 830, 290), "changed-phone": lambda c: changed(c, 390, 300),
+    "writing": lambda c: writing(c, 830, 290), "writing-phone": lambda c: writing(c, 390, 300),
     "yard": yard,
 }
 

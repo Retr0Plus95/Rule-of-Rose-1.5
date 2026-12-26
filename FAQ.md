@@ -30,6 +30,21 @@ To play, no. RosePan is the game rebuilt as a real PC program, and 1.5 is a mod 
   <img alt="" src="pictures/divider-light.svg" width="830">
 </picture>
 
+## How is it played?
+
+With a controller or a keyboard, and always with your own original disc.
+
+| | Controller | Keyboard |
+|---|---|---|
+| Run | left stick | WASD |
+| Sprint | hold L3 | hold Shift |
+| Change the view | R3 | V |
+| Strike | hold R1, Cross | hold F, Space |
+| Step aside | L1 + stick | R + WASD |
+| Push somebody away | Triangle | E |
+
+The three views, and what else is new when she moves, stand under [Movement](docs/new/movement.md).
+
 ## What is the difference between RosePan and 1.5?
 
 [RosePan](https://github.com/wagrenier/RosePan), by wagrenier, brings the game of 2006 to the PC. 1.5 changes how it plays: how Jennifer moves and fights, the cameras, the doors, saving and dying. It also opens rooms that stood shut, and puts new puzzles in them, so far in chapter 1. Without RosePan there would be no 1.5.
