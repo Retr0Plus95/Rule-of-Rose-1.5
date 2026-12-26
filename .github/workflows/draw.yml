@@ -1,9 +1,9 @@
-# When the roadmap or the diary changes, the board and the pages are drawn anew. It ticks nothing itself, and commits only when a picture or a link changed.
+# When the roadmap, the diary or what's new changes, the board and the pages are drawn anew. It ticks nothing itself, and commits only when a picture or a link changed.
 name: draw
 on:
   push:
     branches: [main]
-    paths: ["ROADMAP.md", "docs/diary/**", "page/**"]
+    paths: ["ROADMAP.md", "CHANGELOG.md", "docs/diary/**", "docs/new/**", "page/**"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,12 +18,12 @@ jobs:
       - run: python3 page/build.py
       - name: Commit what changed
         run: |
-          if [ -z "$(git status --porcelain -- pictures README.md ROADMAP.md docs/diary)" ]; then
+          if [ -z "$(git status --porcelain -- pictures README.md ROADMAP.md CHANGELOG.md docs/diary docs/new)" ]; then
             echo "Nothing changed."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- pictures README.md ROADMAP.md docs/diary
+          git add -- pictures README.md ROADMAP.md CHANGELOG.md docs/diary docs/new
           git commit -m "Draw the board and the pages anew"
           git push

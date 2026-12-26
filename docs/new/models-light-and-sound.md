@@ -1,0 +1,38 @@
+# Models, light and sound
+
+<!-- picture: begin -->
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../pictures/new/models-light-and-sound-dark.svg">
+  <source media="(max-width: 600px)" srcset="../../pictures/new/models-light-and-sound-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../../pictures/new/models-light-and-sound-wide-dark.svg">
+  <img alt="A lantern, and notes in its light" src="../../pictures/new/models-light-and-sound-wide-light.svg" width="830">
+</picture>
+<!-- picture: end -->
+
+What you see and hear: the picture, the sky, the light.
+
+## 26 December 2026
+
+- The night sky of 2006 is back over the yards and gardens.
+- Through the glass of a shut door you see the real room behind it, and what lies about in it.
+
+## 24 December 2026
+
+- 60 pictures a second instead of 30, without making the game faster.
+- The films fill a wide screen.
+
+## Still to come
+
+<!-- next: begin -->
+- New hands for her, then hair and dress
+- Injuries you can see, and bandaging by hand
+- Better light, surfaces and sound
+
+From the [roadmap](../../ROADMAP.md#6-models-light-and-sound).
+<!-- next: end -->
+
+---
+
+<!-- way: begin -->
+[All that's new](../../CHANGELOG.md) · [Chapters](chapters.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · **Models, light and sound** · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
+<!-- way: end -->

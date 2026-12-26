@@ -1,4 +1,4 @@
-# A tag like v1.5.0 makes a release that is still a draft, with its notes from CHANGELOG.md. A person looks at it and publishes it.
+# A tag like v1.5.0 makes a release that is still a draft, with its notes from docs/new. A person looks at it and publishes it.
 name: release
 on:
   push:

@@ -16,6 +16,8 @@ sys.path[:0] = [str(ROOT / "page"), str(ROOT / "tools")]
 import board
 import check
 import check_repo
+import news
+import notes
 import private
 import takeover
 
@@ -183,7 +185,7 @@ class Board(unittest.TestCase):
         self.addCleanup(shutil.rmtree, folder)
         for name in ("page", "pictures", "docs", "fonts"):
             shutil.copytree(ROOT / name, folder / name, ignore=shutil.ignore_patterns("__pycache__"))
-        for name in ("README.md", "ROADMAP.md"):
+        for name in ("README.md", "ROADMAP.md", "CHANGELOG.md"):
             shutil.copy(ROOT / name, folder / name)
         draw = lambda *more: subprocess.run([sys.executable, str(folder / "page/build.py"), *more], capture_output=True, text=True)
         read = lambda: {p.name: p.read_bytes() for p in folder.rglob("*.svg")} | {"README.md": (folder / "README.md").read_bytes()}
@@ -199,6 +201,56 @@ class Board(unittest.TestCase):
         self.assertEqual(draw().returncode, 0)
         changed = sorted(name for name, data in read().items() if before.get(name) != data)
         self.assertEqual(changed, ["README.md", "board-dark.svg", "board-light.svg", "board-phone-dark.svg", "board-phone-light.svg"])
+
+
+class News(unittest.TestCase):
+    STEP, = board.read("## 2. Combat\n\n- [x] One thing\n- [ ] Another\n- [ ] **Now:** A third\n")
+    PAGE = ("# Combat\n\n<!-- picture: begin -->\nold\n<!-- picture: end -->\n\nHow she fights.\n\n## 26 December 2026\n\n- She ducks,\n  and gets up.\n- She kicks.\n\n"
+            "## 24 December 2026\n\n- She hits.\n\n## 2006 and now\n\n- no news\n\n## Still to come\n")
+
+    def read(self, text: str) -> news.Topic:
+        return news.read(self.STEP, "combat", text)
+
+    def test_reads_what_stands_there(self):
+        topic = self.read(self.PAGE)
+        self.assertEqual(topic.about, "How she fights.")
+        self.assertEqual(topic.days, [("2026-12-26", ["She ducks, and gets up.", "She kicks."]), ("2026-12-24", ["She hits."])])
+        self.assertEqual(news.to_come(topic).splitlines()[:2], ["- **Now:** A third", "- Another"])
+
+    def test_says_what_is_wrong(self):
+        for wrong, words in ((self.PAGE.replace("26 Dec", "20 Dec"), "newest first"), (self.PAGE.replace("24 Dec", "26 Dec"), "every day once"), (self.PAGE.replace("- She hits.", ""), "nothing stands"),
+                             (self.PAGE.replace("How she fights.", ""), "sentence"), (self.PAGE.replace("She hits.", "See [this](x.md)."), "no links")):
+            with self.subTest(words), self.assertRaisesRegex(ValueError, words):
+                self.read(wrong)
+
+    def test_a_new_line_finds_its_place(self):
+        for day, days in (("2026-12-26", ["2026-12-26", "2026-12-24"]), ("2026-12-27", ["2026-12-27", "2026-12-26", "2026-12-24"]),
+                          ("2026-12-25", ["2026-12-26", "2026-12-25", "2026-12-24"]), ("2026-12-01", ["2026-12-26", "2026-12-24", "2026-12-01"])):
+            with self.subTest(day):
+                topic = self.read(news.with_line(self.PAGE, "She waits.", day))
+                self.assertEqual([d for d, _ in topic.days], days)
+                self.assertEqual(dict(topic.days)[day][0], "She waits.")
+                self.assertEqual(topic.lines, 4)
+
+    def test_every_part_of_the_roadmap_has_its_page(self):
+        found = news.all_topics()
+        self.assertEqual([t.step.head for t in found], [s.head for s in board.read(board.SOURCE.read_text(encoding="utf-8"))])
+        for t in found:
+            self.assertEqual(re.search(r"^# (.+)$", t.text, re.M)[1], t.step.head)
+            self.assertIn(f"docs/new/{t.name}.md", news.cards(found))
+        self.assertLessEqual(news.latest(found).count("\n- "), news.FIRST)
+
+    def test_the_notes_of_a_release(self):
+        topics, text = [self.read(self.PAGE)], "# x\n\n## Versions\n\n- **1.5.1**, 26 December 2026\n- **1.5.0**, 25 December 2026\n"
+        first, second = notes.notes(text, topics, "v1.5.0"), notes.notes(text, topics, "v1.5.1")
+        self.assertTrue(first.startswith("### Combat\n\n- She hits.\n"), first)
+        self.assertNotIn("kicks", first)
+        self.assertIn("- She ducks, and gets up.\n- She kicks.\n", second)
+        self.assertNotIn("hits", second)
+        self.assertIn("your own original disc", second)
+        for wrong, tag, words in ((text, "v2.0.0", "doesn't name 2.0.0"), (text.replace("25 December", "25.12."), "v1.5.0", "should look like"), (text.replace("25 December", "1 December"), "v1.5.0", "Nothing in docs/new")):
+            with self.subTest(words), self.assertRaisesRegex(ValueError, words):
+                notes.notes(wrong, topics, tag)
 
 
 class Takeover(Folder):

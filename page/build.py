@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws and links everything on the page anew: the title, the board from ROADMAP.md, the diary.
+"""Draws and links everything on the page anew: the title, the board from ROADMAP.md, the diary, what's new.
 
     python3 page/build.py            do it
     python3 page/build.py check      only say whether something is out of date (nothing is changed)
@@ -14,6 +14,8 @@ import board
 import diary
 import draw
 import heads
+import news
+import topics
 from blocks import fill, pic, write
 from ink import ROOT
 
@@ -28,7 +30,7 @@ def boards() -> None:
 
 def main() -> None:
     if sys.argv[1:] == ["check"]:
-        look = lambda: {p: p.read_bytes() for top in ("pictures", "docs/diary") for p in (ROOT / top).rglob("*") if p.is_file()} | {ROOT / n: (ROOT / n).read_bytes() for n in ("README.md", "ROADMAP.md")}
+        look = lambda: {p: p.read_bytes() for top in ("pictures", "docs/diary", "docs/new") for p in (ROOT / top).rglob("*") if p.is_file()} | {ROOT / n: (ROOT / n).read_bytes() for n in ("README.md", "ROADMAP.md", "CHANGELOG.md")}
         before = look()
         subprocess.run([sys.executable, __file__], check=True)
         after = look()
@@ -39,10 +41,12 @@ def main() -> None:
         sys.exit(1 if late else 0)
     draw.main()
     heads.main()
+    topics.main()
     sys.argv[1:] = []
     board.main()
     boards()
     diary.main()
+    news.main()
 
 
 if __name__ == "__main__":

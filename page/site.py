@@ -4,7 +4,7 @@
     python3 page/site.py             write _site/
     python3 page/site.py show        write it and show it at http://127.0.0.1:8000 (only on this PC, until Ctrl+C)
 
-README.md becomes the first page, CHANGELOG.md what is new, ROADMAP.md the roadmap, docs/diary the diary, FAQ.md the questions, CREDITS.md the credits; the other papers come along because
+README.md becomes the first page, CHANGELOG.md what is new, ROADMAP.md the roadmap, docs/diary the diary, FAQ.md the questions, CREDITS.md the credits; docs/new the parts of what is new; the other papers come along because
 these link to them. A link to a file that is no page goes to GitHub.
 """
 
@@ -195,6 +195,14 @@ li.done, li.open { list-style: none; position: relative; margin-left: -.9rem; pa
 .box { position: absolute; left: 0; top: .42em; width: 1em; height: 1em; border: 2px solid var(--ink); border-radius: 4px 2px 5px 3px; opacity: .75; }
 li.done .box { background: var(--rose); border-color: var(--rose); opacity: 1; }
 li.done .box::after { content: ""; position: absolute; left: .24em; top: .02em; width: .24em; height: .5em; border: solid var(--paper); border-width: 0 .15em .15em 0; transform: rotate(40deg); }
+.latest { background: var(--soft); border-left: 4px solid var(--rose); border-radius: 4px 10px 8px 4px; padding: 1rem 1.5rem .7rem; margin: 0 0 1.4rem; }
+.latest p { margin: 0 0 .4rem; font: 1.25rem/1.3 "Patrick Hand", cursive; } .latest p strong { font-weight: 400; color: var(--link); } .latest ul { padding: 0; margin: 0 0 .6rem; }
+.latest li { list-style: none; margin: .55rem 0; max-width: none; } .latest li strong { font: 1.08rem/1.2 "Patrick Hand", cursive; margin-right: .3rem; }
+.latest li a { display: inline-block; text-decoration: none; padding: .1rem .5rem; border: 1.5px solid var(--rose); border-radius: 7px 4px 8px 5px; } .latest li a:hover { background: var(--paper); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.6rem 1.4rem; min-width: 0; } .cards tbody, .cards tr { display: contents; } .cards td { display: block; width: auto; border: 0; padding: 0; text-align: center; line-height: 1.5; text-wrap: balance; }
+.cards br { display: none; } .cards a { display: block; text-decoration: none; } .cards picture { margin: 0; } .cards img { width: 100%%; display: block; } .cards b { display: block; font: 400 1.5rem/1.25 "Patrick Hand", cursive; margin: .4rem 0 .15rem; }
+.cards a:hover b { text-decoration: underline; text-underline-offset: .18em; } .cards sub { display: block; font-size: .85rem; line-height: 1.5; vertical-align: baseline; opacity: .8; margin-top: .2rem; }
+summary { cursor: pointer; } details { margin: 0 0 1rem; }
 .draft { background: var(--rose); color: var(--paper); padding: .5rem 1rem; border-radius: 6px; }
 .bigger { display: block; margin: .6rem 0; cursor: zoom-in; } .bigger img { display: block; }
 .big { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; cursor: zoom-out; }
@@ -205,7 +213,8 @@ li.done .box::after { content: ""; position: absolute; left: .24em; top: .02em; 
 @media (orientation: portrait) { .big img { max-width: none; height: 62vh; } }
 footer { padding-top: 1.4rem; padding-bottom: 2.5rem; font-size: .92rem; color: var(--ink); }
 @media (max-width: 40rem) { main { padding: 1rem 1.1rem 2rem; border-radius: 0; border-width: 1px 0; } nav, footer { padding-left: 1.1rem; padding-right: 1.1rem; } nav a:last-child { margin-left: 0; }
-  h1 { font-size: 2.2rem; } h2 { font-size: 1.7rem; } }
+  h1 { font-size: 2.2rem; } h2 { font-size: 1.7rem; } .latest { padding: .8rem 1rem .4rem; }
+  .cards { grid-template-columns: 1fr; gap: 1.1rem; } .cards td { position: relative; min-height: 7.4rem; padding-left: 9.3rem; text-align: left; text-wrap: wrap; } .cards picture { position: absolute; left: 0; top: 0; width: 8.4rem; } .cards b { margin-top: 0; } }
 """
 SCRIPT = """// A tap on a screenshot shows it big; on a phone held upright it is pushed along with a finger. Without this script the tap opens the picture itself.
 const box = document.createElement("dialog"), room = document.createElement("div"), shut = document.createElement("button"), picture = new Image();
@@ -310,7 +319,7 @@ def page(name: str, text: str, pages: dict[str, str], at: str = "", base: str = 
     up = "../" * at.count("/")
     head = re.search(r"^# (.+)$", text, re.M)
     title = re.sub(r"[*`]", "", head[1]) if head and name != "README.md" else "Rule of Rose 1.5"
-    nav = "".join(f"<a href=\"{up}{to}\"{' aria-current=\"page\"' if to == at or (to.startswith('diary') and at.startswith('diary')) else ''}>{words}</a>" for to, words in NAV)
+    nav = "".join(f"<a href=\"{up}{to}\"{' aria-current=\"page\"' if to == at or (to.startswith('diary') and at.startswith('diary')) or (to == 'changelog.html' and at.startswith('new/')) else ''}>{words}</a>" for to, words in NAV)
     body = bigger(turned(markdown(text), name, at, pages))
     script = f"\n<script src=\"{up}bigger.js\" defer></script>" if 'class="bigger"' in body else ""
     return PAGE.format(title=html.escape(title if title == "Rule of Rose 1.5" else f"{title} · Rule of Rose 1.5"), about=html.escape(ABOUT), up=up, nav=nav, home=HOME, body=body, script=script,

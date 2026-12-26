@@ -7,59 +7,130 @@
   <img alt="The same old house, twice. On the left, under a sign that says 2006, it is dark. On the right, under a sign that says 1.5, there is light in its windows, roses bloom, and a girl with a lantern is on her way. A stem with thorns and roses grows between the two." src="pictures/changed-light.svg" width="830">
 </picture>
 
-Written for players. How it came about is in the [diary](docs/diary/README.md).
+Written for players. How it came about is in the [diary](docs/diary/README.md). Nothing of this can be downloaded yet. Every change can be switched off, and the game of 2006 is still there.
 
-## Unreleased
+## Latest
 
-Nothing of this can be downloaded yet. Every change can be switched off, and the game of 2006 is still there.
+<!-- latest: begin -->
+<div class="latest">
 
-### How she moves
+**26 December 2026**
 
-- She walks, runs and turns faster, and takes a turn while running as a curve.
-- She sprints until she is out of breath. A crayon rose shows her breath and loses its petals.
-- She dodges, steps aside, jumps and leaps, with moves of their own.
-- With a weapon raised her feet stand on the ground and no longer slide.
-- Three views: the fixed cameras of 2006, over her shoulder, and through her own eyes.
-- Through her own eyes you see her hands and the gun, and they no longer go into a wall she stands before.
+- **[Combat](docs/new/combat.md)** Her blows with bare hands go together in five short rows: a punch leads to the next one, to a kick or to a push.
+- **[Movement](docs/new/movement.md)** Through her own eyes you see her hands and the gun, and they no longer go into a wall she stands before.
+- **[Enemies](docs/new/enemies.md)** While a few strike, the others stand close round her and wait for their turn.
+- **[Doors and rooms](docs/new/doors-and-rooms.md)** The backyard of chapter 1 is open. The puzzle for its key has grown into a treasure hunt: a giggle to follow, a map that changes while it is folded, and a gap between boards to reach into.
+- **[Models, light and sound](docs/new/models-light-and-sound.md)** The night sky of 2006 is back over the yards and gardens.
+- **[Tools](docs/new/tools.md)** One key stops the game when something feels wrong. It keeps the moment, films it at full, half and quarter speed, and later shows before and after.
 
-### Fights
+</div>
+<!-- latest: end -->
 
-- A blow counts when it touches, as the picture shows it.
-- She locks on to the enemy before her, blocks, turns blows aside and pushes.
-- Bare hands: a frightened girl who fights for her life. Her blows go together in five short rows: a punch leads to the next one, to a kick or to a push.
-- After a hit she gets a short safe moment, and only a few strike at the same time. The others stand close round her and wait for their turn.
-- The first boss has a new fight in four parts, and every blow warns.
+## Categories
 
-### Doors and rooms
+Each one has a page of its own: what is new, day by day, and what is still to come.
 
-- In chapter 1 there is no black screen between two rooms any more: she opens the door and walks through. Two doors in the kitchen still work the old way.
-- She walks up to the handle on her own feet, and a door sounds as she goes through it: quiet at a walk, loud at a run.
-- Enemies can follow her through a door, and she can hold it shut.
-- Killed enemies stay dead.
-- The three yards of chapter 1 are one place outdoors: over the fence you see the real yard beyond it.
+<!-- cards: begin -->
+<table class="cards">
+<tr>
+<td align="center" valign="top" width="33%">
+<a href="docs/new/chapters.md">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/chapters-dark.svg">
+  <img alt="An open book, and an old house stands on its pages" src="pictures/new/chapters-light.svg" width="250">
+</picture>
+<br><b>Chapters</b></a>
+<br>How far the game can be played through, from start to end.
+<br><sub>2 changes · 25 December</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<a href="docs/new/combat.md">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/combat-dark.svg">
+  <img alt="An iron pipe and a kitchen knife, crossed behind a rose" src="pictures/new/combat-light.svg" width="250">
+</picture>
+<br><b>Combat</b></a>
+<br>How she defends herself, with a weapon and with bare hands.
+<br><sub>6 changes · 26 December</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<a href="docs/new/movement.md">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/movement-dark.svg">
+  <img alt="A girl runs, and leaves fly round her" src="pictures/new/movement-light.svg" width="250">
+</picture>
+<br><b>Movement</b></a>
+<br>How she walks, runs and dodges, and how you look at her.
+<br><sub>7 changes · 26 December</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%">
+<a href="docs/new/enemies.md">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/enemies-dark.svg">
+  <img alt="Three children with the heads of rabbits, their eyes alight" src="pictures/new/enemies-light.svg" width="250">
+</picture>
+<br><b>Enemies</b></a>
+<br>What they do when they see her, and how many dare at once.
+<br><sub>4 changes · 26 December</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<a href="docs/new/doors-and-rooms.md">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/doors-and-rooms-dark.svg">
+  <img alt="A girl stands in an open door, and light falls out of the room behind her" src="pictures/new/doors-and-rooms-light.svg" width="250">
+</picture>
+<br><b>Doors and rooms</b></a>
+<br>Doors to walk through, places to find, and where she wakes after dying.
+<br><sub>9 changes · 26 December</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<a href="docs/new/models-light-and-sound.md">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/models-light-and-sound-dark.svg">
+  <img alt="A lantern, and notes in its light" src="pictures/new/models-light-and-sound-light.svg" width="250">
+</picture>
+<br><b>Models, light and sound</b></a>
+<br>What you see and hear: the picture, the sky, the light.
+<br><sub>4 changes · 26 December</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%">
+<a href="docs/new/bag-map-and-menus.md">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/bag-map-and-menus-dark.svg">
+  <img alt="A red bag, and a map with a cross on it looks out" src="pictures/new/bag-map-and-menus-light.svg" width="250">
+</picture>
+<br><b>Bag, map and menus</b></a>
+<br>What she carries, where she finds her way, and the menus.
+<br><sub>1 change · 24 December</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<a href="docs/new/tools.md">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/tools-dark.svg">
+  <img alt="An old television. On its screen the moon has a red ring round it, and beside it is a green tick" src="pictures/new/tools-light.svg" width="250">
+</picture>
+<br><b>Tools</b></a>
+<br>The app we build and test 1.5 with.
+<br><sub>2 changes · 26 December</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<a href="docs/new/rosepan-and-the-release.md">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/rosepan-and-the-release-dark.svg">
+  <img alt="A parcel with a red ribbon, and a rose on top" src="pictures/new/rosepan-and-the-release-light.svg" width="250">
+</picture>
+<br><b>RosePan and the release</b></a>
+<br>What we give back to RosePan, and the way to a first download.
+<br><sub>1 change · 25 December</sub>
+</td>
+</tr>
+</table>
+<!-- cards: end -->
 
-### New in chapter 1
+## Versions
 
-- The backyard, with a puzzle for its key: a poster, drawings by the children, a cabinet full of drawers, and something buried.
-- The washhouse and the shut wing behind it. Both stood finished on the disc, and in this chapter nobody could get in.
-- Upstairs a child looks out of the gallery's door, shuts it and knocks. Whoever knocks back may come in.
-- Behind that door hide and seek begins: a child walks through the shut rooms, hears her, looks for her and runs after her. It costs no life. Hiding places and an end to the game are being made.
-- In the making, and still switched off: a treasure hunt with a giggle to follow, a map that changes while it is folded, and a gap between boards to reach into.
-
-### Saving and dying
-
-- The game saves by itself in each room and before bosses.
-- Dying takes her back to the door of the room. It costs something, but never at a boss.
-- With a full bag she can swap one thing for another on the spot.
-
-### Picture
-
-- 60 pictures a second instead of 30, without making the game faster.
-- The films fill a wide screen.
-- The night sky of 2006 is back over the yards and gardens.
-- Through the glass of a shut door you see the real room behind it, and what lies about in it.
-
-### The app we build it with
-
-- One key stops the game when something feels wrong. It keeps the moment, films it at full, half and quarter speed, and later shows before and after.
-- What it is and what else it can do stands on the [front page](README.md#the-app-and-how-we-test).
+None yet.

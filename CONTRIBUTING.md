@@ -47,7 +47,8 @@ What we are aiming for is in [design/vision.md](design/vision.md), and what come
   ```
 
 - Comments give the reason, in plain words. The code already says what it does.
-- `ROADMAP.md`, `CHANGELOG.md` and `docs/diary` are the only sources. The pictures and the site are drawn from them by `python3 page/build.py`, so please don't edit those by hand.
+- `ROADMAP.md`, `docs/new` and `docs/diary` are the only sources. The pictures, the list in `CHANGELOG.md` and the site are made from them by `python3 page/build.py`, so please don't edit those by hand.
+- Something a player notices gets a line in `docs/new`, on the page of what it is about: `python3 page/news.py add combat "What is new, in one sentence."`
 - `src/ror15`, `tools`, `tests/play`, `tests/album`, `art` and `mods` are brought over from the folder we work in. A change you make there is carried back by hand, so it can take a little.
 - Does it help RosePan itself? Then it belongs to [RosePan](https://github.com/wagrenier/RosePan), so that everybody has it.
 

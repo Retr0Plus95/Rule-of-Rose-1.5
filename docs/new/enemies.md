@@ -1,0 +1,39 @@
+# Enemies
+
+<!-- picture: begin -->
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../pictures/new/enemies-dark.svg">
+  <source media="(max-width: 600px)" srcset="../../pictures/new/enemies-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../../pictures/new/enemies-wide-dark.svg">
+  <img alt="Three children with the heads of rabbits, their eyes alight" src="../../pictures/new/enemies-wide-light.svg" width="830">
+</picture>
+<!-- picture: end -->
+
+What they do when they see her, and how many dare at once.
+
+## 26 December 2026
+
+- While a few strike, the others stand close round her and wait for their turn.
+
+## 25 December 2026
+
+- Enemies can follow her through a door, and she can hold it shut.
+
+## 24 December 2026
+
+- Only a few strike at the same time.
+- Killed enemies stay dead.
+
+## Still to come
+
+<!-- next: begin -->
+- Enemies hear, see, search and come back
+
+From the [roadmap](../../ROADMAP.md#4-enemies).
+<!-- next: end -->
+
+---
+
+<!-- way: begin -->
+[All that's new](../../CHANGELOG.md) · [Chapters](chapters.md) · [Combat](combat.md) · [Movement](movement.md) · **Enemies** · [Doors and rooms](doors-and-rooms.md) · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
+<!-- way: end -->

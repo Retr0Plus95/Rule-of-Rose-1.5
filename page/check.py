@@ -9,7 +9,7 @@ private   no addresses, folders of somebody's PC, keys or talk that isn't meant 
 links     every link inside the repository leads somewhere, headings too. Addresses on the web are only looked at for how they are written
 alt       every picture says in words what it shows
 pictures  every drawing is whole, and holds no script, no text in a font that may be missing, and nothing from another address
-drawn     the pictures and links are up to date with ROADMAP.md and the diary (page/build.py check)
+drawn     the pictures and links are up to date with ROADMAP.md, the diary and docs/new (page/build.py check)
 forms     the forms, labels and workflows can be read, and every label a form uses is there
 """
 
