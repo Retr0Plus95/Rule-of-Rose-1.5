@@ -53,6 +53,7 @@ Apart                 s_room;
 std::vector<Triangle> s_marks;
 std::set<int>         s_hidden;
 std::vector<Wall>     s_walls;
+const I3cRoot        *s_wallsOf;                /* the tree they are in */
 std::vector<int>      s_own;                    /* our walls behind hidden pieces */
 std::vector<void *>   s_lists;                  /* memory of the game that the room's model uses now */
 
@@ -339,6 +340,8 @@ void wallsBack()
     if (s_walls.empty())
         return;
     const I3cRoot *root = model(2).m_i3c_root;
+    if (root != s_wallsOf)                      /* the whole chapter was thrown away, and this room with it: nothing is left to put right */
+        s_walls.clear();
     for (const Wall &w : s_walls)
     {
         w.leaf->m_info = w.info;
@@ -417,6 +420,7 @@ void wallsGo()
             }
     }
     const I3cRoot *root = walls.m_i3c_root;
+    s_wallsOf = root;
     const I3cNode *nodes = (const I3cNode *)i3cPtr(root, root->m_node);
     int            taken = 0;
     for (int i = 0; i < root->m_num_node; i++)
@@ -561,6 +565,13 @@ void oldHides(const std::set<int> &hidden)
 {
     if (hidden.empty() && s_hidden.empty())
         return;
+    if (s_root != model(0).m_i3r_root)          /* the room is gone already */
+    {
+        wallsBack();
+        s_hidden.clear();
+        s_marks.clear();
+        return;
+    }
     opens();
     std::set<int> now;
     for (const int number : hidden)
@@ -640,6 +651,24 @@ struct Loaded
     }
 };
 
+/* Where people walk in a room that isn't there: x0 z0 x1 z1. */
+static bool walkedBox(const BedPfh &all, float *box)
+{
+    const int map = all.getFileIndex("sector.sec");
+    if (map < 0)
+        return false;
+    const auto *file = (const u_char *)all.getFile(map);
+    u_int       at;
+    std::memcpy(&at, file + 4, 4);                  /* the first of its four layers: a head, the sectors, the cells */
+    const auto *head = (const SctLayerHead *)(file + at);
+    const auto *cells = (const GamSecta *)((const u_char *)(head + 1) + sizeof(SctSector) * (std::size_t)std::max(head->m_sector_num, 0));
+    const bool  walked = at != 0 && head->m_cell_num > 0;
+    box[0] = box[1] = 1e9f, box[2] = box[3] = -1e9f;
+    for (int i = 0; walked && i < head->m_cell_num; i++)
+        box[0] = std::min(box[0], cells[i].m_x0), box[1] = std::min(box[1], cells[i].m_z0), box[2] = std::max(box[2], cells[i].m_x1), box[3] = std::max(box[3], cells[i].m_z1);
+    return walked;
+}
+
 static bool load(const std::string &unit, Loaded *out)
 {
     MagScene  &scene = g_magSystem.m_scene;
@@ -662,20 +691,48 @@ static bool load(const std::string &unit, Loaded *out)
     out->pose.resize(local.size());
     i3rCopyLocalBasicTransform(out->root, local.data());
     i3rConvertLocalToModel(out->root, out->pose.data(), local.data());
-    if (const int map = all.getFileIndex("sector.sec"); map >= 0)
-    {
-        const auto *file = (const u_char *)all.getFile(map);
-        u_int       at;
-        std::memcpy(&at, file + 4, 4);                  /* the first of its four layers: a head, the sectors, the cells */
-        const auto *head = (const SctLayerHead *)(file + at);
-        const auto *cells = (const GamSecta *)((const u_char *)(head + 1) + sizeof(SctSector) * (std::size_t)std::max(head->m_sector_num, 0));
-        float      *box = out->floor;
-        out->walked = at != 0 && head->m_cell_num > 0;
-        box[0] = box[1] = 1e9f, box[2] = box[3] = -1e9f;
-        for (int i = 0; out->walked && i < head->m_cell_num; i++)
-            box[0] = std::min(box[0], cells[i].m_x0), box[1] = std::min(box[1], cells[i].m_z0), box[2] = std::max(box[2], cells[i].m_x1), box[3] = std::max(box[3], cells[i].m_z1);
-    }
+    out->walked = walkedBox(all, out->floor);
     return true;
+}
+
+/* ---- the room behind a door ---- */
+
+static std::vector<void *> s_nextLists;         /* memory of the game that its model uses */
+
+int oldHidesNext(DogModel &next, const BedPfh &files, const std::set<int> &hidden)
+{
+    oldNextGoes();
+    if (hidden.empty() || next.m_i3r_root == nullptr || next.m_mat_model == nullptr)
+        return 0;
+    const Timed timed("hides furniture next door");
+    float       box[4];
+    const bool  walked = walkedBox(files, box);
+    RosePan_I3dMeshUnshare(next.m_i3r_root, [](std::size_t size) {
+        s_nextLists.push_back(g_utlMemory.alloc((int)size, 1));
+        return s_nextLists.back();
+    });
+    const float  *nodes = (const float *)next.m_mat_model;
+    const Apart   apart = takeApart(next.m_i3r_root, nodes, walked ? box : nullptr);
+    std::set<int> gone;
+    for (const int number : hidden)
+        if (number >= 0 && number < (int)apart.of.size() && apart.of[(std::size_t)number] >= 0)
+            gone.insert(apart.of[(std::size_t)number]);
+    std::size_t at = 0;
+    RosePan_I3dMeshTriangles(next.m_i3r_root, nodes, [&](const RosePan_I3dTriangle &t) {
+        const int of = apart.of[at], whose = of == Apart::SHADOW ? apart.under[at] : of;
+        at++;
+        if (whose >= 0 && gone.count(whose) != 0)
+            for (int k = 0; k < t.count; k++)
+                *t.marks[k] = (unsigned short)(*t.marks[k] | 0x8000);
+    });
+    return (int)gone.size();
+}
+
+void oldNextGoes()
+{
+    for (void *list : s_nextLists)
+        g_utlMemory.free(list);
+    s_nextLists.clear();
 }
 
 std::vector<Piece> piecesOf(const std::string &unit)

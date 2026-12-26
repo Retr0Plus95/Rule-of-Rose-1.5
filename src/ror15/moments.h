@@ -21,6 +21,7 @@ struct Card                                     // one save as the album shows i
 };
 
 void              tick();                       // once a step (saves.cpp)
+void              photos();                     // and while it stands: pictures that wait for one before them
 bool              arriving();                   // a moment is being loaded: this door has its save already
 void              arrived();                    // she stands in the room that was loaded: now to the very place
 bool              taking();                     // only for memory: the files beside the saves stay as they are
@@ -32,6 +33,7 @@ int               behind();                     // how many seconds one can go b
 bool              startPoint(const std::string &into, const std::string &id);      // here and now, into a folder: for a session
 float             cost();                       // thousandths of a second for one save, on the whole: so long a step takes longer
 std::string       keepWrong(const std::string &name);        // the last seconds in which something was pressed (marks.h); empty: nothing was yet
+std::string       keepNow(const std::string &name);          // the same while she is being played, nothing changes; when nothing was pressed, a save of here and now
 bool              replay(const std::string &id);        // go, for a test: no page, no sound of it
 uint32_t          chance();                             // the random numbers as they were at the last replay
 void              leave();                      // she is about to be taken somewhere else
@@ -44,6 +46,8 @@ bool              lastTime(Card *out);          // for "Continue": the newest on
 void              rename(const std::string &id, const std::string &name);
 void              pin(const std::string &id, bool on);
 void              remove(const std::string &id);        // never a pinned one
+std::string       fileOf(const std::string &id, const char *end);     // beside the save: ".facts"
+int               plays(const std::string &id);             // so many seconds of buttons it knows
 Play              playOf(const std::string &id);        // what was pressed after it, as a test (startPlay); its script is empty when it doesn't know
 const marks::Lines &beside();                   // what belongs to those buttons, of the one that was loaded for it (marks.h)
 long              padReads();                   // plays.cpp: how often the pad was read so far

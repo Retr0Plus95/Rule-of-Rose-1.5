@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the pictures that stand at the top of single pages: the questions, the guide to the code, the credits, and how to help. Wide ones, and narrow ones for phones.
+"""Draws the pictures that stand at the top of single pages: the questions, the guide to the code, the credits, how to help, and the app. Wide ones, and narrow ones for phones.
 
     python3 page/heads.py
 """
@@ -185,12 +185,71 @@ def helpers(c, wide, high):
     return picture(wide, high, framed(h, x, y, w, hh, c, "".join(inside), "frame", 70), "Children come up a hill to a girl with a lantern, and bring things", defs(c))
 
 
+def ring(h, x, y, wide, high, colour, thick):
+    """A ring as one draws it by hand: round it once and a little further, never quite the same way."""
+    way = [(x + wide * math.cos(-2.2 + i * .115) * (1 + i * .0022), y + high * math.sin(-2.2 + i * .115) * (1 + i * .0022)) for i in range(66)]
+    return fill(h.brush(way, thick, .35, both=False), colour)
+
+
+def note(h, x, y, wide, c, done):
+    """A sheet on the line: what was ringed on it, and a tick when it is mended."""
+    lean, high = h.r.uniform(-4, 4), wide * .78
+    corner = lambda a, b: f"{n(x + a * wide / 2 + lean * b)} {n(y + b * high)}"
+    out = [fill(f"M{corner(-1, 0)}L{corner(1, .02)}L{corner(.98, 1)}L{corner(-1, .97)}Z", c["page"], f'stroke="{c["near"]}" stroke-width="1.2"')]
+    out.append(fill(f"M{corner(-.9, .92)}C{corner(-.3, .5)} {corner(.2, .74)} {corner(.9, .6)}L{corner(.9, .92)}Z", c["far"]))
+    out.append(ring(h, x + lean * .4, y + high * .42, wide * .2, wide * .17, c["red"], 2.2))
+    if done:
+        out.append(fill(h.brush([(x - wide * .02, y + high * .72), (x + wide * .10, y + high * .9), (x + wide * .42, y + high * .34)], 4.6, .4, both=False), c["green"]))
+    out += [f'<rect x="{n(x + s * wide * .32 - 1.6)}" y="{n(y - 5)}" width="3.2" height="10" fill="{c["mid"]}"/>' for s in (-1, 1)]
+    return "".join(out)
+
+
+def testing(c, wide, high):
+    """She has found what is wrong in the picture and rings it. What is mended already hangs on the line behind her."""
+    h = Hand(35)
+    x, y, w, hh = 14, 14, wide - 28, high - 28
+    big = wide > 600
+    X, Y = lambda v: x + v * w, lambda v: y + hh - v
+    inside = [f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" fill="url(#sky)"/>']
+    inside += [f'<circle cx="{n(X(.17 if big else .16))}" cy="{n(Y(186 if big else 212))}" r="{r}" fill="{c["sun"]}" opacity="{o}"/>' for r, o in ((60, .13), (40, .95))]
+    inside.append(fill(f"M{x} {Y(80)}C{n(X(.2))} {Y(106)} {n(X(.4))} {Y(66)} {n(X(.62))} {Y(88)}C{n(X(.78))} {Y(104)} {n(X(.9))} {Y(80)} {x + w} {Y(92)}L{x + w} {y + hh}L{x} {y + hh}Z", c["far"]))
+    for at, foot, tall, lean in ((.045, 46, 210, .06), (.965, 44, 225, -.05), (.665, 52, 205, .04)) if big else ((.03, 46, 170, .03),):
+        inside.append(fill(h.tree(X(at), Y(foot), tall, lean, 6), c["mid"]))
+    inside.append(fill(f"M{x} {Y(46)}C{n(X(.25))} {Y(60)} {n(X(.45))} {Y(38)} {n(X(.62))} {Y(44)}C{n(X(.78))} {Y(50)} {n(X(.9))} {Y(40)} {x + w} {Y(52)}L{x + w} {y + hh}L{x} {y + hh}Z", c["near"]))
+    if big:                                                         # the line between two trees
+        a, b = (X(.675), Y(176)), (X(.95), Y(182))
+        sag = lambda t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + 40 * t * (1 - t))
+        inside.append(stroke("M" + "L".join(f"{n(px)} {n(py)}" for px, py in (sag(i / 16) for i in range(17))), c["near"], 1.6))
+        inside += [note(h, *sag(t), 50, c, done) for t, done in ((.19, True), (.5, True), (.81, False))]
+    ex, foot, cw, ch = X(.455 if big else .60), Y(42), 176 if big else 158, 122 if big else 110
+    top = foot - 56 - ch
+    for d in (f"M{n(ex - 14)} {n(top - 18)}L{n(ex - cw * .42)} {n(foot + 3)}", f"M{n(ex + 14)} {n(top - 18)}L{n(ex + cw * .42)} {n(foot + 3)}", f"M{n(ex)} {n(top - 14)}L{n(ex + 6)} {n(foot - 4)}"):
+        inside.append(stroke(d, c["near"], 5.5))
+    inside.append(fill(f"M{n(ex - cw / 2 - 5)} {n(top + ch)}L{n(ex + cw / 2 + 5)} {n(top + ch)}L{n(ex + cw / 2 + 5)} {n(top + ch + 7)}L{n(ex - cw / 2 - 5)} {n(top + ch + 7)}Z", c["near"]))
+    left = ex - cw / 2                                              # the picture: a house on a hill, and its moon hangs before the roof
+    inside.append(f'<rect x="{n(left)}" y="{n(top)}" width="{cw}" height="{ch}" fill="{c["page"]}" stroke="{c["near"]}" stroke-width="3"/>')
+    inside.append(fill(f"M{n(left + 6)} {n(top + ch - 6)}L{n(left + 6)} {n(top + ch - 24)}C{n(left + cw * .3)} {n(top + ch - 40)} {n(left + cw * .6)} {n(top + ch - 20)} {n(left + cw - 6)} {n(top + ch - 32)}L{n(left + cw - 6)} {n(top + ch - 6)}Z", c["far"]))
+    inside.append(house(left + cw * .64, top + ch - 27, .44, c | dict(near=c["mid"] if not c["dark"] else c["far"]), (1, 3, 4, 6, 7, 9)))
+    mx, my = left + cw * .25, top + ch * .38
+    inside.append(f'<circle cx="{n(mx)}" cy="{n(my)}" r="11" fill="{c["lamp"] if c["dark"] else c["red3"]}" opacity=".9"/>' + f'<circle cx="{n(mx + 5)}" cy="{n(my - 3)}" r="9.5" fill="{c["page"]}"/>')
+    inside.append(ring(h, mx, my, 25, 22, c["red"], 4.2))
+    size = 1.5 if big else 1.32
+    gx, gy = left - (34 if big else 26), Y(43)
+    hand_, tip = (gx + 18 * size, gy - 34 * size), (mx - 22, my + 11)
+    inside.append(stroke(f"M{n(hand_[0] - 8)} {n(hand_[1] + 9)}L{n(tip[0])} {n(tip[1])}", c["near"], 3.4) + stroke(f"M{n(tip[0] - 5)} {n(tip[1] + 6)}L{n(tip[0])} {n(tip[1])}", c["red"], 5))
+    inside.append(fill(place(GIRL, gx, gy, size), c["near"]))
+    dx, dy, ds = (X(.622), Y(41), 1.2) if big else (X(.93), Y(42), 1.05)
+    inside.append(fill(place(SITS, dx, dy, ds, True), c["near"]) + fill(place(SITS_EAR, dx, dy, ds, True), c["mid"]))
+    return picture(wide, high, framed(h, x, y, w, hh, c, "".join(inside), "frame", 70), "A girl rings something in a picture on an easel, a dog watches, and three sheets hang on a line", defs(c))
+
+
 SHELVES = [["Combat", "Movement", "Enemies", "Doors", "Models", "Tools"], [""] * 6]
 HEADS = {
     "questions": lambda c: questions(c, 830, 290), "questions-phone": lambda c: questions(c, 390, 300),
     "code": lambda c: code(c, 830, 290, SHELVES), "code-phone": lambda c: code(c, 390, 320, [["Combat", "Movement", "Doors"], ["Enemies", "Models", "Tools"], [""] * 3]),
     "thanks": lambda c: thanks(c, 830, 290), "thanks-phone": lambda c: thanks(c, 390, 300),
     "helpers": lambda c: helpers(c, 830, 290), "helpers-phone": lambda c: helpers(c, 390, 300),
+    "testing": lambda c: testing(c, 830, 290), "testing-phone": lambda c: testing(c, 390, 300),
 }
 
 

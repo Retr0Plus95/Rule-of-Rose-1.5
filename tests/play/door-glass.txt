@@ -1,0 +1,74 @@
+# Through the glass of a shut door shows the real room behind it, from both sides and in every view: the yard with its night sky, the hallway, the washhouse, the court.
+# Nothing of it is drawn while the panes aren't in the picture.
+room 1 175
+set view = behind
+her at 0 -900 facing 0 -1100
+wait 0.6
+expect door.glass is 170 seen
+expect sky is behind the door
+# on a slant, where the flat picture of 2006 ended
+look 35
+wait 0.3
+expect door.glass is 170 seen
+look 115
+wait 0.4
+expect door.glass is 170 not in the picture
+expect sky is none
+set view = eyes
+her at 0 -900 facing 0 -1100
+wait 0.6
+expect door.glass is 170 seen
+set view = original
+wait 0.6
+expect door.glass has 170
+# off: the flat picture again
+set door_glass = 0
+wait 0.3
+expect door.glass is none
+expect sky is none
+set door_glass = 1
+wait 0.3
+expect door.glass has 170
+# it is locked: she shakes it, and the yard stays behind the glass
+set view = behind
+her at 0 -1040 facing 0 -1100
+wait 0.5
+press CROSS 3
+on
+wait 1.5
+expect door.glass is 170 seen
+# another door opens: the room behind that one takes the place
+door to 171 walk
+expect room is 171
+expect door.glass is none
+expect sky is none
+# from the yard, which has a sky of its own
+room 1 170
+set view = behind
+her at -200 -2050 facing -200 -1800
+wait 0.6
+expect door.glass is 175 seen
+expect sky is own
+# the washhouse, whose door says from one side only where it leads
+room 1 169
+set view = behind
+her at 1935 -650 facing 1800 -650
+wait 0.6
+expect door.glass is 185 seen
+room 1 185
+set view = behind
+her at 1131 -900 facing 1300 -900
+wait 0.6
+expect door.glass is 169 seen
+expect sky is behind the door
+# the court
+room 1 180
+set view = behind
+her at -250 0 facing -250 100
+wait 0.6
+expect door.glass is 189 seen
+room 1 189
+set view = behind
+her at -200 -214 facing -200 -400
+wait 0.6
+expect door.glass is 180 seen

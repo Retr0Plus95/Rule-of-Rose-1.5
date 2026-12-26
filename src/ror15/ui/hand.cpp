@@ -276,6 +276,30 @@ void hand()
         say(ImGui::GetIO().WantTextInput, line, ImGui::GetIO().WantTextInput ? "" : "no box listens");
         nextLine();
     }
+    else if (verb == "down" || verb == "up" || verb == "repeats")       /* a key that stays down; "repeats KEY WORDS": what it goes on typing */
+    {
+        const std::string name = rest.substr(0, rest.find(' '));
+        SDL_Event         e = {};
+        if (verb != "repeats")
+            key(name.c_str(), verb == "down");
+        else
+        {
+            s_text = rest.substr(std::min(rest.size(), name.size() + 1));
+            e.type = SDL_EVENT_KEY_DOWN;
+            e.key.windowID = window();
+            e.key.key = SDL_GetKeyFromName(name.c_str());
+            e.key.scancode = SDL_GetScancodeFromName(name.c_str());
+            e.key.down = e.key.repeat = true;
+            SDL_PushEvent(&e);
+            e = {};
+            e.type = SDL_EVENT_TEXT_INPUT;
+            e.text.windowID = window();
+            e.text.text = s_text.c_str();
+            SDL_PushEvent(&e);
+        }
+        say(true, line);
+        nextLine();
+    }
     else if (verb == "pad")                 /* a button of a controller, by SDL's name: only the window hears it, it now thinks one is being used */
     {
         SDL_Event e = {};

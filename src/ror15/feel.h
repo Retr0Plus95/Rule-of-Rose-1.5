@@ -31,6 +31,7 @@ Feel presetFeel(bool modern, const Feel &now);
 bool sameFeel(const Feel &a, const Feel &b);
 
 /* All the numbers as they are, for testFeel: a mark takes them with it. */
+std::string feelUnusual();                      /* "view_speed = 1.4, usually 1", a line each */
 std::string feelNumbers();
 
 /* For a test: "name = value; name = value" on top of the numbers of the file, which rests until endTestFeel. A name it doesn't

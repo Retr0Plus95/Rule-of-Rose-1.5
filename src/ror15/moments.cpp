@@ -1,4 +1,6 @@
 #include "ror15/moments.h"
+#include "ror15/report.h"
+#include "ror15/markkey.h"
 #include "ror15/debug.h"
 #include "ror15/feel.h"
 #include "ror15/ask.h"
@@ -75,6 +77,7 @@ std::unique_ptr<Moment>       s_left;           /* where she was before somethin
 const std::time_t             s_began = std::time(nullptr);
 std::unique_ptr<Moment>       s_there;          /* loaded: she is put there as soon as she stands */
 int                           s_foesIn = -1;    /* steps until the others are put in their places */
+std::deque<std::pair<std::string, int>> s_photos;       /* files that still wait for their picture, and how wide it shall be; 0: as large as the window */
 bool                          s_taking, s_changed = true;
 long                          s_clock, s_wrote = -100000;
 std::vector<Card>             s_album;
@@ -108,7 +111,10 @@ bool good(const std::string &id)                /* an id is a file's name and no
 std::string oneLine(std::string text)
 {
     std::replace_if(text.begin(), text.end(), [](unsigned char c) { return c < 32; }, ' ');
-    return text.substr(0, 200);
+    std::size_t end = std::min<std::size_t>(text.size(), 1000);
+    while (end < text.size() && end > 0 && ((unsigned char)text[end] & 0xc0) == 0x80)        /* never in the middle of an ö */
+        end--;
+    return text.substr(0, end);
 }
 
 const DogActor *she()
@@ -137,7 +143,7 @@ void take(Moment &m)
     viewLooks(&look[0], &look[1]);
     char words[48];
     std::snprintf(words, sizeof(words), "%.9g %.9g", (double)look[0], (double)look[1]);
-    m.more = { { "looks", words }, { "breath", breathKept() } };
+    m.more = { { "looks", words }, { "eases", viewKept() }, { "breath", breathKept() } };
     u_short life = 0, full = 0;
     g_gamMan.getPcParam(0x1b, &life);
     g_gamMan.getPcParam(0x33, &full);
@@ -259,15 +265,19 @@ std::string freshId()
     return its;
 }
 
-void photo(const std::string &id)
+void photo(const std::string &id, bool whole = false)
 {
     if (askClock() >= 0.0 && std::getenv("ROR15_PHOTOS") == nullptr)        /* tests keep pictures of their own */
         return;
-    RosePan_RendererKeepPhoto((folder() / (id + ".png")).string().c_str(), PHOTO);
+    s_photos.emplace_back((folder() / (id + ".png")).string(), PHOTO);
+    if (whole)
+        s_photos.emplace_back((folder() / (id + "-full.png")).string(), 0);
+    photos();
 }
 
 void load(std::unique_ptr<Moment> m)
 {
+    markkey::goesOn();
     costRemember(m->image, m->cost);
     loadImage(m->image, m->chapter, m->room);
     s_clock = m->clock;
@@ -329,6 +339,7 @@ bool can()
 void tick()
 {
     s_clock++;
+    photos();
     s_listens = controlFrame() != s_seen ? s_listens + 1 : std::max(s_listens - 3, 0);
     s_seen = controlFrame();
     if (s_foesIn >= 0 && s_foesIn-- == 0 && s_there != nullptr)
@@ -418,21 +429,44 @@ bool startPoint(const std::string &into, const std::string &id)
     return true;
 }
 
-std::string keepWrong(const std::string &name)
+static std::string keepPlayed(const std::string &name, bool toNow)
 {
     marks::Kept kept;
-    if (!marks::kept(&kept))
+    if (!marks::kept(&kept, toNow))
         return "";
-    debug::slow(1);                             /* what was looked at slowly is noted now */
     Moment m = *static_cast<const Moment *>(kept.save.get());
     m.name = name;
     m.pad = kept.pad;
     m.more.insert(m.more.begin(), kept.more.begin(), kept.more.end());
     const std::string its = freshId();
     write(its, m);
-    photo(its);
+    photo(its, true);
+    report::write(its);
     s_changed = true;
     return its;
+}
+
+std::string keepWrong(const std::string &name)
+{
+    if (marks::lasts() > 0)
+        debug::slow(1);                         /* what was looked at slowly is noted now */
+    return keepPlayed(name, false);
+}
+
+std::string keepNow(const std::string &name)
+{
+    const std::string its = keepPlayed(name, true);
+    if (!its.empty() || !can())
+        return its;
+    Moment m;                                   /* nobody has pressed anything yet: at least where she stands */
+    take(m);
+    m.name = name;
+    const std::string here = freshId();
+    write(here, m);
+    photo(here, true);
+    report::write(here);
+    s_changed = true;
+    return here;
 }
 
 /* A test puts her somewhere else: no button did that, so nothing before it can be played again. */
@@ -523,6 +557,15 @@ bool rewind(int seconds)
     load(std::make_unique<Moment>(*s_back.back()));
     s_back.pop_back();
     return true;
+}
+
+/* One after the other: a picture is on its way for some frames. */
+void photos()
+{
+    if (s_photos.empty() || RosePan_RendererKeepsPicture())
+        return;
+    RosePan_RendererKeepPhoto(s_photos.front().first.c_str(), s_photos.front().second);
+    s_photos.pop_front();
 }
 
 namespace
@@ -616,10 +659,25 @@ void remove(const std::string &id)
     if (!good(id) || folderOf(id) != folder() || !readWords(id, m) || m.pinned)
         return;
     std::error_code ec;
-    for (const char *end : { ".sav", ".txt", ".png" })
+    for (const char *end : { ".sav", ".txt", ".png", ".facts", "-full.png", "-ring.png" })
         fs::remove(folder() / (id + end), ec);
     s_changed = true;
 }
+
+std::string fileOf(const std::string &id, const char *end)
+{
+    return good(id) ? (folderOf(id) / (id + end)).string() : "";
+}
+
+int plays(const std::string &id)
+{
+    int         reads = 0;
+    const Play  its = playOf(id);
+    for (std::size_t at = its.script.find('*'); at != std::string::npos; at = its.script.find('*', at + 1))
+        reads += std::atoi(its.script.c_str() + at + 1);
+    return reads / 30;
+}
+
 Play playOf(const std::string &id)
 {
     Moment m;

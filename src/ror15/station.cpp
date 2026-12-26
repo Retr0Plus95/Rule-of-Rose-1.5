@@ -3,6 +3,7 @@
 #include "ror15/fights.h"
 #include "ror15/controls.h"
 #include "ror15/lockon.h"
+#include "ror15/markkey.h"
 #include "ror15/moves.h"
 #include "ror15/ror15.h"
 
@@ -299,6 +300,7 @@ void drawStation()
     slate::sample();
     controls::draw();
     drawHints();
+    markkey::draw();
     drawButtons();
     drawScene();
     drawWhere();

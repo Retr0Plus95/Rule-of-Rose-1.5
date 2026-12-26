@@ -1,0 +1,32 @@
+# A ring round the spot while the game stands for a mark: it is kept, and the game says what lies in it. Without a ring all is as before. And the page of facts is written.
+room 1 171
+set view = behind
+set hints = 0
+her at place 1
+wait 0.5
+moment key one
+expect mark.stands is 1
+expect mark.ring is none
+moment ring 0.5 0.55 0.06 0.1
+expect mark.ring is 0.50 0.55 0.06 0.10
+moment kind 1
+expect mark.stands is 0
+# the next one begins without the old ring
+wait 0.3
+moment key two
+expect mark.ring is none
+# with the right stick and R3: it moves, is set, and is taken away again
+press RSRIGHT 8
+expect mark.ring is moves
+press R3 3
+expect mark.ring has 0.5
+expect mark.stands is 1
+press R3 3
+expect mark.ring is none
+press RSDOWN 8
+press R3 3
+expect mark.ring isn't none
+press SELECT+R1 4
+expect mark.stands is 0
+# what the stick did in the meantime isn't her camera's
+expect mark.ring is none

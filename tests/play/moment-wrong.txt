@@ -1,4 +1,4 @@
-# "That was wrong" keeps the moment twenty seconds before and every button since. Played again she ends up on the same spot, in the same room.
+# "That was wrong" keeps the moment thirty seconds before and every button since. Played again she ends up on the same spot, in the same room.
 room 1 171
 her at -200 0 facing 0 0
 moment forget

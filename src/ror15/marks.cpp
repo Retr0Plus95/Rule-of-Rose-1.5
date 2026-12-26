@@ -30,19 +30,20 @@ namespace ror15::marks
 namespace
 {
 constexpr int SECOND = 30;                              /* reads */
-constexpr int KEEPS = 20 * SECOND, AFTER = 2 * SECOND;  /* AFTER: what came of the last press */
+constexpr int KEEPS = 30 * SECOND, AFTER = 2 * SECOND;  /* AFTER: what came of the last press */
 constexpr int WAITS = 5 * SECOND, WAITS_FOR_THEM = 20 * SECOND;         /* somebody is near: they go on meanwhile */
 constexpr int FURTHER = 25 * SECOND;                    /* so much more, when she stood still then: from standing it goes the same way again */
 constexpr int MOST = 300 * SECOND;                      /* a scene of five minutes, and nothing was pressed */
 constexpr int WAY = SECOND / 2;                         /* her place is written down so often */
 constexpr int CALM = 8;                                 /* she stands, and nothing is pressed */
 constexpr int LEADS = 20;                                /* a save out of a run: so long she is led along the way of then, until she runs again */
+constexpr int BLENDS = 3 * SECOND;                      /* one motion still goes over into the next: known for so long from the beginning on */
 constexpr float ANOTHER = 40.0f;                        /* cm: that is another way */
 
 struct Read
 {
     unsigned char pad[6], view;
-    bool          listens, here;                        /* here: she is in the room, not between two */
+    bool          listens, here, blends;                /* here: she is in the room, not between two; blends: her last motion still goes over into this one */
     short         chapter, room;
     float         mouse[2], at[2], turn, look[2];
 };
@@ -110,6 +111,7 @@ Read now(const unsigned char *pad)
         r.at[0] = her->m_trans[0];
         r.at[1] = her->m_trans[2];
         r.turn = her->m_rotate[1];
+        r.blends = g_magSystem.m_scene.m_pc.isBlendIn();
     }
     viewLooks(&r.look[0], &r.look[1]);
     return r;
@@ -249,16 +251,16 @@ int lasts()
     return std::max((int)((s_piece.did + 1 - begin(s_piece).at) / SECOND), 1);
 }
 
-bool kept(Kept *out)
+bool kept(Kept *out, bool toNow)
 {
     if (s_piece.points.empty() || s_piece.did < 0)
         return false;
     const Piece &p = s_piece;
     const Point &from = begin(p);
-    const long   a = from.at, b = std::min(p.end(), p.did + 1 + AFTER);
+    const long   a = from.at, b = toNow ? p.end() : std::min(p.end(), p.did + 1 + AFTER);
     if (b <= a)
         return false;
-    std::string pad, mouse, views, doors, way, runs;
+    std::string pad, mouse, views, doors, way, runs, blends;
     char        words[96];
     long        turnedAt = -2;
     for (long i = a, same = a; i < b; i++)
@@ -287,6 +289,8 @@ bool kept(Kept *out)
             if (r.room >= 0 && there < b)
                 doors += (doors.empty() ? "" : ",") + std::to_string(n) + " " + std::to_string(there - a) + " " + std::to_string(r.chapter) + " " + std::to_string(r.room);
         }
+        if (n < BLENDS && r.here && r.blends)
+            blends += (blends.empty() ? "" : ",") + std::to_string(n);
         if (!from.calm && n < LEADS && r.here)
             runs += (runs.empty() ? "" : ",") + std::to_string(n) + " " + number(r.at[0]) + " " + number(r.at[1]) + " " + number(r.turn) + " " + number(r.look[0]);
         if (r.here && (n % WAY == 0 || i + 1 == b))
@@ -297,7 +301,8 @@ bool kept(Kept *out)
     }
     out->save = from.save;
     out->pad = pad;
-    out->more = { { "views", views }, { "way", way }, { "feel", feelNumbers() }, { "stood", std::to_string(s_idle / SECOND) } };
+    out->more = { { "views", views }, { "way", way }, { "feel", feelNumbers() }, { "stood", std::to_string(std::max(0L, (long)s_idle - (b - p.did - 1)) / SECOND) } };
+    out->more.emplace_back("blends", blends);
     if (!mouse.empty())
         out->more.emplace_back("mouse", mouse);
     if (!doors.empty())
@@ -338,10 +343,12 @@ struct Playing
     std::vector<Door>  doors;
     std::vector<Place> way;
     std::vector<Run>   runs;
+    std::vector<int>   blends;
+    bool               knowsBlends = false;             /* older marks don't */
     float              look[2] = {}, turn[2] = {};
     bool               looks = false;
     int                at = -1, waited = 0, seen = -1;
-    std::string        breath, missed;
+    std::string        breath, eases, missed;
 };
 std::unique_ptr<Playing> s_playing;
 Again                    s_again;
@@ -356,7 +363,7 @@ template <class What> void each(const std::string &line, What &&what)    /* what
 
 bool belongs(const std::string &name)
 {
-    static const char *const NAMES[] = { "looks", "breath", "views", "way", "feel", "stood", "mouse", "doors", "runs", "lost", "session" };
+    static const char *const NAMES[] = { "looks", "breath", "views", "way", "feel", "stood", "mouse", "doors", "runs", "lost", "session", "blends", "eases" };
     return std::find(std::begin(NAMES), std::end(NAMES), name) != std::end(NAMES);
 }
 
@@ -373,12 +380,19 @@ void plays(const Lines &lines)
             its->looks = std::sscanf(line.c_str(), "%f %f", &its->look[0], &its->look[1]) == 2;
         else if (name == "breath")
             its->breath = line;
+        else if (name == "eases")
+            its->eases = line;
         else if (name == "views")
             each(line, [&](const std::string &one) { if (Look v; std::sscanf(one.c_str(), "%d %d", &v.at, &v.view) == 2) its->views.push_back(v); });
         else if (name == "doors")
             each(line, [&](const std::string &one) { if (Door d; std::sscanf(one.c_str(), "%d %d %d %d", &d.from, &d.to, &d.chapter, &d.room) == 4) its->doors.push_back(d); });
         else if (name == "runs")
             each(line, [&](const std::string &one) { if (Run r; std::sscanf(one.c_str(), "%d %f %f %f %f", &r.at, &r.x, &r.z, &r.turn, &r.look) == 5) its->runs.push_back(r); });
+        else if (name == "blends")
+        {
+            its->knowsBlends = true;
+            each(line, [&](const std::string &one) { its->blends.push_back(std::atoi(one.c_str())); });
+        }
         else if (name == "way")
             each(line, [&](const std::string &one) { if (Place p; std::sscanf(one.c_str(), "%d %d %d %f %f", &p.at, &p.chapter, &p.room, &p.x, &p.z) == 5) its->way.push_back(p); });
         else if (name == "mouse")
@@ -392,6 +406,14 @@ void plays(const Lines &lines)
     }
     if (any)
         s_playing = std::move(its);
+}
+
+/* Standing she turns round on the spot when the stick is pulled back, but not while she still comes to rest. The save knows nothing of that. */
+bool blends(bool now)
+{
+    if (s_playing == nullptr || !s_playing->knowsBlends || s_playing->at < 0 || s_playing->at >= BLENDS)
+        return now;
+    return std::binary_search(s_playing->blends.begin(), s_playing->blends.end(), s_playing->at);
 }
 
 bool playing()
@@ -423,6 +445,7 @@ int next()
     {
         if (p.looks)
             lookFrom(p.look[0], p.look[1]);
+        viewGive(p.eases);
         breathGive(p.breath);
     }
     const int was = p.at;
@@ -462,7 +485,10 @@ int next()
             s_again.last = off;
             s_again.most = std::max(s_again.most, off);
             if (off > ANOTHER && s_again.parts < 0.0f)
+            {
                 s_again.parts = (float)p.at / SECOND;
+                std::fprintf(stderr, "ror15parts %.1f %.0f\n", (double)s_again.parts, (double)std::min(off, 9999.0f));      /* a film says it from here on */
+            }
         }
     return by;
 }

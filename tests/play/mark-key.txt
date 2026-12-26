@@ -1,0 +1,80 @@
+# F12 while she is played: the game stands at that very step, keeps the last thirty seconds, and goes on with the kind (1 to 6) or with F12. Nothing pressed
+# meanwhile reaches her or the recording. On the controller the same with Select and R1, left, right and the cross.
+room 1 171
+her at -200 0 facing 0 0
+moment forget
+wait 1
+# more than thirty seconds of play
+hold LSUP
+wait 6
+let go
+wait 1
+hold LSDOWN
+wait 6
+let go
+wait 1
+hold LSUP
+wait 6
+let go
+wait 1
+hold LSDOWN
+wait 6
+let go
+wait 1
+hold LSUP
+wait 6
+let go
+wait 1
+hold LSRIGHT
+wait 6
+let go
+wait 1
+expect mark.seconds > 29
+moment key one
+expect mark.stands is 1
+expect mark.plays > 29
+expect mark.plays < 62
+mark
+# it stands: time goes by, and what is pressed is for the slate
+hold LSUP
+wait 2
+expect her.moved < 1
+expect mark.stands is 1
+press TRIANGLE 3
+press R1 3
+moment kind 3
+expect mark.stands is 0
+expect mark.told has Wrong in 1:171: door. To see it: python3 tools/wrong.py
+# the stick went over while it stood, and is still held: it isn't hers until it was let go
+wait 1
+expect her.moved < 1
+let go
+wait 0.2
+hold LSUP
+wait 1
+expect her.moved > 20
+# held all the time: she still runs when it goes on
+moment key two
+expect mark.stands is 1
+wait 1
+mark
+moment key two
+expect mark.stands is 0
+expect mark.told has marked while playing
+wait 0.5
+expect her.moved > 20
+let go
+wait 1
+# own words are kept, also when it goes on by the key; with a kind both
+moment key three
+moment write She goes 3 steps through åäö
+moment key three
+expect mark.told has 1:171: She goes 3 steps through åäö. To see it
+moment key four
+moment write too loud
+moment kind 5
+expect mark.told has 1:171: sound: too loud. To see it
+# played again, she ends on the same spot
+moment play one
+expect room is 171
+expect again.most < 12

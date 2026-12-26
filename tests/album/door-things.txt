@@ -1,0 +1,30 @@
+title What lies about in the next room
+about Clothes, baskets and chests only came once she was in their room: the closet was empty until she stood in it. Now they are there as soon as its door opens.
+about A room she has never been in shows in its own light from the first moment, coats hang as somebody pushed them aside, and what the Build tab has put there or taken away is right from next door too.
+size 1920
+ask room 1 176
+ask set view = eyes
+ask set door_things = 0
+ask her at -150 -190 facing -150 -300
+ask press CROSS 3
+ask wait 1.3
+show Before: the rail in the closet is empty
+ask room 1 176
+ask set view = eyes
+ask her at -150 -190 facing -150 -300
+ask press CROSS 3
+ask wait 1.3
+show Now: the clothes hang there while she is still at the door
+ask room 1 173
+ask set view = eyes
+ask set door_things = 0
+ask her at 150 40 facing 150 200
+ask press CROSS 3
+ask wait 1.4
+show Before: the stalls of the lavatory have no doors
+ask room 1 173
+ask set view = eyes
+ask her at 150 40 facing 150 200
+ask press CROSS 3
+ask wait 1.4
+show Now: they are shut, as they will be when she is in there

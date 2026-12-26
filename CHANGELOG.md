@@ -38,3 +38,10 @@ Nothing of this can be downloaded yet. Every change can be switched off, and the
 
 - 60 pictures a second instead of 30, without making the game faster.
 - The films fill a wide screen.
+- The night sky of 2006 is back over the yards and gardens.
+- Through the glass of a shut door you see the real room behind it, and what lies about in it.
+
+### The app we build it with
+
+- One key stops the game when something feels wrong. It keeps the moment, films it at full, half and quarter speed, and later shows before and after.
+- What it is and what else it can do stands on the [front page](README.md#the-app-and-how-we-test).

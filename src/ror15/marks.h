@@ -1,4 +1,4 @@
-/* What "That was wrong" keeps: the last twenty seconds in which somebody did something, up to the moment they stopped, with a save that fits to it.
+/* What "That was wrong" keeps: the last thirty seconds in which somebody did something, up to the moment they stopped, with a save that fits to it.
  * Standing still and writing is left out. And the same again: the buttons are plays.cpp's, here is what belongs to them, the view, the mouse, the doors. */
 #pragma once
 
@@ -25,12 +25,13 @@ struct Kept
     Lines                       more;
 };
 int  lasts();                                           /* how many seconds would be kept now; 0: nothing */
-bool kept(Kept *out);
+bool kept(Kept *out, bool toNow = false);                /* toNow: also the standing after the last press, as far as it is known */
 
 /* Played again. */
 bool belongs(const std::string &name);                  /* a line of ours */
 void plays(const Lines &lines);                         /* she stands there, the next read is the first */
 bool playing();
+bool blends(bool now);                                  /* did her last motion still go over into this one then? now: does it now */
 int  next();                                            /* once a read: so many reads of the script go by. 0: the same one again, she isn't through the door yet */
 void turns(float *right, float *down);                  /* what the mouse did then */
 void ends(const std::string &id);                       /* says how near she came to where she was then */

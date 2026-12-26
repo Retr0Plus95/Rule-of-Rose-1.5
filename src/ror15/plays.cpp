@@ -47,6 +47,8 @@ Doing             s_doing = IDLE;
 std::vector<Step> s_steps;
 std::size_t       s_at;
 int               s_left, s_wait, s_seen, s_calm, s_reads;
+std::string       s_later;                      /* numbers for the last part of the play, and how many reads that is */
+int               s_laterReads;
 bool              s_had;                /* a test had the pad */
 std::vector<Step> s_trace;
 bool              s_tracing;
@@ -207,6 +209,19 @@ Play stopRecording()
     return out;
 }
 
+bool playOver()
+{
+    const std::lock_guard<std::mutex> guard(s_lock);
+    return s_doing == PLAYING && s_at >= s_steps.size() && s_wait > 0;
+}
+
+void playSwitches(double seconds, const std::string &numbers)
+{
+    const std::lock_guard<std::mutex> guard(s_lock);
+    s_later = numbers;
+    s_laterReads = (int)(seconds * 30.0);
+}
+
 std::string playStatus()
 {
     const std::lock_guard<std::mutex> guard(s_lock);
@@ -303,6 +318,17 @@ bool playPad(unsigned char *pad)
         return true;
     case PLAYING:
         s_reads++;
+        if (!s_later.empty())
+        {
+            int left = s_left;
+            for (std::size_t i = s_at + 1; i < s_steps.size(); i++)
+                left += s_steps[i].reads;
+            if (left <= s_laterReads)
+            {
+                testFeel(s_play.feel + "; " + s_later);
+                s_later.clear();
+            }
+        }
         if (s_at < s_steps.size())
         {
             const auto on = [] { if (--s_left <= 0 && ++s_at < s_steps.size()) s_left = s_steps[s_at].reads; };
@@ -316,6 +342,8 @@ bool playPad(unsigned char *pad)
             return true;
         }
         std::memcpy(pad, REST, BYTES);
+        if (s_wait == 0)                        /* the read before was the last one: with a mark, the moment of the press */
+            std::fprintf(stderr, "ror15play over %s\n", s_play.id.c_str());
         if (++s_wait < 45)                      /* a second and a half to see how it ended */
             return true;
         if (!s_play.repeat)

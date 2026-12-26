@@ -1,0 +1,53 @@
+# What lies about in the next room, and what we have put or taken away there, is seen through the open door and through the glass: not only once she is in it.
+room 1 176
+set view = behind
+her at -150 -190 facing -150 -300
+press CROSS 3
+wait 0.5
+expect door.things is 3
+free
+expect room is 177
+# the room she left, seen through the door behind her: three things and two more doors
+expect door.things is 5
+# to and fro: each time all of it, also as she left it
+door to 176 run
+wait 0.2
+door to 177 run
+expect door.things is 5
+# our own furniture, and an old piece that was taken away
+room 1 177
+build folder /tmp/ror15-rooms-test
+build 2006
+build put chest -60 -330
+build hide 128
+build keep
+room 1 176
+set view = eyes
+her at -150 -190 facing -150 -300
+press CROSS 3
+wait 0.5
+expect door.things is 3
+expect door.ours is 1
+expect door.gone is 1
+free
+expect build.stands is 1
+# our switch off: the room of 2006, from here too
+room 1 176
+set own_rooms = 0
+her at -150 -190 facing -150 -300
+press CROSS 3
+wait 0.5
+expect door.things is 3
+expect door.ours is 0
+expect door.gone is 0
+free
+set own_rooms = 1
+room 1 177
+build 2006
+build keep
+# through the glass of a shut door
+room 1 175
+set view = behind
+her at 0 -900 facing 0 -1100
+wait 0.6
+expect door.things is 2

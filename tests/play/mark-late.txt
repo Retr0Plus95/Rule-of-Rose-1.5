@@ -1,4 +1,4 @@
-# More than twenty seconds of play: the mark begins in the middle of it, where she last stood still before that, as tired as she was then. In every view she goes
+# More than thirty seconds of play: the mark begins in the middle of it, where she last stood still before that, as tired as she was then. In every view she goes
 # the same way again, to the centimetre.
 room 1 171
 set view = behind

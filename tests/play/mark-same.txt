@@ -1,0 +1,27 @@
+# Marked twice in the same room: the second time the slate offers the first one, and it can be the same thing seen again. (Another room's marks aren't offered: tests/ui/reported.txt.)
+room 1 174
+set view = behind
+set hints = 0
+her at place 1
+wait 0.5
+moment key one
+expect mark.stands is 1
+moment kind 4
+expect mark.told has picture
+wait 0.3
+moment key two
+expect mark.same > 0
+moment same 1
+expect mark.stands is 0
+expect mark.told has The same as
+# with the controller: to the left is "something else", and right of it are the photos
+wait 0.3
+moment key three
+expect mark.same > 0
+press LEFT 3
+wait 0.2
+press RIGHT 3
+wait 0.2
+press CROSS 3
+expect mark.stands is 0
+expect mark.told has The same as

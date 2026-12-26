@@ -8,6 +8,8 @@
 #include <vector>
 
 struct I3rRoot;
+struct BedPfh;
+struct DogModel;
 
 namespace ror15::furnish
 {
@@ -31,6 +33,8 @@ struct Cut
 std::vector<Piece>     piecesOf(const std::string &unit);      /* of a room she isn't in */
 Cut                    cutOut(const std::string &unit, int number);
 void                   storyHolds(std::vector<Piece> *pieces);         /* which ones the story needs, and why (reach.cpp) */
+int                    oldHidesNext(DogModel &next, const BedPfh &files, const std::set<int> &hidden);         /* the same in the room behind a door, before it is drawn: how many pieces went */
+void                   oldNextGoes();                                 /* its model is gone */
 u_char                *packStart(std::vector<long long> &file);
 void meets(const float *a, const float *b, const float *c, const float *eye, const float *way, Hit::Kind kind, int number, Hit *hit);
 } // namespace ror15::furnish

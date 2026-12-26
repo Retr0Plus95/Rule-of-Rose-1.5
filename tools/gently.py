@@ -138,6 +138,32 @@ def alone(what: str):
             _mine.has = False
 
 
+@contextlib.contextmanager
+def spare(name: str):
+    """For something nobody waits for, a run for the television: a place that is free right now, or none (False). It never waits, and no other
+    game is closed for it."""
+    playtest.QUEUE.mkdir(parents=True, exist_ok=True)
+    with contextlib.ExitStack() as held:
+        _mine.has = not waiting() and sum(other != name for _, other, _ in _open()) < most() and _place(held)
+        try:
+            yield _mine.has
+        finally:
+            _mine.has = False
+
+
+def waiting() -> bool:
+    """Does anybody stand in the line for a place?"""
+    return any(stands(note) for note in LINE.glob("*"))
+
+
+def stands(note: Path) -> bool:
+    """Is it still there? A program that was stopped hard leaves its note behind, and days later its number may belong to a browser."""
+    try:
+        return note.name.isdigit() and b"python" in Path("/proc", note.name, "cmdline").read_bytes()
+    except OSError:
+        return False
+
+
 def wait_for(game, seconds: float, sock: str) -> int:
     """Until a hidden game ends, or its time is up. While somebody plays, one that nobody asks anything goes by itself: standing there it
     still takes a quarter of a processor core from the game that is played."""

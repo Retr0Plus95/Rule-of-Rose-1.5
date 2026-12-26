@@ -2,6 +2,7 @@
  * around the picture it belongs to them until somebody clicks into the picture, and Alt gives it back. */
 #include "ror15/eyes.h"
 #include "ror15/feel.h"
+#include "ror15/markkey.h"
 #include "ror15/marks.h"
 #include "ror15/moves.h"
 #include "ror15/furnish.h"
@@ -95,12 +96,17 @@ static void somebody(const SDL_Event *e)
 
 bool event(const SDL_Event *e)
 {
+    if (markkey::takes(e))
+        return true;
     somebody(e);
+    const bool frozen = markkey::frozen();                                      /* a mark asks: nothing of it is for the game */
     switch (e->type)
     {
     case SDL_EVENT_MOUSE_MOTION:
         if (!s_ours)
             return false;
+        if (frozen)
+            return true;
         s_right += e->motion.xrel;
         s_down += e->motion.yrel;
         return true;
@@ -113,7 +119,7 @@ bool event(const SDL_Event *e)
             s_buttons = e->type == SDL_EVENT_MOUSE_BUTTON_DOWN ? s_buttons | bit : s_buttons & ~bit;
             return true;
         }
-        if (e->type == SDL_EVENT_MOUSE_BUTTON_DOWN && bit == 1u && wanted())
+        if (e->type == SDL_EVENT_MOUSE_BUTTON_DOWN && bit == 1u && wanted() && !frozen)
         {
             ImVec2 a, b;
             ui::picture(&a, &b);
@@ -130,7 +136,7 @@ bool event(const SDL_Event *e)
         if (e->key.scancode == SDL_SCANCODE_LCTRL)
         {
             s_ctrl = false;
-            if (SDL_GetTicks() - s_ctrlAt < 220)
+            if (SDL_GetTicks() - s_ctrlAt < 220 && !frozen)
             {
                 s_walks = !s_walks;
                 note(s_walks ? "walks from now on" : "runs from now on");
@@ -138,7 +144,7 @@ bool event(const SDL_Event *e)
         }
         return false;
     case SDL_EVENT_KEY_DOWN:
-        if (e->key.scancode == SDL_SCANCODE_LCTRL && !e->key.repeat)
+        if (e->key.scancode == SDL_SCANCODE_LCTRL && !e->key.repeat && !frozen)
         {
             s_ctrl = true;
             s_ctrlAt = SDL_GetTicks();
@@ -158,7 +164,7 @@ bool event(const SDL_Event *e)
 /* A click is needed in any case: a window that takes the mouse by itself is a trap. */
 void tick()
 {
-    give(s_clicked && wanted());
+    give(s_clicked && wanted() && !markkey::frozen());         /* a mark asks: the mouse draws a ring round the spot */
 }
 
 static float s_more[2];
@@ -195,7 +201,7 @@ void waits(float *right, float *down)
 {
     float moved[2] = {};
     *right = *down = 0.0f;
-    if (marks::playing())
+    if (marks::playing() || markkey::frozen())
         return;
     if (s_ours)
         RosePan_HostMouseWaiting(&moved[0], &moved[1]);

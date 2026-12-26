@@ -1,0 +1,34 @@
+title The yard behind the glass
+about Three doors have panes of glass. In 2006 a small flat picture stood behind them, made for a camera that looks at it straight: beside it there was nothing.
+about Now the real room shows, from both sides and every angle. And the gardens have the night sky of 2006 again, which was on the disc all the time and never came into the picture.
+size 1920
+ask room 1 175
+ask set view = behind
+ask her at 30 -930 facing 0 -1100
+ask set door_glass = 0
+ask wait 1
+ask look -55
+ask wait 0.4
+show Before: the flat picture, and beside it nothing
+ask set door_glass = 1
+ask wait 1
+show Now: the yard with its oven, its wall and its clouds
+ask room 1 170
+ask set view = behind
+ask her at -200 -2050 facing -200 -1800
+ask wait 1
+show From the yard one looks into the lit hallway
+ask her at -200 -1900 facing -200 -3000
+ask look 0 -12
+ask wait 1
+show The night sky over the yard
+ask room 1 169
+ask set view = behind
+ask her at 1935 -650 facing 1800 -650
+ask wait 1
+show The washhouse, from the side path
+ask room 1 185
+ask set view = behind
+ask her at 1131 -900 facing 1300 -900
+ask wait 1
+show And the side path, from the washhouse

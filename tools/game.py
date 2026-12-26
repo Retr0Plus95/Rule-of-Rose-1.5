@@ -6,6 +6,7 @@
     python3 tools/game.py run --slow brown-scent                  # at the pace of play, to watch it in the test window
     python3 tools/game.py compare fight "set dodge = 0"           # plays it as it is and with this order: where do the two part?
     python3 tools/game.py rooms 1 2                               # goes to every room of these chapters: tests/standing.tsv
+    python3 tools/game.py show dodge leap                         # for the television of the stream page: at the pace of play, only on a free place
     python3 tools/game.py stop
 
 The first call opens the game, without a window or sound; the next ones find it open. A new build opens it anew, and it closes by
@@ -66,6 +67,7 @@ class Game:
         name += playtest.suffix()           # every folder has games of its own
         self.socket, self.card = GAMES / f"{name}.sock", GAMES / f"{name}.json"
         self.name = name
+        self.patience: float = LIMIT        # seconds for one order
 
     def known(self) -> dict:
         try:
@@ -139,12 +141,12 @@ class Game:
         if known := self.known():
             self.card.write_text(json.dumps({**known, "doing": "by hand: " + ", ".join(orders)[:80], "since": int(time.time())}), encoding="utf-8")
 
-    def ask(self, lines: list[str], limit: float = LIMIT):
+    def ask(self, lines: list[str], limit: float = 0):
         """Sends all lines at once and gives each back with its answer: (line, good, words, what it listed)."""
         line = self.reach()
         if line is None:
             raise ConnectionError("no game")
-        line.settimeout(limit)
+        line.settimeout(limit or self.patience)
         with gently.at_work(self.name), line, line.makefile("r", encoding="utf-8", errors="replace") as answers:
             line.sendall("".join(text.replace("\n", " ") + "\n" for text in lines).encode())
             for text in lines:
@@ -456,9 +458,31 @@ def all_of(paths: list[Path], args: argparse.Namespace) -> list[bool]:
     return [good[path] for path in paths]
 
 
+def show(game: Game, names: list[str]) -> int:
+    """Nobody waits for it, so it takes nothing from anybody: no place (3) is an answer too. The tester plays on, it isn't counted as a round, and there is
+    no small film: the television makes its own."""
+    with gently.spare(game.name) as free:
+        if not free:
+            return 3
+        try:
+            game.open()
+            for name in names:
+                game.used_by(name)
+                began, good = time.monotonic(), True
+                for _, one, _, _ in game.ask(["fast off", *lines_of(TESTS / f"{name}.txt")], 60.0):
+                    good &= one
+                if told := os.environ.get("ROR15_TV_VERDICT"):          # how it went: viewers guess it (tools/crowd.py)
+                    with open(told, "a", encoding="utf-8") as file:
+                        file.write(f"{name}\t{'good' if good else 'wrong'}\t{time.monotonic() - began:.1f}\t{int(time.time())}\n")
+        except (OSError, ConnectionError):              # socket.timeout is an OSError
+            game.stop()
+            return 1
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["ask", "run", "compare", "rooms", "stop", "log"])
+    parser.add_argument("what", choices=["ask", "run", "compare", "rooms", "show", "stop", "log"])
     parser.add_argument("words", nargs="*")
     parser.add_argument("--game", default="a", help="the name of the game to use, when two run at the same time")
     parser.add_argument("--slow", action="store_true", help="at the pace of play")
@@ -486,6 +510,8 @@ def main() -> int:
         tell_others(f"comparing {args.words[0]}")
         with gently.alone("a comparison"):
             return compare(game, args.words[0], lines_of(path), args.words[1:], args.slow)
+    if args.what == "show":
+        return show(game, args.words)
     if args.what == "ask":
         tell_others("questions")
         return 0 if play(game, "asked", args.words, not args.slow, True, args.light) else 1

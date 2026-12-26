@@ -40,8 +40,10 @@ namespace
 constexpr int   SPARE = 4 << 20;                /* what must stay free in the game's memory */
 constexpr int   OPEN_STEPS = 240;               /* a door that leads nowhere is forgotten after so long */
 constexpr int   UNSEEN_STEPS = 10;              /* the room before, when a scene has taken the camera */
+constexpr int   GLASS_SPARE = 8 << 20;          /* and behind the glass of a shut door, where it stays as long as she is in the room */
 constexpr float REACHES = 60.0f;                /* cm into the other room: no frame and no doorstep any more */
-constexpr float HALF = 75.0f, HIGH = 260.0f;    /* the doorway, with the frame: to each side, and up from the floor */
+constexpr int   SKY = 3;                        /* where the next room's sky is kept: of four such places the game uses the first */
+constexpr float ABOVE = 205.0f;                 /* the wall over the door begins here */
 
 struct Fit
 {
@@ -50,7 +52,18 @@ struct Fit
 };
 const Fit FITS[] = {
 #include "ror15/doors_fit.inc"
+    { { 169, 185 }, { 0, -60, 0 } },            /* the washhouse. Its door is locked, so no tester has measured it: from where both leafs stand */
 };
+
+/* The doors with panes of glass: three in the garden and the yards, and the same ones once more by the light of chapter 5. */
+constexpr int GLASS[] = { 0x1821, 0x1822, 0x1841, 0x18ab, 0x18c8 };
+
+/* What one looks through, from the middle of the door: to each side, and from there to there up from the floor. */
+struct Opening
+{
+    float half, low, high;
+};
+constexpr Opening DOORWAY = { 75.0f, -30.0f, 260.0f }, PANES = { 39.0f, 82.0f, 196.0f };       /* the one with its frame, the other a little over the glass of the leafs above */
 
 /* The room behind the open door. */
 struct Next
@@ -64,6 +77,10 @@ struct Next
     float                     way[2];           /* into the next room: x, z */
     bool                      turned = false;   /* she is through, the camera is not: this is the room before */
     bool                      behind = false;   /* the camera is through too: the room before, as long as its door stands open */
+    bool                      shut = false;     /* the door is shut and has glass: the room behind it shows through the panes */
+    Opening                   opening = DOORWAY;
+    bool                      sky = false;      /* it has brought a sky, and this one has none */
+    bool                      seen = true;      /* the panes are in the picture: else nothing of either room needs to be looked at */
 } s_next;
 
 std::string s_why = "never asked";              /* for the door test: the room that shows, or why none does */
@@ -134,7 +151,13 @@ bool load(const WrdEntry *mine, const WrdEntry *next, const float *shift)
     s_next.model->setupNodeFlags();
     for (int i = 0; i < 3; i++)
         s_next.model->m_trans[i] = next->m_ofs[i] - mine->m_ofs[i] + shift[i];
-    nextroom::comes(next->m_id, next->m_name, BedPfh(BedPfh(s_next.pack).getFile(0)), s_next.model->m_trans);
+    nextroom::comes(next->m_id, *s_next.model, BedPfh(s_next.pack));
+    if (std::none_of(std::begin(scene.m_tenkyu), std::end(scene.m_tenkyu), [](const MagSceneTenkyu &of) { return of.m_sky != nullptr; }))
+    {
+        const BedPfh files(s_next.pack);
+        scene.loadTenkyuTex(SKY, &files, &g_magSystem.m_i3d);
+        s_next.sky = scene.m_tenkyu[SKY].m_sky != nullptr;
+    }
     scene.m_tex_info.setTexTable(&g_magSystem.m_i3d);
     if (s_log)
         std::fprintf(stderr, "ror15beyond %s behind %s, %d kB in %.1f ms, %d kB free\n", next->m_name, mine->m_name,
@@ -164,12 +187,40 @@ void roomLeaves()
 void leaveBeyond()
 {
     nextroom::goes();
+    if (s_next.sky)
+        g_magSystem.m_scene.releaseTenkyuTex(SKY);
     if (s_next.model)
     {
         s_next.model->release(1);
         g_utlMemory.free(s_next.pack);
     }
     s_next = Next{};
+}
+
+/* The number of the room behind a door of this one, -1: none. */
+static int roomBehind(FCHRstat *door, int here, int *room)
+{
+    int param[4];
+    room[0] = room[1] = -1;
+    door->getParam(0x41, param);
+    g_gamMan.ctlObjParam((u_int)param[0], 0xc, room, 0);
+    /* Some doors name only the room behind them. */
+    return room[0] == here ? room[1] : room[1] == here ? room[0] : room[0] < 0 ? room[1] : room[1] < 0 ? room[0] : -1;
+}
+
+/* Where a door stands, and the way through it from her side. How far she is before it. */
+static float wayThrough(FCHRstat *door, float *at, float *way)
+{
+    float place[4] = { 0.0f, 0.0f, 0.0f, 1.0f }, rot[4] = {}, her[3] = {};
+    door->getPos(place);
+    door->getRot(rot);
+    g_gamMan.getPcPos(her);
+    std::copy_n(place, 3, at);
+    way[0] = std::sin(rot[1]), way[1] = std::cos(rot[1]);
+    const float she = (her[0] - at[0]) * way[0] + (her[2] - at[2]) * way[1];
+    if (she > 0.0f)
+        way[0] = -way[0], way[1] = -way[1];
+    return std::fabs(she);
 }
 
 /* A door starts to move. */
@@ -181,11 +232,8 @@ void doorOpens(unsigned oid)
     FCHRstat  *door = g_gamMan.getFchr(oid);
     if (door == nullptr || here < 0)
         return;
-    int param[4], room[2] = { -1, -1 };
-    door->getParam(0x41, param);
-    g_gamMan.ctlObjParam((u_int)param[0], 0xc, room, 0);
-    /* Some doors name only the room behind them. */
-    const int       there = room[0] == here ? room[1] : room[1] == here ? room[0] : room[0] < 0 ? room[1] : room[1] < 0 ? room[0] : -1;
+    int             room[2];
+    const int       there = roomBehind(door, here, room);
     const WrdEntry *mine = g_wrdSrv.get(here), *next = there >= 0 && there != here ? g_wrdSrv.get(there) : nullptr;
     float           shift[3];
     if (s_log)
@@ -197,21 +245,14 @@ void doorOpens(unsigned oid)
         doorway::noWay();
         return;
     }
-    const bool shown = s_next.model && !s_next.turned && s_next.room == there;       /* she has just come out of it */
+    const bool shown = s_next.model && !s_next.turned && s_next.room == there;       /* she has just come out of it, or it showed through the glass */
     if (!shown)
         leaveBeyond();
     aheadStops();
-    float at[4] = { 0.0f, 0.0f, 0.0f, 1.0f }, rot[4] = {}, her[3] = {};
-    door->getPos(at);
-    door->getRot(rot);
-    g_gamMan.getPcPos(her);
-    float       way[2] = { std::sin(rot[1]), std::cos(rot[1]) };
-    const float she = (her[0] - at[0]) * way[0] + (her[2] - at[2]) * way[1];
-    if (she > 0.0f)
-        way[0] = -way[0], way[1] = -way[1];
+    float       at[3], way[2];
+    const float she = wayThrough(door, at, way);
     if (s_log)
-        std::fprintf(stderr, "ror15beyond door %.0f %.0f %.0f turned %.2f, way %.2f %.2f, she stands %.0f before it, to room %d\n", at[0], at[1], at[2], rot[1],
-                     way[0], way[1], std::fabs(she), there);
+        std::fprintf(stderr, "ror15beyond door %.0f %.0f %.0f, way %.2f %.2f, she stands %.0f before it, to room %d\n", at[0], at[1], at[2], way[0], way[1], she, there);
     float back[3], over[3];
     shiftOf(there, here, back);
     for (int i = 0; i < 3; i++)
@@ -223,9 +264,149 @@ void doorOpens(unsigned oid)
     s_why = std::string(next->m_name) + " " + std::to_string(there);
     s_next.room = there;
     s_next.from = here;
-    s_next.behind = false;
+    s_next.behind = s_next.shut = false;
+    s_next.opening = DOORWAY;
+    s_next.seen = true;
     std::copy(at, at + 3, s_next.at);
     std::copy(way, way + 2, s_next.way);
+}
+
+/* The door of this room with glass in it that is nearest to her. */
+static FCHRstat *glassDoor()
+{
+    FCHRstat *best = nullptr;
+    float     nearest = 1e9f, her[3] = {};
+    g_gamMan.getPcPos(her);
+    for (SeqNode<FCHRstat *> *node = g_gamMan.m_fchrList.m_used.begin(); node != g_gamMan.m_fchrList.m_used.end(); node = node->m_next)
+    {
+        FCHRstat *door = node->m_data;
+        if (gamOidType(door->m_oid) != 9 || door->m_actor < 0)
+            continue;
+        const int model = g_magSystem.m_scene.m_actors[door->m_actor].getId();
+        float     at[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+        if (std::find(std::begin(GLASS), std::end(GLASS), model) == std::end(GLASS))
+            continue;
+        door->getPos(at);
+        if (const float far = std::hypot(at[0] - her[0], at[2] - her[2]); far < nearest)
+            nearest = far, best = door;
+    }
+    return best;
+}
+
+/* The door whose room shows is shut. With glass in it the room stays, behind the panes. */
+static void shuts()
+{
+    FCHRstat *door = feel().door_glass != 0.0f ? glassDoor() : nullptr;
+    float     at[4] = { 1e9f, 0.0f, 1e9f, 1.0f };
+    if (door != nullptr)
+        door->getPos(at);
+    if (std::hypot(at[0] - s_next.at[0], at[2] - s_next.at[2]) > 80.0f)
+        return leaveBeyond();
+    s_next.behind = false;
+    s_next.shut = true;
+    s_next.opening = PANES;
+}
+
+/* Every step. The room behind a shut door with glass: the rooms' own models have a small flat picture behind the panes, made for the camera of 2006, which looks at it
+ * straight. From behind her one looks past its edge into nothing. So the real room is there as long as she is on this side, and what is behind the wall of this one is
+ * left out as at an open door. */
+static void glassStep()
+{
+    static int  s_control = -1, s_room = -1, s_wait;
+    const int   here = g_gamMan.getWrdNo();
+    const bool  hers = controlFrame() != s_control;             /* she can be moved: no scene and no script */
+    s_control = controlFrame();
+    if (s_next.model && s_next.shut)
+    {
+        BEDMEMINFO memory{};
+        memory.m_max_free = SPARE;
+        if (g_magSystem.m_frame % 32 == 0)
+            g_utlMemory.getInfo(&memory);
+        if (memory.m_max_free < SPARE)
+            s_wait = 300;                       /* this room needs it all itself */
+        else if (feel().door_glass != 0.0f && feel().door_view != 0.0f && here == s_next.from)
+            return;
+        leaveBeyond();
+        return;
+    }
+    if (here != s_room)
+        s_room = here, s_wait = 0;
+    if (s_next.model && !s_next.turned && !s_next.behind && hers && s_next.since > 20 && !atDoor() && !doorway::walking() && glassDoor() != nullptr)
+        return shuts();                         /* it was locked: it only shook */
+    if (s_next.model || !hers || atDoor() || doorway::walking() || here < 0 || feel().door_glass == 0.0f || feel().door_view == 0.0f || s_wait-- > 0)
+        return;
+    s_wait = 30;
+    FCHRstat *door = glassDoor();
+    if (door == nullptr)
+        return;
+    int             room[2];
+    float           shift[3], at[3], way[2];
+    int             there = roomBehind(door, here, room);
+    const WrdEntry *mine = g_wrdSrv.get(here);
+    wayThrough(door, at, way);
+    if (there < 0 && mine != nullptr)
+        there = nextroom::sameDoor(here, at, g_magSystem.m_scene.m_actors[door->m_actor].getId(), [&](int other, float *by) {
+            const WrdEntry *its = g_wrdSrv.get(other);
+            if (its == nullptr || !shiftOf(here, other, by))
+                return false;
+            for (int i = 0; i < 3; i++)
+                by[i] += its->m_ofs[i] - mine->m_ofs[i];
+            return true;
+        });
+    const WrdEntry *next = there >= 0 && there != here ? g_wrdSrv.get(there) : nullptr;
+    BEDMEMINFO      memory;
+    g_utlMemory.getInfo(&memory);
+    if (mine == nullptr || next == nullptr || !shiftOf(here, there, shift) || memory.m_max_free < GLASS_SPARE || aheadReads())
+        return;
+    const auto floor = [&](float deep) {
+        float p[4] = { at[0] + way[0] * deep, at[1], at[2] + way[1] * deep, 1.0f };
+        return g_gamMan.pickSectaCell(p, 0) != nullptr;
+    };
+    if (floor(60.0f) && !floor(-60.0f))         /* a yard goes round the house: she may be behind the door's wall and yet on this side */
+        way[0] = -way[0], way[1] = -way[1];
+    if (!load(mine, next, shift))
+        return;
+    s_wait = 0;
+    s_next.room = there;
+    s_next.from = here;
+    s_next.shut = true;
+    s_next.opening = PANES;
+    s_next.seen = false;
+    std::copy_n(at, 3, s_next.at);
+    std::copy_n(way, 2, s_next.way);
+}
+
+/* Is any of the doorway in the picture? */
+static bool doorwaySeen()
+{
+    bool left = true, right = true, over = true, under = true, back = true;
+    for (int i = 0; i < 4; i++)
+    {
+        const float side = (i & 1) != 0 ? s_next.opening.half : -s_next.opening.half;
+        const float p[3] = { s_next.at[0] + s_next.way[1] * side, s_next.at[1] - ((i & 2) != 0 ? s_next.opening.high : s_next.opening.low), s_next.at[2] - s_next.way[0] * side };
+        float       c[4];
+        toClip(p, c);
+        left &= c[0] < -c[3], right &= c[0] > c[3], over &= c[1] > c[3], under &= c[1] < -c[3], back &= c[3] <= 0.0f;
+    }
+    return !(back || left || right || over || under);
+}
+
+/* The sky it has brought is drawn. */
+bool beyondSky()
+{
+    return s_next.sky && s_next.seen;
+}
+
+const char *skyShows()
+{
+    const auto &skies = g_magSystem.m_scene.m_tenkyu;
+    return std::any_of(skies, skies + SKY, [](const MagSceneTenkyu &of) { return of.m_sky != nullptr; }) ? "own" : beyondSky() ? "behind the door" : "none";
+}
+
+/* For the tests: the room that shows through a shut door now, and whether its panes are in the picture. */
+std::string glassShows()
+{
+    return s_next.model && s_next.shut ? std::to_string(s_next.room) + (s_next.seen ? " seen" : " not in the picture") : "none";
 }
 
 const char *beyondName()
@@ -238,6 +419,14 @@ void drawBeyond(i3dContext *ctx, I3dLayer *layer, const I3dView *view)
     if (!s_next.model)
         return;
     /* the room before stays as long as the camera looks out of it; a door that leads nowhere is forgotten after a while */
+    if (s_next.shut)
+    {
+        const bool seen = s_next.from == g_gamMan.getWrdNo() && doorwaySeen();
+        s_next.since = 0;
+        s_next.seen = seen;
+        if (!seen)
+            return;
+    }
     if ((s_next.from != g_gamMan.getWrdNo() && !doorway::walking()) || (++s_next.since > (s_next.turned ? UNSEEN_STEPS : OPEN_STEPS) && !(s_next.behind && doorway::leafStands())))
     {
         if (s_next.turned)
@@ -318,13 +507,13 @@ void beyondBehind(int from, const float *at, const float *way)
 void beyondShut()
 {
     if (s_next.behind)
-        leaveBeyond();
+        shuts();
 }
 
 /* The rooms change while the next one shows: remember where the door is. */
 static void asksToCross()
 {
-    if (!walks() || !s_next.model || s_next.turned || s_next.room != g_gamMan.getWrdNo())
+    if (!walks() || !s_next.model || s_next.turned || s_next.shut || s_next.room != g_gamMan.getWrdNo())
         return;
     s_cross.asked = true;
     s_cross.from = s_next.from;
@@ -418,7 +607,7 @@ bool throughDoorway(const float *her, float *eye)
 /* The way through the door that opens now, as an angle; false: none, or it leads nowhere she can be followed to. */
 bool doorAhead(float *yaw)
 {
-    if (!walks() || !s_next.model || s_next.turned)
+    if (!walks() || !s_next.model || s_next.turned || s_next.shut)
         return false;
     *yaw = std::atan2(s_next.way[0], s_next.way[1]);
     return true;
@@ -427,7 +616,7 @@ bool doorAhead(float *yaw)
 /* The walls know of no open door: a line to the camera has to begin before it, also when she steps through already. */
 void beforeDoor(float *from)
 {
-    if (!s_next.model || s_next.turned)
+    if (!s_next.model || s_next.turned || s_next.shut)
         return;
     const float deep = (from[0] - s_next.at[0]) * s_next.way[0] + (from[2] - s_next.at[2]) * s_next.way[1], back = std::max(deep + 35.0f, 0.0f);
     from[0] -= s_next.way[0] * back;
@@ -437,8 +626,11 @@ void beforeDoor(float *from)
 /* What of a model must be cut while the next room shows: 1 this room, behind the doorway; 2 the next room, all but what shows through it. */
 int beyondSide(const void *root)
 {
-    if (!s_next.model || root == nullptr)
+
+    if (!s_next.model || root == nullptr || !s_next.seen)
         return 0;
+    if (s_next.sky && root == g_magSystem.m_scene.m_tenkyu[SKY].m_sky)
+        return 3;
     if (root == s_next.model->m_i3r_root)
         return s_next.turned ? 1 : 2;
     for (const auto &map : g_magSystem.m_scene.m_tenkyu)
@@ -462,7 +654,35 @@ static bool seenThrough(const float corner[3][3], const float *deep, float eye)
         left = std::min(left, aside), right = std::max(right, aside);
         top = std::min(top, y), bottom = std::max(bottom, y);
     }
-    return right > -HALF && left < HALF && bottom > -HIGH && top < 30.0f;
+    return right > -s_next.opening.half && left < s_next.opening.half && bottom > -s_next.opening.high && top < -s_next.opening.low;
+}
+
+/* The sky of the next room is only for the opening: many rooms have no ceiling, and it stood over their walls. Four planes from the camera along its edges, what lies on their
+ * positive side stays. False: the camera is in the opening, all of it stays. */
+bool skyPlanes(float planes[4][4])
+{
+    const float *way = s_next.way;
+    const float  half = std::min(s_next.opening.half + 5.0f, 52.0f), low = std::max(s_next.opening.low - 6.0f, 0.0f), high = std::min(s_next.opening.high + 4.0f, ABOVE);
+    if ((s_eye[0] - s_next.at[0]) * way[0] + (s_eye[2] - s_next.at[2]) * way[1] > -5.0f)
+        return false;
+    float to[4][3];                             /* from the camera to the corners, once round */
+    for (int i = 0; i < 4; i++)
+    {
+        const float side = i == 0 || i == 3 ? -half : half;
+        to[i][0] = s_next.at[0] + way[1] * side - s_eye[0];
+        to[i][1] = s_next.at[1] - (i < 2 ? low : high) - s_eye[1];
+        to[i][2] = s_next.at[2] - way[0] * side - s_eye[2];
+    }
+    for (int i = 0; i < 4; i++)
+    {
+        const float *a = to[i], *b = to[(i + 1) % 4], *c = to[(i + 2) % 4];
+        float        n[3] = { a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0] };
+        const float  sign = n[0] * c[0] + n[1] * c[1] + n[2] * c[2] < 0.0f ? -1.0f : 1.0f;
+        for (int k = 0; k < 3; k++)
+            planes[i][k] = n[k] * sign;
+        planes[i][3] = -(planes[i][0] * s_eye[0] + planes[i][1] * s_eye[1] + planes[i][2] * s_eye[2]);
+    }
+    return true;
 }
 
 /* Is this triangle to be left out? Its corners as they stand in the room. keep: how far each corner is on the side that stays; one below 0 is clipped off.
@@ -480,7 +700,9 @@ bool beyondCut(int side, const float corner[3][3], float *keep)
         far_ = std::max(far_, deep[i]);
         keep[i] = 1.0f;
     }
-    const bool  reaches = side == 2 ? low < -REACHES && far_ >= 3.0f : far_ > REACHES && low < -3.0f;
+    /* A roof over the door outside, or the like: a strip of it stood in the wall of this room. */
+    const bool  over = std::max({ corner[0][1], corner[1][1], corner[2][1] }) < s_next.at[1] - ABOVE;
+    const bool  reaches = side == 2 ? low < (over || s_next.shut ? -3.0f : -REACHES) && far_ >= 3.0f : far_ > REACHES && low < -3.0f;
     const auto  ends = [&] {
         for (int i = 0; reaches && i < 3; i++)
             keep[i] = side == 2 ? deep[i] - 3.0f : 3.0f - deep[i];
@@ -600,6 +822,7 @@ void doorStep()
 {
     constexpr int COMES = 30, STAYS = 27, GOES = 15, LATEST = 120;         /* as TskSysFunc has it: it goes 27 steps after it began to come */
     doorway::step();
+    glassStep();
     if (s_nameRoom < 0)
         return;
     S2dMes &caption = g_magSystem.m_scene.m_mes;

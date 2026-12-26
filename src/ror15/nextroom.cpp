@@ -3,9 +3,11 @@
  * beyond.cpp draws its walls. Each room has an ambient light and a fog of its own, both lie in its file; drawn with those of the room she
  * stands in, all of its colours changed in the moment she was over the doorstep. And its doors are no part of the walls: where one stands
  * there was a black hole. doors_leafs.inc says which door stands where (tools/doors.py leaves). The scripts change light and fog: a room
- * she has been in is remembered as she left it. What still differs, and the light on herself, goes over in half a second. */
+ * she has been in is remembered as she left it. The same with what lies about in it: rooms_loose.inc says what stands there when a chapter
+ * begins (tools/doors.py loose). What still differs, and the light on herself, goes over in half a second. */
 #include "ror15/nextroom.h"
 #include "ror15/feel.h"
+#include "ror15/furnish.h"
 #include "ror15/ror15.h"
 
 #include "bed/bedpfh.h"
@@ -16,11 +18,13 @@
 #include "i3d/i3dlayer.h"
 #include "mag/magscene.h"
 #include "mag/magsystem.h"
+#include "utl/utlmisc.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
 #include <map>
 #include <string>
 #include <vector>
@@ -43,6 +47,21 @@ const Leaf LEAFS[] = {
 #include "ror15/doors_leafs.inc"
     { -1, -1, 0, 0, { 0, 0, 0 }, 0.0f },
 };
+
+/* What lies and stands about in a room besides its walls: baskets, clothes, chests, what can be taken. The room's scripts set it there when she comes in. */
+struct Loose
+{
+    short chapter, room;
+    Lying is;
+};
+const Loose LOOSE[] = {
+#include "ror15/rooms_loose.inc"
+    { -1, -1, { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } } },
+};
+constexpr int       MOST = 60;                  /* figures of the next room */
+constexpr int       SPARE = 10 << 20;           /* what must stay free in the game's memory */
+std::map<int, std::vector<Lying>> s_left;       /* as she left it; a room she hasn't been in: as the table has it, at the beginning of the chapter */
+std::vector<Lying>  s_coming;                   /* still to be loaded, one figure a step, so that no picture waits for them */
 
 struct Look
 {
@@ -115,6 +134,27 @@ bool ours(const Shown &leaf)
     return actor.isAlive() && actor.getId() == leaf.model && actor.m_trans[0] == leaf.x && actor.m_trans[2] == leaf.z;
 }
 
+/* A figure of the scene that the game itself doesn't know: hidden, and drawn with the next room. */
+bool sets(int model, const float *at, const float *turn, int pose = -1, float moment = 0.0f)
+{
+    const int no = g_magSystem.loadModel(model, -1);
+    if (no < 0)
+        return false;
+    DogActor &actor = g_magSystem.m_scene.m_actors[no];
+    std::copy_n(at, 3, actor.m_trans);
+    std::copy_n(turn, 3, actor.m_rotate);
+    if (const int n = pose < 0 ? -1 : actor.findMotionById(pose); n >= 0)            /* coats on a rail that were pushed aside, a lid that is open: held in that moment */
+    {
+        actor.resetMotion(n);
+        actor.m_motion.m_frame = moment;
+        actor.m_motion.m_speed = 0.0f;
+    }
+    actor.m_dirty = 1;
+    actor.setHide(1);
+    s_leafs.push_back({ no, model, actor.m_trans[0], actor.m_trans[2] });
+    return true;
+}
+
 float part()
 {
     const float t = std::clamp((float)s_since / (float)BLENDS, 0.0f, 1.0f);
@@ -122,8 +162,43 @@ float part()
 }
 } // namespace
 
-void comes(int room, const char *name, const BedPfh &files, const float *shift)
+std::vector<Lying> looseNow()
 {
+    std::vector<Lying> all;
+    for (SeqNode<FCHRstat *> *node = g_gamMan.m_fchrList.m_used.begin(); node != g_gamMan.m_fchrList.m_used.end(); node = node->m_next)
+    {
+        const FCHRstat *thing = node->m_data;
+        if (gamOidType(thing->m_oid) == 9 || thing->m_actor < 0)
+            continue;
+        DogActor &actor = g_magSystem.m_scene.m_actors[thing->m_actor];
+        if (!actor.isAlive() || actor.isHide() || actor.getParent() != nullptr)
+            continue;
+        Lying l = { (short)actor.getId(), {}, {} };
+        std::copy_n(actor.m_trans, 3, l.at);
+        std::copy_n(actor.m_rotate, 3, l.turn);
+        if (const int no = actor.m_motion.getNo(); no >= 0 && no < actor.m_max_motion)
+            l.pose = actor.m_motion_data[no].m_no, l.moment = actor.m_motion.m_frame;
+        all.push_back(l);
+    }
+    return all;
+}
+
+int sameDoor(int here, const float *at, int model, const std::function<bool(int, float *)> &moved)
+{
+    for (const Leaf &leaf : LEAFS)
+    {
+        float by[3];
+        if (leaf.room < 0 || leaf.room == here || leaf.model != model || !moved(leaf.room, by))
+            continue;
+        if (std::hypot((float)leaf.at[0] + by[0] - at[0], (float)leaf.at[1] + by[1] - at[1], (float)leaf.at[2] + by[2] - at[2]) < 40.0f)
+            return leaf.room;
+    }
+    return -1;
+}
+
+void comes(int room, DogModel &model, const BedPfh &files)
+{
+    const float *shift = model.m_trans;
     MagScene &scene = g_magSystem.m_scene;
     goes();
     if (feel().door_one == 0.0f || !now(&s_next))
@@ -133,7 +208,8 @@ void comes(int room, const char *name, const BedPfh &files, const float *shift)
         s_next = found->second;
     else
     {
-        if (const int no = files.getFileIndex((std::string(name) + "_l.bin").c_str()); no >= 0 && files.getFileSize(no) > 0)
+        const std::string name = files.getFileName(0);                                   /* its model's, as MagScene::load takes it */
+        if (const int no = files.getFileIndex((name.substr(0, name.find('.')) + "_l.bin").c_str()); no >= 0 && files.getFileSize(no) > 0)
             std::copy_n(((const MagLightFile *)files.getFile(no))->m_ambient, 3, s_next.ambient);
         if (const int no = files.getFileIndex("mapparam.bbb"); no >= 0)     /* as MagScene::load reads it */
         {
@@ -150,16 +226,21 @@ void comes(int room, const char *name, const BedPfh &files, const float *shift)
         const float x = (float)leaf.at[0] + shift[0], z = (float)leaf.at[2] + shift[2];
         if (stands(x, z, (float)leaf.at[1] + shift[1]))                             /* the same door, seen from here */
             continue;
-        const int no = g_magSystem.loadModel(leaf.model, -1);
-        if (no < 0)
-            continue;
-        DogActor &actor = scene.m_actors[no];
-        for (int i = 0; i < 3; i++)
-            actor.m_trans[i] = (float)leaf.at[i] + shift[i];
-        actor.m_rotate[1] = leaf.turn;
-        actor.m_dirty = 1;
-        actor.setHide(1);
-        s_leafs.push_back({ no, leaf.model, actor.m_trans[0], actor.m_trans[2] });
+        const float at[3] = { x, (float)leaf.at[1] + shift[1], z }, turn[3] = { 0.0f, leaf.turn, 0.0f };
+        sets(leaf.model, at, turn);
+    }
+    if (feel().door_things != 0.0f)
+    {
+        furnish::besideComes(g_gamMan.m_chapter, room, model, files);
+        if (const auto left = s_left.find(key(room)); left != s_left.end())
+            s_coming = left->second;
+        else
+            for (const Loose &l : LOOSE)
+                if (l.chapter == g_gamMan.m_chapter && l.room == room)
+                    s_coming.push_back(l.is);
+        for (Lying &l : s_coming)
+            for (int i = 0; i < 3; i++)
+                l.at[i] += shift[i];
     }
     if (s_log)
         std::fprintf(stderr, "ror15next %d: light %.2f %.2f %.2f, fog %.2f %.2f %.2f from %.0f %.2f to %.0f %.2f, %zu doors, %s\n", room, s_next.ambient[0], s_next.ambient[1], s_next.ambient[2],
@@ -173,7 +254,19 @@ void goes()
         if (ours(leaf))
             g_magSystem.m_scene.releaseActor((u_int)leaf.no);
     s_leafs.clear();
+    s_coming.clear();
+    furnish::besideGoes();
     s_has = false;
+}
+
+int figures()
+{
+    return (int)s_leafs.size();
+}
+
+void forgets()
+{
+    s_left.clear();
 }
 
 void draw(I3dLayer *layer)
@@ -187,6 +280,7 @@ void draw(I3dLayer *layer)
             actor.draw(layer, scene.m_camera_entity.m_rotate, scene.m_camera_entity.m_trans);
             actor.setHide(1);
         }
+    furnish::besideDraw(layer);
 }
 
 I3dLayer *layer(i3dContext *ctx, I3dLayer *other, const I3dView *view)
@@ -197,7 +291,7 @@ I3dLayer *layer(i3dContext *ctx, I3dLayer *other, const I3dView *view)
     i3dLightDescInit(&desc);
     std::copy_n(s_next.ambient, 3, desc.m_ambient);
     desc.m_ambient[3] = 1.0f;
-    I3dLayer *own = i3dCtxCreateLayer(ctx, 500.0f);
+    I3dLayer *own = i3dCtxCreateLayer(ctx, 499.0f);              /* before everything of this room: the panes of a door are drawn over what is behind them, and nothing gets behind them later */
     i3dLayerSetLight(own, i3dCtxCreateLight(ctx, &desc));
     i3dLayerSetView(own, const_cast<I3dView *>(view));
     if (g_magSystem.m_scene.m_2aa84 != 0)
@@ -215,6 +309,20 @@ I3dLayer *layer(i3dContext *ctx, I3dLayer *other, const I3dView *view)
 void step()
 {
     s_since = std::min(s_since + 1, BLENDS);
+    if (g_magSystem.m_scene.m_pc.m_actor != nullptr && g_gamMan.getWrdNo() >= 0 && g_magSystem.m_frame % 10 == 0)
+        s_left[key(g_gamMan.getWrdNo())] = looseNow();
+    furnish::besideStep();
+    for (bool read = false; !read && !s_coming.empty() && (int)s_leafs.size() < MOST;)          /* a figure that is there already costs nothing */
+    {
+        const Lying l = s_coming.back();
+        s_coming.pop_back();
+        BEDMEMINFO memory;
+        g_utlMemory.getInfo(&memory);
+        read = g_magSystem.m_scene.findActorById(l.model) < 0;
+        const bool came = (!read || memory.m_max_free > SPARE) && sets(l.model, l.at, l.turn, l.pose, l.moment);
+        if (s_log)
+            std::fprintf(stderr, "ror15loose %d: figure %x %s, %s, %d kB free, %zu to come\n", g_magSystem.m_frame, l.model, came ? "came" : "didn't come", read ? "read" : "there already", memory.m_max_free >> 10, s_coming.size());
+    }
     if (Look look; g_magSystem.m_scene.m_pc.m_actor != nullptr && g_gamMan.getWrdNo() >= 0 && now(&look))
         s_known[key(g_gamMan.getWrdNo())] = look;
 }

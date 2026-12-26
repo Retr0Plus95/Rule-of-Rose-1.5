@@ -2,6 +2,7 @@
 #include "ror15/feel.h"
 #include "ror15/controls.h"
 #include "ror15/debug.h"
+#include "ror15/markkey.h"
 #include "ror15/furnish.h"
 #include "ror15/ui/crayon.h"
 #include "ror15/ui/ui.h"
@@ -269,7 +270,7 @@ void drawHappened()
 void debugKeys()
 {
     using namespace debug;
-    if (!ImGui::GetIO().WantTextInput)
+    if (!ImGui::GetIO().WantTextInput && !markkey::frozen())        /* it stands for a mark: how it stood before is so again afterwards */
     {
         if (ImGui::IsKeyPressed(ImGuiKey_F5, false))
             pause(!paused());

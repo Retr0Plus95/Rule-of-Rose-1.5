@@ -1,0 +1,74 @@
+# The mark on the controller: Select and R1 together, in either order, stop the game; left and right choose, the cross takes it, the pair once more goes on
+# without. Select alone is still the map, and her weapon stays up when it was up before.
+room 1 171
+her at -200 0 facing 0 0
+wait 1
+press SELECT+R1 4
+expect mark.stands is 1
+wait 0.5
+expect mark.stands is 1
+press RIGHT 3
+press RIGHT 3
+press LEFT 3
+press RIGHT 3
+hold CROSS
+wait 0.2
+expect mark.stands is 0
+expect mark.told has : camera
+let go
+wait 0.5
+expect menu is none
+# the seventh choice: words can be added later
+press SELECT+R1 4
+expect mark.stands is 1
+wait 0.3
+press LEFT 3
+press CROSS 3
+expect mark.stands is 0
+expect mark.told has : words to come
+wait 0.5
+expect menu is none
+# the same pair goes on without a kind
+press SELECT+R1 4
+expect mark.stands is 1
+wait 0.3
+press SELECT+R1 4
+expect mark.stands is 0
+expect mark.told has marked while playing
+wait 0.5
+expect menu is none
+# Select first, R1 a moment later
+hold SELECT
+wait 0.1
+hold SELECT+R1
+wait 0.1
+expect mark.stands is 1
+let go
+wait 0.3
+moment key five
+expect mark.stands is 0
+# R1 up all the time: Select alone marks, Select once more goes on, and she still has her hands up
+hold R1
+wait 1
+hold R1+SELECT
+wait 0.1
+hold R1
+wait 0.1
+expect mark.stands is 1
+hold R1+SELECT
+wait 0.1
+hold R1
+wait 0.3
+expect mark.stands is 0
+expect her.state is 5
+let go
+wait 1
+expect menu is none
+# Select alone is still the map: a tap reaches the game when it is let go, a long press while it is down. She has none here, so nothing comes of it
+press SELECT 3
+until controls.nothing has MAP
+wait 1.5
+hold SELECT
+wait 0.6
+expect controls.lit has MAP
+let go

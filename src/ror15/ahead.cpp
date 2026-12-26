@@ -121,6 +121,11 @@ int roomsWaiting()
     return (int)s_next.size() + (s_room.model ? 1 : 0);
 }
 
+bool aheadReads()
+{
+    return s_room.model != nullptr;
+}
+
 /* Once a step. */
 void aheadStep()
 {
@@ -155,7 +160,11 @@ void aheadStep()
         s_next.pop_back();
         s_ready.insert(name);                   /* also when it can't: not again and again */
         if (!reads(name) && s_log)
-            std::fprintf(stderr, "ror15ahead %s can't be made ready\n", name.c_str());
+        {
+            BEDMEMINFO memory;
+            g_utlMemory.getInfo(&memory);
+            std::fprintf(stderr, "ror15ahead %s can't be made ready: %d kB free, %d of %d pictures\n", name.c_str(), memory.m_max_free >> 10, g_magSystem.m_scene.m_tex_info.m_num_tex, g_magSystem.m_scene.m_tex_info.m_max_tex);
+        }
         return;
     }
     const DogTexInfo &all = g_magSystem.m_scene.m_tex_info;

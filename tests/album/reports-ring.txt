@@ -1,0 +1,22 @@
+title Reporting 2, the ring, the facts and the cause
+about While the game stands, a ring round the spot says where to look: drawn with the mouse, or moved there with the right stick.
+about With every mark goes one page of facts, written by the game. Then a hidden game plays the mark again and again and finds out which of our switches makes it.
+room 1:171
+size 1920x1080
+seconds 90
+set hints 0
+env ROR15_DEVICE=keys
+env ROSEPAN_AUTOPAD=300:LSUP*24,330:LSRIGHT*40
+key F3
+ready
+wait 4000
+key F12
+see kept, what was it
+wait 600
+drag 1350 135 230 135
+wait 400
+show A ring round the spot, drawn with the mouse
+text The picture hangs askew
+wait 400
+show And some words, if one likes
+key Return

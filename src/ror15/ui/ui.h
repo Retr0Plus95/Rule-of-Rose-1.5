@@ -53,6 +53,7 @@ struct Project
     Rows                                work;                           // what got done, newest first
     std::string                         tester;                         // what the test window does
     Live                                live;
+    std::string                         films;                          // where the films of what felt wrong are (tools/wrong.py)
     std::string                         home;                           // ROR's own files on this PC, beside the project
     const Task                         *now() const;
 };
@@ -92,6 +93,20 @@ void  drawBuilding(ImVec2 a, ImVec2 b);         // the mouse in the picture
 bool  buildTab();                               // it is the one on top (page_play.cpp)
 void switchInDrawer(int by);                    // Page Up and Page Down
 void drawFeel();
+/* What was marked as wrong while playing, and its films over the game's picture (page_reported.cpp). */
+struct Report
+{
+    std::string              key, words, state, note;           // key: of the list; state: waiting, now, fixed, unrepeated, done; note: what was said to it
+    std::vector<std::string> marks;             // the saves, the newest first: the same thing may have been seen more than once
+    int                      chapter = 0, room = 0;
+};
+std::vector<Report> openReports(int chapter, int room, const std::string &but);        // of this room, not closed yet, without the mark that is just being made
+std::string         reportWords(const Report &r);                                      // "Door", or the words in quotation marks
+void                ringOn(ImDrawList *draw, ImVec2 a, ImVec2 b, ImTextureData *what, const std::string &id, float thick);     // the ring of the press, over a picture that fills a..b
+void                drawReported();
+void                drawFilms(ImVec2 a, ImVec2 b);
+bool                filmsShown();                              // the game stands meanwhile
+void                closeFilms();
 void drawView();
 void drawTester();
 void drawGoingOn();
@@ -108,6 +123,8 @@ void drawModel();
 void settleModels();                            // on every page: models saved in Blender change in her hand (page_models.cpp)
 void debugKeys();                               // once a frame, also while the tools are away: F5 to F8, and what is drawn over the game
 void drawRoadmap();
+void drawVote();                                // page_vote.cpp
+void drawGoal();                                // page_goal.cpp
 void drawMap();
 void drawRoom();
 void drawWork();

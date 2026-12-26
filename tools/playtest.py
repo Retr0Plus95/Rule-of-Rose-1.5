@@ -257,6 +257,8 @@ def main() -> int:
     env["ROR15_OUTSIDE"] = json.dumps(dict(os.environ))     # what programs it starts get back: this one's own settings
     if not args.hidden:
         env.setdefault("ROR15_STATION", "1")
+        env.setdefault("ROR15_SCARE", str(HOME / "scare"))       # viewers of the stream may scare her, when that is switched on (tools/onair.py)
+        env.setdefault("ROR15_FEED", str(feed_of("mine")))      # the stream page's channel 6, while it is switched on; else nothing is copied
         env["ROR15_LAST"] = str(HOME / "last-room.txt")     # where you are, for the next time
         env["SDL_APP_ID"] = "ror"                           # the taskbar shows ROR's icon
     if args.pad is not None:
@@ -292,7 +294,7 @@ def main() -> int:
         env.pop("WAYLAND_DISPLAY", None)
         # it gives way to whatever the player does at the same time: kwin would take a realtime place on the processor, before the
         # game somebody plays. Without new privileges it can't.
-        command = ["setpriv", "--no-new-privs", "nice", "-n", "10", "dbus-run-session", "--", "kwin_wayland", "--virtual", "--width", "1280", "--height", "960",
+        command = ["setpriv", "--no-new-privs", "nice", "-n", "10", "dbus-run-session", "--", "kwin_wayland", "--virtual", "--width", str(max(1280, int(size[1]))), "--height", str(max(960, int(size[2]) + 40)),
                    "--socket", f"ror15-{os.getpid()}", "--no-lockscreen", "--no-global-shortcuts",
                    "--exit-with-session", str(program)]
     else:

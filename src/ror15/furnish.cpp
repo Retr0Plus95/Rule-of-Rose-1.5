@@ -90,6 +90,7 @@ std::pair<int, std::vector<int>>              s_riders;                 /* what 
 Uint64                                        s_looked;
 double                                        s_cost;
 struct { std::string what; float round = 0.0f; std::unique_ptr<Stands> stands; } s_show;
+struct { int chapter = -1, room = -1; float shift[3] = {}; std::vector<Thing> has, coming; std::vector<Stands> all; int gone = 0; } s_beside;       /* ours in the room behind a door; still to be loaded */
 
 MagScene &scene()
 {
@@ -403,6 +404,8 @@ Model *modelOf(const std::string &what)
 /* The room stays: what was drawn a moment ago may still wait for the graphics card, and is let go a few pictures later. */
 void restModels()
 {
+    s_beside.all.clear();                       /* they are made anew */
+    s_beside.coming = s_beside.has;
     for (auto &[what, m] : s_models)
         if (m->model != nullptr)
             s_resting[what] = { std::move(m), s_draws + 4 };
@@ -723,7 +726,7 @@ std::string text()
     return out;
 }
 
-bool read(const std::string &all, std::string *wrong)
+static bool read(const std::string &all, Room *room, std::string *wrong)
 {
     Room               now;
     std::istringstream lines(all);
@@ -809,8 +812,13 @@ bool read(const std::string &all, std::string *wrong)
         now.next = std::max(now.next, t.id + 1);
         now.things.push_back(t);
     }
-    s_room = now;
+    *room = now;
     return true;
+}
+
+bool read(const std::string &all, std::string *wrong)
+{
+    return read(all, &s_room, wrong);
 }
 
 void saved()
@@ -1470,6 +1478,62 @@ void draw(I3dLayer **stages)
         drawOne(layerOf(stages, *s), *s);
     }
     s_cost = s_cost * 0.95 + (double)(SDL_GetTicksNS() - then) * 1e-6 * 0.05;
+}
+
+/* Our things of the room behind a door. */
+void besideComes(int chapter, int number, DogModel &model, const BedPfh &files)
+{
+    besideGoes();
+    if (feel().own_rooms == 0.0f)
+        return;
+    Room        room;
+    std::string wrong;
+    if (!read(loads(fileOf(chapter, number)), &room, &wrong))
+        return;
+    s_beside.chapter = chapter;
+    s_beside.room = number;
+    std::copy_n(model.m_trans, 3, s_beside.shift);
+    s_beside.has = s_beside.coming = room.things;
+    s_beside.gone = oldHidesNext(model, files, room.hidden);
+}
+
+/* One a step, so that no picture waits for all of them. */
+void besideStep()
+{
+    if (s_beside.coming.empty())
+        return;
+    Stands s;
+    s.thing = s_beside.coming.front();
+    s_beside.coming.erase(s_beside.coming.begin());
+    for (int i = 0; i < 3; i++)
+        s.thing.at[i] += s_beside.shift[i];
+    s.model = modelOf(s.thing.what);
+    if (s.model->model == nullptr)
+        return;
+    place(&s);
+    s_beside.all.push_back(s);
+}
+
+void besideGoes()
+{
+    s_beside = {};
+    oldNextGoes();
+}
+
+int beside()
+{
+    return (int)s_beside.all.size();
+}
+
+int besideGone()
+{
+    return s_beside.gone;
+}
+
+void besideDraw(I3dLayer *layer)
+{
+    for (const Stands &s : s_beside.all)
+        drawOne(layer, s);
 }
 
 void showcase(const std::string &what, float round)

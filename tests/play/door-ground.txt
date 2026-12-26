@@ -12,3 +12,4 @@ free
 wait 1
 expect room is 189
 expect door.over < 100
+flag 192 off

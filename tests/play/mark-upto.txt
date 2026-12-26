@@ -1,0 +1,36 @@
+# For the search of a cause: the mark is played up to the step of its press, some switches change a second before it, and one looks at a spot of the room from another side.
+room 1 175
+set view = behind
+set hints = 0
+her at 30 -700 facing 0 -1100
+wait 1
+moment forget
+wait 0.5
+hold toward 30 -930 walk
+wait 1.6
+let go
+wait 0.6
+press RSLEFT 9
+wait 0.6
+expect her.z < -850
+expect door.glass is 170 seen
+moment key one
+moment kind 3
+room 1 171
+moment switches 1.0 door_glass = 0; turn_lean = 0
+moment upto one
+# not where she began, but where she was at the press, and without what the switches make
+expect her.z < -850
+expect door.glass isn't 170 seen
+moment done
+# without switches as it was; then from another side, with the door behind the camera
+room 1 171
+moment upto one
+expect her.z < -850
+expect door.glass is 170 seen
+moment spot 0.3 0.5
+close at 0 -100 -500 0 30 200
+wait 0.2
+expect door.glass isn't 170 seen
+close off
+moment done

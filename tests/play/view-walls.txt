@@ -1,0 +1,16 @@
+# The camera looks down on her in the corridor 1:180 and stays inside it. It went out over the walls, which end lower for it than they look, and showed the corridor from outside.
+# The camera looks down on her from one wall and from the other.
+set stealth = 0
+set view = behind
+room 1 180
+her at -263 -17 facing -309 -64
+wait 1
+look 0 44
+wait 2
+expect eye.behind < 1
+look 180 0
+wait 2
+expect eye.behind < 1
+look 90 0
+wait 2
+expect eye.behind < 1

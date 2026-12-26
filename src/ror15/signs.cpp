@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstdio>
 #include <map>
+#include <utility>
 
 namespace ror15
 {
@@ -30,6 +31,34 @@ void toClip(const float *p, float *c)
 {
     for (int i = 0; i < 4; i++)
         c[i] = s_have ? s_clip[0][i] * p[0] + s_clip[1][i] * p[1] + s_clip[2][i] * p[2] + s_clip[3][i] : 0.0f;
+}
+
+void fromClip(float x, float y, float *p)
+{
+    constexpr float AHEAD = 100.0f;
+    constexpr int   OF[3] = { 0, 1, 3 };
+    const float     want[3] = { x * AHEAD, y * AHEAD, AHEAD };
+    float           m[3][4];                    /* three lines of an equation, solved one unknown after the other */
+    for (int r = 0; r < 3; r++)
+    {
+        for (int k = 0; k < 3; k++)
+            m[r][k] = s_clip[k][OF[r]];
+        m[r][3] = want[r] - s_clip[3][OF[r]];
+    }
+    for (int k = 0; k < 3; k++)
+    {
+        int best = k;
+        for (int r = k + 1; r < 3; r++)
+            if (std::fabs(m[r][k]) > std::fabs(m[best][k]))
+                best = r;
+        std::swap(m[k], m[best]);
+        for (int r = 0; r < 3; r++)
+            if (r != k && m[k][k] != 0.0f)
+                for (int c = 3; c >= k; c--)
+                    m[r][c] -= m[k][c] * m[r][k] / m[k][k];
+    }
+    for (int k = 0; k < 3; k++)
+        p[k] = m[k][k] != 0.0f ? m[k][3] / m[k][k] : 0.0f;
 }
 
 namespace

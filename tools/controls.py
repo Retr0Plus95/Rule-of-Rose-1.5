@@ -15,8 +15,8 @@ import playtest
 DOC = Path(__file__).resolve().parent.parent / "docs/11-ror.md"
 BEGIN, END = "<!-- controls: from controls.def, by tools/controls.py -->", "<!-- /controls -->"
 KEYS = {"TRIANGLE": "E", "CROSS": "Space", "SQUARE": "Q", "CIRCLE": "C", "L1": "R", "L2": "Z", "R1": "F", "R2": "X", "START": "Esc", "SELECT": "Tab", "L3": "Shift", "R3": "V",
-        "LS": "WASD", "RS": "IJKL or mouse", "ANY": "any of the four", "HOLD": "held"}
-PAD = {"LS": "left stick", "RS": "right stick", "ANY": "any of the four", "HOLD": "held"}
+        "LS": "WASD", "RS": "IJKL or mouse", "ANY": "any of the four", "HOLD": "held", "MARK": "F12"}
+PAD = {"LS": "left stick", "RS": "right stick", "ANY": "any of the four", "HOLD": "held", "MARK": "Select + R1"}
 WHEN = {"WALK": "Walking", "FIGHT": "Weapon up", "HELD": "Somebody holds her", "SCENE": "A scene", "READS": "Something to read", "MENU": "A menu"}
 
 

@@ -204,9 +204,20 @@ bool sceneOfStory()
     return now == FILM || std::abs(g_magSystem.m_frame - s_fileAt) <= 3 || s_long > 120;
 }
 
+static bool s_frozen;
+
+void sceneFreezes(bool on)
+{
+    if (on ? !sceneRuns() : !s_frozen)              /* only a scene goes with the sound; else the music goes on, as with F5 */
+        return;
+    s_frozen = on;
+    if (!s_waits)
+        RosePan_VoiceStand(on);
+}
+
 bool sceneStands()
 {
-    return s_waits;
+    return s_waits || s_frozen;
 }
 
 bool sceneHurries()

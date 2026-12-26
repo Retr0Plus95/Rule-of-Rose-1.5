@@ -1,0 +1,16 @@
+title Reporting 1, the key on the controller
+about F12, or Select with R1 on the controller, stops the game at the very step where something looked wrong. The last thirty seconds and a picture are kept.
+about A slate in chalk asks what it was. A number or some words, and the game goes on. What is pressed meanwhile never reaches her.
+room 1:171
+size 1920x1080
+seconds 90
+set hints 0
+env ROR15_DEVICE=pad
+env ROSEPAN_AUTOPAD=300:LSUP*24,330:LSRIGHT*40
+key F3
+ready
+wait 4000
+key F12
+see kept, what was it
+wait 600
+show On the controller: left and right choose, the cross takes it; the seventh choice is something else

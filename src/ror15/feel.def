@@ -58,6 +58,8 @@ SWITCH(door_one, 1.0f, "Both rooms are one place at a door", "She walks over the
 SWITCH(door_melt, 1.0f, "No black picture at doors", "The room she leaves melts into the next one. Off: black in between, as in 2006")
 SWITCH(rooms_ahead, 1.0f, "Rooms next door are made ready", "While she walks about, the pictures of the rooms behind the doors are unpacked, a few at a time.\nA door then opens without the picture standing still")
 SWITCH(door_view, 1.0f, "The next room shows behind the door", "While a door stands open. Not at lifts and ladders")
+SWITCH(door_things, 1.0f, "And what lies about in it", "Clothes, baskets, a broom, and what the Build tab has put there. Off: only its walls and furniture, the rest comes when she is in it")
+SWITCH(door_glass, 1.0f, "And through the glass of a shut one", "The real yard. Off: the small flat picture of 2006, which ends where it isn't looked at straight")
 SWITCH(door_walk, 1.0f, "The camera goes through the door with her", "In the two new views, where the next room shows")
 SWITCH(door_run, 1.0f, "Running, she goes straight through a door", "One that opens away from her flies open, the others open quicker.\nEnemies near hear it. Off: she stops at every door, as in 2006")
 SWITCH(door_pace, 1.0f, "Doors follow her pace", "Walking she goes through quietly, and nobody hears it. Running it is loud.\nSprinting she bursts through with her shoulder: fast, very loud, and it costs a little breath")

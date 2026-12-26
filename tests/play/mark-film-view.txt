@@ -1,0 +1,23 @@
+# A film of every step waits for each of its pictures. The view the right stick turns must not go on meanwhile: the last picture shows what was seen at the press.
+room 1 175
+set view = behind
+set hints = 0
+her at 30 -700 facing 0 -1100
+wait 1
+moment forget
+wait 0.5
+hold toward 30 -930 walk
+wait 1.6
+let go
+wait 0.6
+press RSLEFT 9
+wait 0.6
+expect door.glass is 170 seen
+moment key one
+moment kind 4
+room 1 171
+film every 1
+moment upto one
+expect door.glass is 170 seen
+moment done
+film off

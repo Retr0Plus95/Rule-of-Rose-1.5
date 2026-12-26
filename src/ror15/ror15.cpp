@@ -58,11 +58,11 @@ struct Number
 {
     const char   *name;
     float Feel::*value;
-    float         now, low, high;
+    float         was, now, low, high;          /* was: in 2006 */
     const char   *help;
 };
 constexpr Number NUMBERS[] = {
-#define SLIDER(name, old, now, low, high, label, help) { #name, &Feel::name, now, low, high, help },
+#define SLIDER(name, old, now, low, high, label, help) { #name, &Feel::name, old, now, low, high, help },
 #include "ror15/feel.def"
 };
 const Number *numberCalled(const char *name)
@@ -130,6 +130,8 @@ float wrap(float a)
 
 /* The view's own heading and pitch: the right stick turns it. */
 float s_yaw, s_pitch;
+float s_turn, s_tilt, s_swing;    /* what the stick still turns, and how far it swings after her, a picture */
+int   s_idle;                     /* pictures since a hand turned it */
 bool  s_active;
 bool  s_flip;           // after a turn-around: the stick still held back means "straight on" until it is let go
 constexpr int TURN = 11;    // frames a turn-around takes
@@ -197,6 +199,8 @@ struct Pace
     double                                worst = 0.0;
     std::string                           words;
 } s_pace;
+float       s_gaps[1200];                       /* milliseconds from each picture to the next, the last twenty seconds */
+std::size_t s_gapsAt;
 
 /* What just happened, for the test window. */
 std::mutex               s_noteLock;
@@ -243,6 +247,19 @@ std::string feelNumbers()
         if (std::strcmp(n.name, "record_sessions") != 0)
         {
             std::snprintf(one, sizeof(one), "%s%s = %g", all.empty() ? "" : "; ", n.name, (double)(feel().*n.value));
+            all += one;
+        }
+    return all;
+}
+
+std::string feelUnusual()
+{
+    std::string all;
+    char        one[120];
+    for (const Number &n : NUMBERS)
+        if (const float usual = n.now != TRIED ? n.now : n.was; std::fabs(feel().*n.value - usual) >= 0.004f)       /* what is still being tried is as in 2006 for most */
+        {
+            std::snprintf(one, sizeof(one), "%s = %g, usually %g\n", n.name, (double)(feel().*n.value), (double)usual);
             all += one;
         }
     return all;
@@ -773,6 +790,7 @@ void presented()
     const double gap = std::chrono::duration<double, std::milli>(now - p.last).count();
     const double all = std::chrono::duration<double>(now - p.since).count();
     p.last = now;
+    s_gaps[s_gapsAt++ % std::size(s_gaps)] = (float)gap;
     watchPicture(gap);
     p.worst = std::max(p.worst, gap);
     p.slow += gap > 50.0;
@@ -809,6 +827,23 @@ bool cameraCut(const float *view, const float *next, const float *projection, co
     if (cut)
         watchCut();
     return cut;
+}
+
+std::string paceLately(double seconds)
+{
+    double all = 0.0, worst = 0.0;
+    int    count = 0, late = 0;
+    for (std::size_t i = s_gapsAt; i > 0 && s_gapsAt - i < std::size(s_gaps) && all < seconds * 1000.0; i--)
+    {
+        const double gap = s_gaps[(i - 1) % std::size(s_gaps)];
+        all += gap;
+        worst = std::max(worst, gap);
+        late += gap > 25.0;
+        count++;
+    }
+    char words[120];
+    std::snprintf(words, sizeof(words), "%.0f pictures a second in the last %.0f s, the longest stood %.0f ms, late: %d", all > 0.0 ? count * 1000.0 / all : 0.0, all / 1000.0, worst, late);
+    return words;
 }
 
 std::string pace()
@@ -1156,6 +1191,21 @@ void lookFrom(float yaw, float pitch)
     s_settle = 0;
 }
 
+std::string viewKept()
+{
+    char words[80];
+    std::snprintf(words, sizeof(words), "%.9g %.9g %.9g %d", (double)s_turn, (double)s_tilt, (double)s_swing, std::min(s_idle, 9999));
+    return words;
+}
+
+void viewGive(const std::string &words)
+{
+    float turn, tilt, swing;
+    int   idle;
+    if (std::sscanf(words.c_str(), "%f %f %f %d", &turn, &tilt, &swing, &idle) == 4)
+        s_turn = turn, s_tilt = tilt, s_swing = swing, s_idle = idle;
+}
+
 float viewDown()
 {
     return s_active ? s_pitch : 0.0f;
@@ -1178,8 +1228,10 @@ namespace
 {
 float s_reach = 1000.0f;        // how far the camera is from her now, cm
 
-/* How far a thing the size of the camera can go from `from` toward `to` before a wall: 0..1. */
-float freeWay(MagScene *scene, const float *from, const float *to, const float *side, int corners = 5)
+/* How far a thing the size of the camera can go from `from` toward `to` before a wall: 0..1.
+ * high: the walls count up to the ceiling. Those one bumps into end at about 2 m, 2.5 m at most, lower than the ones one sees, and a camera that looks down on her went out over them. So a line that
+ * rises is tried level, too, at the height it begins; what isn't upright there, stairs or a slope, doesn't count. */
+float freeWay(MagScene *scene, const float *from, const float *to, const float *side, int corners = 5, bool high = false)
 {
     static const float CORNERS[5][2] = { { 0.0f, 0.0f }, { 14.0f, 10.0f }, { 14.0f, -10.0f }, { -14.0f, 10.0f }, { -14.0f, -10.0f } };
     float              best = 1.0f;
@@ -1198,6 +1250,12 @@ float freeWay(MagScene *scene, const float *from, const float *to, const float *
             const float t = walls->castRay(&hit, pos, dir);
             if (t >= 0.0f)
                 best = std::min(best, t);
+            if (!high || dir[1] >= 0.0f || corner[1] < 0.0f)
+                continue;
+            const float    level[4] = { dir[0], 0.0f, dir[2], 1.0f };
+            MagSceneRayHit wall = {};
+            if (const float w = walls->castRay(&wall, pos, level); w >= 0.0f && std::fabs(wall.m_vec[1][1]) < 0.5f)
+                best = std::min(best, w);
         }
         dir[1] = 0.0f;
         const float t = scene->castWalls(&hit, pos, dir);           /* closed doors and the like */
@@ -1353,8 +1411,7 @@ ViewGuard::ViewGuard(MagScene *scene)
         s_yaw = wrap(s_yaw + std::clamp(left * 0.4f, -0.35f, 0.35f));
         s_glideTo = std::fabs(left) < 0.02f || s_viewLeft > 0 ? NAN : s_glideTo;
     }
-    static float s_turn, s_tilt, s_swing, s_lean[2];
-    static int   s_idle;
+    static float s_lean[2];
     if (opens && (feel().door_one != 0.0f ? meltHeld() && !doorway::walking(true) : melting()))         /* the rooms change behind the held picture, walls and all: the camera stays where it is */
     {
         float target[4] = { 0.0f, std::sin(s_pitch), std::cos(s_pitch), 1.0f };
@@ -1375,19 +1432,23 @@ ViewGuard::ViewGuard(MagScene *scene)
         m_hidden = s_unseen = s_inside;
         return;
     }
-    s_turn = jump ? 0.0f : s_turn + ((locked ? 0.0f : soft(x) * 0.1f * feel().view_speed) - s_turn) * share(0.4f);
-    s_tilt = jump ? 0.0f : s_tilt + ((locked ? 0.0f : soft(y) * 0.055f * feel().view_speed) - s_tilt) * share(0.4f);
-    s_idle = soft(x) != 0.0f || soft(y) != 0.0f || mouse[0] != 0.0f || mouse[1] != 0.0f || jump || locked ? 0 : s_idle + 1;
+    const bool holds = askHolds();  /* the same step once more: what the stick turns would be turned twice */
+    if (!holds)
+    {
+        s_turn = jump ? 0.0f : s_turn + ((locked ? 0.0f : soft(x) * 0.1f * feel().view_speed) - s_turn) * share(0.4f);
+        s_tilt = jump ? 0.0f : s_tilt + ((locked ? 0.0f : soft(y) * 0.055f * feel().view_speed) - s_tilt) * share(0.4f);
+        s_idle = soft(x) != 0.0f || soft(y) != 0.0f || mouse[0] != 0.0f || mouse[1] != 0.0f || jump || locked ? 0 : s_idle + 1;
+    }
     /* nobody turns it: it swings after her, most when she goes sideways, not at all when she comes toward it */
     const int   state = scene->m_pc.m_state;
     const bool  goes = !eyes && !opens && s_idle > 25 && s_viewLeft == 0 && !s_flip && (state == 2 || state == 3) && scene->m_pc.m_stick_mag > 0.0f;
     const float after = goes ? std::sin(wrap(pc->m_rotate[1] - s_yaw)) * (state == 3 ? 0.026f : 0.014f) * feel().view_follow : 0.0f;
-    s_swing = jump ? 0.0f : s_swing + (after - s_swing) * 0.1f;
-    if (opens)                      /* in line with the door by the time she goes through */
+    s_swing = jump ? 0.0f : holds ? s_swing : s_swing + (after - s_swing) * 0.1f;
+    if (opens && !holds)            /* in line with the door by the time she goes through */
         s_yaw = wrap(s_yaw + (doorHurried() ? std::clamp(wrap(way - s_yaw) * 0.2f, -0.2f, 0.2f) : std::clamp(wrap(way - s_yaw) * 0.09f, -0.1f, 0.1f)));
     const float to_right = feel().view_flip != 0.0f ? -1.0f : 1.0f;         /* a greater angle is further to the right */
     mouse[0] *= to_right;
-    s_yaw = wrap(s_yaw + s_turn * to_right + mouse[0] + s_swing);
+    s_yaw = wrap(s_yaw + (holds ? 0.0f : s_turn * to_right + s_swing) + mouse[0]);
     static float s_pitchWas;        /* before she was locked on: it goes back there */
     static float s_toRight = 65.0f; /* so far beside her the camera from behind really stands, walls and all */
     static bool  s_pitchBack;
@@ -1409,7 +1470,7 @@ ViewGuard::ViewGuard(MagScene *scene)
         s_pitchBack = std::fabs(s_pitchWas - s_pitch) > 0.01f && soft(y) == 0.0f && mouse[1] == 0.0f && !jump;
     }
     s_beside += ((opens || crossing() ? 0.1f : 1.0f) - s_beside) * (jump ? 1.0f : 0.08f);
-    s_pitch = std::clamp(s_pitch + s_tilt + mouse[1], eyes ? -1.25f : -0.9f, eyes ? 1.25f : 0.9f);
+    s_pitch = std::clamp(s_pitch + (holds ? 0.0f : s_tilt) + mouse[1], eyes ? -1.25f : -0.9f, eyes ? 1.25f : 0.9f);
 
     DogCamera &cam = scene->m_camera_entity;
     m_scene = scene;
@@ -1492,7 +1553,7 @@ ViewGuard::ViewGuard(MagScene *scene)
     if (through)
         std::copy_n(head, 3, from);
     const float whole = std::hypot(wanted[0] - from[0], wanted[1] - from[1], wanted[2] - from[2]);
-    const float free = through ? whole : std::max(whole * freeWay(scene, from, wanted, side) - 8.0f, 0.0f);
+    const float free = through ? whole : std::max(whole * freeWay(scene, from, wanted, side, 5, true) - 8.0f, 0.0f);
     float       soon = free;                                        /* a wall that is about to get between them: it comes closer in time */
     if (!eyes && !jump && !opens && share(0.5f) < 1.0f && moved > 2.0f)         /* not at a door: the walls know nothing of the way through it */
         for (const float frames : { 4.0f, 8.0f, 12.0f })            /* where she will be if she goes on like this */
@@ -1501,7 +1562,7 @@ ViewGuard::ViewGuard(MagScene *scene)
             const float here[4] = { from[0] + x, from[1], from[2] + z, 1.0f }, there[4] = { wanted[0] + x, wanted[1], wanted[2] + z, 1.0f };
             if (freeWay(scene, from, here, side, 1) < 1.0f)         /* she can't get there */
                 break;
-            const float way = std::max(whole * freeWay(scene, here, there, side, 3) - 8.0f, 0.0f);
+            const float way = std::max(whole * freeWay(scene, here, there, side, 3, true) - 8.0f, 0.0f);
             soon = std::min(soon, way + (whole - way) * frames / 16.0f);
         }
     if (!eyes && share(0.5f) < 1.0f)
@@ -1509,7 +1570,7 @@ ViewGuard::ViewGuard(MagScene *scene)
         {
             const float c = std::cos(turn), s = std::sin(turn), x = wanted[0] - from[0], z = wanted[2] - from[2];
             const float there[4] = { from[0] + x * c + z * s, wanted[1], from[2] - x * s + z * c, 1.0f };
-            const float way = std::max(whole * freeWay(scene, from, there, side, 1) - 8.0f, 0.0f), far = std::fabs(turn) / 0.45f;
+            const float way = std::max(whole * freeWay(scene, from, there, side, 1, true) - 8.0f, 0.0f), far = std::fabs(turn) / 0.45f;
             soon = std::min(soon, way + (whole - way) * far * 0.8f);
         }
     static float s_pace;                                            /* how fast it comes closer or goes away, cm a frame */

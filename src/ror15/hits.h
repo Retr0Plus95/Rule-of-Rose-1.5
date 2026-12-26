@@ -26,6 +26,7 @@ struct Touch
 Touch       touched(unsigned oid);      /* her too, by her own oid */
 void  sprays(unsigned oid, float *pos);         /* the blood comes from where he was touched just now; otherwise pos stays as 2006 has it */
 const char *partName(Part part);        /* "head", "left arm" ... */
+const char *partOf(unsigned oid, int node);                 /* the same, of that node of the body */
 
 bool              on();                                     /* off: as in 2006 */
 std::vector<Bone> body(int actor, float more);              /* every limb, as thick as the model is, and so much more */

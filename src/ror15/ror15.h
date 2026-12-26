@@ -79,6 +79,8 @@ struct Play
 };
 void        startPlay(const Play &play);
 void        stopPlay();
+bool        playOver();             // its last button is read: with a mark that is the moment of the press. A second and a half later it is gone
+void        playSwitches(double seconds, const std::string &numbers);       // of the next play: from so long before its end these numbers count too, "door_view = 0; turn_lean = 0"
 void        startRecording();       // goes back to the start of this room first
 Play        stopRecording();        // the script is empty when nothing was recorded
 bool        recording();
@@ -100,6 +102,7 @@ void presented();
 bool cameraCut(const float *view, const float *next, const float *projection, const float *next_projection);
 /* "60 pictures a second, longest wait 18 ms", over the last five seconds. */
 std::string pace();
+std::string paceLately(double seconds);         /* the same over so many of the last seconds, at most twenty, and how many pictures came late */
 
 /* The last frame she listened to the buttons. */
 int controlFrame();
@@ -141,6 +144,8 @@ int   doorWait(const void *thread, int frames, bool fresh);
 bool viewRotY(float *rot);
 void viewLooks(float *yaw, float *pitch);       /* where the two new views look, radians */
 void lookFrom(float yaw, float pitch);
+std::string viewKept();         /* how it is turning on by itself just now, for a mark, and back to that */
+void        viewGive(const std::string &words);
 
 /* Is a wall between two points on the floor, at the height of a chest? */
 bool wallBetween(const float *a, const float *b);
@@ -233,6 +238,7 @@ bool sceneRuns();
 bool sceneOfStory();            // not a thing she picks up, which takes her over too; to be asked at every step
 void sceneFilePlays();
 bool sceneStands();
+void sceneFreezes(bool on);     /* a mark stops the game: a scene stops with it, its voice and sound as well */
 bool sceneHurries();
 void filmFits(float wide, float high, float *x0, float *y0, float *x1, float *y1);            /* a film fills a wide picture */
 bool hurries();                 /* as many steps as the PC can do: a scene skipped, a test, the change of rooms at a door */
@@ -257,6 +263,7 @@ void                nextWeapon(MagLifePC *pc, BedPad *pad);
 
 /* signs.cpp: the camera of this frame, and the marks over their heads. */
 void sceneView(const float (*clip)[4]);
+void fromClip(float x, float y, float *point);  // the other way round, a metre from the camera: x and y from -1 to 1, right and down
 void toClip(const float *point, float *out);    // a point of the room as the camera has it: four numbers, the last one is how far
 void drawSigns();
 
@@ -384,11 +391,15 @@ bool          throughDoorway(const float *her, float *eye);         /* keeps the
 void          drawBeyond(i3dContext *ctx, I3dLayer *layer, const I3dView *view);
 void          beyondBehind(int from, const float *at, const float *way);    /* the room she comes from shows behind her, while its door stands open */
 void          beyondShut();
-int           beyondSide(const void *root);                         /* 0: draw this model as it is */
+int           beyondSide(const void *root);                         /* 0: draw this model as it is; 3: it is the next room's sky */
+bool          skyPlanes(float planes[4][4]);                        /* where that one ends; false: nowhere */
 bool          beyondCut(int side, const float corner[3][3], float *keep);
 void          beyondDrawn(int side, const float corner[3][3]);      /* for the tests: this one is drawn */
 float         beyondOver();                                         /* how far a piece that begins at the wall with the door reached into the other room, cm, since beyondMark */
 void          beyondMark();
+const char   *skyShows();                                           /* for the tests */
+bool          beyondSky();                                          /* the sky of the next room, in a room without one */
+std::string   glassShows();                                         /* "170 seen": the room behind the glass of a shut door; "none" */
 const char   *beyondName();                                         /* the room that shows, or why none does */
 bool          doorReaches(const GamArea &area, const GamAreaTrg &trg, const float *pos, const float *rot);
 bool          doorGives(const GamAreaTrg &trg);                     /* one she knows: walking into it is enough */
@@ -408,6 +419,7 @@ bool          doorHurries();                                        /* the pictu
 /* ahead.cpp: the rooms next door are made ready while she walks about. */
 void          aheadStep();
 void          aheadStops();
+bool          aheadReads();                                         /* one of them is being made ready right now */
 int           roomsWaiting();
 /* after.cpp: some come after her through a door. */
 void          afterStep();

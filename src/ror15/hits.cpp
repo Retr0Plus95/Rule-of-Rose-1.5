@@ -784,6 +784,12 @@ const char *partName(Part part)
     return NAMES[part];
 }
 
+const char *partOf(unsigned oid, int node)
+{
+    const int no = g_gamMan.getActorNo(oid);
+    return partName(node < 0 || no < 0 ? NOWHERE : partOf(nameOf(g_magSystem.m_scene.m_actors[no], node)));
+}
+
 float herGap(const UtlEnemyInfo &e, int *node)
 {
     std::vector<Bone> all = bodyOf(e.m_obj_id);

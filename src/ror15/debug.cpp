@@ -10,6 +10,7 @@
 #include "mag/magscene.h"
 #include "mag/magsystem.h"
 #include "ror15/fights.h"
+#include "ror15/markkey.h"
 #include "ror15/ror15.h"
 #include "ror15/ask.h"
 #include "ror15/feel.h"
@@ -416,7 +417,11 @@ bool still()
     } then;
     if (askTick())                          /* a test game: nobody asks for anything */
         return s_stands = true;
-    if (sceneTick())                        /* a scene that waits */
+    if (markkey::stands())                  /* something was marked, and it asks what it was */
+        s_stands = true;
+    else if (ui::filmsShown())              /* somebody looks at the film of a mark */
+        s_stands = true;
+    else if (sceneTick())                   /* a scene that waits */
         s_stands = true;
     else if (whereStands())                 /* she reads where she was */
         s_stands = true;

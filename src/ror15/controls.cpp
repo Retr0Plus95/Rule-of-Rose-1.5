@@ -174,6 +174,8 @@ bool holds(const Line &l)
     for (int i = 0; i < l.count; i++)
     {
         const int key = l.keys[i];
+        if (key == MARK)                        /* the game never gets it: markkey.cpp says when */
+            return false;
         if (key == HOLD ? s_since[l.keys[i - 1]] < 0.0 || clock() - s_since[l.keys[i - 1]] < LONG : key == ANY ? !(s_down[CROSS] || s_down[CIRCLE] || s_down[SQUARE] || s_down[TRIANGLE] || s_down[L1] || s_down[R1])
                         : key == LS && l.when == MENU ? !(s_down[LS] || s_down[UP] || s_down[DOWN] || s_down[LEFT] || s_down[RIGHT]) : !s_down[key])
             return false;
@@ -281,6 +283,8 @@ void did(Control which)
         session::event("did", LINES[which].name);
     }
     s_lines[which].did = now;
+    if (which == KEEP_DOES)
+        s_lines[which].lit = now;
     for (int i = 0; i < CONTROLS; i++)                                           /* the same press may have meant several of them: it is answered */
         if (samePress(LINES[i], LINES[which]) && now - s_lines[i].asked <= ANSWERS)
             s_lines[i].waits = false;
@@ -419,6 +423,7 @@ std::string buttonName(int button, bool onPad)
         case RS: return "right stick";
         case ANY: return "any";
         case HOLD: return "held";
+        case MARK: return buttonName(SELECT, true) + "+" + buttonName(R1, true);
         }
         return button < 0 || button > R3 ? "" : s_kind == SWITCH_PAD ? SW[button] : s_kind == OTHER_PAD ? XB[button] : PS[button];
     }
@@ -426,6 +431,8 @@ std::string buttonName(int button, bool onPad)
         return "any";
     if (button == HOLD)
         return "held";
+    if (button == MARK)
+        return "F12";
     if (button == LS || button == RS)
     {
         std::string                all;
@@ -538,7 +545,7 @@ void drawLine(ImDrawList *draw, ImVec2 at, float u, int which, float wide)
         float       x = at.x + (side ? KEYS_WIDE * u : 0.0f);
         const float strong = side == onPad ? 1.0f : side && s_kind == NO_PAD ? 0.22f : 0.42f;
         for (int i = 0; i < l.count; i++)
-            x = drawKey(draw, ImVec2(x, y), u, l.keys[i], side, l.keys[i] >= ANY ? 0.0f : ours ? shines(side ? s_pad[l.keys[i]] : s_key[l.keys[i]]) : 0.0f, strong);
+            x = drawKey(draw, ImVec2(x, y), u, l.keys[i], side, l.keys[i] == MARK ? light : l.keys[i] >= ANY ? 0.0f : ours ? shines(side ? s_pad[l.keys[i]] : s_key[l.keys[i]]) : 0.0f, strong);
     }
     const float  x = at.x + (KEYS_WIDE + PAD_WIDE) * u;
     const ImVec2 words = ImGui::CalcTextSize(l.words);

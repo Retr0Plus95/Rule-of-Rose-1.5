@@ -4,7 +4,7 @@
  *     CONTROL(name, when, KEYS(buttons), move, switch, "What it does")
  *         when     the moment it belongs to: WALK, FIGHT (her weapon is up), HELD, SCENE, READS (a text), MENU
  *         KEYS     to be down together, by their names on the controller of 2006. LS, RS: a stick is pushed. HOLD: for longer than a moment.
- *                  ANY: one of the four. Which key and which button that is stands in the settings, never here
+ *                  ANY: one of the four. MARK: F12, or Select with R1 (markkey.cpp). Which key and which button that is stands in the settings, never here
  *         move     its name in chain.def, or NONE
  *         switch   when it does something at all; ALWAYS */
 
@@ -30,6 +30,7 @@ CONTROL(CAMERA,   WALK,  KEYS(R2, HOLD),         NONE,   ALWAYS,                
 CONTROL(LOOK,     WALK,  KEYS(RS),               NONE,   feel().view != VIEW_ORIGINAL,               "Look round")
 CONTROL(BAG,      WALK,  KEYS(START),            NONE,   ALWAYS,                                     "Her bag")
 CONTROL(MAP,      WALK,  KEYS(SELECT),           NONE,   ALWAYS,                                     "The map")
+CONTROL(KEEP,     WALK,  KEYS(MARK),             NONE,   ALWAYS,                                     "Something is wrong: keep it")
 
 CONTROL(BLOW,     FIGHT, KEYS(R1, CROSS),        BLOW,   ALWAYS,                                     "Strike at one")
 CONTROL(WIDE,     FIGHT, KEYS(R1, SQUARE),       BLOW,   feel().new_blows != 0.0f,                   "Strike all round")

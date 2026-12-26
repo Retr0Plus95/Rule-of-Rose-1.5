@@ -14,6 +14,8 @@
 #include <vector>
 
 struct I3dLayer;
+struct DogModel;
+struct BedPfh;
 
 namespace ror15::furnish
 {
@@ -44,6 +46,12 @@ struct Room
 /* ---- the room she is in ---- */
 void        tick();                             /* once a frame, also while the game stands */
 void        leaves();                           /* before the room goes */
+void        besideComes(int chapter, int room, DogModel &model, const BedPfh &files);       /* the room behind a door shows, with ours in it, and without what was taken away. Its model stands where it is seen from here */
+void        besideStep();                       /* one thing more of it */
+void        besideGoes();
+void        besideDraw(I3dLayer *layer);
+int         beside();                           /* so many of ours are in it */
+int         besideGone();                       /* so many pieces of its furniture are hidden */
 void        draw(I3dLayer **stages);
 bool        ready();                            /* a room is there that can be furnished */
 const Room &room();                             /* what stands in it now */

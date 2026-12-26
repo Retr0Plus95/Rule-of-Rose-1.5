@@ -7,6 +7,7 @@
  * Loading does what the title's load screen does: readSaveData, then the chapter from the start. Its script finds the
  * saved room by itself. */
 #include "ror15/moments.h"
+#include "ror15/nextroom.h"
 #include "ror15/debug.h"
 #include "ror15/session.h"
 #include "ror15/controls.h"
@@ -266,6 +267,7 @@ bool loadAutosave(int number)
 
 void loadImage(const unsigned char *image, int chapter, int room)
 {
+    nextroom::forgets();
     auto from = std::make_unique<File>();
     std::memcpy(from->image, image, IMAGE);
     from->chapter = chapter;

@@ -11,6 +11,7 @@ Usage:
     python3 tools/doors.py story 1 2      the doors behind which the story goes on by itself: does it do exactly the same as with the door of 2006?
                                           (story 1 204-206 walk: only this door, at this pace)
     python3 tools/doors.py leaves 1 2 3 4 5       a look into every room of these chapters: which door stands where, for the game (src/ror15/doors_leafs.inc)
+    python3 tools/doors.py loose 1 2 3 4 5        the same for what lies and stands about in every room (src/ror15/rooms_loose.inc)
     python3 tools/doors.py test 3:3 1:168 only from these chapters and rooms on (through takes them too)
     ... --rosepan FOLDER                  with the game that is built there
 
@@ -277,36 +278,60 @@ def story_doors(chapters: list[int], paces: list[str], only: list[str] = ()) -> 
 
 
 LEAF = re.compile(r"([0-9a-f]+) model ([0-9a-f]+) at (-?\d+) (-?\d+) (-?\d+) turned (-?[\d.]+) between (-?\d+) and (-?\d+), (\w+)")
+LOOSE = re.compile(r"model (\w+) at (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) turned (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) pose (-?\d+) at (-?[\d.]+)")
 
 
-def leaves(chapters: list[int]) -> int:
-    """Which door stands where in every room, asked of the game itself. The next room shows them before she is in it."""
+def visits(chapters: list[int], order: str, found) -> list[str]:
+    """A look into every room of these chapters, asked of the game itself: the lines `found` makes of the answers to this order."""
     import game                                         # noqa: PLC0415
     import rooms                                        # noqa: PLC0415
-    file = playtest.game_folder() / "src/ror15/doors_leafs.inc"
-    old = [line for line in file.read_text().splitlines() if line.startswith("{") and int(line[1:].split(",")[0]) not in chapters] if file.is_file() else []
     new, one = [], game.Game("a")
     for chapter in chapters:
         orders = ["fast on"]
         for room in sorted(r for c, r in rooms.load() if c == chapter):
-            orders += [f"room {chapter} {room}", "doors"]
+            orders += [f"room {chapter} {room}", order]
         at = 0
         while at < len(orders):
             one.open()
             try:
-                for order, good, words, listed in one.ask(orders[at:], 40.0):
+                for asked, good, _, listed in one.ask(orders[at:], 40.0):
                     at += 1
-                    if order.startswith("room"):
-                        room = int(order.split()[2]) if good else 0
-                    if order == "doors" and room:
-                        new += [f"{{ {chapter}, {room}, 0x{m[1]}, 0x{m[2]}, {{ {m[3]}, {m[4]}, {m[5]} }}, {m[6]}f }}," for text in listed if (m := LEAF.search(text)) and m[9] == "seen"]
+                    if asked.startswith("room"):
+                        room = int(asked.split()[2]) if good else 0
+                    if asked == order and room:
+                        new += [line for text in listed if (line := found(chapter, room, text))]
             except (OSError, ConnectionError):
                 print(f"{orders[at]}: no answer", flush=True)
                 one.stop()
                 at += 2 - at % 2 if at % 2 == 0 else 2
-    head = ["/* Which door stands where: chapter, room, its number, its figure, the place, its turn (tools/doors.py leaves). */"]
-    file.write_text("\n".join(head + sorted({*old, *new}, key=lambda s: [int(x, 0) for x in s[1:].split(",")[:3]])) + "\n")
-    print(f"{len(new)} doors in chapters {', '.join(map(str, chapters))}: {file}")
+    return new
+
+
+def keeps(name: str, head: str, chapters: list[int], new: list[str], order) -> None:
+    """Into the game's table; what it has of other chapters stays."""
+    file = playtest.game_folder() / "src/ror15" / name
+    old = [line for line in file.read_text().splitlines() if line.startswith("{") and int(line[1:].split(",")[0]) not in chapters] if file.is_file() else []
+    file.write_text("\n".join([head, *sorted({*old, *new}, key=order)]) + "\n")
+    print(f"{len(new)} in chapters {', '.join(map(str, chapters))}: {file}")
+
+
+def leaves(chapters: list[int]) -> int:
+    """Which door stands where in every room. The next room shows them before she is in it."""
+    def line(chapter: int, room: int, text: str) -> str:
+        m = LEAF.search(text)
+        return f"{{ {chapter}, {room}, 0x{m[1]}, 0x{m[2]}, {{ {m[3]}, {m[4]}, {m[5]} }}, {m[6]}f }}," if m and m[9] == "seen" else ""
+    keeps("doors_leafs.inc", "/* Which door stands where: chapter, room, its number, its figure, the place, its turn (tools/doors.py leaves). */", chapters, visits(chapters, "doors", line),
+          lambda s: [int(x, 0) for x in s[1:].split(",")[:3]])
+    return 0
+
+
+def loose(chapters: list[int]) -> int:
+    """What lies about in every room when a chapter begins there."""
+    def line(chapter: int, room: int, text: str) -> str:
+        m = LOOSE.search(text)
+        return f"{{ {chapter}, {room}, {{ 0x{m[1]}, {{ {m[2]}f, {m[3]}f, {m[4]}f }}, {{ {m[5]}f, {m[6]}f, {m[7]}f }}, {m[8]}, {m[9]}f }} }}," if m else ""
+    keeps("rooms_loose.inc", "/* What lies about in every room when a chapter begins: chapter, room, its figure, the place, its turn, its motion and the moment of it (tools/doors.py loose). */", chapters,
+          visits(chapters, "loose", line), lambda s: ([int(x) for x in s[1:].split(",")[:2]], s))
     return 0
 
 
@@ -344,6 +369,8 @@ def main(words: list[str]) -> int:
         return story_doors([int(w) for w in words[1:] if w.isdigit()] or [1, 2, 3, 4, 5], paces, only)
     if words[:1] == ["leaves"]:
         return leaves([int(w) for w in words[1:]] or [1, 2, 3, 4, 5])
+    if words[:1] == ["loose"]:
+        return loose([int(w) for w in words[1:]] or [1, 2, 3, 4, 5])
     if words[:1] == ["joined"]:
         return joined([(w.split(":")[0], int(w.split(":")[1])) for w in words[1:]] or list(START.items()), rosepan)
     if words[:1] == ["through"]:

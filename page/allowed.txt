@@ -5,6 +5,7 @@ game src/ror15/*.cpp
 game src/ror15/*.h
 game src/ror15/*.def
 game - src/ror15/hofsays.def
+game - src/ror15/markkey.cpp
 game src/ror15/ui/ui.h
 game src/ror15/ui/crayon.*
 game src/ror15/ui/drawn.*

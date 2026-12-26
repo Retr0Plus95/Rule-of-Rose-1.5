@@ -71,6 +71,16 @@ def run(command: list[str], folder: Path, env: dict, out) -> bool:
             os.killpg(made.pid, signal.SIGTERM)
 
 
+def version(folder: Path) -> None:
+    """Beside the program: the commit it was built from, how many files were changed since, and when. A mark writes it down (src/ror15/report.cpp)."""
+    def git(*words: str) -> str:
+        return subprocess.run(["git", "-C", str(folder), *words], capture_output=True, text=True, check=False).stdout.strip()
+    program = folder / "build/RosePan/RosePan"
+    if program.is_file():
+        changed = len([line for line in git("status", "--porcelain", "--", "src").splitlines() if line])
+        (program.parent / "version.txt").write_text(f"{git('rev-parse', '--short', 'HEAD') or 'unknown'} {changed} {int(program.stat().st_mtime)}\n", encoding="utf-8")
+
+
 def build_now(folder: Path, jobs: int, begins) -> bool:
     env = {**os.environ, "PATH": f"{TOOLS}:{os.environ['PATH']}"}
     LOGS.mkdir(parents=True, exist_ok=True)
@@ -95,6 +105,7 @@ def build_now(folder: Path, jobs: int, begins) -> bool:
             good = all(run(command, folder, env, out)
                        for command in (configure, ["nice", "ninja", "-k", "0", "-j", str(jobs or gently.jobs()), "-C", "build"]))
     if good:
+        version(folder)
         print(f"built {folder.name} in {time.monotonic() - began:.0f} s")
         return True
     wrong = [line for line in log.read_text(encoding="utf-8", errors="replace").splitlines() if any(word in line for word in ("error", "FAILED", "undefined", "Error"))]
