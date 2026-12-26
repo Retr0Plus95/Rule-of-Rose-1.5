@@ -3,7 +3,6 @@
 # In every view; her upper arm turned by 124 degrees from one step to the next. In her run it is 12.
 room 1 178
 set stealth = 0
-set hints = 0
 set view = behind
 set door_known = 0
 her at 150 160 facing 300 50

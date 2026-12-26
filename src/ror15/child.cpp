@@ -332,6 +332,8 @@ void Body::step()
     a->addTransRotY(by, carried ? pos[1] : 0.0f, m_heading);
 }
 
+void gaze(const DogActor *who, float yaw, float pitch, float heading) { s_gazes[who] = { yaw, pitch, heading }; }
+
 void bend(DogActor *who, unsigned char *poses, int count)
 {
     if (s_gazes.empty())

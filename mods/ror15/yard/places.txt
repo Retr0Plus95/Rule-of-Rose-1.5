@@ -1,16 +1,17 @@
 # The backyard of chapter 1, the key puzzle and what is buried (design/backyard.md). The game reads this file again a second after it was changed.
 #
-# thing ROOM WHAT X Z [high CM] [turn DEGREES] [nod D] [lean D] [size N] [light N] [beyond N] [blocks] [views]
+# thing ROOM WHAT X Z [high CM] [turn DEGREES] [nod D] [lean D] [size N] [light N] [beyond N] [blocks] [views] [flutters]
 #                                                                                                beyond: its light when it is seen through the glass, from the next room
 #                                                                                                own/yard-NAME: tools/yard.py makes it; other names are the disc's
 # spot NAME ROOM X Z HIGH REACH [shows PICTURE] [sounds NAME] [gives WORD] [opens drawers] [sign WHAT UP]        where Cross does something, REACH: from how far, cm;
 #                                                                                                sign: the button's sign shows an eye, a hand, a coat or a door, and stands UP cm higher
-# drawer ACROSS DOWN [shows PICTURE] [sounds NAME] [gives WORD] [wrong]                           1 1 is the one at the left top
+# drawer ACROSS DOWN [shows PICTURE] [sounds NAME] [gives WORD] [wrong] [sticks]                  1 1 is the one at the left top. wrong: nothing for the hunt in it; sticks: it only rattles
 # cabinet ROOM  eye X Z HIGH  look at X Z HIGH  LENS  left top X Z HIGH  right top X Z HIGH  left bottom X Z HIGH       of all its drawers
-# paper PICTURE                                                                                   what she can look at again, in her bag too
-# Each line may end with "if WORD" or "unless WORD". Words: poster corner page1 page2 page3 key glass bolt toy dug washkey wash cloth homebolt grabbed; clearer: after five wrong drawers;
-#                                                                                                 tries: "The treasure hunt, tried out" is on (page Feel)
+# paper PICTURE [back PICTURE] [name WORDS] [says WORDS]                                           what she has on paper, in her bag too, in this order. back: what is on its other side; name, says: written below it, _ for a space
+# Each line may end with "if WORD" or "unless WORD". Words: poster corner page1 page2 page3 key glass bolt toy dug washkey wash cloth homebolt grabbed face1 face2; clearer: after five wrong drawers;
+#                                                                                                 lit: something has her wrist
 # giggles NAME ...                                                                                the laughs, one after the other
+# call ROOM X Z HIGH LOUD SOUND [after S] [times N] [every S] [again S] [pitch N] [gives WORD] [loops]   something is heard once she is in this room; seconds; again: from the beginning after so long
 # giggle ROOM X Z HIGH LOUD                                                                       with her in this room it comes from there: the thing itself, or the door before it. LOUD: 0 to 127
 # map PICTURE  LEFT RIGHT TOP BOTTOM  X X Z Z  HIGH                                               where the house lies on this paper (parts of it, 0 to 1), and the same in cm; how high a figure on it is
 # reach ROOM  her X Z  gap X Z HIGH  deep X Z HIGH  arm X Z HIGH  eye X Z HIGH  look X Z HIGH  lens N  seconds N N       "opens reach" at a spot of this room: she stands at "her" and, as long as
@@ -34,40 +35,48 @@ spot  lock    175  0 -1100     100  115  sounds wo_open_key|SE_DIAL_OPEN  gives 
 spot  washlock 169  1810 -650   160  120  sounds wo_open_key|SE_DIAL_OPEN  gives wash  sign hand 0   if washkey unless wash
 
 # ---- the poster in the Headmaster's Room, and the torn corner in a pocket next door
-thing 176 own/yard-poster        -297 -136  high 118  turn 90   unless corner
-thing 176 own/yard-poster-whole  -297 -136  high 118  turn 90   if corner
-spot  poster  176  -297 -136   150  130  shows poster        sounds open_paper  gives poster   unless corner
-spot  poster  176  -297 -136   150  130  shows poster-whole  sounds open_paper  gives poster   if corner
+thing 176 own/yard-poster        -297 -136  high 118  turn 90  flutters   unless poster      # a draught goes through it when she comes in
+spot  poster  176  -297 -136   150  130  shows poster        sounds open_paper  sounds SE_GET_ITEM  gives poster   unless poster unless corner
+spot  poster  176  -297 -136   150  130  shows poster-whole  sounds open_paper  sounds SE_GET_ITEM  gives poster   unless poster if corner
 thing 177 own/yard-mud           -130.5 -478  high 91   turn 90  light 1.5
 thing 177 own/yard-crumbs        -138 -470  high 0.8  turn 20  light 1.5
-spot  coat    177  -133 -478   110  105  shows pocket-corner shows corner  sounds SE_EV2_CLOTH_S  gives corner  sign coat 0   unless corner
+thing 177 own/yard-note  -133 -470  high 96  turn 0  lean 8  light 1.3   unless corner      # and out of the right pocket something looks
+spot  coat    177  -133 -478   110  105  shows pocket-corner shows corner  sounds SE_EV2_CLOTH_S  gives corner  sign coat 0   unless corner unless poster
+spot  coat    177  -133 -478   110  105  shows pocket-corner shows poster-whole  sounds SE_EV2_CLOTH_S  gives corner  sign coat 0   unless corner if poster
 spot  coat    177  -133 -478   110  105  shows pocket-empty  sounds SE_EV2_CLOTH_S  sign coat 0   if corner
 spot  jacket  177  -165 -478   110  105  shows pocket-empty  sounds SE_EV2_CLOTH_S  sign coat 0
 spot  trousers 177  -65 -478   110  105  shows pocket-empty  sounds SE_EV2_CLOTH_S  sign coat 0
 
 # ---- the cabinet: four drawers are right, one after the other; each drawing is of a thing in another room, and the poster knows that room's drawer
 spot    cabinet 177  -264 -355  155  125  opens drawers
-cabinet 177  -190 -355 157   -264 -355 155   0.62   -263.5 -380.5 171.5   -263.5 -329.7 171.5   -263.5 -380.5 138
+cabinet 177  -190 -355 157   -264 -355 155   0.90   -263.5 -380.5 171.5   -263.5 -329.7 171.5   -263.5 -380.5 138
 drawer 3 4  shows crayon-dress       sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page1   unless clearer      # the yard's: a dress in the Closet Room
 drawer 3 4  shows crayon-dress-more  sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page1   if clearer
-drawer 2 2  shows crayon-owl         sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page2   unless clearer      # the Closet Room's: the owl in the drawing room
-drawer 2 2  shows crayon-owl-more    sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page2   if clearer
-drawer 1 1  shows crayon-stall       sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page3   unless clearer      # the drawing room's: the door in the lavatory that is nailed shut
-drawer 1 1  shows crayon-stall-more  sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page3   if clearer
-drawer 3 3  shows drawer-key         sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives key    unless key          # the lavatory's: the key of the glass door
-drawer 3 3  shows drawer-empty       sounds ev3_drawer|SE_OPEN   if key
-drawer 2 1  shows drawer-button      sounds ev3_drawer|SE_OPEN  wrong
+drawer 2 2  sticks  sounds SE_BOX_NOTOPEN|wo_lock_the_door   unless face1                 # the Closet Room's: it sticks until she has found the face in there
+drawer 2 2  shows crayon-owl         sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page2   if face1 unless clearer      # and then: the owl in the drawing room
+drawer 2 2  shows crayon-owl-more    sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page2   if face1 if clearer
+drawer 1 1  sticks  sounds SE_BOX_NOTOPEN|wo_lock_the_door   unless face2                 # the drawing room's, the same
+drawer 1 1  shows crayon-stall       sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page3   if face2 unless clearer      # the door in the lavatory that is nailed shut
+drawer 1 1  shows crayon-stall-more  sounds ev3_drawer|SE_OPEN  sounds open_paper  gives page3   if face2 if clearer
+drawer 3 3  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong      # the lavatory's: the key itself hangs in there
+drawer 2 1  shows drawer-button      sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives button  wrong   unless button-out
+drawer 2 1  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   if button-out
 drawer 3 1  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong
-drawer 1 2  shows drawer-moth        sounds ev3_drawer|SE_OPEN  wrong
-drawer 3 2  shows drawer-ribbon      sounds ev3_drawer|SE_OPEN  wrong
-drawer 1 3  shows drawer-shell       sounds ev3_drawer|SE_OPEN  wrong
+drawer 1 2  shows drawer-moth        sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives moth  wrong   unless moth-out
+drawer 1 2  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   if moth-out
+drawer 3 2  shows drawer-ribbon      sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives ribbon  wrong   unless ribbon-out
+drawer 3 2  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   if ribbon-out
+drawer 1 3  shows drawer-shell       sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives shell  wrong   unless shell-out
+drawer 1 3  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   if shell-out
 drawer 2 3  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong
-drawer 1 4  shows drawer-tooth       sounds ev3_drawer|SE_OPEN  wrong
+drawer 1 4  shows drawer-tooth       sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives tooth  wrong   unless tooth-out
+drawer 1 4  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   if tooth-out
 drawer 2 4  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong
 laugh ev1_susan_laught|ev1_meg_laught|ev1_xavier_laught
-paper poster              if poster unless corner
-paper corner              if corner unless poster
-paper poster-whole        if poster if corner
+fields 0.0846 0.1135  0.2769 0.2058        # where the twelve fields lie on the poster, parts of it: left, top, one field's width and height
+paper poster        back map-torn     name Treasure_Hunt_Poster  says Something_is_drawn_on_the_back.   if poster unless corner
+paper poster-whole  back map-whole    name Treasure_Hunt_Poster  says Something_is_drawn_on_the_back.   if poster if corner
+paper corner        back corner-back  if corner unless poster
 paper crayon-dress        if page1 unless clearer
 paper crayon-dress-more   if page1 if clearer
 paper crayon-owl          if page2 unless clearer
@@ -78,8 +87,8 @@ paper crayon-stall-more   if page3 if clearer
 # ---- the yard: what she sees through the glass, and what leads her along the wall
 thing 170 own/yard-kennel   -330 -2082  turn 24  light 0.95  beyond 0.5  blocks
 thing 170 own/yard-eye      -310 -2036  high 66  turn 24  size 0.8  light 0.9
-thing 170 own/yard-toy      -262 -2020  high 1.2  turn 35
-spot  toy     170  -262 -2020  10   105  shows toy  gives toy  sign eye 62
+thing 170 own/yard-toy      -262 -2020  high 1.2  turn 35   unless mended
+spot  toy     170  -262 -2020  10   105  shows toy  gives toy  sign eye 62   unless mended
 thing 170 own/yard-thread   -190 -2000  high 1  turn 98  light 1.7
 thing 170 own/yard-prints   -110 -1985  high 1  turn 84  light 1.7
 thing 170 own/yard-thread    -20 -1975  high 1  turn 88  light 1.7
@@ -91,7 +100,7 @@ thing 170 own/yard-prints    480 -1995  high 1  turn 82  light 1.7
 thing 170 own/yard-thread    585 -1950  high 1  turn 62  light 1.7
 thing 170 own/yard-soil      680 -1885  high 8  light 0.5   unless dug
 thing 170 own/yard-dug       680 -1885  high 4  light 0.45   if dug
-spot  earth   170  680 -1885   10   135  sounds SE_DOG_GARIGARI  sounds SE_BOX_NOTOPEN|SE_OPEN  shows tin-key  gives dug gives washkey  sign hand 62   unless dug
+spot  earth   170  680 -1885   10   135  sounds SE_DOG_GARIGARI  sounds SE_BOX_NOTOPEN|SE_OPEN  shows tin-key  gives dug gives washkey  item 2636  item 2636  sign hand 62   unless dug
 
 # ---- the washhouse: under the wet linen somebody has hidden the cloth that belongs into the Sewing Room. It is the cloth of her own dress
 thing 185 own/yard-cloth   1010 -975.4  high 59   light 0.8   unless cloth
@@ -132,10 +141,10 @@ giggle_near 150             # cm: as loud as written up to there, and gone from 
 giggle_far 1700
 giggle_sides 14             # decibels less in the ear that is turned away; 2006 has 9 at most
 giggle_behind 5             # and in both, when it is behind her
-giggle 172  -900 -440 120  120   if tries if page2 unless page3        # in the drawing room somebody is behind the curtain
-giggle 171  -300 -150 120  75    if tries if page2 unless page3        # from the front hall it comes through that door
+giggle 172  -790 -575 90  120   if page2 if stopped unless face2        # in the drawing room somebody is in the corner, low down, and nobody is there
+giggle 171  -300 -150 120  75    if page2 unless face2        # from the front hall it comes through that door
 
-paper map-whole           if tries if poster if corner
+map map-torn   0.0897 0.9103  0.1231 0.9404   -1120 1560  1180 -2330   0.115
 map map-whole  0.0897 0.9103  0.1231 0.9404   -1120 1560  1180 -2330   0.115
 plan 170 0 0
 plan 171 0 0
@@ -147,41 +156,95 @@ plan 176 -500 -900
 plan 177 -500 -900
 plan 178 -600 -1600
 #                           somebody else is on it as well. Before the first drawing at the far end of the hall
-other 171  -50 1030     if tries unless page1
-other 173  -50 1030     if tries unless page1
-other 172  -50 1030     if tries unless page1
-other 175  -50 1030     if tries unless page1
-other 176  -50 1030     if tries unless page1
-other 177  -50 1030     if tries unless page1
-other 178  -50 1030     if tries unless page1
+other 171  -50 1030     unless page1
+other 173  -50 1030     unless page1
+other 172  -50 1030     unless page1
+other 175  -50 1030     unless page1
+other 176  -50 1030     unless page1
+other 177  -50 1030     unless page1
+other 178  -50 1030     unless page1
 #                           with the first drawing two rooms behind her
-other 171  -600 -860    if tries if page1 unless page2
-other 172  -190 -1200   if tries if page1 unless page2
-other 173  -190 -900    if tries if page1 unless page2
-other 174  -50 250      if tries if page1 unless page2
-other 175  -50 700      if tries if page1 unless page2
-other 176  -50 300      if tries if page1 unless page2
-other 177  -190 -1300   if tries if page1 unless page2
-other 178  -50 -300     if tries if page1 unless page2
+other 171  -600 -860    if page1 unless page2
+other 172  -190 -1200   if page1 unless page2
+other 173  -190 -900    if page1 unless page2
+other 174  -50 250      if page1 unless page2
+other 175  -50 700      if page1 unless page2
+other 176  -50 300      if page1 unless page2
+other 177  -190 -1300   if page1 unless page2
+other 178  -50 -300     if page1 unless page2
 #                           with the second one room behind her
-other 171  -190 -900    if tries if page1 if page2 unless page3
-other 172  -50 -100     if tries if page1 if page2 unless page3
-other 173  -50 250      if tries if page1 if page2 unless page3
-other 174  -560 285     if tries if page1 if page2 unless page3
-other 175  -50 -430     if tries if page1 if page2 unless page3
-other 176  -190 -900    if tries if page1 if page2 unless page3
-other 177  -600 -870    if tries if page1 if page2 unless page3
-other 178  -190 -1500   if tries if page1 if page2 unless page3
+other 171  -190 -900    if page1 if page2 unless page3
+other 172  -50 -100     if page1 if page2 unless page3
+other 173  -50 250      if page1 if page2 unless page3
+other 174  -560 285     if page1 if page2 unless page3
+other 175  -50 -430     if page1 if page2 unless page3
+other 176  -190 -900    if page1 if page2 unless page3
+other 177  -600 -870    if page1 if page2 unless page3
+other 178  -190 -1500   if page1 if page2 unless page3
 #                           with the third in the doorway of her room, and in the lavatory beside her
-other 171  -315 -150    if tries if page3
-other 172  -315 -150    if tries if page3
-other 173  -315 285     if tries if page3
-other 174  near -210 0   if tries if page3
-other 175  -190 -620    if tries if page3
-other 176  -320 -720    if tries if page3
-other 177  -640 -1145   if tries if page3
-other 178  -320 -1560   if tries if page3
+other 171  -315 -150    if page3 unless grabbed
+other 172  -315 -150    if page3 unless grabbed
+other 173  -315 285     if page3 unless grabbed
+other 174  near -210 0   if page3 unless grabbed
+other 175  -190 -620    if page3 unless grabbed
+other 176  -320 -720    if page3 unless grabbed
+other 177  -640 -1145   if page3 unless grabbed
+other 178  -320 -1560   if page3 unless grabbed
+
+# ---- what the children lost lies in the wrong drawers. She can take it, look at it, throw it; nothing of it is ever lost. heard: so far off, in cm, when it lands; nothing: it makes no sound
+lost button  shows own/yard-button  sounds ev11_knock_wall|SE_DIAL_OPEN  heard 1100
+lost shell   shows own/yard-shell   sounds ev11_knock_wall|SE_DIAL_OPEN  heard 1000
+lost tooth   shows own/yard-tooth   sounds ev11_knock_wall|SE_DIAL_OPEN  heard 850
+lost moth    shows own/yard-moth
+lost ribbon  shows own/yard-ribbon
+throw 55 620 1.1            # cm: laid down before her feet; thrown as far as she can; and so many seconds she holds the button for that
+kennel 170  -330 -2082  125         # there they belong: what comes to lie so near it is given
+paper flat-button  name Button  says Somebody_has_lost_it.           thing button  if button
+paper flat-shell   name Shell   says From_somewhere_with_a_sea.      thing shell   if shell
+paper flat-tooth   name Tooth   says It_is_a_small_one.              thing tooth   if tooth
+paper flat-moth    name Moth    says It_doesn't_move_any_more.       thing moth    if moth
+paper flat-ribbon  name Ribbon  says There_is_hair_in_the_knot.      thing ribbon  if ribbon
+#      all five at the kennel, and she has been away: somebody has been at it
+thing 170 own/yard-mended  -292 -2022  high 0  turn 24  if mended
+spot  mended  170  -292 -2022  30   110  shows rabbit-mended  sounds SE_GET_ITEM  item 2636  gives sweet  sign hand 40   if mended unless sweet
+spot  mended  170  -292 -2022  30   110  shows rabbit-mended  sign eye 40   if sweet
+#      the collar from the barn, held at the kennel: somewhere below the earth a dog whines. She keeps it
+spot  kennel  170  -330 -2082  40   135  sounds ev7_cry_dog  gives whined  sign hand 60   if has:Dog_Collar unless whined
+
+# ---- the red face: look here. One beside the door, and one in the room, where she has to go round something or to follow the giggle. Then a drawer is free
+thing 175 own/yard-face      -95 -757     high 98  turn 90  light 1.2      # the Closet Room's door
+thing 178 own/yard-face-low  295.5 -152   high 92  turn -90 light 1.2      # and in there behind the dress
+spot  face    178  296 -152  104  105  shows seen-face1  sounds ev4_chalk|SE_EV2_CLOTH_S  gives face1  sign eye 0   unless face1
+spot  face    178  296 -152  104  105  shows seen-face1  sign eye 0   if face1
+thing 171 own/yard-face      -297 -82     high 98  turn 90  light 1.6      # the drawing room's door
+thing 172 own/yard-face-low  -770 -597    high 60  turn 0   light 1.2      # and in there in the corner
+spot  face    172  -770 -597  72   105  shows seen-face2  sounds ev4_chalk|SE_EV2_CLOTH_S  gives face2  sign eye 0   unless face2
+spot  face    172  -770 -597  72   105  shows seen-face2  sign eye 0   if face2
+#    ROOM  X Z HIGH  LOUD  SOUND  after SECONDS  times N  every SECONDS  again SECONDS (0: once each time she comes in)  pitch N
+call 176  -297 -136 150  70  ev3_paper        after 1.1                       unless poster      # the poster in the draught
+call 175  0 -1100 60     80  ev10_cage        after 1.6  times 3  every 0.5   if key unless dug  # behind the glass a chain
+call 173  150 100 110    105 ev3_imp_knock_door after 1.4  times 3  every 1.3 if page3 unless grabbed unless key      # three slow knocks, from inside
+
+# ---- the closet changes behind her back, always while she is two rooms off, and nobody was there. The puzzle stays as it was. gone ROOM PIECE: a piece of the old furniture that is not there now
+gone  177  128    if face1                                            # the chair: its seat and its back
+gone  177  1361   if face1
+thing 177  o1_hide/128   -240 -424  turn 180  blocks  if face1            # it looks at the wall now
+thing 177  o1_hide/1361  -240 -424  turn 180  if face1
+thing 177  bgo1dress01   -100 -400  high 8  turn 40  nod 90  if face2      # a coat on the floor
+thing 177  own/yard-ajar     -263.5 -372.0  high 154.8  turn 90  light 0.6  unless page1   # one drawer is a finger open from the beginning: not the right one
+thing 177  own/yard-drawers  -263.5 -355.1  high 138  turn 90  light 0.6  if key       # and at the end all of them but the one that was searched last
+
+# ---- the end: she lifts the lid, and behind the wall of the yard all of them laugh. On the map nobody walks any more: she stands at the X, and they behind the wall
+call 170   560 -2600 150  118 ev1_susan_laught    after 0.5                 if dug unless laughed
+call 170   700 -2600 150  118 ev1_meg_laught      after 0.5                 if dug unless laughed
+call 170   840 -2600 150  118 ev1_xavier_laught   after 0.5  gives laughed  if dug unless laughed
+stays figure-she   680 -1885   if dug
+stays figure-kids  700 -2215   if dug
+# ---- the gramophone in the drawing room: the needle runs in the last groove, and as long as it does nobody hears the child in there. She lifts it off
+call 172   -756 -215 95  112 wo_skip_needle  after 0.2  loops   if page2 unless face2 unless stopped
+spot gramophone 172  -756 -215 95   200  sounds wo_turn_on_stand|SE_DIAL_OPEN  gives stopped  sign hand 20   if page2 unless face2 unless stopped
 
 # ---- and in the lavatory the key hangs between the sacks behind the boards. She reaches in, and something takes her hand. Once
-spot  boards  174  200 352     140  125  sounds SE_EV2_CLOTH_S  gives key gives grabbed  opens reach  sign hand 0   if tries unless grabbed unless key
-reach 174  her 186 302  gap 206 345 142  deep 206 372 140  arm 208 379 128  eye 246 266 166  look 202 346 139  lens 0.85  seconds 2.5 6
+thing 174 own/yard-glow  206 332  high 85  turn 180  if lit      # a little light, so that one sees what has her wrist
+spot  boards  174  200 352     140  125  sounds SE_EV2_CLOTH_S  gives key gives grabbed  opens reach  sign hand 0   unless grabbed unless key
+reach 174  her 186 302  gap 206 345 142  deep 206 372 140  arm 220 376 119  eye 246 266 166  look 202 346 139  lens 0.85  seconds 2.5 6

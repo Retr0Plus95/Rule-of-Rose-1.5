@@ -3,7 +3,6 @@ about Imps, pigs and goats have to notice her first. A crayon mark over their he
 size 1830x879
 puppet sneak
 set stealth 1
-set hints 0
 env ROR15_ENEMIES=3 imp guard
 key F3
 when ^ror15move \d+ 2

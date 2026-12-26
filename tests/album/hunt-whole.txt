@@ -1,0 +1,49 @@
+title The treasure hunt, whole
+about The treasure hunt of chapter 1 from the poster to the tin: papers that can be turned over, marks, a closet that changes, five lost things, and the end.
+about The film has the sound as well: Videos, Rule of Rose 1.5 treasure hunt tries, number 5.
+size 1920
+ask room 1 176 step 1014
+ask set view = behind
+ask whole on
+ask yard new
+ask her at -200 -120 facing -300 -136
+ask wait 1.2
+show The poster on the wall of the Headmaster's Room
+ask press CROSS 3
+ask wait 1
+show She has it in her hands. Turn over: one button, always at the same place
+ask press SQUARE 3
+ask wait 1
+show The back, with a corner missing
+ask press CROSS 3
+ask wait 0.5
+ask room 1 177 step 1014
+ask yard has corner page1 face1
+ask her at -30 -400 facing -240 -424
+ask wait 1.2
+show The closet when she comes back: the chair faces the wall
+ask room 1 171 step 1014
+ask yard lost button hand
+ask her at -60 330 facing -60 -600
+ask wait 0.5
+ask yard lost button hand
+ask wait 0.5
+show A lost button in her hand: throw it or keep it
+ask press CIRCLE 3
+ask wait 0.4
+ask room 1 170 step 1014
+ask yard has glass page2 page3 key mended
+ask her at -240 -1940 facing -292 -2022
+ask wait 1
+ask press CROSS 3
+ask wait 0.8
+show Somebody has mended the rabbit while she was away
+ask press CROSS 3
+ask wait 0.5
+ask her at 560 -1885 facing 680 -1885
+ask wait 1
+ask press CROSS 3
+ask wait 0.8
+show The tin in the loose earth: the key of the washhouse and two sweets
+ask press CROSS 3
+ask wait 0.5

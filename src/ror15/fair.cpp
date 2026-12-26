@@ -6,6 +6,7 @@
  *
  * A waiting one is taken out of its own behaviour the way stealth.cpp does it: its state becomes the stroll, and the sign that
  * would have made it attack is kept and given back when it is its turn. */
+#include "ror15/controls.h"
 #include "ror15/fights.h"
 #include "ror15/tuned.h"
 #include "ror15/ror15.h"
@@ -722,7 +723,7 @@ void nextWeapon(MagLifePC *pc, BedPad *pad)
             continue;
         const int item = slot.m_id;
         g_gamMan.equipItem((short)item);
-        hintDone(HINT_WEAPON);
+        controls::did(controls::WEAPON_DOES);
         pc->playSe(1);
         std::string name = costName(item);
         name[0] = (char)std::toupper((unsigned char)name[0]);

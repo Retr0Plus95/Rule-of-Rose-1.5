@@ -1,13 +1,22 @@
-# Wrong drawers hold small things of the children and nothing happens to her. After the third somebody laughs next door; after five the next drawing
-# is clearer. Whoever knows the way may open the last drawer at once. While she looks at the drawers she doesn't walk, and a save remembers what was found.
+# Wrong drawers hold small things of the children and nothing happens to her. Each drawer she opens gets a mark on the poster: a cross when there was nothing for the hunt, a ring when there was.
+# After the third wrong one somebody laughs next door; after five the next drawing is clearer. Two drawers only rattle until she has found the face in that room, and get no mark. The key isn't in
+# here. While she looks at the drawers she doesn't walk, and a save remembers what was found.
 room 1 177 step 1014
 yard new
+yard has poster corner
 her at -180 -355 facing -264 -355
 wait 0.3
 mark
 press CROSS 3
 wait 0.8
 expect yard.drawer is 1 1
+# the clock's sticks
+press CROSS 3
+wait 0.4
+expect yard.shows is nothing
+expect yard.rattles is 1
+expect yard.marks is ............
+expect yard.wrong is 0
 press RIGHT 2
 wait 0.2
 press CROSS 3
@@ -15,6 +24,7 @@ wait 0.5
 expect yard.shows is drawer-button
 press CROSS 3
 wait 0.4
+expect yard.marks is .x..........
 press RIGHT 2
 wait 0.2
 press CROSS 3
@@ -33,8 +43,13 @@ expect yard.wrong is 3
 expect yard.laughs is 1
 press CROSS 3
 wait 0.4
+# the mirror table's sticks as well
 press LEFT 2
 wait 0.2
+press CROSS 3
+wait 0.4
+expect yard.shows is nothing
+expect yard.rattles is 2
 press LEFT 2
 wait 0.2
 press CROSS 3
@@ -50,15 +65,23 @@ expect yard.shows is drawer-shell
 expect yard.wrong is 5
 press CROSS 3
 wait 0.4
+expect yard.marks is .xxx.xx.....
 # past the edge the ring stays
 press LEFT 2
 wait 0.2
 expect yard.drawer is 1 3
+# where the key was in the first round there is nothing any more
+press RIGHT 2
+wait 0.2
+press RIGHT 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-empty
+press CROSS 3
+wait 0.4
+expect yard.has is poster corner
 # now the drawing is clearer
-press RIGHT 2
-wait 0.2
-press RIGHT 2
-wait 0.2
 press DOWN 2
 wait 0.2
 press CROSS 3
@@ -66,25 +89,20 @@ wait 0.5
 expect yard.shows is crayon-dress-more
 press CROSS 3
 wait 0.4
-# straight to the key
-press UP 2
-wait 0.2
+expect yard.has is poster corner page1
+expect yard.marks is .xxx.xx.x..o
+# the same drawer again changes nothing
 press CROSS 3
 wait 0.5
-expect yard.shows is drawer-key
-expect yard.has is page1 key
+expect yard.shows is crayon-dress
 press CROSS 3
 wait 0.4
-press CROSS 3
-wait 0.5
-expect yard.shows is drawer-empty
-press CROSS 3
-wait 0.4
+expect yard.marks is .xxx.xx.x..o
 expect her.moved < 5
-# her papers, then away
+# her papers, the poster first, then away
 press SQUARE 3
 wait 0.5
-expect yard.shows has crayon-dress
+expect yard.shows is poster-whole
 press CIRCLE 3
 wait 0.4
 press CIRCLE 3
@@ -96,14 +114,20 @@ yard new
 wait 0.2
 moment go drawers
 wait 0.5
-expect yard.has is page1 key
-# in the bag too: Select shows her papers
-press START 4
-wait 1.5
-expect yard.papers is 1
-press SELECT 3
+expect yard.has is poster corner page1
+expect yard.marks is .xxx.xx.x..o
+# the face behind the dress was found: that drawer opens now
+yard has face1
+press CROSS 3
+wait 0.8
+press DOWN 2
+wait 0.2
+press RIGHT 2
+wait 0.2
+press CROSS 3
 wait 0.5
-expect yard.shows has crayon-dress
-press CIRCLE 3
-wait 0.5
-expect yard.shows is nothing
+expect yard.shows is crayon-owl
+press CROSS 3
+wait 0.4
+expect yard.marks has o
+expect yard.has has page2

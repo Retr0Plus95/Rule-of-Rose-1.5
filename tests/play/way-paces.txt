@@ -1,7 +1,39 @@
-# Weapon up: forwards as quick as before (150 cm in two seconds), sideways a tenth slower, backwards a fifth (327). Off: every way the same.
+# Weapon up, the stick all the way: forwards twice as quick as before (300 cm in two seconds), sideways less, backwards hardly more. Without "Walks with her whole body": forwards as quick as before
+# (150 cm in two seconds), sideways a tenth slower, backwards a fifth (327). Off: every way the same.
 room 1 168
 set stealth = 0
 set view = behind
+set armed_turns = 0
+her at 900 1700 facing 900 1900
+her holds iron pipe
+hold R1
+wait 0.8
+mark
+hold R1+LSUP
+wait 2
+expect her.moved > 290
+expect her.moved < 318
+hold R1
+wait 0.5
+mark
+hold R1+LSLEFT
+wait 2
+expect her.moved > 200
+expect her.moved < 228
+hold R1
+wait 0.5
+mark
+hold R1+LSDOWN
+wait 2
+expect her.moved > 130
+expect her.moved < 152
+expect her.slid < 3
+let go
+room 1 168
+set stealth = 0
+set view = behind
+set armed_walk = 0
+set armed_turns = 0
 her at 900 1700 facing 900 1900
 her holds iron pipe
 hold R1
@@ -31,6 +63,8 @@ room 1 168
 set stealth = 0
 set view = original
 set way_paces = 0
+set armed_walk = 0
+set armed_turns = 0
 her at 900 1700 facing 900 1900
 her holds iron pipe
 hold R1

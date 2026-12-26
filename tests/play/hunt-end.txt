@@ -1,0 +1,64 @@
+# The end of the hunt: in the tin lie the key and sweets, and when she puts it away all of them laugh behind the wall, once. On the map nobody walks any more. In the drawing room the needle of the
+# gramophone hides the giggle until she lifts it; in the closet the chair, a coat and the drawers aren't as she left them. Before the lavatory somebody knocks three times.
+room 1 170 step 1014
+yard new
+yard has poster corner page1 page2 page3 key glass
+her at 620 -1840 facing 680 -1885
+wait 0.3
+expect hunt.called is 0
+press CROSS 3
+wait 0.5
+expect yard.shows is tin-key
+wait 2
+expect hunt.called is 0
+press CROSS 3
+until yard.has has laughed within 4
+expect hunt.called is 3
+expect bag has candy
+wait 3
+expect hunt.called is 3
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+press SQUARE 3
+wait 0.6
+expect yard.shows is map-whole
+expect hunt.stays is 2
+press CIRCLE 3
+wait 0.4
+press START 4
+wait 0.8
+free
+# the gramophone
+room 1 172 step 1014
+yard new
+yard has poster corner page1 page2
+her at -740 -40 facing -756 -215
+wait 2.5
+expect hunt.last is wo_skip_needle
+expect ears.sounds is 1
+expect hunt.next is -1
+expect yard.near is gramophone
+press CROSS 3
+wait 0.4
+expect yard.has has stopped
+wait 0.6
+# (a sound ends in real time, and a test runs faster: only what is stopped can be counted)
+expect ears.sounds is 0
+until hunt.giggles is 1 within 6
+# three knocks, and not again while she stays
+room 1 173 step 1014
+yard new
+yard has page1 page2 page3
+until hunt.called is 3 within 8
+wait 4
+expect hunt.called is 3
+# the closet
+room 1 177 step 1014
+yard new
+wait 0.3
+expect yard.moved is 0
+yard has page1 face1
+wait 0.3
+expect yard.moved is 2

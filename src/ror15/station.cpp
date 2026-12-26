@@ -300,10 +300,8 @@ void drawStation()
     lockon::draw();
     slate::sample();
     controls::draw();
-    drawHints();
     yard::draw();
     markkey::draw();
-    drawButtons();
     drawScene();
     drawWhere();
     ui::debugKeys();

@@ -1,7 +1,6 @@
 # The five short rows of her bare hands: three punches, two and a kick, a punch and a push, a step aside and her elbow; and a running kick
 room 1 168
 set attack_turns = 0
-set hints = 0
 her unhurt on
 her at 900 1700 facing 900 1620
 hold R1
@@ -22,7 +21,6 @@ let go
 # a punch, and Triangle at once: the push comes as soon as the blow has counted
 room 1 168
 set attack_turns = 0
-set hints = 0
 her unhurt on
 her at 900 1700 facing 900 1620
 hold R1
@@ -40,7 +38,6 @@ let go
 # a step aside, and Cross: her elbow, at a small one the back of her hand
 room 1 168
 set attack_turns = 0
-set hints = 0
 her unhurt on
 her at 900 1700 facing 900 1620
 hold R1
@@ -57,7 +54,6 @@ let go
 # out of a sprint Square is a kick, not a push
 room 1 168
 set attack_turns = 0
-set hints = 0
 her unhurt on
 her at 900 1900 facing 900 1400
 enemy 1 goat at 900 1500

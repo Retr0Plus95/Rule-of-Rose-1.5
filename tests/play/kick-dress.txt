@@ -2,7 +2,6 @@
 # the knee came up once more, higher than in the kick itself (-15), and out through the cloth
 room 1 171
 set stealth = 0
-set hints = 0
 her holds a00
 her at -163 -100 facing -163 -400
 her strikes SHIN

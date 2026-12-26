@@ -99,7 +99,7 @@ void begins(MagLifePC *pc)
         pc->changeState(5, 0, 0);
     pc->m_08 = 1;                           /* she turns to nobody by herself meanwhile */
     note(s_foe != 0 ? "turns around to the one behind her" : "turns around");
-    hintDone(HINT_TURN);
+    controls::did(controls::TURN_DOES);
     controls::did(controls::ABOUT_DOES);
     blows::comes(blows::TURN);
     std::fprintf(stderr, "ror15about %d %x, %.0f degrees\n", gameStep(), s_foe, s_by * 57.2958f);

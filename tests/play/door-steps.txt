@@ -3,7 +3,6 @@
 # from as far as she can open it, standing: a door to pull, then one to push
 room 1 171
 set stealth = 0
-set hints = 0
 set view = original
 set door_known = 0
 her at -190 340 facing -300 300

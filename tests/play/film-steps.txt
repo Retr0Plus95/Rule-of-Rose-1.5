@@ -2,7 +2,6 @@
 # that opened in such a film changed rooms in the old way, black, because its time was long over
 room 1 173
 set stealth = 0
-set hints = 0
 her at 40 0 facing 250 0
 wait 0.3
 film steps 1

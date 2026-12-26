@@ -8,7 +8,6 @@ room 1:171
 key F3
 ask room 1 177 step 1014
 ask yard new
-ask set buttons = 2
 ask set view = original
 ask her at -133 -400 facing -133 -478
 ask wait 1.2
@@ -18,7 +17,6 @@ ask wait 1
 show The same through her own eyes
 ask room 1 170 step 1014
 ask yard new
-ask set buttons = 2
 ask set view = original
 ask her at -235 -1955 facing -262 -2020
 ask wait 1.2
@@ -32,14 +30,12 @@ ask wait 1.2
 show The bolt of the wooden door
 ask room 1 185 step 1014
 ask yard has wash
-ask set buttons = 2
 ask set view = original
 ask her at 942 -900 facing 1010 -960
 ask wait 1.2
 show The cloth at the trough
 ask room 1 181 step 1014
 ask yard has wash
-ask set buttons = 2
 ask set view = eyes
 ask her at -90 200 facing 0 128
 ask wait 1.2

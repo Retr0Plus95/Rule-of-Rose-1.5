@@ -1,7 +1,6 @@
 # Nobody before her: she strikes at the face of somebody as tall as she is, and not at her own lap
 room 1 171
 set stealth = 0
-set hints = 0
 her unhurt on
 her at -163 -200 facing -103 170
 hold R1

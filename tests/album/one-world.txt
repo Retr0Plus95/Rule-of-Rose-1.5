@@ -2,7 +2,6 @@ title One world at a door
 about She walks over the doorstep on her own feet and the rooms change around her: no fade, no jump, and the door she came through stands open behind her. In 2006 the picture went black and the script set her down in the next room.
 room 1:173
 puppet
-set hints 0
 set door_one 1
 set door_known 0
 env ROR15_PUT=40,0,1.57

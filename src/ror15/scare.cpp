@@ -94,8 +94,8 @@ void dims(float part) { s_dims = part; }
 
 Light::Light()
 {
-    const float u = std::min(part(), s_dims);
-    if (u >= 1.0f)
+    const float u = part() * s_dims;                            /* more than 1: more light falls on the people */
+    if (u == 1.0f)
         return;
     m_on = true;
     DogLightPool &pool = g_magSystem.m_scene.m_light_pool;

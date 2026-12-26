@@ -1,3 +1,4 @@
+#include "ror15/controls.h"
 #include "ror15/brawl.h"
 #include "ror15/blows.h"
 #include "ror15/tuned.h"
@@ -8,6 +9,8 @@
 #include "ror15/acts.h"
 #include "ror15/ajar.h"
 #include "ror15/debug.h"
+#include "ror15/dens.h"
+#include "ror15/kept.h"
 #include "ror15/doorway.h"
 #include "ror15/feel.h"
 #include "ror15/furnish.h"
@@ -108,7 +111,7 @@ Feel readFeel(std::istream &in, Feel out, std::string *wrong = nullptr, std::set
                 no("line %d: view is original, behind or eyes", n);
             continue;
         }
-        if (std::strcmp(name, "place_names") == 0)          /* a switch of before: the names in crayon are gone */
+        if (std::strcmp(name, "place_names") == 0 || std::strcmp(name, "hunt_tries") == 0 || std::strcmp(name, "hints") == 0 || std::strcmp(name, "buttons") == 0 || std::strcmp(name, "door_marks") == 0)          /* switches of before: the names in crayon and all scraps with buttons are gone, and the hunt belongs to the backyard */
             continue;
         const Number *known = numberCalled(name);
         char         *end = nullptr;
@@ -500,6 +503,21 @@ bool sprints()
     return s_sprint;
 }
 
+/* Weapon up and the sprint button held: she lets it sink to her side and runs, as if R1 were let go. Without breath, without the stick, or with a blow or a block it comes up again. */
+void lowers(MagLifePC *pc, BedPad *pad)
+{
+    constexpr int R1 = 0x800, L1 = 0x400, SPRINT = 2, BLOWS = 0xf000;
+    static bool   s_down;
+    const int     state = pc->m_state;
+    const bool    was = s_down;
+    s_down = s_feel.armed_sprint != 0.0f && s_feel.sprint_speed > 1.0f && (pad->m_hold & R1) != 0 && (pad->m_hold & SPRINT) != 0 && (pad->m_hold & (L1 | BLOWS)) == 0 && pc->m_health < 2 && pc->m_stick_mag > 0.6f
+             && !acts::on() && (was ? pc->m_stamina > TIRED && state >= 1 && state <= 6 : pc->m_stamina > TIRED + 2 * PETAL && (state == 5 || state == 6));
+    if (s_down)
+        pad->m_hold = (unsigned short)(pad->m_hold & ~R1), pad->m_trig = (unsigned short)(pad->m_trig & ~R1);
+    else if (was && (pad->m_hold & R1) != 0)
+        pad->m_trig = (unsigned short)(pad->m_trig | R1);
+}
+
 void breathe(MagLifePC *pc, BedPad *pad)
 {
     moves::chosen(pad);
@@ -509,6 +527,7 @@ void breathe(MagLifePC *pc, BedPad *pad)
         nextView();
     const Feel &f = feel();
     moves::buttons(pc, pad, s_sprint);
+    lowers(pc, pad);
     moves::watchCuts(pc);
     if (f.sprint_speed > 1.0f)
     {
@@ -536,7 +555,7 @@ void breathe(MagLifePC *pc, BedPad *pad)
         {
             s_sprint = want;
             if (want)
-                hintDone(HINT_SPRINT);
+                controls::did(controls::SPRINT_DOES);
         }
         if (s_sprint && running)
         {
@@ -615,7 +634,7 @@ bool turnAround(MagLifePC *pc, BedPad *pad)
             s_viewLeft = TURN;
             s_viewEnd = wrap(s_yaw + PI);
             note("turns around, running");
-            hintDone(HINT_CORNER);
+            controls::did(controls::CORNER_DOES);
             blows::comes(blows::TURN);
         }
         else if (moves::taps())                     /* the classic view: the stick means the other way until it is let go */
@@ -626,7 +645,7 @@ bool turnAround(MagLifePC *pc, BedPad *pad)
             if (pc->m_stick_roty >= PI)
                 pc->m_stick_roty = -PI;
             note("turns around, running");
-            hintDone(HINT_CORNER);
+            controls::did(controls::CORNER_DOES);
             blows::comes(blows::TURN);
         }
         else if (pad->m_trig & 2)
@@ -654,7 +673,7 @@ bool turnAround(MagLifePC *pc, BedPad *pad)
         if (!go)
             return false;
         note("turns around");
-        hintDone(HINT_TURN);
+        controls::did(controls::TURN_DOES);
         lockon::turnsAway();
         blows::comes(blows::TURN);
         if (s_active)
@@ -975,7 +994,6 @@ bool dodge(MagLifePC *pc, BedPad *pad)
         s_step = 0;
         s_last = gameStep();
         s_ownStep = acts::start(pc, acts::ASIDE, to, s_weak ? chain::WEAK_PACE : s_hurt ? chain::HURT_PACE : 1.0f, !s_aside);
-        hintDone(HINT_DODGE);
         s_missed = false;
         s_row++;
         if (!s_ownStep && pc->m_state != (s_aside ? 2 : 6))
@@ -1367,7 +1385,7 @@ ViewGuard::ViewGuard(MagScene *scene)
 {
     eyes::leaves();
     eyes::spins = 0.0f;
-    if (float eye[3], there[4] = { 0.0f, 0.0f, 0.0f, 1.0f }, lens = 0.72f; askStage(eye, there) || furnish::view(eye, there, &lens) || yard::view(eye, there, &lens))      /* a test looks from a place of its own, and who builds */
+    if (float eye[3], there[4] = { 0.0f, 0.0f, 0.0f, 1.0f }, lens = 0.72f; askStage(eye, there) || furnish::view(eye, there, &lens) || yard::view(eye, there, &lens) || dens::view(eye, there, &lens) || kept::view(eye, there, &lens))      /* a test looks from a place of its own, and who builds */
     {
         DogCamera &cam = scene->m_camera_entity;
         std::memcpy(m_trans, cam.m_trans, sizeof(m_trans));
@@ -1741,8 +1759,16 @@ bool unseen(const DogActor *who)
 
 namespace
 {
+float s_lookedTo[4], s_lens = 0.72f;
 float s_ears[2][4];                 /* where the camera of the last picture stood, and how it was turned */
 int   s_earsAt = -100;
+}
+
+void viewLast(float *eye, float *at, float *lens)
+{
+    std::copy_n(s_ears[0], 3, eye);
+    std::copy_n(s_lookedTo, 3, at);
+    *lens = s_lens;
 }
 
 bool behindHer(const float *at)
@@ -1773,6 +1799,9 @@ ViewGuard::~ViewGuard()
         return;
     DogCamera &cam = m_scene->m_camera_entity;
     std::copy_n(cam.m_trans, 4, s_ears[0]);
+    for (int i = 0; i < 3; i++)
+        s_lookedTo[i] = cam.m_trans[i] + cam.m_matrix[2][i] * 200.0f;
+    s_lens = cam.m_angle;
     std::copy_n(cam.m_rotate, 4, s_ears[1]);
     s_earsAt = gameStep();
     std::memcpy(cam.m_trans, m_trans, sizeof(m_trans));

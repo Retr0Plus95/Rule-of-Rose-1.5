@@ -1,0 +1,117 @@
+# With a weapon up she walks with her whole body (546). Before: six footfalls a second of 12 cm each, one pace whatever the stick does, a chest that stands still, no sprint, and never a turn.
+room 1 168
+set stealth = 0
+set view = behind
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+hold R1
+wait 0.8
+# all the way: about twice the pace of before (76 cm a second), with two or three long footfalls a second, and her chest goes along
+hold R1+LSUP
+wait 0.7
+mark
+wait 2
+expect her.moved > 270
+expect her.moved < 330
+expect her.falls > 3
+expect her.falls < 8
+expect her.hops is 0
+expect her.chest > 5
+expect her.slid < 3
+expect her.wide < 95
+expect her.state is 6
+# a little: as slow as ever
+hold R1
+wait 0.8
+hold R1+LSUP*0.45
+wait 0.6
+mark
+wait 2
+expect her.moved > 135
+expect her.moved < 165
+expect her.falls > 2
+expect her.falls < 7
+expect her.hops is 0
+expect her.slid < 3
+let go
+wait 1
+# nobody near: she turns to where she goes
+her at 900 1700 facing 1600 1700
+hold R1
+wait 0.6
+mark
+hold R1+LSRIGHT
+wait 0.8
+expect her.turned > 70
+expect her.state is 6
+let go
+wait 1
+# half a turn asked for with the stick held, the view of 2006: she faces the other way until the stick is let go
+set view = original
+her at 900 1700 facing 1600 1700
+hold R1
+wait 0.6
+hold R1+LSUP
+wait 0.5
+mark
+press R1+R2+LSUP 1
+hold R1+LSUP
+wait 1
+expect her.turned > 150
+hold R1
+wait 0.3
+mark
+hold R1+LSUP
+wait 0.8
+expect her.turned > 100
+let go
+wait 1
+set view = behind
+# sprint: the weapon sinks to her side and she runs; let go, and it is up again
+her at 300 1500 facing 1600 1500
+hold R1
+wait 0.6
+hold R1+LSUP
+wait 0.4
+hold R1+LSUP+L3
+wait 0.9
+expect her.state is 3
+mark
+wait 1
+expect her.moved > 230
+hold R1+LSUP
+wait 0.6
+expect her.state is 6
+# a blow out of the sprint: first it comes up
+hold R1+LSUP+L3
+wait 0.8
+expect her.state is 3
+hold R1+LSUP
+wait 0.4
+press R1+CROSS 2
+hold R1
+wait 0.3
+expect her.act isn't dead
+let go
+wait 1
+# off: as it was
+set armed_walk = 0
+set armed_turns = 0
+set armed_sprint = 0
+her at 900 1700 facing 1600 1700
+hold R1
+wait 0.6
+hold R1+LSUP
+wait 0.7
+mark
+wait 2
+expect her.moved > 144
+expect her.moved < 156
+expect her.falls > 9
+hold R1+LSRIGHT
+wait 0.6
+expect her.turned < 5
+hold R1+LSUP+L3
+wait 0.8
+expect her.state is 6
+let go

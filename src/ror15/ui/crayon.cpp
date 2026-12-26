@@ -530,6 +530,12 @@ void icon(ImDrawList *draw, ImVec2 at, float size, Icon what, ImU32 color)
         stroke(draw, at, s, { { 50, 20 }, { 51, 94 } }, color, w * 0.8f, seed + 2);
         stroke(draw, at, s, { { 57, 64 }, { 58, 78 }, { 68, 77 }, { 67, 63 } }, color, w * 0.8f, seed + 3);
         break;
+    case DOWN:                                  /* a child that makes itself small, its arms round its knees */
+        stroke(draw, at, s, { { 40, 30 }, { 32, 20 }, { 38, 8 }, { 52, 6 }, { 60, 17 }, { 54, 29 }, { 42, 31 } }, color, w, seed);
+        stroke(draw, at, s, { { 38, 34 }, { 24, 54 }, { 22, 86 }, { 34, 94 }, { 78, 94 } }, color, w, seed + 1);
+        stroke(draw, at, s, { { 40, 90 }, { 66, 48 }, { 72, 92 } }, color, w, seed + 2);
+        stroke(draw, at, s, { { 36, 46 }, { 54, 64 }, { 70, 60 } }, ROSE, w, seed + 3);
+        break;
     case CHAIR:
         stroke(draw, at, s, { { 24, 4 }, { 26, 52 }, { 22, 96 } }, color, w, seed);
         stroke(draw, at, s, { { 26, 54 }, { 74, 50 }, { 78, 94 } }, color, w, seed + 1);

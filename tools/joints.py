@@ -88,7 +88,7 @@ def play(names: list[str], view: str, settings: list[str], name: str) -> dict[st
         size = log.stat().st_size
         lines = []
         for without in (False, True):
-            lines += ["let go", "room 1 168", "set stealth = 0", "set hints = 0", f"set view = {view}", *(f"set {s}" for s in settings), "her unhurt on", "her at 300 1500 facing 1600 1500", "her holds iron pipe", "wait 1",
+            lines += ["let go", "room 1 168", "set stealth = 0", f"set view = {view}", *(f"set {s}" for s in settings), "her unhurt on", "her at 300 1500 facing 1600 1500", "her holds iron pipe", "wait 1",
                       "note BEFORE", *before, "note NOW", *([] if without else button.split(";")), f"wait {seconds if not without else 0.4}", "note END"]
         if not game.play(one, kind, lines, True, False):
             raise SystemExit(f"{kind}: an order didn't work")

@@ -1,4 +1,4 @@
-/* The treasure hunt, tried out (hunt.h). */
+/* What calls her in the treasure hunt, and its map (hunt.h). */
 #include "ror15/hunt.h"
 
 #include "ror15/child.h"
@@ -33,10 +33,26 @@ struct Giggle                                                   /* in this room 
     float      at[3] = {}, loud = 90.0f;
     yard::When when;
 };
+struct Call                                                     /* she comes in, and after a moment something is heard, once or a few times */
+{
+    int         room = 0;
+    float       at[3] = {}, loud = 90.0f, after = 1.0f, every = 1.0f, again = 0.0f, pitch = 1.0f;    /* again: seconds until the whole of it comes anew while she stays; 0: once */
+    int         times = 1, gives = -1;                          /* a word when it is over: then it was heard once and for all */
+    std::string sounds;
+    yard::When  when;
+    bool        loops = false;                                  /* the sound itself goes on and on: until the reason is gone, or she is */
+    int         left = -1, wait = 0, sounds_ = -1;              /* now */
+};
 struct Map                                                      /* where the house lies on the paper: a part of it, 0 to 1, and the same in cm */
 {
     std::string      picture;
     float            left = 0.0f, right = 1.0f, top = 0.0f, bottom = 1.0f, x0 = 0.0f, x1 = 1.0f, z0 = 0.0f, z1 = 1.0f, high = 0.08f;
+};
+struct Stays                                                    /* somebody who doesn't walk about on it any more */
+{
+    std::string picture;
+    float       at[2] = {};
+    yard::When  when;
 };
 struct Room                                                     /* every room counts from a zero of its own: where that lies in the house */
 {
@@ -53,9 +69,11 @@ struct Other                                                    /* with her in t
 struct
 {
     std::vector<Giggle>      giggles;
+    std::vector<Call>        calls;
     std::vector<Map>         maps;
     std::vector<Room>        rooms;
     std::vector<Other>       others;
+    std::vector<Stays>       stays;
     std::vector<std::string> laughs;
     std::map<std::string, float> numbers = { { "giggle_first", 2.0f }, { "giggle_every", 20.0f }, { "giggle_until", 40.0f }, { "giggle_near", 150.0f }, { "giggle_far", 1700.0f }, { "giggle_sides", 14.0f }, { "giggle_behind", 5.0f } };
 } s_all;
@@ -118,7 +136,54 @@ void giggling()
         std::fprintf(stderr, "ror15hunt %d somebody giggles in %d at %.0f %.0f: %s\n", gameStep(), now->room, (double)now->at[0], (double)now->at[2], s_giggle.which >= 0 ? names.c_str() : "nothing to be heard");
 }
 
-/* ---- what takes her hand ---- */
+/* ---- what else is heard when she comes in ---- */
+int s_in, s_inRoom = -1, s_called;                              /* steps in this room in which nothing kept her; how often something called, for the tests */
+std::string s_last = "none";                                    /* and what it was */
+
+void calls()
+{
+    if (g_gamMan.getWrdNo() != s_inRoom)
+    {
+        s_inRoom = g_gamMan.getWrdNo(), s_in = 0;
+        for (Call &c : s_all.calls)
+            c.left = -1;
+    }
+    for (Call &c : s_all.calls)
+        if (c.sounds_ >= 0 && (!on() || c.room != s_inRoom || !yard::holds(c.when)))
+            ears::ends(c.sounds_), c.sounds_ = -1;
+    if (!on() || !quiet())
+        return;
+    s_in++;
+    for (Call &c : s_all.calls)
+    {
+        if (c.room != s_inRoom || !yard::holds(c.when))
+        {
+            c.left = -1;                                        /* the reason is gone, or not there yet */
+            continue;
+        }
+        if (c.left < 0)
+            c.left = c.times, c.wait = (int)(c.after * SECOND);
+        if (c.left == 0 || --c.wait > 0)
+            continue;
+        ears::How how;
+        how.loud = c.loud, how.near = number("giggle_near"), how.far = number("giggle_far"), how.sides = number("giggle_sides"), how.behind = number("giggle_behind"), how.pitch = c.pitch;
+        const int  which = ears::plays(c.sounds, c.at, how);
+        const bool heard = which >= 0;
+        if (c.loops)
+            c.sounds_ = which;
+        s_last = heard ? c.sounds : "nothing";
+        s_called += heard;
+        if (s_log)
+            std::fprintf(stderr, "ror15hunt %d calls from %.0f %.0f: %s\n", gameStep(), (double)c.at[0], (double)c.at[2], heard ? c.sounds.c_str() : "nothing to be heard");
+        c.wait = (int)(c.every * SECOND);
+        if (c.left == 1 && c.gives >= 0)
+            yard::has(c.gives);
+        if (--c.left == 0 && c.again > 0.0f)
+            c.left = c.times, c.wait = (int)(c.again * SECOND);
+    }
+}
+
+/* ---- to look at any figure of the disc ("yard hunt shows ...") ---- */
 child::Body s_arm;
 
 /* ---- the map ---- */
@@ -159,15 +224,20 @@ void figure(ImDrawList *draw, const char *name, const Map &map, const float *whe
 
 bool on()
 {
-    return feel().hunt_tries > 0.0f && feel().backyard != 0.0f && feel().own_rooms != 0.0f;
+    return feel().backyard != 0.0f && feel().own_rooms != 0.0f;
 }
 
 void clears()
 {
     s_all.giggles.clear();
+    for (const Call &c : s_all.calls)
+        if (c.sounds_ >= 0)
+            ears::ends(c.sounds_);
+    s_all.calls.clear();
     s_all.maps.clear();
     s_all.rooms.clear();
     s_all.others.clear();
+    s_all.stays.clear();
     s_all.laughs.clear();
     s_all.numbers = s_none;
     s_giggle.from = nullptr;
@@ -183,6 +253,31 @@ bool reads(const std::string &kind, std::istringstream &in)
         s_all.giggles.push_back(g);
         return true;
     }
+    if (kind == "call")
+    {
+        Call c;
+        if (!(in >> c.room) || !yard::place(in, c.at) || !(in >> c.loud >> c.sounds))
+            return false;
+        std::string rest;
+        for (std::string word, what; in >> word;)
+        {
+            if (word == "loops")
+            {
+                c.loops = true;
+                continue;
+            }
+            float *const number = word == "after" ? &c.after : word == "every" ? &c.every : word == "again" ? &c.again : word == "pitch" ? &c.pitch : nullptr;
+            if (number != nullptr ? !(in >> *number) : word == "times" ? !(in >> c.times) : word == "gives" ? !(in >> what) || (c.gives = yard::wordNumber(what)) < 0 : (word != "if" && word != "unless") || !(in >> what))
+                return false;
+            if (word == "if" || word == "unless")
+                rest += word + " " + what + " ";
+        }
+        std::istringstream when(rest);
+        if (!yard::when(when, &c.when))
+            return false;
+        s_all.calls.push_back(c);
+        return true;
+    }
     if (kind == "giggles")
     {
         for (std::string names; in >> names;)
@@ -195,6 +290,14 @@ bool reads(const std::string &kind, std::istringstream &in)
         if (!(in >> m.picture >> m.left >> m.right >> m.top >> m.bottom >> m.x0 >> m.x1 >> m.z0 >> m.z1 >> m.high))
             return false;
         s_all.maps.push_back(m);
+        return true;
+    }
+    if (kind == "stays")
+    {
+        Stays y;
+        if (!(in >> y.picture >> y.at[0] >> y.at[1]) || !yard::when(in, &y.when))
+            return false;
+        s_all.stays.push_back(y);
         return true;
     }
     if (kind == "plan")
@@ -221,6 +324,8 @@ bool reads(const std::string &kind, std::istringstream &in)
     return known != s_all.numbers.end() && in >> known->second;
 }
 
+float inHere() { return (float)s_in / SECOND; }
+
 void folds()
 {
     s_map.out = false;
@@ -233,6 +338,12 @@ void onPaper(ImDrawList *draw, const std::string &picture, const std::function<I
         return;
     if (!s_map.out)
         unfolds(*map);
+    bool over = false;                                          /* the game is over: whoever is on it now stays where the child has drawn them */
+    for (const Stays &s : s_all.stays)
+        if (yard::holds(s.when))
+            figure(draw, s.picture.c_str(), *map, s.at, at, high, alpha), over = true;
+    if (over)
+        return;
     if (s_map.other)
         figure(draw, "figure-other", *map, s_map.him, at, high, alpha);
     if (s_map.she)
@@ -242,12 +353,14 @@ void onPaper(ImDrawList *draw, const std::string &picture, const std::function<I
 void forgets()
 {
     s_giggle = {};
+    s_inRoom = -1, s_called = 0, s_last = "none";
     s_map.times = 0;
 }
 
 void leaves()
 {
     s_giggle.room = -1;
+    s_inRoom = -1;
     folds();
 }
 
@@ -262,6 +375,7 @@ void step()
         seize::ends();
     if (g_gamMan.m_chapter != 1 || g_gamMan.m_pcPtr == nullptr || g_magSystem.m_scene.m_pc.m_actor == nullptr)
         return;
+    calls();
     giggling();
 }
 
@@ -324,9 +438,12 @@ void facts(std::map<std::string, std::string> *f)
     (*f)["hunt.giggles"] = std::to_string(s_giggle.times);
     (*f)["hunt.giggling"] = ears::sounds(s_giggle.which) ? "yes" : "no";
     (*f)["hunt.next"] = std::to_string(s_giggle.from != nullptr ? s_giggle.wait : -1);
+    (*f)["hunt.called"] = std::to_string(s_called);
+    (*f)["hunt.last"] = s_last;
     (*f)["hunt.map"] = s_map.out ? "out" : "folded";
     (*f)["hunt.unfolded"] = std::to_string(s_map.times);
     const auto place = [](bool there, const float *at) { return there ? std::to_string((int)std::lround(at[0])) + " " + std::to_string((int)std::lround(at[1])) : std::string("nowhere"); };
+    (*f)["hunt.stays"] = std::to_string(std::count_if(s_all.stays.begin(), s_all.stays.end(), [](const Stays &s) { return yard::holds(s.when); }));
     (*f)["hunt.she"] = place(s_map.she, s_map.her);
     (*f)["hunt.other"] = place(s_map.other, s_map.him);
 }

@@ -2,7 +2,6 @@ title The camera behind her
 about A camera behind her, instead of the fixed ones of 2006. R3 changes the view while playing.
 puppet curve
 set view behind
-set hints 0
 key F3
 when ^ror15move \d+ 3
 wait 900

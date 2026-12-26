@@ -6,6 +6,7 @@
  *
  * The game already had the half of this: beginAttack chooses the nearest one as the weapon goes up (m_target_no), and she turns to him
  * once. Then he walks on, and she goes on looking at where he was. */
+#include "ror15/controls.h"
 #include "ror15/lockon.h"
 #include "ror15/tuned.h"
 
@@ -326,7 +327,7 @@ void tick(MagLifePC *pc, BedPad *pad)
         if (const unsigned other = next(pc, s_next, s_up); other != 0)
         {
             changes(other, s_next > 0 ? "to the right" : s_next < 0 ? "to the left" : s_up > 0 ? "further up" : "further down");
-            hintDone(HINT_LOCK);
+            controls::did(controls::NEXT_DOES);
         }
     s_next = s_up = 0;
     if (s_who == 0)

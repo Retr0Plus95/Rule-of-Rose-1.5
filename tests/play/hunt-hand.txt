@@ -1,7 +1,6 @@
 # The hand between the boards of the lavatory: she reaches in as long as the button is held, and draws back when it is let go. Something takes her by the
 # wrist, any button tears it loose, and she has the key. It costs no life, nobody is in the room, and it happens once.
 room 1 174 step 1014
-set hunt_tries = 1
 yard new
 yard has poster corner page1 page2 page3
 her at 186 275 facing 200 352
@@ -69,7 +68,7 @@ wait 0.5
 hold CROSS
 wait 3
 expect seize.is is held
-set hunt_tries = 0
+set backyard = 0
 let go
 wait 0.3
 expect seize.is is no

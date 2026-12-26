@@ -9,7 +9,7 @@
 
 > **Built on [RosePan](https://github.com/wagrenier/RosePan) by [wagrenier](https://github.com/wagrenier).** RosePan is *Rule of Rose* rebuilt as a real PC program. 1.5 is a mod on top of it, made with wagrenier's permission. Without RosePan there would be no 1.5. If you want to thank somebody, [thank wagrenier](https://github.com/sponsors/wagrenier).
 
-**Still being made, and there is nothing to install yet.** To hear when it can be played, choose **Watch**, **Custom**, **Releases** at the top of [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5).
+**Still being made, and there is nothing to install yet.** To hear when it can be played, choose **Watch**, **Custom**, **Releases** at the top of [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5). Without an account there: what is new also comes as a [feed](https://retr0plus95.github.io/Rule-of-Rose-1.5/feed.xml).
 
 <!-- newest: begin -->
 <div class="newest">
@@ -23,11 +23,11 @@
 
 ## Somebody hides in chapter 1
 
-The backyard of chapter 1 is open. The puzzle for its key has grown into a treasure hunt: a giggle to follow, a map that changes while it is folded, and a gap between boards to reach into.
+The backyard of chapter 1 is open. The puzzle for its key has grown into a treasure hunt: a poster to take off the wall and turn over, a giggle to follow, a map that changes while it is folded, and a gap between boards to reach into.
 
 The washhouse and the shut wing behind it are open. Both stood finished on the disc, and in this chapter nobody could get in.
 
-New on this day: [Doors and rooms](docs/new/doors-and-rooms.md) · [Models, light and sound](docs/new/models-light-and-sound.md) · [Tools](docs/new/tools.md) · [Combat](docs/new/combat.md) · [Movement](docs/new/movement.md) · [Enemies](docs/new/enemies.md)
+New on this day: [Doors and rooms](docs/new/doors-and-rooms.md) · [Models, light and sound](docs/new/models-light-and-sound.md) · [Tools](docs/new/tools.md) · [Combat](docs/new/combat.md) · [Movement](docs/new/movement.md) · [Enemies](docs/new/enemies.md) · [Bag, map and menus](docs/new/bag-map-and-menus.md)
 
 [Everything that is new](CHANGELOG.md)
 
@@ -62,11 +62,11 @@ New on this day: [Doors and rooms](docs/new/doors-and-rooms.md) · [Models, ligh
 <td align="center" valign="top" width="33%">
 <a href="docs/diary/README.md">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="pictures/diary/2026-12-25-figure-dark.svg">
-  <img alt="Figure 1. From room A to room B, seen from above." src="pictures/diary/2026-12-25-figure-light.svg" width="250">
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/diary/2026-12-26-figure-dark.svg">
+  <img alt="Figure 1. A room upstairs, from above: the way of the child, what it sees, and a) what it does not." src="pictures/diary/2026-12-26-figure-light.svg" width="250">
 </picture>
 <br><b>Diary</b></a>
-<br>The latest paper: On Walking Through a Door.
+<br>The latest paper: On Hiding.
 </td>
 </tr>
 <tr>

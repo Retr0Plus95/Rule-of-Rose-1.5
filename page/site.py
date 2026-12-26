@@ -15,9 +15,13 @@ import os
 import re
 import shutil
 import sys
+from datetime import datetime, timezone
+from email.utils import format_datetime
 from pathlib import Path, PurePosixPath
 
+import news
 from blocks import anchor
+from diary import FOLDER as DIARY, days, in_words, title as title_of
 from ink import DARK, LIGHT
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -259,6 +263,7 @@ PAGE = """<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{up}style.css">
 <link rel="icon" href="{up}pictures/icon.svg">
+<link rel="alternate" type="application/rss+xml" title="What's new in Rule of Rose 1.5" href="{site}feed.xml">
 </head>
 <body>
 <nav aria-label="Pages">{nav}<a href="{home}">GitHub</a></nav>
@@ -332,6 +337,22 @@ def page(name: str, text: str, pages: dict[str, str], at: str = "", base: str = 
                        base=f"\n<base href=\"{base}\">" if base else "")
 
 
+def feed() -> str:
+    """The news for a feed reader: one entry for each part and day, and one for each page of the diary. More lines under a day make it a new entry."""
+    entries = [(day, 1, f"{t.step.head}, {in_words(day)}", f"new/{t.name}.html", f"{t.name}-{day}-{len(lines)}", "<ul>" + "".join(f"<li>{html.escape(line, quote=False)}</li>" for line in lines) + "</ul>")
+               for t in news.all_topics() for day, lines in t.days]
+    for day in days():
+        text = (DIARY / f"{day}.md").read_text(encoding="utf-8")
+        about = re.search(r"^> \*\*Abstract\.\*\* (.+)$", text, re.M)
+        entries.append((day, 0, f"Diary: {title_of(text)}", f"diary/{day}.html", f"diary-{day}", f"<p>{html.escape(about[1], quote=False)}</p>" if about else ""))
+    say = lambda words: html.escape(words, quote=False)
+    shown = "\n".join(f"<item><title>{say(head)}</title><link>{SITE}{at}</link><guid isPermaLink=\"false\">{name}</guid>"
+                      f"<pubDate>{format_datetime(datetime.fromisoformat(day).replace(hour=12, tzinfo=timezone.utc))}</pubDate><description>{say(body)}</description></item>"
+                      for day, _, head, at, name, body in sorted(entries, key=lambda e: e[:2], reverse=True)[:40])
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n<title>Rule of Rose 1.5</title><link>{SITE}</link><description>{say(ABOUT)}</description>'
+            f'<language>en</language><atom:link href="{SITE}feed.xml" rel="self" type="application/rss+xml"/>\n{shown}\n</channel></rss>\n')
+
+
 def build(out: Path = OUT) -> int:
     if out.exists():
         if not (out / "style.css").is_file():
@@ -342,6 +363,7 @@ def build(out: Path = OUT) -> int:
     shutil.copytree(ROOT / "fonts", out / "fonts")
     (out / "style.css").write_text(STYLE % colours(), encoding="utf-8")
     (out / "bigger.js").write_text(SCRIPT, encoding="utf-8")
+    (out / "feed.xml").write_text(feed(), encoding="utf-8")
     for name, at in pages.items():
         (out / at).parent.mkdir(parents=True, exist_ok=True)
         (out / at).write_text(page(name, (ROOT / name).read_text(encoding="utf-8"), pages), encoding="utf-8")

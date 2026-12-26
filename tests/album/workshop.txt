@@ -4,7 +4,6 @@ room 1:171
 puppet
 size 1600x900
 seconds 90
-set hints 0
 env ROR15_PUT=-240,300,-1.57
 env ROSEPAN_AUTOPAD=230:LSDOWN*20
 wait 6000

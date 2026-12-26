@@ -142,6 +142,22 @@ def bolt(drawn: bool) -> list:
     return out + box((-9 + by, -5, 4), (-6.6 + by, 1.5, 7.5), (0.3, 0.3, 0.6, 0.9))                                     # its handle
 
 
+def pulled(which: dict) -> list:
+    """Drawers of the small cabinet that stand out of it: (across, down) and how many cm. Its front is 50.8 wide and 33.5 high; the foot of the thing is the middle of its lower edge."""
+    wide, high, out = 50.8 / 3, 33.5 / 4, []
+    for (across, down), far in which.items():
+        x0, y0 = -25.4 + (across - 1) * wide + 0.7, -33.5 + (down - 1) * high + 0.6
+        x1, y1 = x0 + wide - 1.4, y0 + high - 1.2
+        out += face((x0, y0, far), (x1, y0, far), (x1, y1, far), (x0, y1, far), ((0.01, 0.02), (0.49, 0.02), (0.49, 0.98), (0.01, 0.98)))          # its front
+        side = ((0.52, 0.55), (0.98, 0.55), (0.98, 0.95), (0.52, 0.95))
+        for x in (x0, x1):
+            out += face((x, y0 + 1, 0), (x, y0 + 1, far), (x, y1, far), (x, y1, 0), side, both=True)
+        out += face((x0, y1, 0), (x1, y1, 0), (x1, y1, far), (x0, y1, far), side, both=True)
+        out += face((x0, y0 + 2.6, 0), (x1, y0 + 2.6, 0), (x1, y0 + 2.6, far - 0.8), (x0, y0 + 2.6, far - 0.8), ((0.55, 0.05), (0.95, 0.05), (0.95, 0.45), (0.55, 0.45)), both=True)       # the dark in it
+        out += face((x0, y0, far - 0.8), (x1, y0, far - 0.8), (x1, y0, far), (x0, y0, far), side, both=True)
+    return out
+
+
 def atlas():
     """The kennel's boards, and beside them the dark inside of it."""
     from PIL import Image
@@ -160,6 +176,7 @@ THINGS = {
     "prints": ("flat-prints", (128, 256), lambda: lies(46, 92)),
     "thread": ("flat-thread", (64, 256), lambda: lies(23, 92)),
     "toy": ("flat-toy", (128, 128), lambda: lies(44, 44)),
+    "mended": ("flat-mended", (128, 128), lambda: hangs(40, 46)),
     "eye": ("brass", (32, 32), button),
     # not called "earth": the game never draws a model of that name, why is not known
     "soil": ("earth", (128, 128), lambda: heap(96, 82, 19)),
@@ -172,6 +189,18 @@ THINGS = {
     "ceiling-194": ("plaster", (128, 128), lambda: ceiling(1290, 1502)),
     "ceiling-195": ("plaster", (128, 128), lambda: ceiling(704, 750)),
     "ceiling-196": ("plaster", (128, 128), lambda: ceiling(704, 936)),
+    "face": ("flat-face", (128, 128), lambda: hangs(17, 17)),
+    "face-low": ("flat-face", (128, 128), lambda: hangs(24, 24)),
+    "glow": ("flat-glow", (128, 128), lambda: hangs(150, 130)),
+    "note": ("flat-note", (64, 64), lambda: hangs(7, 7)),
+    "button": ("flat-button", (64, 64), lambda: lies(9, 9)),
+    "shell": ("flat-shell", (64, 64), lambda: lies(10, 10)),
+    "tooth": ("flat-tooth", (64, 64), lambda: lies(8, 8)),
+    "moth": ("flat-moth", (64, 64), lambda: lies(12, 12)),
+    "ribbon": ("flat-ribbon", (64, 64), lambda: lies(17, 17)),
+    "ajar": ("drawer-wood", (128, 64), lambda: pulled({(1, 2): 3.4})),
+    # all but one: the lavatory's stays shut. Before that place lies something of the room itself, and nothing that stands out of it there is drawn
+    "drawers": ("drawer-wood", (128, 64), lambda: pulled({(1, 1): 9, (2, 1): 12.5, (3, 1): 7, (1, 2): 13, (2, 2): 8.5, (3, 2): 11, (1, 3): 6.5, (2, 3): 13.5, (1, 4): 12, (2, 4): 7.5, (3, 4): 14})),
     "supper": ("crayon-supper", (256, 256), lambda: hangs(31, 38)),
 }
 

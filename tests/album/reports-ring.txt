@@ -4,7 +4,6 @@ about With every mark goes one page of facts, written by the game. Then a hidden
 room 1:171
 size 1920x1080
 seconds 90
-set hints 0
 env ROR15_DEVICE=keys
 env ROSEPAN_AUTOPAD=300:LSUP*24,330:LSRIGHT*40
 key F3

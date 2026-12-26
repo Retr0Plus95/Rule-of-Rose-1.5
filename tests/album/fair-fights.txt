@@ -2,7 +2,6 @@ title Fair fights
 about At most two attack at once, the others circle her and one keeps its distance. After a blow nothing touches her for a moment.
 about In 2006 everyone attacked together, so one blow led to the next.
 puppet still
-set hints 0
 env ROR15_ENEMIES=4 imp
 key F3
 when has to wait

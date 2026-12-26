@@ -41,7 +41,7 @@ def play(door: str, view: str, pace: str, settings: list[str], slow: bool, film:
     one = game.Game("a")
     log = game.log_of(one.open())
     size = log.stat().st_size
-    orders = ["let go", "forget", f"room {room}", "set stealth = 0", "set hints = 0", f"set view = {view}", "set door_known = 0", *(f"set {s}" for s in settings), "her unhurt on", *more]
+    orders = ["let go", "forget", f"room {room}", "set stealth = 0", f"set view = {view}", "set door_known = 0", *(f"set {s}" for s in settings), "her unhurt on", *more]
     if side:
         orders += [f"door to {behind} {pace} {side}"]
     elif pace == "stand":

@@ -2,7 +2,6 @@ title Through her eyes
 about The game in the first person. R3 changes the view while playing.
 puppet curve
 set view eyes
-set hints 0
 key F3
 when ^ror15move \d+ 3
 wait 900

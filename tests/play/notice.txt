@@ -1,0 +1,84 @@
+# No sign lies over the picture. She turns her head to what she can use, a step and a half away, and never with an enemy near.
+room 1 173
+set stealth = 0
+set view = behind
+wait 0.5
+her at 40 0 facing 250 0
+wait 1
+expect notice.flickers is 0
+# a thing that lies there: it flickers, and her head goes to it
+lay knife at 110 60
+wait 1.2
+expect notices is thing
+expect notice.head < -20
+# switched off she looks straight ahead
+set head_turns = 0
+wait 1.5
+expect notice.head > -4
+expect notice.head < 4
+# somebody comes: she doesn't look at things
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1700 facing 900 1300
+lay knife at 960 1640
+enemy 1 imp at 900 1500
+enemy plays 0
+wait 1.5
+expect notice.head > -4
+expect notice.head < 4
+# a place of the game's, before she stands in it; a press from out here does nothing
+room 1 170
+set stealth = 0
+set view = behind
+her at 355 -1920 facing 200 -1800
+wait 1
+expect notices is place
+expect notice.x is 355
+expect notice.head > 20
+press CROSS 2
+wait 0.5
+expect her.state is 1
+expect notices is place
+# in it a press works, and once more after two small steps back: being noticed from out here must not keep it from being ready again
+room 1 176
+set stealth = 0
+set view = behind
+hold toward -222 -32 walk
+wait 2.5
+let go
+wait 0.3
+press CROSS 2
+until scene is 1 within 1.5
+wait 1
+hold START
+until scene is 0 within 25
+let go
+wait 0.5
+hold toward 0 -10 walk
+until her.x > -140 within 3
+let go
+wait 0.7
+expect notices is place
+hold toward -222 -32 walk
+until her.x < -155 within 3
+let go
+wait 0.3
+press CROSS 2
+until scene is 1 within 1.5
+# one of our places, before she stands at it, with no button pressed; through her own eyes it glints instead
+room 1 177
+set stealth = 0
+set view = behind
+her at -133 -350 facing -133 -478
+wait 1
+expect notices is place
+expect notice.glints is 0
+set view = eyes
+wait 0.5
+expect notice.glints is 1
+set glints = 0
+wait 0.2
+expect notice.glints is 0
+set glints = 1
+set view = behind

@@ -1,7 +1,6 @@
 # Through her own eyes, right at a wall or a shut door: hands and weapon are drawn before it, they stuck in it. In the open nothing changes
 room 1 178
 set stealth = 0
-set hints = 0
 set view = eyes
 her holds knife
 her at 0 0 facing 0 -500
@@ -15,7 +14,6 @@ let go
 # a door
 room 1 173
 set stealth = 0
-set hints = 0
 set view = eyes
 her holds knife
 her at 120 0 facing 250 0
@@ -28,7 +26,6 @@ expect eyes.wall < 45
 let go
 # in the open
 room 1 168
-set hints = 0
 set view = eyes
 her holds knife
 her at 900 1700 facing 900 1300

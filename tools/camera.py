@@ -39,7 +39,7 @@ def play(room: str, view: str, settings: list[str], name: str) -> list[dict]:
     size = log.stat().st_size
     chapter, number = room.split("/")
     x, z, ex, ez = ROOMS.get(room, (0, 0, 0, 0))
-    lines = ["let go", f"room {chapter} {number}", "set stealth = 0", "set hints = 0", f"set view = {view}", *(f"set {s}" for s in settings), "her unhurt on", "her holds iron pipe"]
+    lines = ["let go", f"room {chapter} {number}", "set stealth = 0", f"set view = {view}", *(f"set {s}" for s in settings), "her unhurt on", "her holds iron pipe"]
     if x or z:
         lines.append(f"her at {x} {z} facing {ex} {ez}")
     lines += [f"enemy 1 imp at {ex} {ez}" if x or z else "enemy 1 imp", "hold R1", "wait 1", "note NOW"]

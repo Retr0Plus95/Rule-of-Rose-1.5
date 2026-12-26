@@ -512,8 +512,8 @@ def child_way(p: Sheet, points, c=RED) -> None:
         left = t - far
 
 
-@picture
-def map_whole():
+@functools.cache
+def drawn_map() -> Sheet:
     p = Sheet(W, H, (190, 172, 132), 19, 0.13)
     p.stain(600, 300, 110, (120, 88, 48), 0.3, 61)
     p.stain(170, 600, 80, (120, 88, 48), 0.22, 62)
@@ -561,7 +561,36 @@ def map_whole():
     p.edges(6, 40)
     for cx, cy in ((24, 26), (W - 26, 24), (26, H - 26), (W - 24, H - 28)):
         p.stain(cx, cy, 11, (84, 48, 30), 0.9, cx + cy)
+    return p
+
+
+BEHIND = [(W - x, y) for x, y in TEAR]                          # the same tear from the other side: the corner has the kennel and the first stop
+
+
+@picture
+def map_torn():
+    p = copy.deepcopy(drawn_map())
+    p.tears([(W, 0), (0, 0), *BEHIND, (W, H)])
     return p.done()
+
+
+def corner_back_piece() -> Image.Image:
+    p = copy.deepcopy(drawn_map())
+    p.stain(W - 700, 960, 46, (86, 62, 36), 0.6, 41)
+    p.tears([*BEHIND, (0, H)])
+    return p.done()
+
+
+@picture
+def map_whole():
+    """The corner held to it, as on the other side."""
+    under, piece = map_torn(), corner_back_piece()
+    turned = piece.rotate(2.2, Image.BICUBIC, center=(W * 0.2, H * 0.86), translate=(-5, 4))
+    dark = Image.new("RGBA", under.size, (20, 12, 6, 0))
+    dark.putalpha(turned.getchannel("A").filter(ImageFilter.GaussianBlur(7)).point(lambda v: int(v * 0.5)))
+    under.alpha_composite(dark, (0, 0))
+    under.alpha_composite(turned)
+    return under
 
 
 FROCK = (150, 62, 48)                                          # not what she wears: what a child has in its box for a girl
@@ -606,6 +635,24 @@ def figure_other():
     return cut_out(draw, 512, 768, 302, 128)
 
 
+@picture
+def figure_kids():
+    """Three of them behind the wall of the yard, and they laugh."""
+    def draw(p):
+        for i, (x, tall, frock) in enumerate(((190, 250, BLUE), (430, 210, FROCK), (650, 270, GREEN))):
+            top = 560 - tall
+            p.scribble([(x, top + 70), (x - 74, 560), (x + 74, 560)], frock, 30, 24)
+            p.line([(x, top + 60), (x - 80, 566), (x + 80, 566), (x, top + 60)], BLACK, 28, 5, bite=0.3)
+            p.scribble(round_(x, top, 62, 64, 22), (232, 218, 184), 22, 16, bite=0.2)
+            p.ring(x, top, 66, 68, BLACK, 28, 1.1, wobble=4, bite=0.3)
+            for px in (x - 24, x + 24):
+                p.line([(px - 12, top - 8), (px, top - 20), (px + 12, top - 8)], BLACK, 13, 2, bite=0.1)
+            p.line([(x - 30, top + 22), (x, top + 42), (x + 30, top + 22)], RED, 15, 3, bite=0.2)
+        for a, b in ((270, 350), (510, 570)):                   # hand in hand
+            p.line([(a, 470), ((a + b) / 2, 496), (b, 470)], BLACK, 24, 5, bite=0.3)
+    return cut_out(draw, 840, 620, 303, 256)
+
+
 def corner_piece() -> Image.Image:
     p = whole_poster()
     p.stain(700, 960, 46, (86, 62, 36), 0.8, 41)
@@ -617,10 +664,18 @@ def corner_piece() -> Image.Image:
 
 @picture
 def corner():
-    piece = corner_piece()
+    return alone(corner_piece(), 5)
+
+
+@picture
+def corner_back():
+    return alone(corner_back_piece(), -5)
+
+
+def alone(piece: Image.Image, turn: float) -> Image.Image:
     piece = piece.crop(piece.getchannel("A").getbbox())
     out = Image.new("RGBA", (640, 640), (0, 0, 0, 0))
-    big = piece.resize((round(piece.width * 1.75), round(piece.height * 1.75)), Image.LANCZOS).rotate(5, Image.BICUBIC, expand=True)
+    big = piece.resize((round(piece.width * 1.75), round(piece.height * 1.75)), Image.LANCZOS).rotate(turn, Image.BICUBIC, expand=True)
     out.alpha_composite(big, ((640 - big.width) // 2, (640 - big.height) // 2))
     return out
 
@@ -737,6 +792,12 @@ def tray(seed: int) -> Sheet:
     return p
 
 
+def lies_in(what, seed: int) -> Image.Image:
+    p = tray(seed)
+    what(p)
+    return p.done()
+
+
 def rounded(shape):
     """Its corners cut off twice: nothing that was knitted or grown is pointed. What has four corners was made by a joiner."""
     for _ in range(2 if 4 < len(shape) < 22 else 0):
@@ -772,30 +833,30 @@ def round_(x, y, rx, ry, n=40, turn=0.0):
 def drawer_empty(): return tray(71).done()
 
 
-@picture
-def drawer_button():
-    p = tray(72)
+def lost_button(p: Sheet) -> None:
     disc = round_(394, 292, 74, 70)
     shadow(p, disc); body(p, disc, (150, 138, 116), 81)
     p.ring(394, 292, 56, 53, (92, 82, 66), 4, 1.02, wobble=1.5)
     for x, y in ((376, 274), (412, 276), (378, 310), (414, 308)):
         body(p, round_(x, y, 8, 8, 14), (24, 16, 12), 82)
     p.line([(376, 274), (414, 308), (460, 340), (520, 336), (560, 372)], (120, 36, 34), 4, 9, bite=0.2)
-    return p.done()
 
 
 @picture
-def drawer_tooth():
-    p = tray(73)
+def drawer_button(): return lies_in(lost_button, 72)
+
+
+def lost_tooth(p: Sheet) -> None:
     tooth = [(362, 250), (376, 226), (404, 232), (430, 222), (450, 244), (448, 290), (438, 324), (430, 372), (416, 376), (408, 332), (396, 330), (384, 374), (370, 368), (366, 318)]
     shadow(p, tooth, 10); body(p, tooth, (206, 196, 164), 83, rough=0.15)
     p.stain(402, 236, 20, (88, 40, 28), 0.7, 84)
-    return p.done()
 
 
 @picture
-def drawer_moth():
-    p = tray(74)
+def drawer_tooth(): return lies_in(lost_tooth, 73)
+
+
+def lost_moth(p: Sheet) -> None:
     for side in (-1, 1):
         for shape, color in (([(0, -34), (44, -92), (118, -110), (142, -74), (98, -10), (10, 6)], (136, 122, 100)), ([(6, 0), (84, 4), (104, 44), (64, 84), (16, 52)], (116, 102, 84))):
             wing = [(390 + side * x * (1 if side > 0 else 0.94), 290 + y + (6 if side < 0 else 0)) for x, y in shape]
@@ -804,29 +865,34 @@ def drawer_moth():
         p.line([(390 + side * 6, 236), (390 + side * 30, 196), (390 + side * 54, 184)], (54, 42, 32), 3, 3)
     insect = round_(390, 288, 14, 56); shadow(p, insect, 6); body(p, insect, (92, 76, 58), 87)
     p.line([(320, 372), (352, 380), (470, 378)], (150, 136, 112), 2, 6, 0.5)
-    return p.done()
 
 
 @picture
-def drawer_ribbon():
-    p = tray(75)
+def drawer_moth(): return lies_in(lost_moth, 74)
+
+
+def lost_ribbon(p: Sheet) -> None:
     way = [(240, 330), (300, 268), (356, 300), (330, 352), (286, 330), (360, 250), (450, 236), (520, 284), (494, 340), (560, 372)]
     way = [way[0], *rounded(way)[3:-6], way[-1]]
     for thick, color in ((34, (22, 12, 8)), (26, (112, 40, 42)), (10, (146, 66, 64))):
         p.line([(x + (6 if thick == 34 else 0), y + (9 if thick == 34 else 0)) for x, y in way], color, thick, 5, bite=0.35)
     for i in range(9):
         p.line([(386 + i * 3, 236), (420 + i * 4, 300), (408 + i * 6, 380)], (170, 140, 88), 2.4, 7, 0.8, 0.3)          # the hair it was in
-    return p.done()
 
 
 @picture
-def drawer_shell():
-    p = tray(76)
+def drawer_ribbon(): return lies_in(lost_ribbon, 75)
+
+
+def lost_shell(p: Sheet) -> None:
     shape = [(300, 340), (306, 268), (352, 222), (414, 220), (452, 258), (456, 312), (500, 344), (470, 360), (330, 362)]
     shadow(p, shape); body(p, shape, (150, 118, 82), 88)
     p.line([(382 + r * math.cos(a), 292 + r * 0.92 * math.sin(a)) for i in range(40) for a, r in [(i * 0.42, 60 - i * 1.45)]], (82, 58, 38), 6, 1.5, bite=0.3)
     p.line([(338, 236), (356, 262), (346, 290)], (40, 26, 18), 3, 4)
-    return p.done()
+
+
+@picture
+def drawer_shell(): return lies_in(lost_shell, 76)
 
 
 def key(p: Sheet, x, y, s, color=(118, 104, 84), turn: float = 0.0) -> None:
@@ -876,9 +942,22 @@ def tin_key():
     p.line([*inner, inner[0]], (20, 15, 11), 7, 2, bite=0.2)
     for x, y, r in ((170, 300, 30), (610, 170, 24), (560, 440, 36), (240, 130, 20)):
         p.stain(x, y, r, (110, 62, 34), 0.7, int(x), False)
-    key(p, 290, 238, 1.2, (126, 110, 84), 0.16)
-    tag(p, 270, 362, tub, 0.52, (276, 262))
+    for i, (x, y, turn, color) in enumerate(((440, 376, 0.5, (150, 52, 46)), (520, 338, -0.4, (176, 146, 84)))):
+        sweet(p, x, y, turn, color, i)
+    key(p, 250, 212, 1.2, (126, 110, 84), 0.16)
+    tag(p, 236, 350, tub, 0.52, (236, 236))
     return p.done()
+
+
+def sweet(p: Sheet, x, y, turn: float, color, seed: int) -> None:
+    """A boiled sweet in a twist of waxed paper."""
+    def spot(points): return [(x + a * math.cos(turn) - b * math.sin(turn), y + a * math.sin(turn) + b * math.cos(turn)) for a, b in points]
+    for side in (-1, 1):
+        ear = spot([(side * 20, -5), (side * 46, -20), (side * 41, -2), (side * 48, 17), (side * 20, 6)])
+        shadow(p, ear, 5, (4, 7)); body(p, ear, tuple(int(v * 0.86) for v in color), 330 + seed, rough=0.3)
+    middle = spot(round_(0, 0, 27, 18, 20))
+    shadow(p, middle, 6, (5, 8)); body(p, middle, color, 340 + seed, rough=0.15)
+    p.line(spot([(-15, -8), (-2, -11), (10, -8)]), (226, 212, 184), 4, 1, 0.8, 0.2)
 
 
 @picture
@@ -975,6 +1054,159 @@ def cut_out(draw, w: int, h: int, seed: int, wide: int) -> Image.Image:
 
 @picture
 def flat_toy(): return cut_out(lambda p: rabbit(p, True), 768, 896, 79, 128).resize((128, 128))
+
+
+def mended(p: Sheet) -> None:
+    """The rabbit again, sitting up: it has both eyes, its foot is sewn on, and the ribbon is round its neck."""
+    rabbit(p, True)
+    body(p, round_(332, 308, 21, 20), (150, 138, 116), 350, rough=0.1)
+    for dx, dy in ((-6, -6), (6, -5), (-5, 6), (6, 6)):
+        body(p, round_(332 + dx, 308 + dy, 2.6, 2.6, 8), (24, 16, 12), 351)
+    p.line([(286, 388), (330, 402), (400, 402), (446, 386)], (112, 40, 42), 24, 3, bite=0.2)
+    p.line([(292, 383), (332, 396), (400, 396), (440, 381)], (150, 68, 66), 7, 2, bite=0.3)
+    for way in ([(372, 402), (330, 440), (318, 410), (372, 402)], [(372, 402), (416, 442), (430, 408), (372, 402)], [(368, 408), (350, 476)], [(378, 408), (400, 470)]):
+        p.line(way, (112, 40, 42), 17, 3, bite=0.2)
+
+
+@picture
+def flat_mended(): return cut_out(mended, 768, 896, 79, 128).resize((128, 128))
+
+
+@picture
+def rabbit_mended():
+    p = Sheet(760, 900, (56, 54, 44), 80, 0.45)
+    for _ in range(300):
+        x, y = p.random.uniform(0, 760), p.random.uniform(0, 900)
+        p.line([(x, y), (x + p.random.uniform(-34, 34), y - p.random.uniform(8, 48))], p.random.choice([(72, 74, 54), (40, 42, 32), STRAW, (88, 84, 60)]), 3, 5, 0.6, 0.4)
+    mended(p)
+    sweet(p, 560, 770, 0.3, (150, 52, 46), 5)
+    p.edges(4, 60)
+    return p.done()
+
+
+def lost(what, seed: int, at) -> Image.Image:
+    """The same thing by itself, for the floor and for the page on which she looks at it. at: its middle in the drawer, and how much of it."""
+    x, y, half = at
+    whole = cut_out(what, 760, 560, seed, 760)
+    return whole.crop((x - half, y - half, x + half, y + half)).resize((256, 256), Image.LANCZOS)
+
+
+@picture
+def flat_button(): return lost(lost_button, 172, (440, 300, 140))
+
+
+@picture
+def flat_tooth(): return lost(lost_tooth, 173, (407, 298, 110))
+
+
+@picture
+def flat_moth(): return lost(lost_moth, 174, (390, 286, 170))
+
+
+@picture
+def flat_ribbon(): return lost(lost_ribbon, 175, (400, 306, 190))
+
+
+@picture
+def flat_shell(): return lost(lost_shell, 176, (400, 290, 130))
+
+
+@picture
+def flat_face():
+    """Look here: a red face, its eyes crossed out. Drawn on walls and frames, always by the same hand."""
+    def draw(p):
+        p.ring(256, 262, 176, 186, RED, 24, 1.12, wobble=9, bite=0.75)
+        p.ring(250, 256, 170, 178, RED, 15, 0.7, 2.2, wobble=12, bite=0.95)
+        for x in (184, 330):
+            for side in (-1, 1):
+                p.line([(x - 40, 206 - 40 * side), (x + 42, 206 + 38 * side)], RED, 22, 6, bite=0.7)
+        p.line([(150, 334), (186, 372), (252, 386), (326, 370), (366, 326)], RED, 21, 7, bite=0.75)
+        for x in (196, 230, 268, 304):
+            p.line([(x, 356), (x + 3, 400)], RED, 13, 4, bite=0.8)
+    return cut_out(draw, 512, 512, 303, 256)
+
+
+@picture
+def drawer_wood():
+    """For drawers that stand out of the cabinet: left the front with its brass plate, right above the dark inside, right below its side."""
+    p = Sheet(1024, 512, (92, 58, 36), 321, 0.25)
+    for i in range(60):
+        y = p.random.uniform(0, 512)
+        p.line([(0, y), (300, y + p.random.uniform(-6, 6)), (512, y)], (58, 34, 20), p.random.uniform(1, 4), 3, p.random.uniform(0.2, 0.5))
+        p.line([(520, 256 + y / 2), (1024, 258 + y / 2)], (62, 38, 24), p.random.uniform(1, 4), 3, p.random.uniform(0.2, 0.5))
+    ImageDraw.Draw(p.image).rectangle([512, 0, 1024, 256], fill=(22, 14, 9))
+    for a, b in (((8, 8), (504, 8)), ((504, 8), (504, 504)), ((504, 504), (8, 504)), ((8, 504), (8, 8))):
+        p.line([a, b], (36, 22, 13), 12, 2, bite=0.2)
+    plate = [(176, 150), (336, 146), (340, 330), (172, 334)]
+    shadow(p, plate, 8, (6, 8)); body(p, plate, (104, 88, 62), 322, rough=0.5)
+    body(p, [(192, 172), (320, 168), (322, 240), (190, 244)], (52, 40, 30), 323)
+    grip = [(196, 268), (316, 264), (300, 312), (212, 314)]
+    shadow(p, grip, 6, (4, 10)); body(p, grip, (126, 106, 74), 324, rough=0.5)
+    return p.done(256)
+
+
+def on_wall(ground, stripes, what, seed: int) -> Image.Image:
+    """The red face from near by, and under it what else the hand with the crayon wanted to say: this is where you go next."""
+    p = Sheet(700, 700, ground, seed, 0.3)
+    stripes(p)
+    for _ in range(5):
+        p.stain(p.random.uniform(0, 700), p.random.uniform(0, 700), p.random.uniform(30, 120), tuple(int(v * 0.7) for v in ground), 0.35, int(p.random.uniform(0, 99)))
+    x, y = 350, 236
+    p.ring(x, y, 146, 152, RED, 17, 1.14, wobble=8, bite=0.75)
+    p.ring(x - 4, y - 5, 141, 146, RED, 10, 0.7, 2.2, wobble=10, bite=0.95)
+    for px in (x - 58, x + 62):
+        for side in (-1, 1):
+            p.line([(px - 33, y - 44 - 33 * side), (px + 34, y - 44 + 32 * side)], RED, 15, 5, bite=0.7)
+    p.line([(x - 86, y + 58), (x - 56, y + 90), (x, y + 102), (x + 60, y + 88), (x + 92, y + 52)], RED, 15, 6, bite=0.75)
+    for px in (-46, -18, 14, 42):
+        p.line([(x + px, y + 78), (x + px + 3, y + 114)], RED, 10, 4, bite=0.8)
+    p.line([(x + 2, y + 180), (x - 3, y + 236)], RED, 11, 4, bite=0.7)
+    p.line([(x - 26, y + 214), (x - 2, y + 240), (x + 24, y + 212)], RED, 11, 4, bite=0.7)
+    what(p, x, y + 338, 0.92, RED, 9, wobble=4, bite=0.8)
+    shade = Image.new("L", (700, 700), 0)
+    ImageDraw.Draw(shade).rectangle([0, 0, 700, 700], outline=255, width=70)
+    p.image.paste((10, 9, 8), mask=shade.filter(ImageFilter.GaussianBlur(44)).point(lambda v: int(v * 0.8)))
+    return p.done()
+
+
+@picture
+def seen_face1():
+    """Behind the dress in the Closet Room, on the striped paper: then the drawer of the mirror table."""
+    def stripes(p):
+        for i, x in enumerate(range(-20, 720, 46)):
+            p.line([(x, 0), (x + 3, 700)], (92, 84, 74) if i % 2 else (112, 120, 116), 20, 2, 0.6, 0.35)
+            p.line([(x + 23, 0), (x + 25, 700)], (70, 66, 60), 2, 2, 0.6, 0.3)
+    return on_wall((100, 100, 94), stripes, mirror, 311)
+
+
+@picture
+def seen_face2():
+    """In the corner of the drawing room, on the green panel: then the clock's."""
+    def stripes(p):
+        for at_, color in ((0, (52, 66, 58)), (8, (108, 124, 112))):
+            p.line([(0, 636 + at_), (700, 640 + at_)], color, 9, 2, 0.8, 0.3)
+            p.line([(664 + at_, 0), (660 + at_, 700)], color, 9, 2, 0.8, 0.3)
+    return on_wall((64, 80, 70), stripes, clock, 312)
+
+
+@picture
+def flat_glow():
+    """Light that falls on boards: nothing but light, strongest a little above its middle, with the unevenness of an old lamp."""
+    y, x = np.mgrid[0:128, 0:128].astype(float)
+    far = np.hypot((x - 64) / 62, (y - 58) / 62) + (noise(128, 128, 26, 305) - 0.5) * 0.35
+    a = np.clip(1 - far, 0, 1) ** 1.2 * 46
+    out = np.dstack([np.full_like(a, v) for v in (214, 190, 142)] + [a])
+    return Image.fromarray(np.clip(out, 0, 255).astype("uint8"), "RGBA")
+
+
+@picture
+def flat_note():
+    """A bit of the torn corner that looks out of the pocket."""
+    def draw(p):
+        body(p, [(120, 60), (300, 24), (420, 90), (404, 300), (250, 420), (96, 380)], (206, 190, 150), 304, rough=0.2)
+        p.line([(210, 60), (222, 230), (204, 400)], BROWN, 26, 5, bite=0.6)
+        p.line([(110, 250), (400, 226)], BROWN, 24, 5, bite=0.6)
+    return cut_out(draw, 512, 512, 304, 64)
 
 
 @picture

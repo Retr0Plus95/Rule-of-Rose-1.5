@@ -20,6 +20,9 @@
 #include "ror15/feel.h"
 #include "ror15/fists.h"
 #include "ror15/hunt.h"
+#include "ror15/lost.h"
+#include "ror15/notice.h"
+#include "ror15/papers.h"
 #include "ror15/ror15.h"
 #include "ror15/seize.h"
 #include "ror15/ui/crayon.h"
@@ -28,10 +31,12 @@
 
 #include "dog/dogactor.h"
 #include "game/gamman.h"
+#include "game/gamstat.h"
 #include "mag/magsystem.h"
 #include "sequence/sequence.h"
 #include "utl/utlgame.h"
 
+#include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_timer.h>
 #include <imgui.h>
 
@@ -50,13 +55,19 @@ namespace
 {
 constexpr int CHAPTER = 1, FIRST = 6720, STAMP = 31;            /* the first of our flags; the last bit of the first 32: the doors are as we want them */
 constexpr int LOCKED = 1, SHUT = 2;                             /* the first marks of a door: locked, and shut by the story */
-constexpr int ACROSS = 3, DOWN = 4, WRONGS = 64;                /* drawers; where the number of wrong ones stands, eight bits */
+constexpr int WRONGS = 64, OPENED = 18, MORE = WRONGS + 8;      /* where the number of wrong drawers stands, eight bits; twelve bits: that drawer was opened; the words after that */
+constexpr int KENNEL_ROOM = 170, SHUT_FROM = 1018, STEP = 0x27;              /* the step of the story from which the hallway is shut for good */
 constexpr int LAUGHS = 3, CLEARER = 5;                          /* so many wrong drawers: somebody laughs next door; the drawing grows clearer */
-enum Word { POSTER, CORNER, PAGE1, PAGE2, PAGE3, KEY, GLASSOPEN, BOLT, TOY, DUG, WASHKEY, WASHOPEN, CLOTH, HOMEBOLT, GRABBED, WORDS };
-const char *const NAMES[WORDS] = { "poster", "corner", "page1", "page2", "page3", "key", "glass", "bolt", "toy", "dug", "washkey", "wash", "cloth", "homebolt", "grabbed" };
-constexpr unsigned UP = 1, DOWN_ = 2, LEFT = 4, RIGHT = 8, CROSS = 16, CIRCLE = 32, SQUARE = 64, TRIANGLE = 128, SELECT = 256;
+/* Each word is a bit of the save, and the number of that bit: what an older save has written keeps its place. */
+enum Word { POSTER, CORNER, PAGE1, PAGE2, PAGE3, KEY, GLASSOPEN, BOLT, TOY, DUG, WASHKEY, WASHOPEN, CLOTH, HOMEBOLT, GRABBED, FACE1, FACE2,
+    STOPPED = MORE, LAUGHED, MENDED, SWEET, WHINED };
+constexpr std::pair<const char *, int> NAMES[] = { { "poster", POSTER }, { "corner", CORNER }, { "page1", PAGE1 }, { "page2", PAGE2 }, { "page3", PAGE3 }, { "key", KEY }, { "glass", GLASSOPEN },
+    { "bolt", BOLT }, { "toy", TOY }, { "dug", DUG }, { "washkey", WASHKEY }, { "wash", WASHOPEN }, { "cloth", CLOTH }, { "homebolt", HOMEBOLT }, { "grabbed", GRABBED }, { "face1", FACE1 }, { "face2", FACE2 }, { "stopped", STOPPED },
+    { "laughed", LAUGHED }, { "mended", MENDED }, { "sweet", SWEET }, { "whined", WHINED } };
+using papers::UP, papers::LEFT, papers::RIGHT, papers::CROSS, papers::CIRCLE, papers::SQUARE, papers::TRIANGLE, papers::SELECT;
+constexpr unsigned DOWN_ = papers::DOWN;
 
-constexpr int CLEAR = -2, NEVER = -3, ALWAYS = -4, TRIES = -5;    /* instead of a word: enough wrong drawers; there is no such word; the pieces of the hunt that are tried out */
+constexpr int CLEAR = -2, NEVER = -3, ALWAYS = -4, LIT = -5, ITEM = -10000;      /* instead of a word: enough wrong drawers; there is no such word; something has her wrist; less its number: that thing is in her bag */
 
 struct Ours                                                     /* a door that is another one than in 2006 */
 {
@@ -82,6 +93,7 @@ struct Stands
     int            room = 0;
     furnish::Thing thing;
     When           when;
+    bool           flutters = false;                            /* a paper: a draught takes it when she comes in */
     float          beyond = -1.0f;                              /* its light when it is seen from the next room, where only that room's walls' light reaches it; -1: the same */
 };
 struct Spot                                                     /* a place where Cross does something */
@@ -91,7 +103,7 @@ struct Spot                                                     /* a place where
     float                    at[3] = {}, reach = 80.0f;
     When                     when;
     std::vector<std::string> shows, sounds;
-    std::vector<int>         gives;
+    std::vector<int>         gives, items;                      /* words, and things for her bag */
     bool                     drawers = false, takes = false;    /* the drawers of the cabinet; she puts her hand in there, and gets what it gives when it is over */
     int                      icon = -1;                         /* the sign shows this instead of the eye */
     float                    up = 0.0f;                         /* and stands so much higher, so that it doesn't cover what it is about */
@@ -103,12 +115,7 @@ struct Drawer
     std::vector<std::string> shows, sounds;
     std::vector<int>         gives;
     When                     when;
-    bool                     wrong = false;
-};
-struct Paper
-{
-    std::string picture;
-    When        when;
+    bool                     wrong = false, sticks = false;     /* nothing for the hunt in it; it only rattles */
 };
 struct Front                                                    /* of the cabinet: where its drawers are */
 {
@@ -120,8 +127,8 @@ struct
 {
     std::vector<Stands> things;
     std::vector<Spot>   spots;
+    std::vector<std::pair<std::pair<int, int>, When>> gone;     /* room and piece */
     std::vector<Drawer> drawers;
-    std::vector<Paper>  papers;
     Front               front;
     std::vector<std::string> laughs;
 } s_all;
@@ -135,13 +142,6 @@ std::vector<unsigned>           s_before;                       /* our flags whe
 /* ---- what is open now ---- */
 struct
 {
-    std::vector<std::string> pages;
-    std::size_t              page = 0;
-    double                   since = 0.0;
-    bool                     papers = false;                    /* looked through: left and right */
-} s_shows;
-struct
-{
     bool   on = false;
     int    across = 1, down = 1;
     float  part = 0.0f, eye[3] = {}, at[3] = {}, lens = 0.72f;  /* the camera goes there and back */
@@ -150,8 +150,10 @@ struct
 unsigned    s_held, s_pressed;                                  /* buttons */
 bool        s_swallow, s_took;                                  /* Cross was for us: the game gets it when it was let go; and what it was for is still to be done */
 const Spot *s_near;
+std::vector<Spot> s_lying;                                      /* the lost things on this floor */
+int         s_takesOut = -1;                                    /* she wants to throw that one: as soon as the bag is closed */
 std::string s_heard = "none", s_last = "nothing";               /* for the tests */
-int         s_laughed;
+int         s_laughed, s_rattles;
 std::vector<int> s_reaches;                                     /* what she gets when her hand is out again */
 
 bool playing()
@@ -191,10 +193,20 @@ void wrongs(int n)
 
 } // namespace
 
+int opened(int across, int down)
+{
+    if (!flag(OPENED + across - 1 + (down - 1) * ACROSS))
+        return 0;
+    for (const Drawer &d : s_all.drawers)
+        if (d.across == across && d.down == down && !d.sticks && !d.wrong)
+            return 2;
+    return 1;
+}
+
 bool holds(const When &when)
 {
     return std::all_of(when.all.begin(), when.all.end(), [](const std::pair<int, bool> &w) {
-        return w.first == NEVER ? false : (w.first == CLEAR ? wrongs() >= CLEARER : w.first == TRIES ? hunt::on() : flag(w.first)) == w.second;
+        return w.first == NEVER ? false : (w.first <= ITEM ? g_gamMan.hasItem((short)(ITEM - w.first), 0) != 0 : w.first <= lost::HERS ? lost::holds(w.first) : w.first == CLEAR ? wrongs() >= CLEARER : w.first == LIT ? seize::lit() : flag(w.first)) == w.second;
     });
 }
 
@@ -218,16 +230,32 @@ bool place(std::istringstream &in, float *p)
 namespace
 {
 
+/* A thing of the game by its number or by its name on the disc, _ for a space. */
+int itemCalled(std::string name)
+{
+    if (std::isdigit((unsigned char)name[0]) != 0)
+        return std::atoi(name.c_str());
+    std::replace(name.begin(), name.end(), '_', ' ');
+    for (int id = 0xa01; id < 0xb00; id++)
+        if (const auto *rec = (const GamSysRec *)g_gamMan.m_sysData.getRec((short)id); rec != nullptr && SDL_strncasecmp(rec->m_name_eng, name.c_str(), 32) == 0)
+            return id;
+    return 0;
+}
+
 int wordOf(const std::string &name)
 {
-    for (int i = 0; i < WORDS; i++)
-        if (name == NAMES[i])
-            return i;
-    return name == "clearer" ? CLEAR : name == "tries" ? TRIES : NEVER;
+    for (const auto &[is, bit] : NAMES)
+        if (name == is)
+            return bit;
+    if (const int thing = lost::word(name); thing != 0)
+        return thing;
+    if (name.compare(0, 4, "has:") == 0)
+        return ITEM - itemCalled(name.substr(4));
+    return name == "clearer" ? CLEAR : name == "lit" ? LIT : NEVER;
 }
 
 /* The words that every kind of line may end with. false: one isn't known. */
-bool rest(std::istringstream &in, When *when, std::vector<std::string> *shows, std::vector<std::string> *sounds, std::vector<int> *gives, furnish::Thing *thing, Spot *spot, bool *wrong, float *beyond = nullptr)
+bool rest(std::istringstream &in, When *when, std::vector<std::string> *shows, std::vector<std::string> *sounds, std::vector<int> *gives, furnish::Thing *thing, Spot *spot, bool *wrong, float *beyond = nullptr, bool *sticks = nullptr, bool *flutters = nullptr)
 {
     for (std::string word, what; in >> word;)
     {
@@ -242,10 +270,16 @@ bool rest(std::istringstream &in, When *when, std::vector<std::string> *shows, s
             shows->push_back(what);
         else if (word == "sounds" && sounds != nullptr && in >> what)
             sounds->push_back(what);
-        else if (word == "gives" && gives != nullptr && in >> what && wordOf(what) >= 0)
+        else if (word == "gives" && gives != nullptr && in >> what && (wordOf(what) >= 0 || (wordOf(what) <= lost::HERS && wordOf(what) > lost::OUT)))
             gives->push_back(wordOf(what));
+        else if (word == "item" && spot != nullptr && in >> what)
+            spot->items.push_back(itemCalled(what));
         else if (word == "wrong" && wrong != nullptr)
             *wrong = true;
+        else if (word == "flutters" && flutters != nullptr)
+            *flutters = true;
+        else if (word == "sticks" && sticks != nullptr)
+            *sticks = true;
         else if (word == "opens" && spot != nullptr && in >> what)
             spot->drawers = what == "drawers", spot->takes = what == "reach";
         else if (word == "sign" && spot != nullptr && in >> what >> spot->up)
@@ -298,6 +332,8 @@ void reads()
     s_near = nullptr;
     s_wrong.clear();
     hunt::clears();
+    papers::clears();
+    lost::clears();
     seize::clears();
     std::ifstream file(path);
     int           number = 0, id = FIRST_THING;
@@ -316,7 +352,7 @@ void reads()
             s.thing.id = id++;
             s.thing.free = true;
             s.thing.blocks = furnish::PASSES;
-            good = good && rest(in, &s.when, nullptr, nullptr, nullptr, &s.thing, nullptr, nullptr, &s.beyond);
+            good = good && rest(in, &s.when, nullptr, nullptr, nullptr, &s.thing, nullptr, nullptr, &s.beyond, nullptr, &s.flutters);
             s_all.things.push_back(s);
         }
         else if (kind == "spot")
@@ -325,18 +361,20 @@ void reads()
             good = (bool)(in >> s.name >> s.room) && place(in, s.at) && in >> s.reach && rest(in, &s.when, &s.shows, &s.sounds, &s.gives, nullptr, &s, nullptr);
             s_all.spots.push_back(s);
         }
+        else if (kind == "gone")
+        {
+            std::pair<std::pair<int, int>, When> g;
+            good = (bool)(in >> g.first.first >> g.first.second) && rest(in, &g.second, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+            s_all.gone.push_back(g);
+        }
         else if (kind == "drawer")
         {
             Drawer d;
-            good = (bool)(in >> d.across >> d.down) && rest(in, &d.when, &d.shows, &d.sounds, &d.gives, nullptr, nullptr, &d.wrong);
+            good = (bool)(in >> d.across >> d.down) && rest(in, &d.when, &d.shows, &d.sounds, &d.gives, nullptr, nullptr, &d.wrong, nullptr, &d.sticks);
             s_all.drawers.push_back(d);
         }
-        else if (kind == "paper")
-        {
-            Paper p;
-            good = (bool)(in >> p.picture) && rest(in, &p.when, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
-            s_all.papers.push_back(p);
-        }
+        else if (kind == "paper" || kind == "fields")
+            good = kind == "paper" ? papers::reads(in) : papers::fields(in);
         else if (kind == "laugh")
             for (std::string what; in >> what;)
                 s_all.laughs.push_back(what);
@@ -349,7 +387,7 @@ void reads()
                 f.across[i] = (a[i] - f.first[i]) / (float)ACROSS, f.down[i] = (b[i] - f.first[i]) / (float)DOWN;
         }
         else
-            good = kind == "reach" ? seize::reads(in) : hunt::reads(kind, in);
+            good = kind == "reach" ? seize::reads(in) : kind == "lost" || kind == "kennel" || kind == "throw" ? lost::reads(kind, in) : hunt::reads(kind, in);
         if (!good)
         {
             s_wrong += (s_wrong.empty() ? "" : ", ") + std::to_string(number);
@@ -377,6 +415,8 @@ bool sounds(const std::string &names, const float *at = nullptr)
         {
             float where[4] = { at != nullptr ? at[0] : 0.0f, at != nullptr ? at[1] : 0.0f, at != nullptr ? at[2] : 0.0f, 1.0f };
             id = g_gamMan.m_sndMan.playSEByName(name.c_str(), true, at != nullptr ? where : nullptr);
+            if (id < 0 && at != nullptr)                        /* out of another chapter's pack */
+                id = ears::plays(name, at, {});
         }
         if (id >= 0)
         {
@@ -389,32 +429,33 @@ bool sounds(const std::string &names, const float *at = nullptr)
 
 /* ---- doing ---- */
 
+const char *nameOf(int bit)
+{
+    const auto known = std::find_if(std::begin(NAMES), std::end(NAMES), [&](const auto &n) { return n.second == bit; });
+    return known != std::end(NAMES) ? known->first : "?";
+}
+
 void gives(const std::vector<int> &words)
 {
     for (const int w : words)
-        if (!flag(w))
+        if (w <= lost::HERS)
+            lost::takes(lost::HERS - w);
+        else if (!flag(w))
         {
+            if (w == POSTER)
+                papers::forgets();
             flag(w, true);
             s_state++;
-            std::fprintf(stderr, "ror15yard %d %s\n", gameStep(), NAMES[w]);
+            std::fprintf(stderr, "ror15yard %d %s\n", gameStep(), nameOf(w));
         }
 }
 
-void show(const std::vector<std::string> &pages, bool papers = false, std::size_t first = 0)
+void show(const std::vector<std::string> &pages)
 {
     if (pages.empty())
         return;
-    s_shows = { pages, first, slate::now(), papers };
-    s_last = pages[first];
-}
-
-std::vector<std::string> papers()
-{
-    std::vector<std::string> all;
-    for (const Paper &p : s_all.papers)
-        if (holds(p.when))
-            all.push_back(p.picture);
-    return all;
+    papers::shows(pages);
+    s_last = pages.front();
 }
 
 void does(const Spot &spot)
@@ -432,6 +473,9 @@ void does(const Spot &spot)
     }
     show(now.shows);
     gives(now.gives);
+    for (const int item : now.items)
+        if (const DogActor *she = g_magSystem.m_scene.m_pc.m_actor; g_gamMan.addItem((short)item, 0) != 0 && she != nullptr)
+            leftPut(item, she->m_trans);                        /* a full bag: it lies before her, and what she leaves for it is asked as always */
     if (now.drawers)
     {
         s_drawers.on = true;
@@ -473,14 +517,25 @@ void opens()
     const float  at[3] = { s_all.front.at[0], s_all.front.at[1], s_all.front.at[2] };
     for (const std::string &s : now.sounds)
         sounds(s, at);
+    if (now.sticks)                                             /* it isn't its turn: whoever drew the poster wants her to look there first */
+    {
+        s_drawers.shook = slate::now();
+        s_rattles++;
+        return;
+    }
     show(now.shows);
+    if (const int bit = OPENED + now.across - 1 + (now.down - 1) * ACROSS; !flag(bit))
+    {
+        flag(bit, true);
+        papers::marks(now.across, now.down);
+    }
     if (now.wrong)
     {
         wrongs(wrongs() + 1);
         if (wrongs() == LAUGHS || (wrongs() > LAUGHS && wrongs() % 6 == 0))
             laughs();
     }
-    else if (std::any_of(now.gives.begin(), now.gives.end(), [](int w) { return !flag(w); }))
+    else if (std::any_of(now.gives.begin(), now.gives.end(), [](int w) { return w >= 0 && !flag(w); }))
         wrongs(0);                                              /* the next drawing begins unclear again */
     gives(now.gives);
 }
@@ -496,8 +551,24 @@ const Spot *finds()
         yaw = eyes;                                             /* she looks where the picture looks */
     const Spot *best = nullptr;
     float       least = 1e9f;
+    s_lying.clear();
+    if (lost::hand() < 0)
+        for (const lost::Lies &l : lost::lying(g_gamMan.getWrdNo()))
+        {
+            Spot one;
+            one.name = lost::NAMES[l.which], one.room = g_gamMan.getWrdNo(), one.reach = 105.0f, one.icon = crayon::HAND, one.up = 30.0f;
+            std::copy_n(l.at, 3, one.at);
+            one.sounds = { "SE_GET_ITEM" }, one.gives = { lost::HERS - l.which };
+            s_lying.push_back(one);
+        }
+    std::vector<const Spot *> all;
     for (const Spot &spot : s_all.spots)
+        all.push_back(&spot);
+    for (const Spot &spot : s_lying)
+        all.push_back(&spot);
+    for (const Spot *of : all)
     {
+        const Spot &spot = *of;
         if (spot.room != g_gamMan.getWrdNo() || !holds(spot.when))
             continue;
         const float dx = spot.at[0] - she->m_trans[0], dz = spot.at[2] - she->m_trans[2], far = std::hypot(dx, dz);
@@ -558,17 +629,19 @@ void forgets()
 {
     for (int i = 0; i < 6; i++)
         g_sequence.m_bits[(FIRST >> 5) + i] = 0;
-    s_laughed = 0;
+    lost::forgets();
+    papers::forgets();
+    s_takesOut = -1;
+    s_laughed = s_rattles = 0;
     s_state++;
     hunt::forgets();
 }
 
 void closes()
 {
-    hunt::folds();
+    papers::folds();
     if (seize::busy())
         seize::ends();
-    s_shows = {};
     s_drawers = {};
 }
 
@@ -582,36 +655,59 @@ void moves(unsigned pressed)
     slate::sound(slate::MOVES);
 }
 
-/* A page is open: Cross goes on, Circle and Triangle close it. */
+/* A page is open and gets the buttons. */
 void leafs(unsigned pressed)
 {
-    if (slate::now() - s_shows.since < 0.2)
-        return;
-    const std::size_t many = s_shows.pages.size();
-    if (s_shows.papers && (pressed & (LEFT | RIGHT)) != 0 && many > 1)
+    if (const papers::Paper *p = papers::now(); p != nullptr && papers::leafing() && !p->thing.empty() && (pressed & CROSS) != 0)
     {
-        s_shows.page = (s_shows.page + ((pressed & RIGHT) != 0 ? 1 : many - 1)) % many;
-        s_shows.since = slate::now();
-        s_last = s_shows.pages[s_shows.page];
-        slate::sound(slate::TURNS);
+        s_takesOut = lost::HERS - lost::word(p->thing);
+        papers::folds();
+        s_drawers.on = false;
+        slate::sound(slate::CHOSEN);
         return;
     }
-    if ((pressed & (CROSS | CIRCLE | TRIANGLE | SQUARE | SELECT)) == 0)
-        return;
-    if (!s_shows.papers && (pressed & CROSS) != 0 && s_shows.page + 1 < many)
+    if (papers::leafs(pressed))
+        sounds("a_pict_page_close|SE_EV2_CLOTH_S");
+    if (papers::open())
+        s_last = papers::shown();
+}
+
+/* What she does with the lost things goes on by itself. */
+void things()
+{
+    if (s_takesOut >= 0 && !bagOpen() && free_())
+        lost::inHand(s_takesOut), s_takesOut = -1;
+    if (!flag(MENDED) && g_gamMan.getWrdNo() != KENNEL_ROOM && lost::allGiven())      /* she has gone away from there: when she comes back, somebody has been at it */
     {
-        s_shows.page++;
-        s_shows.since = slate::now();
-        s_last = s_shows.pages[s_shows.page];
-        return;
+        flag(MENDED, true);
+        lost::accepted();
+        s_state++;
     }
-    s_shows = {};
-    hunt::folds();
-    sounds("a_pict_page_close|SE_EV2_CLOTH_S");
+    if (g_sequence.m_global[STEP] >= SHUT_FROM)                  /* nobody gets upstairs any more */
+        lost::homewards();
+}
+
+/* What a save of the first round of the puzzle means now: whoever had a drawing had been where it leads. */
+void older()
+{
+    for (const auto &[had, now] : { std::pair(PAGE2, FACE1), std::pair(PAGE3, FACE2) })
+        if (flag(had) && !flag(now))
+            flag(now, true);
 }
 } // namespace
 
 /* ---- for the rest of the game ---- */
+
+int wordNumber(const std::string &word) { return wordOf(word); }
+
+void has(int word)
+{
+    if (!flag(word))
+    {
+        flag(word, true);
+        s_state++;
+    }
+}
 
 bool when(std::istringstream &in, When *out)
 {
@@ -631,12 +727,44 @@ std::vector<furnish::Thing> things(int chapter, int room, bool beyond)
             if (beyond && s.beyond >= 0.0f)
                 all.back().light = s.beyond;
         }
+    if (on())
+        for (const furnish::Thing &t : lost::things(room))
+            all.push_back(t);
     return all;
+}
+
+std::set<int> gone(int chapter, int room)
+{
+    std::set<int> all;
+    if (chapter == CHAPTER && g_gamMan.m_chapter == CHAPTER && on())
+        for (const auto &[which, when] : s_all.gone)
+            if (which.first == room && holds(when))
+                all.insert(which.second);
+    return all;
+}
+
+void moves(int id, float *m)
+{
+    if (id >= lost::FIRST_THING)
+        return lost::moves(id, m);
+    const std::size_t which = (std::size_t)(id - FIRST_THING);
+    if (which >= s_all.things.size() || !s_all.things[which].flutters)
+        return;
+    const float t = hunt::inHere() - 1.1f;
+    if (t <= 0.0f || t > 2.6f)
+        return;
+    const float lifts = std::fabs(std::sin(t * 7.5f)) * 0.42f * std::exp(-1.1f * t) * std::min(1.0f, t * 6.0f), s = std::sin(lifts), c = std::cos(lifts), high = 64.0f;
+    for (int i = 0; i < 3; i++)                                 /* round its upper edge, out of the wall */
+    {
+        const float y = m[4 + i], z = m[8 + i], now = c * y + s * z;
+        m[12 + i] += high * (now - y);
+        m[4 + i] = now, m[8 + i] = c * z - s * y;
+    }
 }
 
 unsigned state()
 {
-    return on() && g_gamMan.m_chapter == CHAPTER ? s_state * 2 + 1 : 0;
+    return on() && g_gamMan.m_chapter == CHAPTER ? (s_state + lost::state()) * 2 + 1 : 0;
 }
 
 void stageComes()
@@ -651,23 +779,27 @@ void saveComes(const void *)
 {
     s_saved = true;
     s_state++;
+    lost::inHand(-1);
     if (!s_before.empty())
         for (std::size_t i = 0; i < s_before.size(); i++)
-            g_sequence.m_bits[(FIRST >> 5) + (int)i] |= s_before[i];
+        {
+            unsigned &word = g_sequence.m_bits[(FIRST >> 5) + (int)i];
+            word = i == 0 ? word | s_before[i] : i == 2 ? (word & ~0xffu) | s_before[i] : s_before[i];     /* what is done stays done; the count and where things lie are as they were a moment ago */
+        }
     s_before.clear();
 }
 
 void dies()
 {
     if (playing())
-        s_before.assign(g_sequence.m_bits + (FIRST >> 5), g_sequence.m_bits + (FIRST >> 5) + 2);
+        s_before.assign(g_sequence.m_bits + (FIRST >> 5), g_sequence.m_bits + (FIRST >> 5) + 6);
 }
 
 void step()
 {
     if (!playing())
     {
-        if (s_shows.pages.size() + s_drawers.on != 0)
+        if (papers::open() || s_drawers.on)
             closes();
         s_near = nullptr;
         return;
@@ -678,6 +810,9 @@ void step()
         forgets();
     }
     reads();
+    older();
+    if (on())
+        things();
     doors();
     if (!on() || g_gamMan.getWrdNo() < 0)
     {
@@ -694,6 +829,7 @@ void step()
     if (s_drawers.on && g_gamMan.getWrdNo() != s_all.front.room)
         closes();
     s_drawers.part = std::clamp(s_drawers.part + (s_drawers.on ? 1.0f : -1.0f) / 12.0f, 0.0f, 1.0f);
+    lost::step(free_());
     if (seize::step())
     {
         gives(s_reaches);
@@ -704,8 +840,8 @@ void step()
         s_near = nullptr;
         return;
     }
-    s_near = s_shows.pages.empty() && !s_drawers.on && free_() ? finds() : nullptr;
-    if (!s_shows.pages.empty())
+    s_near = !papers::open() && !s_drawers.on && lost::hand() < 0 && !lost::busy() && free_() ? finds() : nullptr;
+    if (papers::open())
         return leafs(pressed);
     if (s_drawers.on)
     {
@@ -714,25 +850,16 @@ void step()
             s_drawers.on = false;
             slate::sound(slate::BACK);
         }
-        else if ((pressed & (SQUARE | SELECT)) != 0 && !papers().empty())
-        {
-            const auto all = papers();
-            show(all, true, all.size() - 1);
-            slate::sound(slate::TURNS);
-        }
+        else if ((pressed & (SQUARE | SELECT)) != 0)
+            papers::opens();
         else if ((pressed & CROSS) != 0)
             opens();
         else if (pressed != 0)
             moves(pressed);
         return;
     }
-    if (bagOpen() && (pressed & SELECT) != 0 && !papers().empty())
-    {
-        const auto all = papers();
-        show(all, true, all.size() - 1);
-        slate::sound(slate::TURNS);
-        return;
-    }
+    if (bagOpen() && (pressed & SELECT) != 0)
+        return papers::opens();
     if (took && s_near != nullptr)
         does(*s_near);
 }
@@ -767,7 +894,22 @@ void pad(unsigned char *six)
     const unsigned fresh = now & ~s_held;
     s_held = now;
     s_pressed |= fresh;
-    const bool ours = !s_shows.pages.empty() || s_drawers.on;
+    const bool ours = papers::open() || s_drawers.on, throws = !ours && lost::pad(fresh, now);
+    if (s_takesOut >= 0 && !ours && bagOpen())                  /* and the bag closes by itself */
+    {
+        static int s_calls;
+        six[0] = 0xff, six[1] = (unsigned char)(++s_calls % 8 < 3 ? 0xdf : 0xff);
+        return;
+    }
+    if (throws)
+    {
+        s_pressed = 0, s_took = false, s_swallow = true;
+        six[1] |= 0x60;
+        if (lost::busy())
+            for (int i = 0; i < 6; i++)
+                six[i] = i < 2 ? 0xff : 0x7f;
+        return;
+    }
     if (ours || ((fresh & CROSS) != 0 && s_near != nullptr))
         s_swallow = true, s_took = !ours;
     if (ours)                                                   /* she stands and looks: nothing of it is for the game */
@@ -787,18 +929,19 @@ void pad(unsigned char *six)
 
 bool looks()
 {
-    return !s_shows.pages.empty() || s_drawers.on || seize::busy();
+    return papers::open() || s_drawers.on || seize::busy();
 }
 
-bool offers(int *id, float *at, int *icon)
+bool sees(float *at)
 {
-    if (s_near == nullptr)
+    float least = 1e9f;
+    if (papers::open() || s_drawers.on || lost::busy() || !free_())
         return false;
-    *id = 900000 + (int)(s_near - s_all.spots.data());
-    std::copy_n(s_near->at, 3, at);
-    at[1] -= s_near->up;
-    *icon = s_near->icon;
-    return true;
+    for (const Spot &spot : s_all.spots)
+        if (const float far = notice::counts(spot.at[0], spot.at[2]);
+            spot.room == g_gamMan.getWrdNo() && far < least && holds(spot.when))
+            least = far, at[0] = spot.at[0], at[1] = spot.at[1] - spot.up, at[2] = spot.at[2];
+    return least < 1e9f;
 }
 
 bool view(float *eye, float *at, float *lens)
@@ -833,21 +976,6 @@ bool onPicture(const float *p, ImVec2 *out)
     return true;
 }
 
-/* One of our pictures, as high as `high`, its middle at c. How large it is. */
-ImVec2 paint(ImDrawList *draw, const std::string &name, ImVec2 c, float high, float alpha, float turn = 0.0f, float most = 1e9f)
-{
-    ImTextureData *t = ui::photo(folder() + name + ".png");
-    if (t == nullptr)
-        return ImVec2(0.0f, 0.0f);
-    float wide = high * (float)t->Width / (float)t->Height;
-    if (wide > most)
-        high *= most / wide, wide = most;
-    const float s = std::sin(turn), k = std::cos(turn), x = wide * 0.5f, y = high * 0.5f;
-    const auto  at = [&](float px, float py) { return ImVec2(c.x + px * k - py * s, c.y + px * s + py * k); };
-    draw->AddImageQuad(t->GetTexRef(), at(-x, -y), at(x, -y), at(x, y), at(-x, y), ImVec2(0, 0), ImVec2(1, 0), ImVec2(1, 1), ImVec2(0, 1), IM_COL32(255, 255, 255, (int)(alpha * 255.0f)));
-    return ImVec2(wide, high);
-}
-
 void ring(ImDrawList *draw, float u)
 {
     const Front &f = s_all.front;
@@ -880,34 +1008,19 @@ void draw()
         return;
     ImVec2 a, b;
     ui::picture(&a, &b);
-    const float  high = b.y - a.y, u = slate::unit(a, b);
-    ImDrawList  *draw = ImGui::GetBackgroundDrawList();
-    const ImVec2 middle((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f);
+    const float u = slate::unit(a, b);
+    ImDrawList *draw = ImGui::GetBackgroundDrawList();
     slate::ready();
-    if (s_drawers.on && s_shows.pages.empty())
+    if (s_drawers.on && !papers::open())
     {
         ring(draw, u);
-        std::string last;                                       /* the last drawing lies beside it: she looks from one to the other */
-        for (const Paper &p : s_all.papers)
-            if (p.picture.compare(0, 7, "crayon-") == 0 && holds(p.when))
-                last = p.picture;
-        if (!last.empty())
-            paint(draw, last, ImVec2(a.x + high * 0.24f, b.y - high * 0.24f), high * 0.40f, s_drawers.part, -0.07f);
+        papers::beside(draw, a, b, s_drawers.part);
     }
-    if (bagOpen() && s_shows.pages.empty())
-    {
-        const auto all = papers();                              /* what she has on paper, a small fan at the edge of the bag */
-        for (std::size_t i = 0; i < all.size(); i++)
-            paint(draw, all[i], ImVec2(a.x + high * (0.075f + 0.018f * (float)i), b.y - high * 0.13f), high * 0.17f, 1.0f, -0.16f + 0.11f * (float)i, high * 0.13f);
-        if (!all.empty())
-            slate::hand(draw, ImVec2(a.x + high * 0.03f, b.y - high * 0.045f), u, "Select", slate::PENCIL);
-    }
-    if (s_shows.pages.empty())
-        return;
-    const float in = slate::comes(s_shows.since);
-    draw->AddRectFilled(a, b, IM_COL32(4, 4, 5, (int)(190.0f * (s_shows.page == 0 && !s_shows.papers ? in : 1.0f))));
-    const ImVec2 c(middle.x, middle.y + (1.0f - in) * high * 0.012f), size = paint(draw, s_shows.pages[s_shows.page], c, high * 0.90f, in, 0.0f, (b.x - a.x) * 0.74f);
-    hunt::onPaper(draw, s_shows.pages[s_shows.page], [&](float x, float y) { return ImVec2(c.x + (x - 0.5f) * size.x, c.y + (y - 0.5f) * size.y); }, size.y, in);
+    if (bagOpen() && !papers::open())
+        papers::fan(draw, a, b);
+    papers::draw(draw, a, b);
+    if (!papers::open() && !s_drawers.on)
+        lost::draw(draw, a, b);
 }
 
 /* ---- tests ---- */
@@ -915,11 +1028,11 @@ void draw()
 void facts(std::map<std::string, std::string> *f)
 {
     std::string words;
-    for (int i = 0; i < WORDS; i++)
-        if (flag(i))
-            words += (words.empty() ? "" : " ") + std::string(NAMES[i]);
+    for (const auto &[name, bit] : NAMES)
+        if (flag(bit))
+            words += (words.empty() ? "" : " ") + std::string(name);
     (*f)["yard.has"] = words.empty() ? "nothing" : words;
-    (*f)["yard.shows"] = s_shows.pages.empty() ? "nothing" : s_shows.pages[s_shows.page];
+    (*f)["yard.shows"] = papers::shown();
     (*f)["yard.last"] = s_last;
     (*f)["yard.near"] = s_near != nullptr ? s_near->name : "nothing";
     (*f)["yard.sign"] = s_near != nullptr ? "eye" : "none";
@@ -928,13 +1041,20 @@ void facts(std::map<std::string, std::string> *f)
             (*f)["yard.sign"] = name;
     (*f)["yard.drawer"] = s_drawers.on ? std::to_string(s_drawers.across) + " " + std::to_string(s_drawers.down) : "none";
     (*f)["yard.wrong"] = std::to_string(wrongs());
+    std::string marks;
+    for (int i = 0; i < ACROSS * DOWN; i++)
+        marks += ".xo"[opened(i % ACROSS + 1, i / ACROSS + 1)];
+    (*f)["yard.marks"] = marks;                                 /* row by row: not opened, crossed out, ringed */
+    (*f)["yard.moved"] = std::to_string(gone(CHAPTER, g_gamMan.getWrdNo()).size());
+    (*f)["yard.rattles"] = std::to_string(s_rattles);
     (*f)["yard.laughs"] = std::to_string(s_laughed);
     (*f)["yard.sound"] = s_heard;
     (*f)["yard.file"] = s_wrong.empty() ? "good" : "wrong in line " + s_wrong;
     hunt::facts(f);
     seize::facts(f);
     ears::facts(f);
-    (*f)["yard.papers"] = std::to_string(papers().size());
+    lost::facts(f);
+    (*f)["yard.papers"] = std::to_string(papers::hers().size());
     for (const Ours &d : DOORS)
         if (const GamObjRec *rec = playing() ? entry(d.door) : nullptr; rec != nullptr)
             (*f)[std::string("yard.") + d.name] = (rec->m_flags & (LOCKED | SHUT)) != 0 ? "locked" : rec->m_28 < 0 || rec->m_2c < 0 ? "nowhere" : "open";
@@ -949,16 +1069,19 @@ bool order(const std::string &line, std::string *more)
         forgets();
     else if (verb == "hunt")
         return hunt::order(in, more);
+    else if (verb == "lost")
+        return lost::order(in, more);
     else if (verb == "has" || verb == "hasn't")
         while (in >> word)
         {
             const int w = wordOf(word);
-            if (w < 0)
+            if (w < 0 && w > lost::HERS)
             {
                 *more = "there is no " + word;
                 return false;
             }
-            flag(w, verb == "has");
+            if (w >= 0)
+                flag(w, verb == "has");
             s_state++;
         }
     else

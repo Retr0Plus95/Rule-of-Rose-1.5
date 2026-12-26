@@ -1,7 +1,6 @@
 # A film of every step waits for each of its pictures. The view the right stick turns must not go on meanwhile: the last picture shows what was seen at the press.
 room 1 175
 set view = behind
-set hints = 0
 her at 30 -700 facing 0 -1100
 wait 1
 moment forget

@@ -30,7 +30,7 @@ namespace ror15::seize
 namespace
 {
 using namespace bones;
-constexpr float SECOND = 30.0f;
+constexpr float SECOND = 30.0f, GRABBED = 2.0f;                  /* so much more light falls on the two when it has her: dark on dark nobody saw what it was */
 const bool      s_log = std::getenv("ROR15_LOG") != nullptr;
 
 struct Place
@@ -47,13 +47,15 @@ const char *const NAMES[] = { "no", "reaches", "held", "loose" };
 States      s_state = NOT;
 int         s_steps, s_times, s_quads, s_tugs;                          /* in this state; how often it has taken her; the stick wriggles; her tugs */
 float       s_part, s_yank, s_from[3], s_turned;                /* how far in her hand is, 0 to 1; a tug of hers, sinking; where she stood and how she was turned */
-bool        s_holds, s_let;                                     /* the button is down; she let go of it since */
+bool        s_holds, s_free;                                    /* the button is down; she tore herself loose, or it let go */
 unsigned    s_down, s_fresh;                                    /* buttons, and those pressed since the last step */
 child::Body s_arm;
 V           s_hand, s_grip, s_along = { 0.0f, 0.5f, -1.0f };    /* where her hand and the other one are to be, in the room; and which way that one lies on her sleeve */
 float       s_arms, s_grips;                                    /* how much of that already */
 float       s_near;                                             /* the camera: 0 to 1 */
-V           s_eyeWas, s_lookWas;
+V           s_eyeWas, s_lookWas;                                /* where the picture was seen from before; it goes back there */
+float       s_lensWas, s_began[2];
+float       s_pull;                                             /* a tug of hers that is still to come: it takes some steps */
 
 DogActor *her() { return g_magSystem.m_scene.m_pc.m_actor; }
 
@@ -153,13 +155,15 @@ bool begins(int room)
         return false;
     s_place = &*p;
     s_part = s_yank = s_arms = s_grips = 0.0f;
-    s_let = false;
     s_holds = true;
     s_fresh = 0;
     std::copy_n(her()->m_trans, 3, s_from);
     s_turned = her()->m_rotate[1];
-    s_eyeWas = { viewAt()[0], viewAt()[1], viewAt()[2] };
-    s_lookWas = { s_from[0], s_from[1] - 120.0f, s_from[2] };
+    float eye[3], at[3];
+    viewLast(eye, at, &s_lensWas);
+    s_eyeWas = { eye[0], eye[1], eye[2] }, s_lookWas = { at[0], at[1], at[2] };
+    s_began[0] = s_from[0], s_began[1] = s_from[2];
+    s_pull = 0.0f;
     turnTo(REACHES);
     return true;
 }
@@ -176,6 +180,8 @@ void ends()
     s_arms = s_grips = s_near = 0.0f;
 }
 
+bool lit() { return (s_state == HELD && s_steps != 3 && s_steps != 4 && s_steps != 7) || (s_state == LOOSE && s_steps < 24); }
+
 bool step()
 {
     static int s_last = -1;
@@ -191,7 +197,8 @@ bool step()
     const unsigned fresh = s_fresh;
     s_fresh = 0;
     s_steps++;
-    s_yank *= 0.72f;
+    s_yank = s_yank * 0.80f + s_pull * 0.45f;                    /* it swells and sinks again, never from one step to the next */
+    s_pull *= 0.55f;
     const float comes = ease(std::min((float)s_steps / 9.0f, 1.0f)), facing = std::atan2(p.gap.x - p.her[0], p.gap.z - p.her[1]);
     bool        has = false;
     s_near = std::clamp(s_near + (s_state == LOOSE && s_steps > 3 ? -1.0f : 1.0f) / 14.0f, 0.0f, 1.0f);
@@ -212,7 +219,7 @@ bool step()
         s_arms = share(s_part, 0.0f, 0.25f);
         s_hand = s_part < 0.5f ? mix(p.gap + V{ 0.0f, 6.0f, -26.0f }, p.gap, share(s_part, 0.15f, 0.5f)) : mix(p.gap, p.deep, share(s_part, 0.5f, 1.0f));
         s_hand = s_hand + V{ std::sin((float)s_steps * 0.31f), std::sin((float)s_steps * 0.23f), 0.0f } * 0.7f;       /* it isn't steady */
-        scare::dims(1.0f - 0.35f * share(s_part, 0.25f, 0.95f));
+        scare::dims(1.0f - 0.2f * share(s_part, 0.25f, 0.95f));
         if (s_steps == 12)
             sound("ev2_cloth_s", p.gap, 60.0f);
         if (s_holds && s_part >= 0.52f && s_part < 0.52f + 1.0f / (p.seconds * SECOND))
@@ -241,11 +248,11 @@ bool step()
         if (tugs.m_trig != 0)
         {
             s_tugs++;
-            s_yank = std::min(s_yank + 0.8f, 1.4f);
+            s_pull = std::min(s_pull + 0.9f, 1.3f);
             jolts(0.7f);
             sound(s_steps % 2 != 0 ? "ev2_cloth_l" : "ev2_cloth_s", p.gap, 80.0f);
         }
-        const float pulls = 0.5f + 0.5f * std::sin((float)s_steps * 0.55f), t = (float)s_steps;
+        const float t = (float)s_steps, pulls = (0.5f + 0.5f * std::sin(t * 0.55f)) * share(t, 0.0f, 8.0f);
         s_grips = share(t, 0.0f, 4.0f);
         comesOut(p, 35.0f + 45.0f * (1.0f - s_grips), s_hand + V{ 4.5f, -5.0f, -2.0f });
         poses("pc_hole_in", 0.74f + 0.10f * pulls - 0.16f * std::min(s_yank, 1.0f));
@@ -256,16 +263,18 @@ bool step()
         she->setTransRotY(at, she->m_trans_ofs[1], facing);
         if (s_steps % 9 == 0)
             jolts(0.45f);
-        scare::dims(0.75f + 0.12f * std::sin(t * 1.7f));
+        scare::dims(0.8f + (GRABBED - 0.8f) * share(t, 0.0f, 4.0f) + 0.15f * std::sin(t * 1.7f));
         /* the first time in the game, and nothing says so: five tugs are enough. The stick counts as in every hold */
-        const bool free = struggle(&g_magSystem.m_scene.m_pc, &tugs) || (s_tugs >= 5 && t > 20.0f) || s_quads >= 8;
-        if (!free && t < p.waits * SECOND)
+        s_free = struggle(&g_magSystem.m_scene.m_pc, &tugs) || (s_tugs >= 5 && t > 20.0f) || s_quads >= 8;
+        if (!s_free && t < p.waits * SECOND)
             break;
         has = true;
-        sound(free ? "pc_shake_off" : "pc_sigh", p.gap, 110.0f);
-        if (free)
+        sound(s_free ? "pc_shake_off" : "pc_sigh", p.gap, 110.0f);
+        if (s_free)
+        {
             sound("ev2_hit_wall", p.gap, 110.0f), jolts(1.4f);
-        she->changeMotion((free ? 1.0f : 0.7f) / 60.0f, she->findMotionByName(free ? "pc_hold_break" : "pc_hole_in"), 0, she->findMotionByName("pc_wait"), 5);
+            she->changeMotion(1.0f / 60.0f, she->findMotionByName("pc_hold_break"), 0, she->findMotionByName("pc_wait"), 9);
+        }
         std::copy_n(she->m_trans, 3, s_from);
         turnTo(LOOSE);
         break;
@@ -273,13 +282,18 @@ bool step()
     case LOOSE:
     {
         comesOut(p, 35.0f + 60.0f * share((float)s_steps, 0.0f, 6.0f), s_grip);
-        const float t = (float)s_steps, back = 34.0f * share(t, 0.0f, 9.0f);
-        s_arms = 1.0f - share(t, 0.0f, 5.0f);
+        const float t = (float)s_steps, back = s_free ? 34.0f * share(t, 0.0f, 9.0f) : 0.0f;
+        s_arms = 1.0f - share(t, 0.0f, s_free ? 6.0f : 20.0f);
         s_grips = 1.0f;
-        s_hand = p.gap;
+        if (!s_free)                                            /* it has opened its hand: she draws hers back, slowly */
+        {
+            poses("pc_hole_in", 0.74f * (1.0f - share(t, 2.0f, 26.0f)));
+            if (s_steps == 27)
+                she->changeMotion(1.0f / 60.0f, she->findMotionByName("pc_wait"), 1, -1, 12);
+        }
         const float at[4] = { s_from[0] - std::sin(facing) * back, s_from[1], s_from[2] - std::cos(facing) * back, 1.0f };
         she->setTransRotY(at, she->m_trans_ofs[1], facing);
-        scare::dims(0.75f + 0.25f * share(t, 4.0f, 26.0f));
+        scare::dims(GRABBED + (1.0f - GRABBED) * share(t, 6.0f, 28.0f));
         if (s_steps == 7)
             s_arm.goes();
         if (s_steps == 14)
@@ -322,10 +336,13 @@ bool view(float *eye, float *at, float *lens)
     if (s_state == NOT || s_place == nullptr || feel().view == VIEW_EYES || !any(s_place->eye))
         return false;
     const float near = ease(s_near);
-    const V     e = mix(s_eyeWas, s_place->eye, near), a = mix(s_lookWas, s_place->look, near);
+    V           gone = {};
+    if (feel().view == VIEW_BEHIND && her() != nullptr)             /* back to where it will be behind her now */
+        gone = { her()->m_trans[0] - s_began[0], 0.0f, her()->m_trans[2] - s_began[1] };
+    const V     e = mix(s_eyeWas + gone, s_place->eye, near), a = mix(s_lookWas + gone, s_place->look, near);
     eye[0] = e.x, eye[1] = e.y, eye[2] = e.z;
     at[0] = a.x, at[1] = a.y, at[2] = a.z;
-    *lens = s_place->lens;
+    *lens = s_lensWas + (s_place->lens - s_lensWas) * near;
     return true;
 }
 

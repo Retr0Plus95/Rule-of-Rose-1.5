@@ -3,7 +3,6 @@ about One page with everything the drawing kit can do: handwriting, plain letter
 puppet still
 room 1:171
 size 1830x879
-set hints 0
 env ROR15_SLATE=on
 key F3
 wait 1500

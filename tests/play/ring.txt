@@ -2,7 +2,6 @@
 # the rest stood on one side, up to 4.5 m away (a gap of 217 degrees after eight seconds)
 room 1 168
 set stealth = 0
-set hints = 0
 her holds iron pipe
 her life 3000
 her at 900 1700 facing 900 1300
@@ -27,7 +26,6 @@ until ring is 5 within 1.5
 # the old way is a number away
 room 1 168
 set stealth = 0
-set hints = 0
 set attack_turns = 1
 her at 900 1700 facing 900 1300
 enemy 3 imp at 900 1350

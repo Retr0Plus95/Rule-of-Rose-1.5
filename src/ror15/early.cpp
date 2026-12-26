@@ -1,5 +1,6 @@
 /* Cross takes things up while she walks or runs as well, and a press a moment before she is there still counts. In 2006 only a press
  * while she stood quite still did anything: pressed in the step in which she stops, it was lost (no ROM counterpart). */
+#include "ror15/controls.h"
 #include "ror15/feel.h"
 #include "ror15/ror15.h"
 
@@ -16,7 +17,7 @@ bool          s_took;
 
 void crossTook()
 {
-    buttonUsed();
+    controls::did(controls::USE_DOES);
     s_took = true;
 }
 
@@ -28,7 +29,7 @@ bool crossLingers()
 
 void crossDone()
 {
-    buttonUsed();
+    controls::did(controls::USE_DOES);
     s_left = 0;
 }
 

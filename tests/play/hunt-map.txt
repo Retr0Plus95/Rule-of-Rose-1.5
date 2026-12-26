@@ -1,6 +1,5 @@
 # The map on the back of the poster: she is on it, and somebody else. Whoever that is moves while it is folded, never while she looks.
 room 1 171 step 1014
-set hunt_tries = 1
 yard new
 yard has poster corner
 her at -60 330 facing -60 -600
@@ -11,6 +10,9 @@ press START 4
 wait 1.5
 press SELECT 3
 wait 0.5
+expect yard.shows is poster-whole
+press SQUARE 3
+wait 0.6
 expect yard.shows is map-whole
 expect hunt.map is out
 expect hunt.unfolded is 1
@@ -37,11 +39,11 @@ wait 0.4
 press START 4
 wait 0.7
 free
-# the switch off: the poster is the poster again, nobody walks over it
-set hunt_tries = 0
+# the switch off: no papers, no map
+set backyard = 0
 press START 4
 wait 1.5
 press SELECT 3
 wait 0.5
-expect yard.shows isn't map-whole
+expect yard.shows is nothing
 expect hunt.map is folded

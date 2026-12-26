@@ -1,7 +1,6 @@
 # For the search of a cause: the mark is played up to the step of its press, some switches change a second before it, and one looks at a spot of the room from another side.
 room 1 175
 set view = behind
-set hints = 0
 her at 30 -700 facing 0 -1100
 wait 1
 moment forget

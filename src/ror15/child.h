@@ -64,4 +64,6 @@ private:
 };
 
 void bend(DogActor *who, unsigned char *poses, int count);      /* its neck, before its pose of this step becomes matrices */
+/* The same neck for a figure that isn't a child of ours: how far to the side and up it looks, from where it faces. */
+void gaze(const DogActor *who, float yaw, float pitch, float heading);
 } // namespace ror15::child

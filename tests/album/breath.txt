@@ -2,7 +2,6 @@ title Sprinting and her breath
 about Hold the left stick (Shift) to sprint. A rose drawn in crayon is her breath: its petals fall one by one, and it fills again when she rests.
 size 1830x879
 puppet curve
-set hints 0
 env ROSEPAN_AUTOPAD=250:L3*420
 key F3
 when ^ror15move \d+ 3 (\S+ ){4}8\d\d 

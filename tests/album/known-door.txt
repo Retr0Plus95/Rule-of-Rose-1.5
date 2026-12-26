@@ -2,7 +2,6 @@ title A door she knows
 about Once she has been through a door she needs no button any more: she walks into it, pushes it open and goes on. In 2006 every door stopped her, every time.
 room 1:173
 puppet
-set hints 0
 env ROR15_KNOWN=1
 env ROR15_PUT=40,0,1.57
 env ROSEPAN_AUTOPAD=240:LSRIGHT*22,275:LSUP*60

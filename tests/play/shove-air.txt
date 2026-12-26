@@ -55,7 +55,6 @@ her holds a00
 her at 900 1700 facing 900 1300
 enemy 1 goat at 970 1656
 wait 0.1
-expect button is none
 mark
 press TRIANGLE 2
 until said has a shove within 1

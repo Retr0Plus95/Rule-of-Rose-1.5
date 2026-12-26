@@ -13,6 +13,19 @@ Every day of work gets a page, written like a scientific paper and handed in to 
 <tr>
 <td width="40%" valign="top">
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../pictures/diary/2026-12-26-figure-dark.svg">
+  <img alt="Figure 1. A room upstairs, from above: the way of the child, what it sees, and a) what it does not." src="../../pictures/diary/2026-12-26-figure-light.svg" width="300">
+</picture>
+</td>
+<td valign="top">
+<h3><a href="2026-12-26.md">On Hiding</a></h3>
+<sub>26 December 2026 · <a href="../new/doors-and-rooms.md">Doors and rooms</a></sub>
+<br><br>In 2006 some rooms above the front hall were finished, furnished and locked. We put a child in them and asked whether it finds Jennifer. It does, unless she makes herself small.
+</td>
+</tr>
+<tr>
+<td width="40%" valign="top">
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../pictures/diary/2026-12-25-figure-dark.svg">
   <img alt="Figure 1. From room A to room B, seen from above." src="../../pictures/diary/2026-12-25-figure-light.svg" width="300">
 </picture>

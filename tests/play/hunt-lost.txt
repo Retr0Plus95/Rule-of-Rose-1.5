@@ -1,0 +1,123 @@
+# What the children lost: she takes the button out of its drawer, finds it among her papers, throws it, hears it land and picks it up again. A short press lays it down before her. What makes no sound
+# is heard by nobody. A save has it where it lies, dying loses nothing, and all five laid down at the kennel are made use of when she has been away.
+room 1 177 step 1014
+yard new
+yard has poster
+her at -180 -355 facing -264 -355
+wait 0.4
+press CROSS 3
+wait 0.8
+press RIGHT 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-button
+expect lost.button is hers
+expect yard.marks is .x..........
+press CROSS 3
+wait 0.4
+# it is out: the same drawer is empty now
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-empty
+press CROSS 3
+wait 0.4
+press CIRCLE 3
+wait 0.8
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+expect yard.shows is poster
+press RIGHT 3
+wait 0.5
+expect yard.shows is flat-button
+# out of her bag into her hand, and the bag closes by itself
+press CROSS 3
+until lost.hand is button within 6
+expect menu is none
+press CIRCLE 3
+wait 0.3
+expect lost.hand is none
+expect lost.button is hers
+# thrown: the longer she holds the further, and she can walk to where it lies
+room 1 171 step 1014
+yard lost button hand
+her at -60 330 facing -60 -600
+wait 0.3
+yard lost button hand
+hold CROSS
+wait 0.9
+let go
+wait 0.3
+expect lost.hand is none
+expect lost.button has room 171
+until lost.landed is 1 within 3
+expect ears.sounds is 1
+moment keep lies
+yard lost button hers
+moment go lies
+wait 0.5
+expect lost.button has room 171
+walk to -60 -150
+wait 0.4
+expect yard.near is button
+expect yard.sign is hand
+press CROSS 3
+wait 0.4
+expect lost.button is hers
+# a short press: before her feet
+yard lost button hand
+wait 0.2
+press CROSS 3
+wait 1.2
+expect lost.landed is 2
+expect yard.near is button
+# against a wall it stops before the wall, and she still gets it
+yard lost shell hand
+her at 150 100 facing 600 100
+wait 0.3
+yard lost shell hand
+hold CROSS
+wait 1.2
+let go
+wait 1.5
+expect lost.shell has room 171
+go to 310 100
+wait 0.3
+expect yard.near is shell
+press CROSS 3
+wait 0.4
+expect lost.shell is hers
+# all five at the kennel; nothing happens as long as she is there
+room 1 170 step 1014
+yard has glass
+yard lost button kennel
+yard lost shell kennel
+yard lost tooth kennel
+yard lost moth kennel
+wait 0.3
+yard lost ribbon hers
+her at -270 -1970 facing -330 -2082
+wait 0.3
+yard lost ribbon hand
+press CROSS 3
+wait 1.2
+expect lost.ribbon is kennel
+expect yard.has hasn't mended
+door to 175
+free
+expect yard.has has mended
+expect lost.ribbon is given
+door to 170
+free
+her at -270 -1960 facing -292 -2022
+wait 0.4
+expect yard.near is mended
+press CROSS 3
+wait 0.5
+expect yard.shows is rabbit-mended
+expect bag isn't nothing
+expect yard.has has sweet
+press CROSS 3
+wait 0.4

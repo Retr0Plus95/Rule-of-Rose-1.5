@@ -1,7 +1,6 @@
 # A ring round the spot while the game stands for a mark: it is kept, and the game says what lies in it. Without a ring all is as before. And the page of facts is written.
 room 1 171
 set view = behind
-set hints = 0
 her at place 1
 wait 0.5
 moment key one

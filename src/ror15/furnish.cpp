@@ -593,6 +593,14 @@ void yieldsToScene()
         block();
 }
 
+std::set<int> withOurs(int chapter, int number, std::set<int> hidden)      /* what our own story has moved, on top of what the player's room file hides */
+{
+    hidden.merge(yard::gone(chapter, number));
+    return hidden;
+}
+
+std::set<int> hiddenNow() { return withOurs(s_chapter, s_number, s_room.hidden); }
+
 /* Everything as s_room has it. */
 void apply()
 {
@@ -611,7 +619,7 @@ void apply()
         now.push_back(std::move(s));
     }
     s_stands = std::move(now);
-    oldHides(s_room.hidden);
+    oldHides(hiddenNow());
     block();
     s_riders = {};
     s_ticks = 0;
@@ -993,7 +1001,7 @@ void withoutOurs(const std::function<void()> &what)
     unblock();
     oldHides({});
     what();
-    oldHides(s_room.hidden);
+    oldHides(hiddenNow());
     block();
 }
 
@@ -1453,6 +1461,8 @@ static void drawOne(I3dLayer *layer, const Stands &s)
 {
     alignas(16) float world[16];
     std::copy_n(s.matrix, 16, world);
+    if (s.thing.id >= yard::FIRST_THING)
+        yard::moves(s.thing.id, world);
     bright = s.thing.light;
     utlDrawI3r(layer, s.model->model->m_i3r_root, s.model->model->m_mat_model, (sceVu0FVECTOR *)world, NULL);
     bright = 1.0f;
@@ -1506,7 +1516,7 @@ void besideComes(int chapter, int number, DogModel &model, const BedPfh &files)
     s_beside.has.insert(s_beside.has.end(), more.begin(), more.end());
     s_beside.coming = s_beside.has;
     s_beside.yard = yard::state();
-    s_beside.gone = oldHidesNext(model, files, room.hidden);
+    s_beside.gone = oldHidesNext(model, files, withOurs(chapter, number, room.hidden));
 }
 
 /* One a step, so that no picture waits for all of them. */

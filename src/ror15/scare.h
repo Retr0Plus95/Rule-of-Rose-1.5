@@ -22,5 +22,5 @@ private:
     bool             m_on = false;
     std::vector<Was> m_was;
 };
-void dims(float part);                          /* something of the game's own wants it darker: 1 is as always (seize.cpp) */
+void dims(float part);                          /* something of the game's own wants it darker, or lighter: 1 is as always (seize.cpp) */
 } // namespace ror15::scare

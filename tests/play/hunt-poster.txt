@@ -1,0 +1,130 @@
+# The poster: she takes it off the wall and looks at it like at a thing she found, with its name. One button turns it over, the same one everywhere, and there the map is. It lies first among her papers,
+# and comes out with the side up that she looked at last. The torn corner has two sides too, and sticks to the poster when she has both.
+room 1 176 step 1014
+yard new
+her at -200 -136 facing -300 -136
+wait 0.3
+expect yard.near is poster
+press CROSS 3
+wait 0.5
+expect yard.shows is poster
+expect hunt.map is folded
+press SQUARE 3
+wait 0.6
+expect yard.shows is map-torn
+expect hunt.map is out
+press SQUARE 3
+wait 0.6
+expect yard.shows is poster
+press SQUARE 3
+wait 0.6
+press CROSS 3
+wait 0.4
+expect yard.shows is nothing
+expect hunt.map is folded
+expect yard.has is poster
+# it is gone from the wall
+expect yard.near isn't poster
+# in her bag, with other papers behind it: the poster first, the map up
+yard has page1
+press START 4
+wait 1.5
+expect yard.papers is 2
+press SELECT 3
+wait 0.5
+expect yard.shows is map-torn
+press RIGHT 3
+wait 0.5
+expect yard.shows is crayon-dress
+# nothing is on the back of a child's drawing: the button only puts it away
+press SQUARE 3
+wait 0.5
+expect yard.shows is nothing
+press START 4
+wait 0.7
+free
+# the corner sticks to it
+room 1 177 step 1014
+yard new
+yard has poster
+her at -90 -410 facing -133 -478
+wait 0.3
+expect yard.near is coat
+press CROSS 3
+wait 0.5
+expect yard.shows is pocket-corner
+press CROSS 3
+wait 0.5
+expect yard.shows is poster-whole
+press SQUARE 3
+wait 0.6
+expect yard.shows is map-whole
+press CIRCLE 3
+wait 0.4
+expect yard.has is poster corner
+# found without the poster it is a paper of its own
+yard new
+wait 0.2
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.5
+expect yard.shows is corner
+press SQUARE 3
+wait 0.6
+expect yard.shows is corner-back
+press CROSS 3
+wait 0.4
+expect yard.has is corner
+# a save of the first round of the puzzle: whoever had the drawings had found the places, and whoever has the key keeps it
+yard new
+yard has poster corner page1 page2 page3 key
+wait 0.2
+expect yard.has has face1
+expect yard.has has face2
+# in her bag a paper comes out with the side that she last looked at; in a new game, when she takes it from the wall again, with its front
+room 1 176 step 1014
+yard new
+her at -200 -136 facing -300 -136
+wait 0.4
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.4
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.6
+expect yard.shows is poster
+press SQUARE 3
+wait 0.6
+expect yard.shows is map-torn
+press CIRCLE 3
+wait 0.4
+press START 4
+wait 0.9
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.6
+expect yard.shows is map-torn
+press CIRCLE 3
+wait 0.4
+press START 4
+wait 0.9
+yard hasn't poster
+her at -200 -136 facing -300 -136
+wait 0.4
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.4
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.6
+expect yard.shows is poster
+press CIRCLE 3
+wait 0.4
+press START 4
+wait 0.9

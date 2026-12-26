@@ -22,7 +22,7 @@
  *   lay a39 at X Z [in ROOM]     as if she had dropped it when she died. "lay a39 beside her" too
  *   flag NUMBER on|off           or only "flag NUMBER": the fact "flag" then says whether it is set, 0 or 1
  *   choose THING                 in the open bag: the cursor goes to that thing, one press after another
- *   press CROSS+UP [STEPS] | hold R1 | let go          the stick: LSUP LSDOWN LSLEFT LSRIGHT, for "press" the right one too: RSLEFT ...
+ *   press CROSS+UP [STEPS] | hold R1 | let go          the stick: LSUP LSDOWN LSLEFT LSRIGHT (LSUP*0.6: not all the way), for "press" the right one too: RSLEFT ...
  *   hold toward X Z [sneak|walk|run|sprint]     the way from her to there, kept until "let go", also in the next room
  *                          X Z can be "place 1" everywhere: the room's good standing places, the roomiest first, the next ones far apart
  *   walk to X Z|brown|enemy|lost [sneak|walk|run|sprint]
@@ -31,7 +31,7 @@
  *   build try ...                the same, but it may be refused: the fact "build.said" is then the reason, else "yes"
  *   build slate on|off|never     the drawing kit's page over the picture (ui/slate.h); never: our drawings in the crayon of before
  *   yard new | has key glass | hasn't bolt     what she has done for the backyard of chapter 1 (yard.cpp): its words are in mods/ror15/yard/places.txt
- *   yard hunt giggle            the pieces of the treasure hunt that are tried out (hunt.cpp, "set hunt_tries = 1"): somebody giggles now
+ *   yard hunt giggle            the treasure hunt (hunt.cpp): somebody giggles now
  *   hide open | shut | new | at ROOM X Z [facing X Z] | stop N | still on|off | blind on|off     the child upstairs in chapter 1 (hide.cpp): the door to its rooms, where it is,
  *                          which place of its round comes next; still: it only looks at her; blind: it notices nothing
  *   where                        one line: chapter, room, step, where she stands, what she has, what is going on
@@ -130,6 +130,7 @@ extern char __executable_start, __data_start, _end;         /* the linker's: whe
 #include "ror15/limbs.h"
 #include "ror15/moves.h"
 #include "ror15/reacts.h"
+#include "ror15/notice.h"
 #include "ror15/ror15.h"
 #include "ror15/doorway.h"
 #include "ror15/scan.h"
@@ -277,8 +278,11 @@ std::string bagWords()
     return bag;
 }
 
+float s_faced;                                                  /* where she faced at the mark */
+
 void mark()
 {
+    s_faced = her().m_actor != nullptr ? her().m_actor->m_rotate[1] : 0.0f;
     eyes::mark();
     limbs::mark();
     acts::mark();
@@ -453,7 +457,6 @@ Facts facts()
     number("her.beat", brawl::step());
     number("her.same", brawl::same());
     number("her.fist", brawl::fist());       /* cm over the floor: the hand that strikes */
-    f["hint"] = hintNow();
     {   /* cm that the camera is behind a wall, looked for at the height of her head */
         const float *at = her().m_actor != nullptr ? her().m_actor->m_trans : viewAt(), from[3] = { at[0], at[1] - 150.0f, at[2] }, to[3] = { viewAt()[0], from[1], viewAt()[2] };
         number("eye.behind", (1.0f - freeShare(from, to)) * std::hypot(to[0] - from[0], to[2] - from[2]));
@@ -466,6 +469,9 @@ Facts facts()
     number("her.leaf", acts::leaf());              /* her hand or shoulder from the door she went through last, cm */
     number("her.slid", acts::slides());             /* a foot that stood on the ground, during a move of her own, cm */
     number("her.wide", acts::wide());              /* the furthest her ankles were from each other, cm, seen from above */
+    number("her.falls", acts::falls());
+    number("her.hops", acts::hops());
+    number("her.chest", acts::chestWent());
     number("her.low", acts::low());                /* what she holds hangs down before her: 0 held up, 1 low */
     number("her.stood", acts::stood());            /* the longest she went less than 0.6 cm a step, in steps */
     f["her.act"] = about::on() ? "turn" : !acts::on() ? "no" : acts::kind() == acts::ASIDE ? "step" : acts::kind() == acts::LEAP ? "leap" : acts::kind() == acts::RUNS ? "jump" : "hop";
@@ -493,10 +499,12 @@ Facts facts()
     f["flags"] = text("%08x %08x, drawn %x", g_gamMan.m_flags, g_gamMan.m_flags2, g_magSystem.m_scene.getDrawFlags());
     f["dark"] = g_magSystem.m_scene.getFadeState() == 6 ? "yes" : "no";      /* gone to black, and nobody has brought the light back */
     f["her.floor"] = g_gamMan.pickSectaCell(at, 0) != nullptr ? "yes" : "no";
-    f["button"] = buttonNow();
+    notice::facts(&f);
     f["place"] = placeShown();
     f["her.holds"] = itemName((u_short)g_gamMan.m_equipItem);
     place("her", at);
+    if (her().m_actor != nullptr)
+        number("her.turned", std::round(std::fabs(std::remainder(her().m_actor->m_rotate[1] - s_faced, 6.2831853f)) * 57.29578f));
     number("her.moved", std::round(std::hypot(at[0] - s_mark[0][0], at[2] - s_mark[0][1])));
     if (const marks::Again again = marks::again(); again.known)       /* a mark was played: cm beside the way of then */
     {
@@ -658,8 +666,6 @@ Done room(std::istringstream &in)
         }
         clean();
         sceneCutOff();                  /* the jump itself closes texts and menus */
-        if (std::getenv("ROR15_SAVES") != nullptr || std::getenv("ROR15_ASK") != nullptr)      /* a test with saves of its own: it has seen no drawing yet */
-            hintsAgain();
         jump.restart = true;
         jump.label = "a test";
         RosePanEventTest_Request(jump);
@@ -798,12 +804,15 @@ unsigned buttons(const std::string &words, bool *known, float *push)
     *known = true;
     for (std::string one; std::getline(in, one, '+');)
     {
+        float      much = 1.0f;                                 /* "LSUP*0.5": only so far */
+        if (const std::size_t star = one.find('*'); star != std::string::npos)
+            much = std::strtof(one.c_str() + star + 1, nullptr), one.resize(star);
         const auto at = std::find(std::begin(BUTTONS), std::end(BUTTONS), one);
         const auto stick = std::find_if(std::begin(STICK), std::end(STICK), [&](const auto &s) { return s.name == one; });
         if (stick != std::end(STICK))
         {
-            (stick->name[0] == 'R' ? s_right : push)[0] += stick->x;
-            (stick->name[0] == 'R' ? s_right : push)[1] += stick->y;
+            (stick->name[0] == 'R' ? s_right : push)[0] += stick->x * much;
+            (stick->name[0] == 'R' ? s_right : push)[1] += stick->y * much;
         }
         else if (at == std::end(BUTTONS))
             *known = false;

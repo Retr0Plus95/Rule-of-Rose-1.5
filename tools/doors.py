@@ -252,7 +252,7 @@ def story_doors(chapters: list[int], paces: list[str], only: list[str] = ()) -> 
             for way in ("2006", *paces):
                 log = game.log_of(one.open())
                 size = log.stat().st_size
-                orders = ["fast on", "let go", f"room {chapter} {near} step {before}", "her unhurt on", "set hints = 0", "set stealth = 0", f"set door_one = {0 if way == '2006' else 1}",
+                orders = ["fast on", "let go", f"room {chapter} {near} step {before}", "her unhurt on", "set stealth = 0", f"set door_one = {0 if way == '2006' else 1}",
                           f"door to {room}" + ("" if way in ("2006", "stand") else f" {way}"), "on skip", "wait 1", "where", "wait 5"]           # what still runs in that room would change the next try
                 how, where = "", ""
                 try:
@@ -372,7 +372,7 @@ def loud() -> int:
             for side, room, x, to, near in (("push", 173, 40, 250, "> 172"), ("pull", 171, -120, -300, "< -222")):
                 z = 0 if room == 173 else 300
                 for pace in ("walk", "run", "sprint"):
-                    said = list(one.ask(["let go", "fast off", f"room 1 {room}", "set stealth = 0", "set hints = 0", "set view = behind", "set door_known = 0", f"her at {x} {z} facing {to} {z}",
+                    said = list(one.ask(["let go", "fast off", f"room 1 {room}", "set stealth = 0", "set view = behind", "set door_known = 0", f"her at {x} {z} facing {to} {z}",
                                          "wait 0.4", f"hold toward {to} {z} {pace}", f"until her.x {near} within 5"], 60))
                     began = time.time()
                     said += list(one.ask(["press CROSS 1", "wait 1.2"], 60))

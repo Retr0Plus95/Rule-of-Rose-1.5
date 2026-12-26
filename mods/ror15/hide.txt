@@ -22,6 +22,19 @@ search 196  -748  232
 search 196  -523   90
 search 197   100  -20
 
+# ---- where she can hide: den NAME ROOM X Z  LOOKS-AT-X LOOKS-AT-Z. She goes down there and the picture is hers. Who hasn't seen her go in doesn't find her; a place
+#      that has worked once is looked at first the next time. At most five, and their order stays: a save remembers them by it
+den screen  195  -470  790   -620  520
+den cot     195  -750  745   -560  520
+den curtain 196  -455  -45   -640  200
+den bedend  196  -845 -140   -620  180
+
+# ---- caught: it gets dark, a door falls shut, and she wakes in the Sickroom. It costs no life. First time a guard who looks away, second time a bolt, third time an open door
+wakes -640 150   -400 300            # where she lies, and which way she stands afterwards
+wakes_seen -478 330 150   -650 140 35   0.80     # and from where it is seen: X Z HIGH, what it looks at, how wide
+kept_for 45                          # seconds, then every door is open in any case
+guard -285 262   -300 -480   6 8     # where he stands, where he goes, how long he stays at each (seconds)
+
 # ---- the door: how she gets in there. It stands ajar and the child looks out at her; when she has seen it, it shuts the door; it knocks; she knocks back
 peeks_after 3               # seconds after she can walk in the hall
 peek_x -142                 # where it stands behind the door, and which way it faces (degrees)

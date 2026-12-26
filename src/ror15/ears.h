@@ -19,6 +19,7 @@ void goes(int which, const float *at);                          /* it comes from
 bool sounds(int which);
 bool any();
 void step();                                                    /* every step of the game */
+void ends(int which);                                           /* that one, now: for what sounds on and on by itself */
 void quiet();                                                   /* all of ours, at once */
 void facts(std::map<std::string, std::string> *f);
 } // namespace ror15::ears

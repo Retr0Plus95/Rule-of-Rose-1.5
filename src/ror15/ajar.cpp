@@ -288,11 +288,10 @@ void pad(unsigned char *six)
     }
 }
 
-bool offers(int *id, float *at)
+bool sees(float *at)
 {
-    if (!s_near)
+    if (!flag(HEARD) || (s_now.state != SHUT && s_now.state != KNOCKING) || g_gamMan.getWrdNo() != HALL)
         return false;
-    *id = 990001;
     at[0] = DOOR[0], at[1] = DOOR[1] - 115.0f, at[2] = DOOR[2];
     return true;
 }

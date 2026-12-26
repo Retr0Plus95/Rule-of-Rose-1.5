@@ -15,10 +15,10 @@ Doors to walk through, places to find, and where she wakes after dying.
 
 <!-- front: Somebody hides in chapter 1 | yard -->
 
-- The backyard of chapter 1 is open. The puzzle for its key has grown into a treasure hunt: a giggle to follow, a map that changes while it is folded, and a gap between boards to reach into.
+- The backyard of chapter 1 is open. The puzzle for its key has grown into a treasure hunt: a poster to take off the wall and turn over, a giggle to follow, a map that changes while it is folded, and a gap between boards to reach into.
 - The washhouse and the shut wing behind it are open. Both stood finished on the disc, and in this chapter nobody could get in.
 - Upstairs a child looks out of the gallery's door, shuts it and knocks. Whoever knocks back may come in.
-- Behind that door hide and seek begins: a child walks through the shut rooms, hears her, looks for her and runs after her. It costs no life. Hiding places and an end to the game are being made.
+- Behind that door hide and seek begins: a child walks through the shut rooms, hears her, looks for her and runs after her. It costs no life. She can hide at four places, and each is good once. Caught, she loses nothing and gets out by herself, another way each time. The end of the game is still being made.
 - She walks up to the handle on her own feet, and a door sounds as she goes through it: quiet at a walk, loud at a run.
 - The three yards of chapter 1 are one place outdoors: over the fence you see the real yard beyond it.
 

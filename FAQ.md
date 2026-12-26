@@ -11,7 +11,7 @@
 
 There is no date yet, and nothing to download. How far it is stands on the [roadmap](ROADMAP.md), and what happens from day to day in the [diary](docs/diary/README.md).
 
-To hear when there is something to play, go to [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5) and choose **Watch**, **Custom**, **Releases**. You need a GitHub account for that.
+To hear when there is something to play, go to [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5) and choose **Watch**, **Custom**, **Releases**. You need a GitHub account for that. Without one, a feed reader and [this address](https://retr0plus95.github.io/Rule-of-Rose-1.5/feed.xml) bring you what is new.
 
 ## Which disc do I need?
 

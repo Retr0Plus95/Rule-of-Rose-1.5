@@ -125,6 +125,14 @@ void step()
     }
 }
 
+void ends(int which)
+{
+    for (const Voice &v : s_voices)
+        if (v.which == which && lives(v))
+            g_sndMan.stopSe(v.track);
+    std::erase_if(s_voices, [&](const Voice &v) { return v.which == which; });
+}
+
 void quiet()
 {
     for (const Voice &v : s_voices)

@@ -7,7 +7,7 @@
   <img alt="The same old house, twice. On the left, under a sign that says 2006, it is dark. On the right, under a sign that says 1.5, there is light in its windows, roses bloom, and a girl with a lantern is on her way. A stem with thorns and roses grows between the two." src="pictures/changed-light.svg" width="830">
 </picture>
 
-Written for players. How it came about is in the [diary](docs/diary/README.md). Nothing of this can be downloaded yet. Every change can be switched off, and the game of 2006 is still there.
+Written for players. How it came about is in the [diary](docs/diary/README.md). Nothing of this can be downloaded yet. Every change can be switched off, and the game of 2006 is still there. For a feed reader: [feed.xml](https://retr0plus95.github.io/Rule-of-Rose-1.5/feed.xml).
 
 ## Latest
 
@@ -19,9 +19,9 @@ Written for players. How it came about is in the [diary](docs/diary/README.md). 
 - **[Combat](docs/new/combat.md)** Her blows with bare hands go together in five short rows: a punch leads to the next one, to a kick or to a push.
 - **[Movement](docs/new/movement.md)** Through her own eyes you see her hands and the gun, and they no longer go into a wall she stands before.
 - **[Enemies](docs/new/enemies.md)** While a few strike, the others stand close round her and wait for their turn.
-- **[Doors and rooms](docs/new/doors-and-rooms.md)** The backyard of chapter 1 is open. The puzzle for its key has grown into a treasure hunt: a giggle to follow, a map that changes while it is folded, and a gap between boards to reach into.
+- **[Doors and rooms](docs/new/doors-and-rooms.md)** The backyard of chapter 1 is open. The puzzle for its key has grown into a treasure hunt: a poster to take off the wall and turn over, a giggle to follow, a map that changes while it is folded, and a gap between boards to reach into.
 - **[Models, light and sound](docs/new/models-light-and-sound.md)** The night sky of 2006 is back over the yards and gardens.
-- **[Tools](docs/new/tools.md)** One key stops the game when something feels wrong. It keeps the moment, films it at full, half and quarter speed, and later shows before and after.
+- **[Bag, map and menus](docs/new/bag-map-and-menus.md)** No signs with buttons lie over the picture any more. Things flicker as in 2006, and she turns her head to what she can use.
 
 </div>
 <!-- latest: end -->
@@ -105,7 +105,7 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 </picture>
 <br><b>Bag, map and menus</b></a>
 <br>What she carries, where she finds her way, and the menus.
-<br><sub>1 change · 24 December</sub>
+<br><sub>2 changes · 26 December</sub>
 </td>
 <td align="center" valign="top" width="33%">
 <a href="docs/new/tools.md">

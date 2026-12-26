@@ -4,8 +4,6 @@ about These pictures show each of them in turn; in the game only the right one c
 room 1:171
 size 1600x900
 seconds 60
-set hints 0
-env ROR15_BUTTONS=all
 key F3
 wait 6000
 wait 2500

@@ -1,0 +1,29 @@
+# She throws the button past the corner upstairs: the child hears it land, goes there to look, and has it in its pocket afterwards. The moth makes no sound, and nothing happens. (Once it is on its
+# way the child sees nothing here: whether it finds HER as well is another thing, hide-seen.)
+room 1 194 step 1014
+hide open
+her at 100 500 facing -400 500
+hide at 194 -300 -100 facing -300 -900
+hide still on
+wait 0.3
+yard lost moth hand
+hold CROSS
+wait 1.2
+let go
+wait 1.5
+expect lost.landed is 1
+expect hide.heard is 0
+expect hide.mood is calm
+yard lost button hand
+hide still off
+hold CROSS
+wait 1.2
+let go
+until lost.landed is 2 within 3
+until hide.mood is curious within 2
+hide blind on
+until lost.button is his within 15
+expect lost.moth has room 194
+expect hide.met is 0
+# and it goes back to its round
+until hide.mood is calm within 8

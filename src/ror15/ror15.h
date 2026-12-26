@@ -17,6 +17,7 @@ struct i3dContext;
 struct I3dView;
 
 #include <array>
+#include <array>
 #include <cstdint>
 #include <iosfwd>
 #include <string>
@@ -213,6 +214,7 @@ bool leftOther(MagLifePC *pc);
 int  leftRoom(int item, bool make);     /* a full bag, and the story has a thing for her: the slot of one she has finished with, -1: none. make: it goes to the chest */
 bool leftTakeUp(MagLifePC *pc);
 bool leftLies(const float *her, float *at);
+std::vector<std::array<float, 3>> leftLying();         /* all of them in this room */
 void leftPut(int item, const float *at);
 void leftInTheRoom();
 void leftLeaves();
@@ -221,21 +223,8 @@ void leftForget();
 void leftWrite(std::ostream &out);
 void leftRead(std::istream &in);
 
-/* hints.cpp: each new move once, as a child's drawing with its button, when it would help. */
-enum Hint { HINT_LOOSE, HINT_SHOVE, HINT_HANDS, HINT_DODGE, HINT_LOCK, HINT_BREATH, HINT_SPRINT, HINT_WEAPON, HINT_TURN, HINT_LEAP, HINT_CORNER, HINT_DOOR, HINTS };
-void hintDone(Hint which);              /* she has done it: she knows it */
-void hintsAgain();                      /* forget what she knows */
-void hintTick();
-/* buttons.cpp: the button that does something right now, drawn where it does it. */
-void        pressWorks(const ::GamAreaTrg &trg);        /* gamtrg.cpp: all but the press is there */
 bool        sprints();                          /* she runs as fast as she can */
-void        buttonUsed();
-void        buttonTick();
-const char *buttonNow();                                /* door, thing, look, finish or none */
-void        drawButtons();
-std::string padName(int button);                        /* an SDL_GamepadButton: "Cross", "A"... */
-const char *hintNow();                  /* the name of the one that is shown; "none" */
-void drawHints();
+std::string padName(int button); /* buttons.cpp */                       /* an SDL_GamepadButton: "Cross", "A"... */
 std::string placeShown();                   /* beyond.cpp, for tests: the name of the area that stands in the picture, or "none" */
 
 /* scenes.cpp: a scene that waits, and one that is played to its end unseen. sceneTick: once a frame; true: it stands still. */

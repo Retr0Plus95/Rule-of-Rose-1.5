@@ -1,4 +1,5 @@
 /* Her bare hands in her own picture, and the push in every view (fists.h). */
+#include "ror15/controls.h"
 #include "ror15/fists.h"
 #include "ror15/tuned.h"
 #include "ror15/block.h"
@@ -140,8 +141,7 @@ bool asks(MagLifePC *pc, unsigned short *trig, bool ready)
     if ((*trig & TRIANGLE) == 0 || pc->m_actor == nullptr || !(ready || (pc->m_state >= 1 && pc->m_state <= 3)) || (before(true) == 0 && !intoTheAir(*pc)))
         return false;                           /* it calls Brown, as in 2006 */
     *trig = (unsigned short)(*trig & ~TRIANGLE);
-    buttonUsed();
-    hintDone(HINT_SHOVE);                       /* only by this button: a push out of the block doesn't tell her which one it is */
+    controls::did(controls::USE_DOES);
     blows::comes(blows::PUSH);
     pc->changeState(BLOW, 0, pc->m_state == BLOW);      /* out of a blow it is the same state once more, and without this the game does nothing */
     return true;

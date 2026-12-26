@@ -381,10 +381,8 @@ void drawScene()
     static float s_dim, s_tip;
     const float  dt = std::min(ImGui::GetIO().DeltaTime, 0.1f);
     s_dim = std::clamp(s_dim + (s_waits ? 5.0f : -5.0f) * dt, 0.0f, 1.0f);
-    static float s_turn;
-    s_turn = std::clamp(s_turn + (feel().hints != 0.0f && g_gamMan.m_chapter == 2 && g_gamMan.m_wrdNo == 0 && herTurn() && !s_waits && t - s_turnSince > 2.5 ? 2.0f : -4.0f) * dt, 0.0f, 1.0f);
     s_tip = std::clamp(s_tip + (t < s_tipUntil && !s_waits && !s_hurries ? 4.0f : -3.0f) * dt, 0.0f, 1.0f);
-    if (!s_hurries && gone >= 1.0f && s_dim <= 0.0f && s_tip <= 0.0f && hold <= 0.0f && s_turn <= 0.0f)
+    if (!s_hurries && gone >= 1.0f && s_dim <= 0.0f && s_tip <= 0.0f && hold <= 0.0f)
         return;
     ImVec2 a, b;
     ui::picture(&a, &b);
@@ -428,8 +426,6 @@ void drawScene()
     }
     else if (s_tip > 0.0f || hold > 0.15f)
         text(std::string(startName()) + ": wait.   Hold " + startName() + ": turn the pages", 22.0f, b.x - 30.0f * u, a.y + 24.0f * u, std::max(s_tip, hold), 1.0f);
-    if (s_turn > 0.0f)
-        text(look::withPad() ? "The stick, left and right, again and again" : "A and D, again and again", 30.0f, mid, b.y - 120.0f * u, s_turn, 0.5f);
     if (hold > 0.15f)                               /* a crayon ring that closes */
     {
         const ImVec2 at(mid, b.y - 96.0f * u);

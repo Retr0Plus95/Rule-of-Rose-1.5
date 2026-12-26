@@ -293,6 +293,15 @@ bool leftLies(const float *her, float *at)
     return false;
 }
 
+std::vector<std::array<float, 3>> leftLying()
+{
+    std::vector<std::array<float, 3>> all;
+    for (const Thing &t : s_left)
+        if (t.object != 0)
+            all.push_back({ t.at[0], t.at[1], t.at[2] });
+    return all;
+}
+
 void leftPut(int item, const float *at)
 {
     put(item, 0, at);

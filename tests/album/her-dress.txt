@@ -4,7 +4,6 @@ about Triangle (E) always pushes with her fists or a weapon up, also when nobody
 size 1320x740
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = behind
 ask her holds a00
@@ -40,7 +39,6 @@ show The same through her own eyes
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = behind
 ask her holds a00

@@ -3,7 +3,6 @@ about Each new move is shown once, as a child's drawing with its button, at the 
 about The button has the name it has on the pad that is plugged in, else the key.
 puppet still
 seconds 100
-env ROR15_HINTS=all
 key F3
 when shows loose$
 wait 700

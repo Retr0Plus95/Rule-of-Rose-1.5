@@ -1,0 +1,20 @@
+# With somebody near she keeps facing him with the weapon up and goes round him, as before; and she can still sprint away from him.
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1500 facing 1300 1500
+her holds iron pipe
+enemy 1 imp at 1300 1500
+enemy life 60000
+wait 0.3
+hold R1
+wait 0.8
+mark
+hold R1+LSRIGHT
+wait 0.8
+expect her.turned < 35
+expect her.state is 6
+hold R1+LSDOWN
+wait 0.8
+expect her.turned < 45
+let go

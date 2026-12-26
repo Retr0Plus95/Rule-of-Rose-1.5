@@ -27,6 +27,6 @@ void step(const Numbers &all, const std::string &child, bool active, bool still)
 bool peeks(float *at, float *clears);                           /* it looks out now: where its head is, and how far beside her middle one has to see it */
 void ends();                                                    /* a chapter or a save comes, or she goes: the child isn't at the door */
 void pad(unsigned char *six);                                   /* the controller, before the game gets it */
-bool offers(int *id, float *at);                                /* she can knock: where the hand hangs */
+bool sees(float *at);                                          /* the nearest place in this room that can be used (notice.cpp) */
 void facts(std::map<std::string, std::string> *f);
 } // namespace ror15::ajar

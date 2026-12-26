@@ -5,7 +5,6 @@ puppet
 room 3:35
 size 1830x879
 seconds 60
-env ROR15_HINTS=all
 env ROSEPAN_AUTOPAD=325:START*3
 key F3
 when shows dodge$

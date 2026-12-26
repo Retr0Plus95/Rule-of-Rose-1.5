@@ -1,0 +1,87 @@
+# Caught upstairs. It gets dark, and she wakes in the Sickroom, without having lost anything. The first time he stands guard and goes away now and then: then she slips out. The second time the
+# other door has a bolt on her side. The third time the door stands open. Whoever does nothing gets out as well, and a save never brings the lock back.
+room 1 194 step 1014
+hide open
+hide new
+her at -300 380 facing -300 -300
+hide at 194 -300 -330 facing -300 400
+hide stop 2
+until hide.mood is found within 25
+until kept is darkens within 8
+until room is 196 within 15
+until kept is yes within 20
+expect her.life is 3000
+expect her.act is no
+expect kept.way is 1
+expect kept.times is 1
+expect hide.room is 194
+# he stands before the door, and it is shut
+expect kept.hall is shut
+expect kept.side is shut
+# he goes away: it stands ajar
+until kept.hall is open within 25
+expect kept.leaf is 1
+door to 194
+free
+expect room is 194
+expect kept is no
+expect hide.mood is calm
+# the second time: nobody comes, a bolt
+hide new
+hide catches 2
+until kept is yes within 40
+expect room is 196
+expect kept.way is 2
+expect kept.hall is shut
+expect kept.side is shut
+go to -800 320
+her at -800 320 facing -800 400
+wait 0.4
+expect notices is place
+press CROSS 3
+wait 0.4
+expect kept.side is open
+door to 195
+free
+expect room is 195
+expect kept is no
+# the third time: it simply stands open
+hide catches 3
+until kept is yes within 40
+expect room is 196
+expect kept.way is 3
+expect kept.hall is open
+expect kept.leaf is 2
+door to 194
+free
+expect kept is no
+# whoever does nothing: after a while every door is open
+hide catches 2
+until kept is yes within 40
+wait 46
+expect kept is no
+expect kept.hall is open
+expect kept.side is open
+# a save made in there
+hide catches 2
+until kept is yes within 40
+moment keep kept
+moment go kept
+wait 0.5
+expect kept is no
+expect kept.hall is open
+expect kept.times is 2
+door to 194
+free
+expect room is 194
+# the switch goes off while she is kept: nothing holds her
+hide catches 1
+until kept is yes within 40
+expect kept.side is shut
+set hide_and_seek = 0
+wait 0.3
+expect kept is no
+expect kept.side is open
+door to 195
+free
+expect room is 195

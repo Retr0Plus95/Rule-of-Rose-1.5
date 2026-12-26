@@ -51,8 +51,8 @@ This file is the only source of the board, and of the small one on the [front pa
 
 - [x] In chapter 1 she walks through the doors, and the picture stays · [25 December](docs/diary/2026-12-25.md)
 - [x] The game saves at every door, and dying takes her back there · [24 December](docs/diary/2026-12-24.md)
-- [x] The backyard, the washhouse and the shut wing of chapter 1 open, with a puzzle for the key
-- [x] A treasure hunt in chapter 1
+- [x] The backyard, the washhouse and the shut wing of chapter 1 open, with a puzzle for the key · [26 December](docs/diary/2026-12-26.md)
+- [x] A treasure hunt in chapter 1 · [26 December](docs/diary/2026-12-26.md)
 - [ ] **Now:** Hide and seek upstairs
 - [ ] The last two doors in the kitchen, and the doors of the other chapters
 - [ ] Doors to listen at, and places to hide

@@ -1,4 +1,4 @@
-# He sits, his balance gone: the drawing shows the finishing blow, and goes when it is done.
+# He sits, his balance gone: the finishing blow, and nothing is drawn about it.
 room 1 168
 set stealth = 0
 her at 900 1700 facing 900 1500
@@ -24,9 +24,6 @@ hold R1
 press R1+CROSS 2
 until said has is down within 2
 until enemy.move has sit within 1
-until button is finish within 1
 wait 0.4
 press R1+CROSS 2
 until said has the finishing blow within 1.5
-wait 0.6
-expect button is none

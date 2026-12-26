@@ -36,6 +36,15 @@ Files that end in `.def` are tables: one thing on each line, and its numbers. Wh
   <img alt="" src="../pictures/divider-light.svg" width="830">
 </picture>
 
+The rest is sorted like the [roadmap](../ROADMAP.md) and [What's new](../CHANGELOG.md).
+
+## Chapters
+
+| File | What it does |
+|---|---|
+| [scenes.cpp](../src/ror15/scenes.cpp) | Scenes that wait, and scenes that are skipped |
+| [story.py](../tools/story.py) | The way of the story, read from the scripts on your own disc |
+
 ## Combat
 
 | File | What it does |
@@ -49,7 +58,7 @@ Files that end in `.def` are tables: one thing on each line, and its numbers. Wh
 | [hands.cpp](../src/ror15/hands.cpp), [brawl.cpp](../src/ror15/brawl.cpp), [fists.cpp](../src/ror15/fists.cpp) | Her bare hands, and the rows her blows go together in |
 | [boss.cpp](../src/ror15/boss.cpp) | The first boss |
 
-## Movement and cameras
+## Movement
 
 | File | What it does |
 |---|---|
@@ -76,43 +85,46 @@ Files that end in `.def` are tables: one thing on each line, and its numbers. Wh
 | [beyond.cpp](../src/ror15/beyond.cpp), [nextroom.cpp](../src/ror15/nextroom.cpp) | The room behind an open door, in its own light |
 | [ahead.cpp](../src/ror15/ahead.cpp) | The rooms next door are made ready while she walks about |
 | [outdoors.cpp](../src/ror15/outdoors.cpp) | The three yards of chapter 1 are one place |
-| [crosslight.cpp](../src/ror15/crosslight.cpp) | From the light of one room into the light of the next |
 | [build.cpp](../src/ror15/build.cpp), [furnish.cpp](../src/ror15/furnish.cpp), [reach.cpp](../src/ror15/reach.cpp) | Building in a room, and whether she can still get everywhere afterwards |
 
-## Puzzles, and the child upstairs
+### Puzzles, and the child upstairs
 
 | File | What it does |
 |---|---|
 | [yard.cpp](../src/ror15/yard.cpp), [places.txt](../mods/ror15/yard/places.txt) | The backyard, the washhouse and the shut wing: what stands where, and what it does |
+| [hunt.cpp](../src/ror15/hunt.cpp), [papers.cpp](../src/ror15/papers.cpp), [lost.cpp](../src/ror15/lost.cpp) | The treasure hunt: what calls her, the poster and its map, and what the children have lost |
+| [seize.cpp](../src/ror15/seize.cpp) | Something takes her hand |
 | [hide.cpp](../src/ror15/hide.cpp), [hide.txt](../mods/ror15/hide.txt) | Hide and seek upstairs: the child's way, its eyes and its ears |
 | [child.cpp](../src/ror15/child.cpp), [ajar.cpp](../src/ror15/ajar.cpp) | A child that walks by itself, and the door it looks out of |
-| [hunt.cpp](../src/ror15/hunt.cpp), [seize.cpp](../src/ror15/seize.cpp) | The treasure hunt, as it was first tried out |
-| [ears.cpp](../src/ror15/ears.cpp), [cuts.cpp](../src/ror15/cuts.cpp) | Where a sound comes from |
+| [dens.cpp](../src/ror15/dens.cpp), [kept.cpp](../src/ror15/kept.cpp) | Where she can hide, and how she gets out when she was caught |
 | [yardart.py](../tools/yardart.py), [yard.py](../tools/yard.py) | Draw the papers and the things of the yard, and make models of them |
 
-## Saving, dying and her bag
+### Saving and dying
 
 | File | What it does |
 |---|---|
 | [saves.cpp](../src/ror15/saves.cpp), [cost.cpp](../src/ror15/cost.cpp) | The game saves by itself, and what dying costs |
 | [where.cpp](../src/ror15/where.cpp) | “Where was I?”: a page in her handwriting after loading |
-| [left.cpp](../src/ror15/left.cpp) | A full bag: she swaps one thing for another |
-| [scenes.cpp](../src/ror15/scenes.cpp) | Scenes that wait, and scenes that are skipped |
-| [hints.cpp](../src/ror15/hints.cpp) | Each new move is shown once, as a drawing |
 
-## Models
+## Models, light and sound
 
 | File | What it does |
 |---|---|
 | [models.cpp](../src/ror15/models.cpp), [models.py](../tools/models.py) | Our own models in the place of the game's, made in Blender |
 | [fingers.cpp](../src/ror15/fingers.cpp), [art/hands/make_hands.py](../art/hands/make_hands.py) | Her new hands |
+| [crosslight.cpp](../src/ror15/crosslight.cpp) | From the light of one room into the light of the next |
+| [ears.cpp](../src/ror15/ears.cpp), [cuts.cpp](../src/ror15/cuts.cpp) | Where a sound comes from |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../pictures/divider-dark.svg">
-  <img alt="" src="../pictures/divider-light.svg" width="830">
-</picture>
+## Bag, map and menus
 
-## ROR, the window we build it with
+| File | What it does |
+|---|---|
+| [left.cpp](../src/ror15/left.cpp) | A full bag: she swaps one thing for another |
+| [notice.cpp](../src/ror15/notice.cpp) | No sign lies over the picture: things flicker, and she turns her head to what she can use |
+
+## Tools
+
+### ROR, the window we build it with
 
 Its pages lie in [src/ror15/ui](../src/ror15/ui). Not all of ROR is here.
 
@@ -123,7 +135,7 @@ Its pages lie in [src/ror15/ui](../src/ror15/ui). Not all of ROR is here.
 | [ui/page_debug.cpp](../src/ror15/ui/page_debug.cpp) | A fight at the press of a button, and why it went as it did |
 | [ui/page_speed.cpp](../src/ror15/ui/page_speed.cpp), [watch.cpp](../src/ror15/watch.cpp) | How smoothly it runs |
 
-## Tools
+### Scripts
 
 All in Python; a few need Pillow for pictures. Most need the built game or your own disc, so for now they are there to read.
 
@@ -133,12 +145,11 @@ All in Python; a few need Pillow for pictures. Most need the built game or your 
 | [moves.py](../tools/moves.py), [joints.py](../tools/joints.py), [hits.py](../tools/hits.py) | Her moves and her blows, in numbers |
 | [doorway.py](../tools/doorway.py), [camera.py](../tools/camera.py) | Does anything jump at a door, and how calm is the camera |
 | [hard.py](../tools/hard.py) | How hard a boss is, for somebody who makes mistakes |
-| [story.py](../tools/story.py) | The way of the story, read from the scripts on your own disc |
 | [touch.py](../tools/touch.py) | Which tests a change touches, so that only those have to run |
 | [speed.py](../tools/speed.py), [crash.py](../tools/crash.py) | Where it is slow, and where it crashed |
 | [looks.py](../tools/looks.py), [film.py](../tools/film.py), [sheet.py](../tools/sheet.py) | Pictures and films of a move, to look at |
 
-## Tests
+### Tests
 
 A test is a small text file that says what to do in the running game and what should come of it. This is how [dive.txt](../tests/play/dive.txt) begins:
 
@@ -161,6 +172,6 @@ expect her.moved < 420
 - [tests/album](../tests/album): the same idea, but these make pictures for a person to look at
 - [tests/test_page.py](../tests/test_page.py): the tests of this page. They need neither the game nor a disc
 
-## This page
+## RosePan and the release
 
 [page](../page) draws the pictures, the roadmap and the site from the text files, and checks that nothing is here that shouldn't be. `python3 page/check.py` runs all checks.

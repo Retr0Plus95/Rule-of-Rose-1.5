@@ -1,7 +1,6 @@
 # Marked twice in the same room: the second time the slate offers the first one, and it can be the same thing seen again. (Another room's marks aren't offered: tests/ui/reported.txt.)
 room 1 174
 set view = behind
-set hints = 0
 her at place 1
 wait 0.5
 moment key one

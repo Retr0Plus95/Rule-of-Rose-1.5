@@ -6,7 +6,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = behind
 ask set armed_turn = 0
@@ -24,7 +23,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = behind
 ask set armed_turn = 0
@@ -42,7 +40,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = behind
 ask set armed_turn = 0
@@ -62,7 +59,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = eyes
 ask set armed_turn = 0
@@ -82,7 +78,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = original
 ask set armed_turn = 0
@@ -102,7 +97,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = behind
 ask set armed_turn = 1
@@ -119,7 +113,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = behind
 ask set armed_turn = 1
@@ -136,7 +129,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = behind
 ask set armed_turn = 1
@@ -155,7 +147,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = eyes
 ask set armed_turn = 1
@@ -174,7 +165,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = original
 ask set armed_turn = 1
@@ -193,7 +183,6 @@ ask stage off
 ask let go
 ask room 1 178
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = original
 ask set armed_turn = 1
@@ -209,7 +198,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = behind
 ask set armed_turn = 1
@@ -224,7 +212,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = behind
 ask set armed_turn = 1
@@ -240,7 +227,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = behind
 ask set armed_turn = 1
@@ -256,7 +242,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = eyes
 ask set armed_turn = 1

@@ -80,6 +80,21 @@ def day_2026_12_25(c):
     return "".join(out)
 
 
+def day_2026_12_26(c):
+    """The child's round, and she behind the end of a bed."""
+    h, ink = Hand(26), c["ink"]
+    out = [wall(h, 40, 34, 390, 34, ink), wall(h, 40, 34, 40, 214, ink), wall(h, 40, 214, 214, 214, ink), wall(h, 286, 214, 390, 214, ink), wall(h, 382, 34, 382, 214, ink), open_door(h, 214, 214, 72, ink)]
+    for x in (84, 292):                                             # two beds, their heads to the wall
+        out.append(f'<path d="{h.shape(f"M{x} 48 L{x + 54} 48 L{x + 54} 128 L{x} 128 Z", .8, 5)}" fill="{c["page"]}" stroke="{ink}" stroke-width="1.8"/>')
+        out.append(stroke(h.line(f"M{x + 7} 56 L{x + 47} 56 L{x + 47} 72 L{x + 7} 72 L{x + 7} 55", .6) + h.line(f"M{x} 84 L{x + 54} 84", .6), c["soft"], 1.4))
+    out.append(footprints(h, "M250 206 C246 170 238 146 214 128 C198 116 186 104 180 88", c["red"], .72, 17))
+    rays = "".join(h.line(f"M{176 + 14 * math.cos(a)} {78 + 14 * math.sin(a)} L{176 + 84 * math.cos(a)} {78 + 84 * math.sin(a)}", .5) for a in (-.52, .52))
+    out.append(stroke(rays, c["soft"], 1.4, 'stroke-dasharray="5 6"'))
+    out.append(fill(h.shape("M-7 -12 C2 -15 7 -9 6 0 C7 9 2 15 -7 12 C-11 6 -11 -6 -7 -12 Z", .3, 3, x=176, y=78), c["soft"]) + fill(h.shape("M-7 0 C-7 -9 7 -9 7 0 C7 9 -7 9 -7 0 Z", .2, 3, x=176, y=78), ink))
+    out.append(girl_above(h, 319, 152, -math.pi / 2, c) + text("a", 350, 164, 22, c["red"]))
+    return "".join(out)
+
+
 def figure(day: str):
     """The drawer of a day's figure, or None."""
     drawer = globals().get("day_" + day.replace("-", "_"))

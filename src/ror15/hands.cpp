@@ -1,5 +1,6 @@
 /* Bare hands: a scared girl, no fighter. Punch, swipe, and a kick that puts a weak one on the floor, so she can run or finish it.
  * And the grab: she tears herself loose with any button or the stick, as long as her breath lasts. All with her own moves. */
+#include "ror15/controls.h"
 #include "ror15/fights.h"
 #include "ror15/tuned.h"
 #include "ror15/hits.h"
@@ -78,8 +79,6 @@ void aimBlow(MagLifePC *pc, int combo)
         swing::aims();
     if (pc->m_1b0 >= 0 || (!hand && (feel().blow_turns == 0.0f || combo == 0 || pc->m_weapon_type == 1)))
         return;                     /* the first blow with a weapon: swing.cpp turns her */
-    if (combo >= 2 && hand)
-        hintDone(HINT_HANDS);
     const float *me = pc->m_actor->m_trans;
     const bool   runs = hand && brawl::runsIn();
     float        best = runs ? 300.0f : 170.0f, at[2] = {}, turn = 0.0f;
@@ -281,7 +280,7 @@ bool struggle(MagLifePC *pc, BedPad *pad)
         return false;
     std::fprintf(stderr, "ror15grab free after %d frames, breath %d\n", now - s_began, pc->m_stamina);
     note("tore herself loose");
-    hintDone(HINT_LOOSE);
+    controls::did(controls::SHAKE_DOES);
     s_force = 0.0f;
     if (feel().fear != 0.0f)
         pc->m_stamina = std::min(1000, pc->m_stamina + 250);            /* enough for a few steps away */

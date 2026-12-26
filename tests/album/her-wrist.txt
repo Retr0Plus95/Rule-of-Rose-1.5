@@ -5,7 +5,6 @@ size 1320x740
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set view = eyes
 ask her at 300 1500 facing 1600 1500
 ask her unhurt on
@@ -25,7 +24,6 @@ show Looking up with the knife
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set view = eyes
 ask her at 300 1500 facing 1600 1500
 ask her unhurt on

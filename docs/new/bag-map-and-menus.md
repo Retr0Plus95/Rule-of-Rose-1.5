@@ -11,6 +11,10 @@
 
 What she carries, where she finds her way, and the menus.
 
+## 26 December 2026
+
+- No signs with buttons lie over the picture any more. Things flicker as in 2006, and she turns her head to what she can use.
+
 ## 24 December 2026
 
 - With a full bag she can swap one thing for another on the spot.

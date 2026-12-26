@@ -6,6 +6,7 @@
 #include "ror15/furnish.h"
 
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -20,11 +21,18 @@ struct When
 };
 bool        when(std::istringstream &in, When *out);
 bool        holds(const When &when);
+int         wordNumber(const std::string &word);                /* of a word that she can have; less than 0: there is none */
+void        has(int word);
 bool        place(std::istringstream &in, float *p);            /* X Z HIGH */
 std::string folder();                                           /* the file and the pictures */
 
+constexpr int ACROSS = 3, DOWN = 4;                             /* the drawers of the cabinet, and the fields of the poster */
+int           opened(int across, int down);                     /* 0: not yet, 1: and there was nothing for the hunt in it, 2: there was */
+
 constexpr int FIRST_THING = 100000;                             /* their numbers: far from those of the Build tab */
 std::vector<furnish::Thing> things(int chapter, int room, bool beyond = false);      /* what stands in a room now, for furnish.cpp; beyond: seen from the next one */
+std::set<int> gone(int chapter, int room);                      /* pieces of its old furniture that aren't where they were in 2006 */
+void     moves(int id, float *matrix);                         /* one of them isn't quite still: a paper in a draught */
 unsigned state();                                               /* another number whenever that may have changed */
 void     step();                                                /* every step of the game */
 void     leads();                                               /* a script opens a door now: into the room behind it, if 2006 has none there */
@@ -32,7 +40,7 @@ void     pad(unsigned char *six);                               /* the controlle
 bool     view(float *eye, float *at, float *lens);              /* the camera looks at the drawers */
 void     draw();                                                /* papers, drawers, the ring of chalk */
 bool     looks();                                               /* a paper or the drawers are before her: she stands still */
-bool     offers(int *id, float *at, int *icon);                 /* she stands before something of ours that Cross does something with: where its sign stands, and the small drawing in it, -1: the eye */
+bool     sees(float *at);                                          /* the nearest place in this room that can be used (notice.cpp) */
 void     stageComes();                                          /* a chapter is read from the disc */
 void     saveComes(const void *image);                          /* a save is read into the game */
 void     dies();                                                /* she goes back to the door: what she has done here stays done */

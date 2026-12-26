@@ -1,29 +1,21 @@
-# Triangle pushes whoever stands right in front of her, without a block first; the button is drawn exactly then
-# the drawing about it comes once, and she knows it when she has done it
+# Triangle pushes whoever stands right in front of her, without a block first
 room 1 168
 set stealth = 0
 set attack_turns = 0
-set hints = 0
 her holds iron pipe
 her at 900 1700 facing 900 1300
 enemy 1 imp at 900 1625
 wait 0.1
-set hints = 1
-until hint is shove within 3
 press TRIANGLE 2
-until hint isn't shove within 9
 # with bare hands
 room 1 168
-set hints = 0
 set stealth = 0
 set attack_turns = 0
 her holds a00
 her at 900 1700 facing 900 1300
 wait 0.3
-expect button is none
 enemy 1 goat at 900 1620
 wait 0.1
-expect button is shove
 press TRIANGLE 2
 wait 0.1
 expect her.pushes is yes
@@ -41,14 +33,12 @@ enemy 1 imp at 900 1635
 wait 0.1
 hold R1
 wait 0.2
-expect button is shove
 press R1+TRIANGLE 2
 until enemy.z < 1605 within 1
 let go
 # into another one: he falls, and the other one is shaken. At once: a moment later they have spread round her, and nobody stands behind him
 room 1 168
 set attack_turns = 1
-set hints = 0
 her holds iron pipe
 her at 900 1700 facing 900 1300
 enemy 1 imp at 900 1620

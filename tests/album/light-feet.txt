@@ -6,7 +6,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set light_feet = 0
 ask set view = behind
@@ -24,7 +23,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set light_feet = 1
 ask set view = behind
@@ -42,7 +40,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set light_feet = 0
 ask set view = behind
@@ -60,7 +57,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set light_feet = 1
 ask set view = behind
@@ -78,7 +74,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set light_feet = 0
 ask set view = behind
@@ -95,7 +90,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set light_feet = 1
 ask set view = behind
@@ -112,7 +106,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set light_feet = 0
 ask set view = behind
@@ -129,7 +122,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set light_feet = 1
 ask set view = behind
@@ -146,7 +138,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set light_feet = 0
 ask set view = eyes
@@ -163,7 +154,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set light_feet = 1
 ask set view = eyes
@@ -180,7 +170,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set light_feet = 0
 ask set view = original
@@ -197,7 +186,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set light_feet = 1
 ask set view = original
@@ -214,7 +202,6 @@ ask stage off
 ask let go
 ask room 1 168
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = behind
 ask her holds iron pipe

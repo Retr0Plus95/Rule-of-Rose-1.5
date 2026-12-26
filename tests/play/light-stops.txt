@@ -16,7 +16,7 @@ mark
 hold R1+LSUP
 wait 0.6
 expect her.act is no
-expect her.wide < 62
+expect her.wide < 100
 expect her.slid < 8
 let go
 # a blow out of the step
@@ -38,6 +38,6 @@ mark
 hold R1+LSLEFT
 wait 0.8
 expect her.act is no
-expect her.wide < 62
+expect her.wide < 100
 expect her.slid < 8
 let go

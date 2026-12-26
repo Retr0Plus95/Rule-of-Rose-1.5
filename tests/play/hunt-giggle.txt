@@ -1,9 +1,8 @@
-# The treasure hunt, tried out: somebody giggles where she has to go. The ear on that side hears more, whichever way the picture looks; with a paper
+# The treasure hunt: somebody giggles where she has to go. The ear on that side hears more, whichever way the picture looks; with a paper
 # in her hands it is quiet, without a reason to go there as well, and with the switch off there is nothing at all.
 room 1 172 step 1014
-set hunt_tries = 1
 yard new
-yard has poster corner page1 page2
+yard has poster corner page1 page2 stopped
 her at -400 -200 facing -900 -200
 wait 0.3
 expect hunt.giggles is 0
@@ -11,7 +10,7 @@ expect hunt.giggles is 0
 until hunt.giggles is 1
 expect hunt.giggling is yes
 expect ears.sounds is 1
-# from behind the left curtain at (-900, -440): looking straight at it both ears are alike; turned away to the left it is on her right, and the other way round
+# from the corner at (-790, -575): looking straight at it both ears are alike; turned away to the left it is on her right, and the other way round
 expect ears.left > 45
 set view = eyes
 her at -400 -440 facing -400 -1000
@@ -29,13 +28,14 @@ expect ears.left > 45
 expect ears.right < 40
 # with a paper in her hands nobody giggles, however long she looks at it
 room 1 172 step 1014
-set hunt_tries = 1
 yard new
-yard has poster corner page1 page2
+yard has poster corner page1 page2 stopped
 her at -400 -200 facing -900 -200
 press START 4
 wait 1
 press SELECT 3
+wait 0.5
+press SQUARE 3
 wait 0.5
 expect hunt.map is out
 mark
@@ -47,12 +47,12 @@ press START 4
 wait 0.7
 free
 until hunt.giggling is yes
-# with the third drawing there is nothing more to find behind the curtain
-yard has page3
+# with the face found there is nothing more to look for in here
+yard has face2
 wait 0.3
 expect hunt.next is -1
 yard new
-yard has poster corner page1 page2
-set hunt_tries = 0
+yard has poster corner page1 page2 stopped
+set backyard = 0
 wait 0.3
 expect hunt.next is -1

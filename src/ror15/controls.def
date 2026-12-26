@@ -41,6 +41,7 @@ CONTROL(SHOVE,    FIGHT, KEYS(R1, CIRCLE, CROSS), NONE,  feel().block != 0.0f,  
 CONTROL(BLOCK,    FIGHT, KEYS(R1, CIRCLE),       NONE,   feel().block != 0.0f,                       "Block")
 CONTROL(ASIDE,    FIGHT, KEYS(R1, CIRCLE),       NONE,   feel().block != 0.0f,                       "Just before his blow: turn it aside")
 CONTROL(DODGE,    FIGHT, KEYS(R1, L1, LS),       STEP,   feel().step_aside != 0.0f,                  "Step aside or back")
+CONTROL(LOWERS,   FIGHT, KEYS(R1, L3, LS),       SPRINT, feel().armed_sprint != 0.0f && feel().sprint_speed > 1.0f, "Held: the weapon sinks and she runs")
 CONTROL(ABOUT,    FIGHT, KEYS(R1, R2),           TURN,   feel().armed_turn != 0.0f && feel().quick_turn != 0.0f && feel().turn_button != 0.0f, "A tap: turn round, to the one behind her")
 CONTROL(FINISH,   FIGHT, KEYS(R1, CROSS),        NONE,   feel().balance != 0.0f,                     "He has lost his balance: finish him")
 CONTROL(NEXT,     FIGHT, KEYS(RS),               NONE,   feel().lock_on != 0.0f,                     "Face the next one")

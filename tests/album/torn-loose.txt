@@ -2,7 +2,6 @@ title Torn loose
 about When one holds her, any button is a tug. Out of breath she tugs weakly, badly hurt she tugs for her life.
 puppet struggle
 set view behind
-set hints 0
 env ROR15_ENEMIES=2 imp grab
 key F3
 when ^ror15move \d+ 8

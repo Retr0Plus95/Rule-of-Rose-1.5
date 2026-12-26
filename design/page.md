@@ -2,7 +2,7 @@
 
 What's new has its nine categories, the app has [a page of its own](../docs/app.md), the front page is short, and the [diary's list](../docs/diary/README.md) shows each day with its drawing.
 
-What could come next: a feed for those who have no account on GitHub, a list of what is left until the first download, and a few small tasks for whoever wants to help.
+What is new also comes as a feed, made by [page/site.py](../page/site.py). What could come next: a list of what is left until the first download, and a few small tasks for whoever wants to help.
 
 ## How the pages are made
 

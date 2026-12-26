@@ -5,7 +5,6 @@ room 1:189
 size 1830x879
 seconds 50
 set view eyes
-set hints 0
 env ROR15_ENEMIES=3 imp
 key F3
 when ror15edge

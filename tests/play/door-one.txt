@@ -4,7 +4,6 @@
 room 1 173
 set door_one = 1
 set door_known = 0
-set hints = 0
 set stealth = 0
 set view = eyes
 her unhurt on
@@ -23,7 +22,6 @@ expect door.eye < 60
 room 1 173
 set door_one = 1
 set door_known = 0
-set hints = 0
 set stealth = 0
 set view = behind
 her unhurt on
@@ -42,7 +40,6 @@ expect door.eye < 60
 room 1 173
 set door_one = 1
 set door_known = 0
-set hints = 0
 set stealth = 0
 set view = original
 her unhurt on
@@ -60,7 +57,6 @@ expect door.body < 26
 room 1 171
 set door_one = 1
 set door_known = 0
-set hints = 0
 set stealth = 0
 set view = behind
 her unhurt on
@@ -77,7 +73,6 @@ expect door.eye < 60
 room 1 171
 set door_one = 1
 set door_known = 0
-set hints = 0
 set stealth = 0
 set view = behind
 her unhurt on
@@ -96,7 +91,6 @@ expect door.eye < 60
 room 1 171
 set door_one = 1
 set door_known = 0
-set hints = 0
 set stealth = 0
 set view = eyes
 her unhurt on

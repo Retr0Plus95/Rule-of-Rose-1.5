@@ -230,7 +230,6 @@ bool doorSlams(bool pressed)
     if (DogActor *door = doorActor(); door != nullptr && door->getMotionName(LOCKED) != nullptr)
         door->changeMotion(2.5f / 60.0f, LOCKED, 0, 0, -1);
     makeNoise(s_at, 600.0f);
-    hintDone(HINT_DOOR);
     debug::tell(stood && s_coming.empty() ? "She slams the door into its face" : "She slams the door");
     return true;
 }

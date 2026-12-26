@@ -11,6 +11,7 @@
 #include "ror15/debug.h"
 #include "ror15/session.h"
 #include "ror15/controls.h"
+#include "ror15/notice.h"
 #include "ror15/ror15.h"
 #include "ror15/feel.h"
 #include "ror15/hide.h"
@@ -183,8 +184,8 @@ void saveTick()
     costTick();
     leanTick();
     fairTick();
-    hintTick();
-    buttonTick();
+    leftTells();
+    notice::tick();
     controls::step();
     session::step();
     whereTick();

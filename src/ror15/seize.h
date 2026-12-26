@@ -19,6 +19,7 @@ bool step();                                                    /* every step. t
 void pad(unsigned char *six);                                   /* the controller, as it is, before the game gets it */
 bool view(float *eye, float *at, float *lens);                  /* the picture comes nearer; not through her own eyes */
 void shape(DogActor *who);                                      /* her arm, and the other one: when a figure has its pose of this step */
+bool lit();                                                     /* it has her: light falls on the boards, with a flicker at first */
 void ends();
 void facts(std::map<std::string, std::string> *f);
 } // namespace ror15::seize

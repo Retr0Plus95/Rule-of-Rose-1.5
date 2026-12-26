@@ -43,7 +43,7 @@ def main() -> int:
         for view in ("behind", "eyes", "original"):
             for far in words.far:
                 print(f"{view}, {far} cm away" + (", as 2006 reckons it" if words.old else ""))
-                orders = ["fast on", f"room {words.room}", "set hunt_tries = 1", "set hints = 0", f"set view = {view}", f"her at {words.at}", "wait 1"]
+                orders = ["fast on", f"room {words.room}", f"set view = {view}", f"her at {words.at}", "wait 1"]
                 sides = list(range(0, 360, 45))
                 for side in sides:                      # a film's sound has 1600 for every step; every fourth step a picture is enough
                     orders += [f"film ears-{side} 1000 sound", f"yard hunt sound {words.name} {side} {far}{' 2006' if words.old else ''}", "wait 2", "film off", "wait 2"]

@@ -4,7 +4,6 @@ about Nobody has to stand there: then she strikes at the face of somebody as tal
 size 1320x740
 ask room 1 171
 ask set stealth = 0
-ask set hints = 0
 ask set view = behind
 ask her at -163 -200 facing -103 170
 ask her unhurt on
@@ -49,7 +48,6 @@ show The wild swing: her whole weight, and one foot back
 ask let go
 ask room 1 187
 ask set stealth = 0
-ask set hints = 0
 ask set attack_turns = 0
 ask set view = behind
 ask her at 10 136 facing 10 -278

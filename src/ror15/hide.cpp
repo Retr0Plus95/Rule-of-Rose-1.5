@@ -20,7 +20,11 @@
 #include "ror15/ajar.h"
 #include "ror15/child.h"
 #include "ror15/cuts.h"
+#include "ror15/dens.h"
+#include "ror15/ears.h"
 #include "ror15/feel.h"
+#include "ror15/kept.h"
+#include "ror15/lost.h"
 #include "ror15/fights.h"
 #include "ror15/moves.h"
 #include "ror15/ror15.h"
@@ -36,6 +40,7 @@
 #include <SDL3/SDL_timer.h>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -103,6 +108,7 @@ struct All : ajar::Numbers                                      /* and those of 
     float stares = 1.0f, loses = 3.5f, tires = 25.0f, searches_for = 14.0f;       /* seconds */
     float reaches = 95.0f, looks_at_her = 3.0f, lets_go = 12.0f;
     float step_loud = 34.0f, step_far = 1500.0f, step_high = 1.18f, door_loud = 46.0f, muffled = 0.4f;     /* 0 to 127; cm; times the pitch of hers; next door */
+    float guard[4] = { -285.0f, 262.0f, -300.0f, -480.0f }, guard_stays = 6.0f, guard_away = 8.0f;           /* where it stands before the door behind which she is kept, where it goes from there, and seconds */
     float door = 0.7f, far = 200.0f;                            /* seconds until a door is open; cm: never nearer to her than that when she comes in */
 } s_all;
 const struct { const char *name; float All::*what; } NUMBERS[] = {
@@ -158,6 +164,8 @@ struct Kid : Mind
     bool        wayRuns = false;
     Leaf        leaf;
     Ear         ear;
+    bool        knows = false;                                  /* it has seen her go behind there, or has found her */
+    int         den = -1;                                       /* where she hides, as of the last step */
     int         since = 0, times = 0, met = 0;                  /* so many steps in this room with her; how often it has reached her, and seen her */
     void        anew() { static_cast<Mind &>(*this) = {}; }
 };
@@ -194,6 +202,8 @@ void reads()
     s_read = true;
     s_time = time;
     s_all = {};
+    dens::clears();
+    kept::clears();
     s_wrong.clear();
     std::ifstream in(file());
     int           number = 0;
@@ -218,6 +228,12 @@ void reads()
             if (good)
                 s_all.stops.push_back(s);
         }
+        else if (kind == "wakes" || kind == "wakes_seen" || kind == "kept_for")
+            good = kept::reads(kind, words);
+        else if (kind == "guard")
+            good = (bool)(words >> s_all.guard[0] >> s_all.guard[1] >> s_all.guard[2] >> s_all.guard[3] >> s_all.guard_stays >> s_all.guard_away);
+        else if (kind == "den")
+            good = dens::reads(words);
         else if (kind == "search")
         {
             Place p;
@@ -268,7 +284,7 @@ void doors()
     for (const Shut &d : DOORS)
         if (GamObjRec *rec = entry(d.door); rec != nullptr)
         {
-            const bool ours = now || inside, free = d.ours ? open() || inside : ours;
+            const bool ours = now || inside, free = (d.ours ? open() || inside : ours) && !kept::shuts(d.door);
             rec->m_flags = free ? rec->m_flags & ~(u_int)LOCKED : rec->m_flags | (u_int)LOCKED;
             rec->m_28 = ours ? d.rooms[0] : d.before[0], rec->m_2c = ours ? d.rooms[1] : d.before[1];
         }
@@ -314,6 +330,29 @@ void falls()
         leaf->changeMotion(1.6f / 60.0f, WIDE_OUT, 2, 0, 0);
     k->ear.shuts = FALLS;
     k->leaf = {};
+}
+
+/* The door of the room in which she is kept, for her to see: ajar, wide open, or shut again. */
+void leafOfKept()
+{
+    static int s_was;
+    int        door = 0;
+    const int  now = g_gamMan.getWrdNo() == kept::ROOM ? kept::leaf(&door) : 0;
+    if (now == s_was || g_magSystem.m_scene.m_pc.m_actor == nullptr || (g_gamMan.m_flags2 & 3) != 0)
+        return;
+    const int before = std::exchange(s_was, now);
+    unsigned  oid = 0;
+    for (const Passage &p : PASSAGES)
+        if (p.door == kept::HALL_DOOR && g_gamMan.getWrdNo() == kept::ROOM && nearestDoor(p.at[1][0], p.at[1][1], &oid) < 60.0f)
+            if (DogActor *leaf = leafActor(oid); leaf != nullptr && leaf->getMotionName(WIDE_OUT) != nullptr)
+            {
+                constexpr int AJAR_IN = 6;
+                const int     in = now == 2 || (now == 0 && before == 2) ? WIDE_IN : AJAR_IN;
+                const int     move = now != 0 ? in : in + 2;
+                leaf->changeMotion(now == 2 ? 100.0f : leaf->getMotionLength(move) / (1.1f * SECOND), move, 2, now != 0 ? in + 1 : 0, 0);
+                if (now != 2 && s_room == kept::ROOM)
+                    ears::plays(now != 0 ? "wo_open_door_o" : "wo_wood_door_close", std::array<float, 3>{ p.at[1][0], g_magSystem.m_scene.m_pc.m_actor->m_trans[1] - 100.0f, p.at[1][1] }.data(), {});
+            }
 }
 
 /* ---- its way ---- */
@@ -482,6 +521,8 @@ void senses()
 {
     k->seen = false;
     k->heard = 0.0f;
+    if (s_blind)                                                /* it notices nothing, and that for longer and longer */
+        k->unsensed++;
     if (s_blind || (k->calm > 0 && --k->calm > 0) || ++k->since < 12)         /* set down behind a door she seems to run */
         return;
     const float *she = her();
@@ -495,10 +536,14 @@ void senses()
         float        rate = angle < s_all.front ? 0.4f + 2.6f * close * close : angle < s_all.corner && dist < s_all.sees * 0.4f ? 0.5f : 0.0f;
         if (k->mood == HUNTING && dist < 250.0f)
             rate = std::max(rate, 1.0f);
-        k->seen = dist < s_all.sees && rate > 0.0f && !wallBetween(me, she);
+        if (dens::hidden() >= 0 && !k->knows)                   /* she is down behind something, and it doesn't know */
+            rate = 0.0f;
+        else if (dens::hidden() >= 0)
+            rate = 3.0f;
+        k->seen = dist < s_all.sees && rate > 0.0f && (k->knows || !wallBetween(me, she));
         if (k->seen)
             k->alert += rate / SECOND * (k->mood == SEARCHING ? 2.0f : 1.0f);
-        if (dist < 60.0f && !wallBetween(me, she))
+        if (dist < 60.0f && rate > 0.0f && !wallBetween(me, she))
             k->alert = 1.0f, k->seen = true;              /* she walked into it */
         k->heard = loudest(me, noise, &hers, s_all.hears, s_all.wall);
     }
@@ -520,6 +565,8 @@ void senses()
         k->spot = { s_room, noise[0], noise[2] };
     if (k->heard > 0.0f)
         k->alert = std::max(k->alert, std::min(0.9f, s_all.curious + 0.05f + 0.55f * k->heard));
+    if (!k->seen && k->heard > 0.0f && !hers && k->mood != HUNTING)
+        k->alert = std::max(k->alert, std::min(0.9f, s_all.goes + 0.05f));      /* something that clinks over there: that it wants to see */
     k->alert = std::min(k->alert, 1.0f);
     k->unsensed = k->seen || k->heard > 0.0f ? 0 : k->unsensed + 1;
 }
@@ -598,6 +645,8 @@ bool curious()
             goesTo(k->spot, false);
         if (!travels())
             break;
+        if (const float there[3] = { k->is.x, 0.0f, k->is.z }; lost::pockets(k->is.room, there, 110.0f))      /* what she threw is its now */
+            k->alert = 0.0f;
         if (here())
             k->body.plays(child::LOOKS);
         k->wait = 0;
@@ -660,10 +709,14 @@ bool searches()
         k->looksAt.clear();
         const Place from = among(k->spot.room) ? k->spot : Place{ HALLWAY, -250.0f, 520.0f };
         k->looksAt.push_back(from);
+        for (std::size_t i = 0; i < dens::all().size(); i++)    /* where she has sat before: there it looks first */
+            if (const dens::Den &d = dens::all()[i]; d.room == from.room && dens::used((int)i))
+                k->looksAt.push_back({ d.room, d.at[0], d.at[1] });
+        const std::size_t first = k->looksAt.size();
         for (const Place &p : s_all.searches)
             if (p.room == from.room)
                 k->looksAt.push_back(p);
-        std::sort(k->looksAt.begin() + 1, k->looksAt.end(), [&](const Place &a, const Place &b) { return flat(a.x, a.z, from.x, from.z) < flat(b.x, b.z, from.x, from.z); });
+        std::sort(k->looksAt.begin() + (std::ptrdiff_t)first, k->looksAt.end(), [&](const Place &a, const Place &b) { return flat(a.x, a.z, from.x, from.z) < flat(b.x, b.z, from.x, from.z); });
         k->part = 1;
     }
     if (k->unsensed == 0 && k->steps % 10 == 0 && flat(k->spot.x, k->spot.z, k->looksAt.front().x, k->looksAt.front().z) > 150.0f)
@@ -677,6 +730,13 @@ bool searches()
     }
     if (k->part == 2 && travels())
     {
+        if (const int den = dens::hidden(); den >= 0 && dens::used(den) && here() && flat(k->is.x, k->is.z, her()[0], her()[2]) < 140.0f)
+        {
+            k->knows = true;                                    /* and there she is again */
+            k->times++;
+            turnTo(FOUND);
+            return false;
+        }
         if (here())
             k->body.plays(child::LOOKS);
         k->wait = 0;
@@ -727,9 +787,63 @@ void onwards()
     }
 }
 
-void thinks()
+/* She is kept in the Sickroom, for the first time. It stands before the door, and every now and then it walks off to the end of the hallway and looks at the wall there. On purpose? */
+void guards()
 {
     k->steps++;
+    const Place there = { HALLWAY, s_all.guard[0], s_all.guard[1] }, off = { HALLWAY, s_all.guard[2], s_all.guard[3] };
+    const float gone = k->is.room == HALLWAY ? flat(k->is.x, k->is.z, there.x, there.z) : 0.0f;
+    switch (k->part)
+    {
+    case 0:
+        goesTo(there, false);
+        k->part = 1;
+        break;
+    case 1:
+        if (gone < 250.0f)
+            kept::away(false);
+        if (!travels())
+            break;
+        turnsTo(-400.0f, 300.0f);
+        k->part = 2, k->wait = 0;
+        break;
+    case 2:
+        if (++k->wait < s_all.guard_stays * SECOND)
+            break;
+        goesTo(off, false);
+        k->part = 3;
+        break;
+    case 3:
+        if (gone > 330.0f)
+            kept::away(true);
+        if (!travels())
+            break;
+        turnsTo(off.x, off.z - 400.0f);
+        k->part = 4, k->wait = 0;
+        break;
+    case 4:
+        if (++k->wait > s_all.guard_away * SECOND)
+            k->part = 0;
+        break;
+    }
+}
+
+void thinks()
+{
+    if (kept::way() == 1)
+        return guards();
+    if (kept::way() != 0)                                       /* nobody comes */
+        return;
+    k->steps++;
+    if (const int den = dens::hidden(); den != k->den)
+    {
+        k->knows = den >= 0 && (k->seen || (k->mood == HUNTING && k->unsensed < SECOND)) && k->is.room == s_room;
+        k->den = den;
+        if (k->knows)
+            k->spot = { s_room, her()[0], her()[2] };
+    }
+    if (k->mood == FOUND)
+        dens::rises();
     senses();
     if (k->mood != HUNTING && k->mood != FOUND && k->alert >= 1.0f && k->seen)
     {
@@ -752,7 +866,8 @@ void thinks()
         }
         break;
     case HUNTING:
-        if (here() && !atDoors() && k->part >= 3 && flat(k->is.x, k->is.z, her()[0], her()[2]) < s_all.reaches && !wallBetween(k->body.at(), her()))
+        if (here() && !atDoors() && k->part >= 3 && flat(k->is.x, k->is.z, her()[0], her()[2]) < s_all.reaches * (k->knows ? 1.35f : 1.0f)
+            && (k->knows || (dens::hidden() < 0 && !wallBetween(k->body.at(), her()))))
         {
             k->times++;
             turnTo(FOUND);
@@ -767,6 +882,7 @@ void thinks()
         if (searches())
         {
             k->alert = 0.0f;
+            dens::works();
             onwards();
             turnTo(CALM);
         }
@@ -778,6 +894,7 @@ void thinks()
             k->calm = (int)(s_all.lets_go * SECOND);
             onwards();
             turnTo(CALM);
+            kept::begins();
         }
         break;
     }
@@ -876,7 +993,7 @@ float comesThrough(float at[4])
 void sound(const char *name, float loud, float pitch)
 {
     float       at[4];
-    const float left_ = comesThrough(at) * loud;
+    const float left_ = comesThrough(at) * loud * (dens::hidden() >= 0 ? 1.6f : 1.0f);      /* she holds her breath and listens */
     GamSndMan  &all = g_gamMan.m_sndMan;
     const int   id = left_ >= 1.0f ? all.getSeID(name) : 0;
     if (id == 0)
@@ -922,6 +1039,8 @@ void step()
         if (k->on)
             ends();
         ajar::ends();
+        dens::ends();
+        kept::ends();
         return;
     }
     if (s_fresh)                                                /* the chapter from its beginning, not out of a save */
@@ -935,6 +1054,20 @@ void step()
     doors();
     const int now = g_sequence.m_global[STEP];
     ajar::step(s_all, s_all.child, on() && now >= s_all.from && now < s_all.until, s_still);
+    const bool stands = (g_gamMan.m_flags2 & 3) == 0 && g_magSystem.m_scene.m_pc.m_actor != nullptr;            /* else the rooms change now, and there are no walls to ask */
+    dens::watches(stands && dens::busy() && here() && !wallBetween(k->body.at(), her()) ? k->body.at() : nullptr);
+    const int  held = kept::way();
+    const bool dark = kept::busy();
+    kept::step(open());
+    if (kept::way() != 0 && dark && k->on && s_room != kept::ROOM && g_gamMan.getWrdNo() == kept::ROOM)      /* and it is out there now */
+    {
+        k->anew();
+        k->on = true, k->is = kept::way() == 1 ? Place{ HALLWAY, s_all.guard[0], s_all.guard[1] } : Place{ 197, 100.0f, -20.0f };
+    }
+    if (held != 0 && kept::way() == 0)                          /* she is out: a moment for her */
+        k->calm = 5 * SECOND, k->part = 0, k->mood = CALM, halts(), onwards();
+    leafOfKept();
+    dens::step(open() && k->on && !kept::busy() && among(g_gamMan.getWrdNo()));
     if ((g_gamMan.m_flags2 & 3) != 0 || g_magSystem.m_scene.m_pc.m_actor == nullptr)           /* the rooms change now */
         return k->body.goes();
     if (!on() || (!open() && !among(g_gamMan.getWrdNo())))
@@ -956,7 +1089,7 @@ void step()
         return;
     const auto began = std::chrono::steady_clock::now();
     falls();
-    if (!s_still)
+    if (!s_still && !kept::busy())
         thinks();
     if (here())
     {
@@ -988,6 +1121,8 @@ void leads()
 /* It is a child, and a game. The figure can't be hit anyway; but she isn't even to look as if she would. No message: she just keeps her hands down. */
 void pad(unsigned char *six)
 {
+    if (kept::pad(six) || dens::pad(six))
+        return;
     constexpr unsigned char R1 = 0x08;                          /* a button that is down is a bit that is 0 */
     if (k->on && here() && playing())
         six[1] |= R1;
@@ -1031,7 +1166,29 @@ bool order(const std::string &line, std::string *more)
     else if (verb == "new")                                     /* from its first stop */
     {
         ends();
+        dens::ends();
+        kept::ends();
+        kept::times(0);
         k->times = k->met = 0;
+        for (int i = 0; i < dens::MOST; i++)
+            flag(dens::USED + i, false);
+    }
+    else if (verb == "catches")                                 /* catches N: it has her, and that for the Nth time */
+    {
+        int n = 1;
+        in >> n;
+        if (!open() || !among(g_gamMan.getWrdNo()))
+            return *more = "hide catches N, after \"hide open\", when she is in one of its rooms", false;
+        kept::times(n - 1);
+        kept::begins();
+    }
+    else if (verb == "seeks")                                   /* seeks ROOM X Z: it has lost her there */
+    {
+        Place p;
+        if (!(in >> p.room >> p.x >> p.z) || !among(p.room) || !k->on)
+            return *more = "hide seeks ROOM X Z, when it is there", false;
+        k->spot = p, k->alert = 0.7f;
+        turnTo(SEARCHING);
     }
     else if (verb == "at")                                      /* at ROOM X Z [facing X Z] */
     {
@@ -1059,7 +1216,7 @@ bool order(const std::string &line, std::string *more)
         k->part = 0;
     }
     else
-        return *more = "hide open | shut | new | still on|off | blind on|off | at ROOM X Z [facing X Z] | stop N", false;
+        return *more = "hide open | shut | new | still on|off | blind on|off | at ROOM X Z [facing X Z] | seeks ROOM X Z | stop N", false;
     return true;
 }
 
@@ -1084,6 +1241,9 @@ void facts(std::map<std::string, std::string> *f)
     };
     static const char *const DOES[] = { "stands", "walks", "runs", "turns", "looks", "startled", "peeks", "closes" };
     ajar::facts(f);
+    dens::facts(f);
+    kept::facts(f);
+    (*f)["hide.knows"] = k->knows ? "yes" : "no";
     (*f)["hide.file"] = s_wrong.empty() ? "good" : "wrong in line " + s_wrong;
     (*f)["hide.mood"] = k->on ? NAMES[k->mood] : "nobody";
     (*f)["hide.does"] = here() ? DOES[k->body.does()] : "unseen";

@@ -51,6 +51,7 @@ std::string goTriggers();                       /* what the scripts of this room
 struct GoPlace { std::string what; float box[4], height; bool any; };          /* x z, x z; what: empty when it asks for no button and is no door; any: its height isn't known */
 std::vector<GoPlace> goPlaces();                /* everything in this room that waits for her: doors, what she can touch, what lies there */
 const float *viewAt();          /* where the camera stood for the last picture: ours, not the one the game keeps (signs.cpp) */
+void        viewLast(float *eye, float *at, float *lens);       /* the last picture: from where, a place it looked at two metres off, and how wide. A camera of our own begins there and goes back there */
 } // namespace ror15
 
 #endif

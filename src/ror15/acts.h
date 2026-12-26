@@ -51,6 +51,10 @@ float stride(DogActor *who, int motion);        /* the second of this walk or ru
 float ground(float x, float z, float near);     /* how high the ground she walks on is there (y points down); near: about where it is */
 float wide();                                   /* and the furthest her two ankles were from each other, seen from above, cm */
 int   stood();                                  /* and the most steps in a row in which she hardly went */
+int   falls();                                  /* for tests: footfalls with the weapon up since mark() */
+bool  somebody();                               /* an enemy near her, or one she keeps her eye on */
+int   hops();                                   /* of them: twice the same foot, or both in the same step */
+float chestWent();                              /* and how many degrees her chest went to and fro against where she faces */
 float slides();                                 /* for tests: the most a standing foot slid during a move since mark(), cm; sum of one stand */
 float leaf();                                   /* how near her hand or her shoulder came to a door she went through, cm */
 void mark();

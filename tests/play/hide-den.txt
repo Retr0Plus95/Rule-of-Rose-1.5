@@ -1,0 +1,60 @@
+# Hiding: she goes down behind the screen of the Sick Bay before he comes. He looks for her in there and doesn't find her, though he stands near. The place has worked now, and the next time he
+# looks there first. Who sees her go in finds her at once. It costs nothing. A save remembers the place.
+room 1 195 step 1014
+hide open
+hide new
+wait 0.3
+expect den.used is none
+her at -500 740 facing -470 790
+hide at 194 -300 -330 facing -300 -500
+hide still on
+wait 0.6
+expect den.name is screen
+expect notices is place
+press CROSS 3
+until den.hides is yes within 2
+expect hide.knows is no
+wait 0.5
+# he is told that she is somewhere in there
+hide still off
+hide seeks 195 -640 480
+until hide.room is 195 within 12
+until hide.mood is calm within 40
+expect hide.caught is 0
+expect den.hides is yes
+expect den.used is screen
+expect her.life is 3000
+# up again, with the stick or a button
+press CIRCLE 3
+until den.hides is no within 3
+expect her.act is no
+moment keep den
+# the second time he goes there first
+hide at 194 -300 -330 facing -300 -500
+hide still on
+her at -500 740 facing -470 790
+wait 0.6
+press CROSS 3
+until den.hides is yes within 2
+wait 0.3
+hide still off
+hide seeks 195 -640 480
+until hide.mood is found within 30
+expect hide.caught is 1.00
+until den.hides is no within 6
+expect her.life is 3000
+# he has seen her, and before his eyes she goes down behind the curtain: that is no hiding place
+room 1 196 step 1014
+hide open
+hide new
+her at -480 -10 facing -455 -45
+hide at 196 -500 330 facing -470 -40
+hide seeks 196 -480 100
+until hide.seen is 1 within 6
+press CROSS 3
+until den.hides is yes within 2
+expect hide.knows is yes
+until hide.mood is found within 12
+until den.hides is no within 4
+expect den.used is none
+expect her.life is 3000

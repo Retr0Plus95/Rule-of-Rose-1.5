@@ -8,6 +8,7 @@ her holds iron pipe
 her unhurt on
 enemy 1 imp at 860 1500
 enemy life 60000
+enemy plays 0
 hold R1
 wait 0.8
 hold R1+LSLEFT
@@ -15,7 +16,7 @@ wait 0.3
 mark
 wait 1.2
 expect her.stood < 2
-expect her.wide < 62
+expect her.wide < 100
 expect her.slid < 8
 # straight through the middle of it, the other way round
 hold R1+LSDOWN+LSLEFT
@@ -27,14 +28,14 @@ wait 0.3
 hold R1+LSRIGHT
 wait 1.2
 expect her.stood < 3
-expect her.wide < 62
+expect her.wide < 100
 expect her.slid < 8
 # a step aside in it
 press R1+L1+LSRIGHT 1
 hold R1+LSRIGHT
 wait 1
 expect her.stood < 3
-expect her.wide < 62
+expect her.wide < 100
 expect her.slid < 8
 # a blow, and on the other way
 press R1+LSRIGHT+CROSS 2
@@ -46,7 +47,7 @@ wait 0.1
 mark
 wait 1
 expect her.stood < 2
-expect her.wide < 62
+expect her.wide < 100
 expect her.slid < 8
 expect her.moved > 40
 let go

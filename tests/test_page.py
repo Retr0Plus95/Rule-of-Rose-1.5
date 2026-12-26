@@ -9,6 +9,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -116,6 +118,18 @@ class Site(unittest.TestCase):
             first.write_text(first.read_text(encoding="utf-8") + '<a href="nowhere.html">x</a>', encoding="utf-8")
             self.assertEqual(site.broken(out), 1)
 
+
+    def test_the_feed_leads_to_pages_that_are_there(self):
+        spec = importlib.util.spec_from_file_location("our_site", ROOT / "page/site.py")
+        site = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(site)
+        entries, pages = ET.fromstring(site.feed()).findall("channel/item"), set(site.places(ROOT).values())
+        self.assertGreater(len(entries), 9)
+        self.assertEqual(len({e.findtext("guid") for e in entries}), len(entries))
+        for entry in entries:
+            self.assertIn(entry.findtext("link").removeprefix(site.SITE), pages)
+        when = [parsedate_to_datetime(e.findtext("pubDate")) for e in entries]
+        self.assertEqual(when, sorted(when, reverse=True))
 
     def test_a_bare_address_is_a_link(self):
         spec = importlib.util.spec_from_file_location("our_site", ROOT / "page/site.py")

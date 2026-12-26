@@ -38,6 +38,9 @@ SWITCH(feet_stand, 1.0f, "Standing feet stand", "With the weapon up a foot on th
 SWITCH(light_feet, 1.0f, "Light feet", "Weapon up: small quick steps at an even pace, her hips turn into the way and her chest stays where it was. A step aside keeps\nher feet under her and goes on into walking. The stick is read in every step, also during a blow. Off: wide steps, and a way can stick")
 SWITCH(armed_turn, 1.0f, "Turns round with the weapon up", "R2 (X), a tap: half a turn on the spot in two quick steps, and the weapon stays up. Somebody behind her: she ends facing him,\nand the lock goes over to him. Off: she spins on her feet, and with the stick held she walks backwards")
 SWITCH(weapon_low, 1.0f, "Alone she lets it sink", "With nobody near, what she holds up hangs low before her after a moment. It comes up again as soon as somebody is near,\nand for a blow, a block or a step. Off: always held up high")
+SWITCH(armed_walk, 1.0f, "Walks with her whole body", "Weapon up: longer steps, two or three a second, and hips, shoulders and what she holds go along with them. The stick a little: as slow\nas before. All the way: twice as fast forwards, less aside, hardly backwards. Off: small quick steps at one pace. Needs Light feet")
+SWITCH(armed_turns, 1.0f, "Alone she turns to where she goes", "Weapon up and nobody near: she turns to where she walks. With somebody near she keeps facing him and goes round him.\nOff: she always keeps facing the way she did when she raised it")
+SWITCH(armed_sprint, 1.0f, "Sprint lowers the weapon", "Weapon up, and the sprint button held while she goes: it sinks to her side and she runs. Let go, and it comes up again. Off: no sprint with it up")
 SWITCH(way_paces, 1.0f, "Backwards is slower", "Weapon up: forwards as quick as ever, sideways a tenth slower, backwards a fifth. Off: every way as quick, as in 2006")
 SWITCH(leap, 1.0f, "Leap", "L1 (R) with the sprint button: far, over and between them, at any time. Costs half of all her breath.\nWithout sprint, running straight on: a jump over low things and low blows")
 SWITCH(jump_spot, 1.0f, "Jump where she stands", "L1 (R) without a direction and with her hands down. Off: a step back")
@@ -78,14 +81,11 @@ SWITCH(death_door, 1.0f, "Dying takes her back to the door", "Off: to the title,
 SWITCH(death_cost, 1.0f, "Dying costs something", "What she held lies where she fell, a step more worn, and her rose loses a petal\nuntil she takes it up again.")
 SWITCH(boss_keeps, 1.0f, "A boss takes nothing from her", "Dying at a boss: she is at the door again with her weapon, her breath, her rose and everything else as she came in.\nOff: he costs what anybody costs.")
 
-TITLE("Drawings of new moves")
-SWITCH(hints, 1.0f, "Show each move once", "A scrap of paper with a child's drawing and the button, when the move would help.\nIt never comes back once she has done it")
-NEXT(hintsButton)
+TITLE("What she notices")
+SWITCH(head_turns, 1.0f, "She turns her head to what she can use", "To a thing that lies there and to a place where something can be done, a step and a half away.\nNever with an enemy near. Off: she looks straight ahead, as in 2006")
+SWITCH(glints, 1.0f, "Our things flicker too, places glint", "What she left, lost or threw flickers like the things of 2006.\nThrough her own eyes a place where something can be done glints faintly")
 
-TITLE("Buttons on the screen")
-SLIDER(buttons, 0.0f, 1.0f, 0.0f, 2.0f, "Drawn", "The button that does something right now, drawn where it does it, for the keyboard or the controller.\n0: never. 1: when it helps, later and later once she has done it often. 2: always.")
-SWITCH(door_marks, 0.0f, "Buttons and hints at doors", "The button drawn at a door, and the scrap of paper about slamming one. Off: nothing is drawn there")
-
+TITLE("The table of buttons")
 SLIDER(controls, 0.0f, 0.0f, 0.0f, 2.0f, "All controls beside the picture", "What every key and every button does, and which one is pressed: it lights up, and a tick says that the game has done it.\n0: off. 1: what works right now. 2: all of them. F9 goes through the three")
 NEXT(controlsButton)
 
@@ -133,7 +133,6 @@ TITLE("Our own rooms")
 SWITCH(own_rooms, 1.0f, "Our furniture in the rooms", "What was set down, moved or hidden in the Build tab. Off: every room as it was in 2006, also in a save made with it on")
 
 SWITCH(backyard, 1.0f, "The backyard of chapter 1", "Its two doors, the puzzle that leads to the key, and what is buried out there. Off: both doors as in 2006, also in a save made with it on")
-SWITCH(hunt_tries, TRIED, "The treasure hunt, tried out", "Chapter 1: three pieces of what the hunt is to become. A giggle comes from where she should go; on the map she finds herself, and somebody else;\nand behind the boards in the lavatory something takes her hand. Off: the puzzle as it is")
 SWITCH(hide_and_seek, 1.0f, "Hide and seek upstairs", "Chapter 1: a child behind the shut door of the gallery walks its way, looks for her and runs after her. It costs no life, and the story doesn't need it. Off: the door stays shut, as in 2006")
 
 TITLE("Bosses")

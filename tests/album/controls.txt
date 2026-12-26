@@ -4,7 +4,6 @@ about The key and the button always stand side by side. The one that is being us
 room 1:168
 size 1600x900
 seconds 90
-set hints 0
 set controls 1
 env ROR15_DEVICE=keys
 env ROSEPAN_AUTOPAD=520:LSDOWN*70,560:L1*4,760:R1*140,820:CROSS*4,1000:LSUP*90,1002:L3*80

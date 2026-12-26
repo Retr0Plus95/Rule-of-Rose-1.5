@@ -403,7 +403,6 @@ bool leap(MagLifePC *pc, bool asked, float to)
             if (!acts::start(pc, s_wish == LEAP ? acts::LEAP : s_wish == JUMP ? acts::RUNS : acts::SPOT, s_wish == HOP ? she->m_rotate[1] : to, s_wish == LEAP && std::hypot(s_way[0], s_way[1]) < 5.0f ? chain::LEAP_STAND : 1.0f, pc->m_stance != 0))
                 return false;
             effort(pc, chain::breath(move));
-            hintDone(HINT_LEAP);
         }
         const acts::Kind kind = acts::kind();
         const bool       flew = acts::airy();
@@ -431,7 +430,6 @@ bool leap(MagLifePC *pc, bool asked, float to)
         s_go[0] *= share;
         s_go[1] *= share;
         s_leap = 0;
-        hintDone(HINT_LEAP);
         s_held = false;
         s_ofs = she->m_trans_ofs[1];
         std::fprintf(stderr, "ror15: leap, %.0f cm%s\n", std::hypot(s_go[0], s_go[1]) * (float)AIR, enough ? "" : ", short of breath");
@@ -508,7 +506,6 @@ bool dive(MagLifePC *pc, bool asked, float to)
         she->addBaseRotY(turn);
         pc->changeMotion(1.15f / 60.0f, "dmgb_in", 0, nullptr, 3);
         std::fprintf(stderr, "ror15: dive%s\n", s_weakDive ? ", without breath" : "");
-        hintDone(HINT_LEAP);
     }
     else if (pc->m_state != 3)                      /* a hit, an event */
     {

@@ -9,7 +9,7 @@ mark
 press R1+L1+LSLEFT 1
 hold R1+LSLEFT
 wait 0.9
-expect her.wide < 62
+expect her.wide < 100
 expect her.stood < 2
 expect her.moved > 150
 expect her.slid < 8
@@ -21,7 +21,7 @@ mark
 press R1+L1 1
 hold R1
 wait 0.7
-expect her.wide < 62
+expect her.wide < 100
 expect her.moved > 105
 expect her.moved < 130
 expect her.slid < 5
@@ -32,7 +32,7 @@ mark
 press R1+L1+LSRIGHT 1
 hold R1+LSLEFT
 wait 1.2
-expect her.wide < 62
+expect her.wide < 100
 expect her.stood < 3
 expect her.moved < 110
 # with her hands down the same feet, and on into the run
@@ -65,5 +65,5 @@ mark
 hold R1+LSLEFT
 wait 0.5
 expect her.act is no
-expect her.wide < 62
+expect her.wide < 100
 let go

@@ -1,7 +1,6 @@
 # Her bare hands: a kick on Square throws a small one down, the next one is a stomp on him; the punches of a row never look the same twice running
 room 1 168
 set attack_turns = 0
-set hints = 0
 her at 900 1700 facing 900 1620
 her unhurt on
 hold R1
