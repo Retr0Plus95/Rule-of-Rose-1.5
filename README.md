@@ -5,7 +5,7 @@
   <img alt="Rule of Rose 1.5, a fan mod of the game from 2006. An open picture book. Left: a girl with a lantern and her dog walk up to an old house. Right: the title, and a rose that grows out of the page." src="pictures/title-light.svg" width="830">
 </picture>
 
-**Rule of Rose 1.5** is a free, open source fan mod for *Rule of Rose*, the PlayStation 2 game from 2006. The story, the music and the mood stay as they are; the way Jennifer moves, fights and finds her way is made new.
+**Rule of Rose 1.5** is a free, open source fan mod for *Rule of Rose*, the PlayStation 2 game from 2006. The story, the music and the mood stay as they are; the way Jennifer moves, fights and finds her way is made new, and chapter 1 has new places to find.
 
 > **Built on [RosePan](https://github.com/wagrenier/RosePan) by [wagrenier](https://github.com/wagrenier).** RosePan is *Rule of Rose* rebuilt as a real PC program. 1.5 is a mod on top of it, made with wagrenier's permission. Without RosePan there would be no 1.5. If you want to thank somebody, [thank wagrenier](https://github.com/sponsors/wagrenier).
 
@@ -56,6 +56,19 @@ The game saves by itself at every door and keeps the last three. Whoever dies is
 She can step aside, block, and push somebody away, and her bare hands count. Enemies take turns instead of striking all together.
 
 Her breath is a rose. It loses petals when she sprints, leaps or kicks, and they come back when she rests.
+
+<br clear="all">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/yard-dark.svg">
+  <img alt="A girl with a lantern stands in a yard. A child hides behind the washing on the line; its shadow and its feet give it away. A key lies in the ground." src="pictures/yard-light.svg" align="left" width="35%">
+</picture>
+
+### New places in chapter 1
+
+The backyard, the washhouse and the shut wing behind it are open, with a puzzle for the key. Upstairs a child looks out of a door, shuts it and knocks. Behind that door hide and seek begins; how it ends is still being made.
+
+The story doesn't need any of this. It is there for whoever looks around.
 
 <br clear="all">
 

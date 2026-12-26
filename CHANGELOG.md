@@ -1,5 +1,12 @@
 # What has changed
 
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="pictures/changed-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="pictures/changed-phone-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/changed-dark.svg">
+  <img alt="The same old house, twice. On the left, under a sign that says 2006, it is dark. On the right, under a sign that says 1.5, there is light in its windows, roses bloom, and a girl with a lantern is on her way. A stem with thorns and roses grows between the two." src="pictures/changed-light.svg" width="830">
+</picture>
+
 Written for players. How it came about is in the [diary](docs/diary/README.md).
 
 ## Unreleased

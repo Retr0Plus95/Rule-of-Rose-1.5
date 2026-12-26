@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the pictures that stand at the top of single pages: the questions, the guide to the code, the credits, how to help, and the app. Wide ones, and narrow ones for phones.
+"""Draws the pictures that stand at the top of single pages: the questions, the guide to the code, the credits, how to help, the app, and what has changed. Wide ones, and narrow ones for phones.
+And one plate for the front page, the yard, because she has her lantern there.
 
     python3 page/heads.py
 """
@@ -243,6 +244,70 @@ def testing(c, wide, high):
     return picture(wide, high, framed(h, x, y, w, hh, c, "".join(inside), "frame", 70), "A girl rings something in a picture on an easel, a dog watches, and three sheets hang on a line", defs(c))
 
 
+def yard(c):
+    """The backyard, and hide and seek: she looks round with her lantern, and somebody stands behind the washing. A plate for the front page."""
+    h = Hand(36)
+    x, y, w, hh = 14, 14, 332, 300
+    X, Y = lambda v: x + v, lambda v: y + hh - v
+    inside = [f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" fill="url(#sky)"/>']
+    inside += [f'<circle cx="{X(82)}" cy="{Y(222)}" r="{r}" fill="{c["sun"]}" opacity="{o}"/>' for r, o in ((56, .13), (37, .95))]
+    inside.append(fill(h.tree(X(318), Y(80), 215, -.08, 6), c["mid"]))
+    for i in range(22):                                             # the fence
+        a, top = X(-4 + i * 16), Y(134 + h.r.uniform(-4, 4))
+        inside.append(fill(f"M{n(a)} {Y(60)}L{n(a)} {n(top + 7)}L{n(a + 6.5)} {n(top)}L{n(a + 13)} {n(top + 7)}L{n(a + 13)} {Y(60)}Z", c["far"]))
+    inside.append(f'<rect x="{x}" y="{Y(112)}" width="{w}" height="6" fill="{c["far"]}"/>')
+    inside.append(fill(f"M{x} {Y(66)}C{X(90)} {Y(78)} {X(210)} {Y(62)} {X(w)} {Y(74)}L{X(w)} {Y(0)}L{x} {Y(0)}Z", c["near"]))
+    rope = lambda v: 196 - 22 * (1 - ((v - 212) / 92) ** 2)         # how high the line hangs there, between its two posts
+    inside.append(stroke(f"M{X(120)} {Y(60)}V{Y(202)}M{X(110)} {Y(196)}H{X(130)}M{X(304)} {Y(60)}V{Y(202)}M{X(294)} {Y(196)}H{X(314)}", c["near"], 4.5))
+    inside.append(stroke("M" + "L".join(f"{X(v)} {n(Y(rope(v)))}" for v in range(120, 305, 8)), c["near"], 1.6))
+    inside.append("".join(fill(place(d, X(214), Y(64), 1.45, True), c["near"]) for d in CAP))   # who hides there: his feet can be seen
+    for a, b, low in ((168, 258, 84), (268, 294, 132), (132, 158, 140)):
+        d = h.shape(f"M{X(a)} {n(Y(rope(a)))} L{X((a + b) / 2)} {n(Y(rope((a + b) / 2)))} L{X(b)} {n(Y(rope(b)))} L{X(b + 2)} {Y(low)} L{X((a + b) / 2)} {Y(low - 4)} L{X(a - 2)} {Y(low + 1)} Z", 1.1, 7)
+        inside.append(f'<path d="{d}" fill="{c["sun"]}" stroke="{c["near"]}" stroke-width="1.6"/>')
+        inside += [f'<rect x="{n(X(v) - 1.5)}" y="{n(Y(rope(v)) - 5)}" width="3" height="9" fill="{c["mid"]}"/>' for v in (a + 5, b - 5)]
+        if low == 84:                                               # and his shadow on the sheet
+            inside.append("".join(fill(place(part, X(214), Y(64), 1.45, True), c["far"] if not c["dark"] else c["soft"]) for part in CAP[:4]))
+    inside.append(girl(c, X(62), Y(66), 1.55))
+    kx, ky = X(136), Y(34)                                          # what is buried in the yard
+    inside.append(f'<circle cx="{kx}" cy="{ky}" r="7" fill="none" stroke="{c["window"]}" stroke-width="3.2"/>' + stroke(f"M{kx + 7} {ky}L{kx + 32} {ky + 3}M{kx + 24} {ky + 2}L{kx + 23} {ky + 10}M{kx + 31} {ky + 3}L{kx + 30} {ky + 10}", c["window"], 3.2))
+    return picture(360, 328, framed(h, x, y, w, hh, c, "".join(inside), "p4", 80), "A girl with a lantern in a yard, and a child hides behind the washing", defs(c))
+
+
+def changed(c, wide, high):
+    """The same house twice: as it was, and with light in it. A stem with roses grows between the two."""
+    h = Hand(37)
+    x, y, w, hh = 14, 14, wide - 28, high - 28
+    big = wide > 600
+    half, Y = w / 2, lambda v: y + hh - v
+    inside = [f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" fill="url(#sky)"/>']
+    for side in (0, 1):
+        a = x + side * half
+        X = lambda v: a + v * half
+        now = side == 1
+        seed = Hand(38)                                             # both sides are drawn by the same hand
+        inside.append(f'<clipPath id="side{side}"><rect x="{n(a)}" y="{y}" width="{n(half)}" height="{hh}"/></clipPath><g clip-path="url(#side{side})">')
+        inside += [f'<circle cx="{n(X(.20))}" cy="{n(Y(196))}" r="{r}" fill="{c["sun"]}" opacity="{o if now else o * .55}"/>' for r, o in ((50, .13), (32, .95))]
+        inside.append(fill(f"M{n(a)} {Y(86)}C{n(X(.3))} {Y(112)} {n(X(.6))} {Y(80)} {n(a + half)} {Y(102)}L{n(a + half)} {y + hh}L{n(a)} {y + hh}Z", c["far"]))
+        inside.append(house(X(.56), Y(74), .82 if big else .58, c, (0, 1, 3, 4, 6, 7, 8, 9) if now else ()))
+        inside.append(fill(seed.tree(X(.92 if big else .95), Y(60), 170 if big else 130, -.06, 6), c["mid"]))
+        inside.append(fill(f"M{n(a)} {Y(58)}C{n(X(.3))} {Y(78)} {n(X(.7))} {Y(84)} {n(a + half)} {Y(58)}L{n(a + half)} {y + hh}L{n(a)} {y + hh}Z", c["near"]))
+        if now:
+            spots = (.10, .19, .28, .37, .63, .72, .81, .90) if big else (.16, .28, .74, .87)
+            for v in spots:                                         # and in front of it everything blooms
+                inside.append(small_rose(h, X(v), Y(36 + h.r.uniform(-4, 12)), h.r.uniform(8, 10), c, 1.57 + h.r.uniform(-.2, .2)))
+            at = .17 if big else .20
+            inside.append(girl(c, X(at), Y(66), 1.15 if big else 1.0))
+        else:
+            inside.append(f'<rect x="{n(a)}" y="{y}" width="{n(half)}" height="{hh}" fill="{c["near"]}" opacity=".30"/>')
+        inside.append("</g>")
+        word = "1.5" if now else "2006"
+        long, mid = FONT.length(word, 21) + 24, X(.5)
+        inside.append(f'<rect x="{n(mid - long / 2)}" y="{Y(36)}" width="{n(long)}" height="25" rx="2" fill="{LIGHT["page"]}" stroke="{c["near"]}" stroke-width="1.4"/>' + text(word, mid, Y(36) + 19, 21, LIGHT["red"] if now else LIGHT["ink"], middle=True))
+    m = x + half
+    inside.append(vine(h, f"M{n(m)} {y + hh + 4} C{n(m - 16)} {Y(200)} {n(m + 16)} {Y(120)} {n(m)} {y - 4}", c, 8, [(.16, .3, 24), (.34, 3.4, 24), (.52, -.3, 22), (.70, 3.6, 20), (.86, -.4, 18)], [(.25, 11, 1), (.60, 13, 1), (.80, 9, .8)]))
+    return picture(wide, high, framed(h, x, y, w, hh, c, "".join(inside), "frame", 70), "The same house twice, dark and with light in it", defs(c))
+
+
 SHELVES = [["Combat", "Movement", "Enemies", "Doors", "Models", "Tools"], [""] * 6]
 HEADS = {
     "questions": lambda c: questions(c, 830, 290), "questions-phone": lambda c: questions(c, 390, 300),
@@ -250,6 +315,8 @@ HEADS = {
     "thanks": lambda c: thanks(c, 830, 290), "thanks-phone": lambda c: thanks(c, 390, 300),
     "helpers": lambda c: helpers(c, 830, 290), "helpers-phone": lambda c: helpers(c, 390, 300),
     "testing": lambda c: testing(c, 830, 290), "testing-phone": lambda c: testing(c, 390, 300),
+    "changed": lambda c: changed(c, 830, 290), "changed-phone": lambda c: changed(c, 390, 300),
+    "yard": yard,
 }
 
 

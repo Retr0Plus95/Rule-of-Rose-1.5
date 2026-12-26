@@ -32,7 +32,7 @@ To play, no. RosePan is the game rebuilt as a real PC program, and 1.5 is a mod 
 
 ## What is the difference between RosePan and 1.5?
 
-[RosePan](https://github.com/wagrenier/RosePan), by wagrenier, brings the game of 2006 to the PC. 1.5 changes how it plays: how Jennifer moves and fights, the cameras, the doors, saving and dying. Without RosePan there would be no 1.5.
+[RosePan](https://github.com/wagrenier/RosePan), by wagrenier, brings the game of 2006 to the PC. 1.5 changes how it plays: how Jennifer moves and fights, the cameras, the doors, saving and dying. It also opens rooms that stood shut, and puts new puzzles in them, so far in chapter 1. Without RosePan there would be no 1.5.
 
 ## Can I still play it as it was in 2006?
 
@@ -40,7 +40,7 @@ Yes. Every change can be switched off.
 
 ## Does it change the story?
 
-No. What happens, what is said and how scenes are staged stays as it is.
+No. What happens, what is said and how scenes are staged stays as it is. What we add lies beside the story, like the backyard with its puzzle and the hide and seek in chapter 1: you can go on without it.
 
 ## Which chapters work?
 
