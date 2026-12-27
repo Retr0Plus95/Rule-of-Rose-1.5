@@ -32,7 +32,7 @@ Every day of work gets a page, written like a scientific paper and handed in to 
 </td>
 <td valign="top">
 <h3><a href="2026-12-25.md">On Walking Through a Door</a></h3>
-<sub>25 December 2026 · <a href="../new/doors-and-rooms.md">Doors and rooms</a> · <a href="../new/chapters.md">Chapters</a> · <a href="../new/rosepan-and-the-release.md">RosePan and the release</a></sub>
+<sub>25 December 2026 · <a href="../new/doors-and-rooms.md">Doors and rooms</a> · Chapters · <a href="../new/rosepan-and-the-release.md">RosePan and the release</a></sub>
 <br><br>In 2006 a door turned the picture black. We asked whether it has to. It does not.
 </td>
 </tr>

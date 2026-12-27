@@ -35,5 +35,5 @@ From the [roadmap](../../ROADMAP.md#8-bag-map-and-menus).
 ---
 
 <!-- way: begin -->
-[All that's new](../../CHANGELOG.md) · [Chapters](chapters.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · [Puzzles](puzzles.md) · [Models, light and sound](models-light-and-sound.md) · **Bag, map and menus** · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
+[All that's new](../../CHANGELOG.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · [Puzzles](puzzles.md) · [Models, light and sound](models-light-and-sound.md) · **Bag, map and menus** · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
 <!-- way: end -->

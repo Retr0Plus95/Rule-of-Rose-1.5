@@ -1,6 +1,6 @@
 # What these pages still need
 
-What's new has its ten categories, the one with the newest news wide above the others, the app has [a page of its own](../docs/app.md), the front page is short, and the [diary's list](../docs/diary/README.md) shows each day with its drawing.
+What's new has nine categories, the one with the newest news wide above the others; Chapters stands only in the roadmap, the app has [a page of its own](../docs/app.md), the front page is short, and the [diary's list](../docs/diary/README.md) shows each day with its drawing.
 
 What is new also comes as a feed, made by [page/site.py](../page/site.py). What could come next: a list of what is left until the first download, and a few small tasks for whoever wants to help.
 

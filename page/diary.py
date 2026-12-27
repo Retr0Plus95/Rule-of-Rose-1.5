@@ -109,7 +109,7 @@ def entry(day: str, text: str) -> str:
     """A day in the list: its figure, what it is about, and the abstract."""
     say = lambda words: html.escape(words, quote=False)
     abstract = re.search(r"^> \*\*Abstract\.\*\* (.+)$", text, re.M)
-    about = " · ".join([in_words(day), *(f'<a href="../new/{anchor(head)}.md">{say(head)}</a>' for head in parts(text))])
+    about = " · ".join([in_words(day), *(f'<a href="../new/{anchor(head)}.md">{say(head)}</a>' if (FOLDER.parent / f"new/{anchor(head)}.md").is_file() else say(head) for head in parts(text))])
     shown = pic(f"diary/{day}-figure", "Figure 1. " + caption(text), more='width="300"', up="../../") if figures.figure(day) else pic("writing-phone", "A girl writes at a desk, and her dog sleeps beside it.", more='width="300"', up="../../")
     return "\n".join(["<tr>", '<td width="40%" valign="top">', shown, "</td>", '<td valign="top">', f'<h3><a href="{day}.md">{say(title(text))}</a>{" (draft)" if DRAFT in text else ""}</h3>',
                       f"<sub>{about}</sub>", *([f"<br><br>{say(abstract[1])}"] if abstract else []), "</td>", "</tr>"])

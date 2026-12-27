@@ -24,17 +24,6 @@ def lit(c):
     return c | dict(page="#d9ccaa", soft="#6f6047") if c["dark"] else c
 
 
-def chapters(h, c, x, foot, size):
-    shape, line = at(x, foot, size)
-    page = "M0 -8 C-24 -24 -60 -24 -88 -14 L-88 -54 C-60 -64 -24 -64 0 -48 Z"
-    out = [house(x, foot - 50 * size, .62 * size, c, (0, 1, 3, 4, 6, 7, 9)), shape("M0 0 C-26 -14 -64 -14 -96 -4 L-96 -50 L96 -50 L96 -4 C64 -14 26 -14 0 0 Z", c["red2"])]
-    for side in (page, "M0 -8 C24 -24 60 -24 88 -14 L88 -54 C60 -64 24 -64 0 -48 Z"):
-        out.append(shape(side, c["page"], f'stroke="{c["near"]}" stroke-width="{n(1.8 * size)}"'))
-    for s in (-1, 1):
-        out += [line(f"M{s * 14} {-24 - k * 10} C{s * 32} {-33 - k * 10} {s * 56} {-34 - k * 10} {s * 76} {-28 - k * 10}", c["soft"], 1.8) for k in range(3)]
-    return "".join(out) + shape("M-4 -50 L6 -50 L6 -6 L1 -13 L-4 -4 Z", c["red"])
-
-
 def combat(h, c, x, foot, size):
     """An iron pipe and a kitchen knife, and a rose where they cross."""
     shape, line = at(x, foot, size)
@@ -144,7 +133,6 @@ def release(h, c, x, foot, size):
 
 # The page in docs/new: its drawing, and what is seen on it
 TOPICS = {
-    "chapters": (chapters, "An open book, and an old house stands on its pages"),
     "combat": (combat, "An iron pipe and a kitchen knife, crossed behind a rose"),
     "movement": (movement, "A girl runs, and leaves fly round her"),
     "enemies": (enemies, "Three children with the heads of rabbits, their eyes alight"),
@@ -159,7 +147,7 @@ TOPICS = {
 
 def small(c, name):
     draw_it, words = TOPICS[name]
-    h, wide, high = Hand(60 + list(TOPICS).index(name)), 300, 262
+    h, wide, high = Hand(61 + list(TOPICS).index(name)), 300, 262
     x, y, w, hh = 12, 12, wide - 24, high - 24
     Y = lambda v: y + hh - v
     inside = [f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" fill="url(#sky)"/>'] + [f'<circle cx="{n(x + w / 2)}" cy="{Y(122)}" r="{r}" fill="{c["sun"]}" opacity="{o}"/>' for r, o in ((104, .13), (82, .95))]
@@ -171,7 +159,7 @@ def small(c, name):
 
 def wide_one(c, name):
     draw_it, words = TOPICS[name]
-    h, wide, high = Hand(80 + list(TOPICS).index(name)), 830, 290
+    h, wide, high = Hand(81 + list(TOPICS).index(name)), 830, 290
     x, y, w, hh = 14, 14, wide - 28, high - 28
     X, Y, m = lambda v: x + v * w, lambda v: y + hh - v, x + w / 2
     inside = [f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" fill="url(#sky)"/>'] + [f'<circle cx="{n(m)}" cy="{Y(136)}" r="{r}" fill="{c["sun"]}" opacity="{o}"/>' for r, o in ((120, .13), (94, .95))]

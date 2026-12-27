@@ -34,9 +34,9 @@ Written for players. How it came about is in the [diary](docs/diary/README.md). 
 Each one has a page of its own: what is new, day by day, and what is still to come.
 
 <!-- cards: begin -->
-<table class="cards">
+<table class="cards four">
 <tr>
-<td class="wide" align="center" valign="top" colspan="3">
+<td class="wide" align="center" valign="top" colspan="4">
 <a href="docs/new/puzzles.md">
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="pictures/new/puzzles-dark.svg">
@@ -50,95 +50,83 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 </td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%">
-<a href="docs/new/chapters.md">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/chapters-dark.svg">
-  <img alt="An open book, and an old house stands on its pages" src="pictures/new/chapters-light.svg" width="250">
-</picture>
-<br><b>Chapters</b></a>
-<br>How far the game can be played through, from start to end.
-<br><sub>2 changes · 25 December</sub>
-</td>
-<td align="center" valign="top" width="33%">
+<td align="center" valign="top" width="25%">
 <a href="docs/new/combat.md">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/new/combat-dark.svg">
-  <img alt="An iron pipe and a kitchen knife, crossed behind a rose" src="pictures/new/combat-light.svg" width="250">
+  <img alt="An iron pipe and a kitchen knife, crossed behind a rose" src="pictures/new/combat-light.svg" width="185">
 </picture>
 <br><b>Combat</b></a>
 <br>How she defends herself, with a weapon and with bare hands.
 <br><sub>6 changes · 26 December</sub>
 </td>
-<td align="center" valign="top" width="33%">
+<td align="center" valign="top" width="25%">
 <a href="docs/new/movement.md">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/new/movement-dark.svg">
-  <img alt="A girl runs, and leaves fly round her" src="pictures/new/movement-light.svg" width="250">
+  <img alt="A girl runs, and leaves fly round her" src="pictures/new/movement-light.svg" width="185">
 </picture>
 <br><b>Movement</b></a>
 <br>How she walks, runs and dodges, and how you look at her.
 <br><sub>8 changes · 26 December</sub>
 </td>
-</tr>
-<tr>
-<td align="center" valign="top" width="33%">
+<td align="center" valign="top" width="25%">
 <a href="docs/new/enemies.md">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/new/enemies-dark.svg">
-  <img alt="Three children with the heads of rabbits, their eyes alight" src="pictures/new/enemies-light.svg" width="250">
+  <img alt="Three children with the heads of rabbits, their eyes alight" src="pictures/new/enemies-light.svg" width="185">
 </picture>
 <br><b>Enemies</b></a>
 <br>What they do when they see her, and how many dare at once.
 <br><sub>4 changes · 26 December</sub>
 </td>
-<td align="center" valign="top" width="33%">
+<td align="center" valign="top" width="25%">
 <a href="docs/new/doors-and-rooms.md">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/new/doors-and-rooms-dark.svg">
-  <img alt="A girl stands in an open door, and light falls out of the room behind her" src="pictures/new/doors-and-rooms-light.svg" width="250">
+  <img alt="A girl stands in an open door, and light falls out of the room behind her" src="pictures/new/doors-and-rooms-light.svg" width="185">
 </picture>
 <br><b>Doors and rooms</b></a>
 <br>Doors to walk through, places to find, and where she wakes after dying.
 <br><sub>8 changes · 26 December</sub>
 </td>
-<td align="center" valign="top" width="33%">
+</tr>
+<tr>
+<td align="center" valign="top" width="25%">
 <a href="docs/new/models-light-and-sound.md">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/new/models-light-and-sound-dark.svg">
-  <img alt="A lantern, and notes in its light" src="pictures/new/models-light-and-sound-light.svg" width="250">
+  <img alt="A lantern, and notes in its light" src="pictures/new/models-light-and-sound-light.svg" width="185">
 </picture>
 <br><b>Models, light and sound</b></a>
 <br>What you see and hear: the picture, the sky, the light.
 <br><sub>5 changes · 27 December</sub>
 </td>
-</tr>
-<tr>
-<td align="center" valign="top" width="33%">
+<td align="center" valign="top" width="25%">
 <a href="docs/new/bag-map-and-menus.md">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/new/bag-map-and-menus-dark.svg">
-  <img alt="A red bag, and a map with a cross on it looks out" src="pictures/new/bag-map-and-menus-light.svg" width="250">
+  <img alt="A red bag, and a map with a cross on it looks out" src="pictures/new/bag-map-and-menus-light.svg" width="185">
 </picture>
 <br><b>Bag, map and menus</b></a>
 <br>What she carries, where she finds her way, and the menus.
 <br><sub>3 changes · 27 December</sub>
 </td>
-<td align="center" valign="top" width="33%">
+<td align="center" valign="top" width="25%">
 <a href="docs/new/tools.md">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/new/tools-dark.svg">
-  <img alt="An old television. On its screen the moon has a red ring round it, and beside it is a green tick" src="pictures/new/tools-light.svg" width="250">
+  <img alt="An old television. On its screen the moon has a red ring round it, and beside it is a green tick" src="pictures/new/tools-light.svg" width="185">
 </picture>
 <br><b>Tools</b></a>
 <br>The app we build and test 1.5 with.
 <br><sub>2 changes · 26 December</sub>
 </td>
-<td align="center" valign="top" width="33%">
+<td align="center" valign="top" width="25%">
 <a href="docs/new/rosepan-and-the-release.md">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/new/rosepan-and-the-release-dark.svg">
-  <img alt="A parcel with a red ribbon, and a rose on top" src="pictures/new/rosepan-and-the-release-light.svg" width="250">
+  <img alt="A parcel with a red ribbon, and a rose on top" src="pictures/new/rosepan-and-the-release-light.svg" width="185">
 </picture>
 <br><b>RosePan and the release</b></a>
 <br>What we give back to RosePan, and the way to a first download.

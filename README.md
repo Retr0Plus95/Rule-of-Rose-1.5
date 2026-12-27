@@ -57,7 +57,7 @@ New on this day: [Puzzles](docs/new/puzzles.md) · [Models, light and sound](doc
   <img alt="The same old house twice: dark in 2006, with light in its windows in 1.5." src="pictures/changed-phone-light.svg" width="250">
 </picture>
 <br><b>What's new</b></a>
-<br>What is different from 2006, day by day and in ten parts.
+<br>What is different from 2006, day by day and in nine parts.
 </td>
 <td align="center" valign="top" width="33%">
 <a href="ROADMAP.md">

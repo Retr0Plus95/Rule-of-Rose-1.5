@@ -24,6 +24,7 @@ from diary import in_words
 from ink import ROOT
 
 FOLDER, LIST = ROOT / "docs/new", ROOT / "CHANGELOG.md"
+ROADMAP_ONLY = ("chapters",)                                         # parts of the roadmap that are no part of what's new
 MONTHS = [in_words(f"2026-{m:02}-01").split()[1] for m in range(1, 13)]
 FIRST = 6                                                           # so many lines stand under "Latest", at most one from each part
 
@@ -68,8 +69,8 @@ def read(step: board.Step, name: str, text: str) -> Topic:
 
 
 def all_topics() -> list[Topic]:
-    """One for each part of the roadmap, in its order."""
-    steps = board.read(board.SOURCE.read_text(encoding="utf-8"))
+    """One for each part of the roadmap, in its order, but for those that only stand there."""
+    steps = [step for step in board.read(board.SOURCE.read_text(encoding="utf-8")) if anchor(step.head) not in ROADMAP_ONLY]
     names, there = [anchor(step.head) for step in steps], {file.stem for file in FOLDER.glob("*.md")}
     if missing := [name for name in names if name not in there or name not in topics.TOPICS]:
         raise ValueError(f"The roadmap has a part that needs a page in docs/new and a drawing in page/topics.py: {', '.join(missing)}")
@@ -102,12 +103,12 @@ def cards(found: list[Topic]) -> str:
         many = f"{t.lines} {'change' if t.lines == 1 else 'changes'} · {in_words(t.days[0][0]).rpartition(' ')[0]}" if t.days else "Nothing yet"
         if t is wide:
             shown = pic(f"new/{t.name}-wide", topics.TOPICS[t.name][1], more='width="790"', small=f"new/{t.name}")
-            top = f'<tr>\n<td class="wide" align="center" valign="top" colspan="3">\n<a href="docs/new/{t.name}.md">\n{shown}\n<br><b>{html.escape(t.step.head)}</b></a>\n<br>{html.escape(t.about, quote=False)}\n<br><sub>{"New · " if day else ""}{many}</sub>\n</td>\n</tr>'
+            top = f'<tr>\n<td class="wide" align="center" valign="top" colspan="4">\n<a href="docs/new/{t.name}.md">\n{shown}\n<br><b>{html.escape(t.step.head)}</b></a>\n<br>{html.escape(t.about, quote=False)}\n<br><sub>{"New · " if day else ""}{many}</sub>\n</td>\n</tr>'
             continue
-        shown = pic(f"new/{t.name}", topics.TOPICS[t.name][1], more='width="250"')
-        cells.append(f'<td align="center" valign="top" width="33%">\n<a href="docs/new/{t.name}.md">\n{shown}\n<br><b>{html.escape(t.step.head)}</b></a>\n<br>{html.escape(t.about, quote=False)}\n<br><sub>{many}</sub>\n</td>')
-    rows = ["<tr>\n" + "\n".join(cells[i:i + 3]) + "\n</tr>" for i in range(0, len(cells), 3)]
-    return '<table class="cards">\n' + "\n".join([top, *rows]) + "\n</table>"
+        shown = pic(f"new/{t.name}", topics.TOPICS[t.name][1], more='width="185"')
+        cells.append(f'<td align="center" valign="top" width="25%">\n<a href="docs/new/{t.name}.md">\n{shown}\n<br><b>{html.escape(t.step.head)}</b></a>\n<br>{html.escape(t.about, quote=False)}\n<br><sub>{many}</sub>\n</td>')
+    rows = ["<tr>\n" + "\n".join(cells[i:i + 4]) + "\n</tr>" for i in range(0, len(cells), 4)]
+    return '<table class="cards four">\n' + "\n".join([top, *rows]) + "\n</table>"
 
 
 def to_come(t: Topic) -> str:

@@ -70,7 +70,7 @@ def ways(steps: list[board.Step]) -> str:
     figure = pic(f"diary/{day}-figure", f"Figure 1. {diary.caption(text)}", more=wide) if figures.figure(day) else pic("writing-phone", "A girl writes at a desk, and her dog sleeps beside it.", more=wide)
     head = lambda name, alt: pic(f"{name}-phone", alt, more=wide)
     cells = [
-        card("CHANGELOG.md", head("changed", "The same old house twice: dark in 2006, with light in its windows in 1.5."), "What's new", "What is different from 2006, day by day and in ten parts."),
+        card("CHANGELOG.md", head("changed", "The same old house twice: dark in 2006, with light in its windows in 1.5."), "What's new", "What is different from 2006, day by day and in nine parts."),
         card("ROADMAP.md", pic("board-small", board.small_words(steps), more=wide), "Roadmap", f"Now: {now[0].lower()}{now[1:]}." if now else "What is done, and what is still to come."),
         card("docs/diary/README.md", figure, "Diary", f"The latest paper: {diary.title(text)}."),
         card("docs/app.md", head("testing", "A girl rings the moon in a picture on an easel, and a dog watches."), "The app", "What we build and test it with, and one key for when something feels wrong."),

@@ -192,7 +192,7 @@ class Board(unittest.TestCase):
         self.assertEqual([(i.words, i.done, i.now) for i in step.items], [("One thing", True, False), ("Another", False, True)])
 
     def test_the_parts_fit_the_tools(self):
-        """Ten at most: What's new shows one of them wide, and three rows of three below it."""
+        """Ten at most: Chapters stands only in the roadmap, and What's new shows one of the other nine wide, and two rows of four below it."""
         parts = board.read((ROOT / "ROADMAP.md").read_text(encoding="utf-8"))
         self.assertEqual([p.number for p in parts], list(range(1, len(parts) + 1)))
         self.assertLessEqual(len(parts), 10)
@@ -254,7 +254,7 @@ class News(unittest.TestCase):
 
     def test_every_part_of_the_roadmap_has_its_page(self):
         found = news.all_topics()
-        self.assertEqual([t.step.head for t in found], [s.head for s in board.read(board.SOURCE.read_text(encoding="utf-8"))])
+        self.assertEqual([t.step.head for t in found], [s.head for s in board.read(board.SOURCE.read_text(encoding="utf-8")) if s.head != "Chapters"])      # it stands only in the roadmap
         for t in found:
             self.assertEqual(re.search(r"^# (.+)$", t.text, re.M)[1], t.step.head)
             self.assertIn(f"docs/new/{t.name}.md", news.cards(found))
