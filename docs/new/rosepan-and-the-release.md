@@ -23,11 +23,11 @@ What we give back to RosePan, and the way to a first download.
 - The best pictures and a short film, before and now
 - It installs in one step from your own disc
 
-From the [roadmap](../../ROADMAP.md#10-rosepan-and-the-release).
+From the [roadmap](../../ROADMAP.md#11-rosepan-and-the-release).
 <!-- next: end -->
 
 ---
 
 <!-- way: begin -->
-[All that's new](../../CHANGELOG.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · [Puzzles](puzzles.md) · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · **RosePan and the release**
+[All that's new](../../CHANGELOG.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Brown](brown.md) · [Doors and rooms](doors-and-rooms.md) · [Puzzles](puzzles.md) · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · **RosePan and the release**
 <!-- way: end -->

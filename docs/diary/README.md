@@ -45,7 +45,7 @@ Every day of work gets a page, written like a scientific paper and handed in to 
 </td>
 <td valign="top">
 <h3><a href="2026-12-24.md">On the Cost of Dying</a></h3>
-<sub>24 December 2026 · <a href="../new/doors-and-rooms.md">Doors and rooms</a> · <a href="../new/enemies.md">Enemies</a></sub>
+<sub>24 December 2026 · <a href="../new/doors-and-rooms.md">Doors and rooms</a> · <a href="../new/enemies.md">Enemies</a> · <a href="../new/brown.md">Brown</a></sub>
 <br><br>In 2006, whoever died was sent back to the title. We looked for a better place, and for a fair price. The place is the last door. The price is a petal.
 </td>
 </tr>

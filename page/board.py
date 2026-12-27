@@ -4,7 +4,7 @@
     python3 page/board.py            draw it anew
     python3 page/board.py say        what the board says, in words
 
-A part is a heading "## 1. Words" (at most ten of them; the number is only for links and stays off the board), a detail a line "- [ ] words" or "- [x] words"; the one being worked on begins with "**Now:**".
+A part is a heading "## 1. Words" (eleven are enough; the number is only for links and stays off the board), a detail a line "- [ ] words" or "- [x] words"; the one being worked on begins with "**Now:**".
 Nothing here ever ticks anything: that is done in ROADMAP.md, by whoever finished it.
 """
 

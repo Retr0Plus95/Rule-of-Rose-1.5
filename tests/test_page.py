@@ -192,10 +192,10 @@ class Board(unittest.TestCase):
         self.assertEqual([(i.words, i.done, i.now) for i in step.items], [("One thing", True, False), ("Another", False, True)])
 
     def test_the_parts_fit_the_tools(self):
-        """Ten at most: Chapters stands only in the roadmap, and What's new shows one of the other nine wide, and two rows of four below it."""
+        """Ten at most: Chapters stands only in the roadmap, and What's new has room for ten: one wide, and three rows of three below it."""
         parts = board.read((ROOT / "ROADMAP.md").read_text(encoding="utf-8"))
         self.assertEqual([p.number for p in parts], list(range(1, len(parts) + 1)))
-        self.assertLessEqual(len(parts), 10)
+        self.assertLessEqual(len(parts), 11)
         self.assertEqual(sum(i.now for p in parts for i in p.items), 1)
         self.assertNotRegex(board.in_words(parts), r"\b1\. ")
 
@@ -259,6 +259,17 @@ class News(unittest.TestCase):
             self.assertEqual(re.search(r"^# (.+)$", t.text, re.M)[1], t.step.head)
             self.assertIn(f"docs/new/{t.name}.md", news.cards(found))
         self.assertLessEqual(news.latest(found).count("\n- "), news.FIRST)
+
+    def test_light_stands_where_something_is_new(self):
+        found = news.all_topics()
+        day = max(d for t in found for d, _ in t.days)
+        house = news.house(found, True)
+        self.assertEqual(house.count('<a class="window'), len(found))
+        for t in found:
+            window = re.search(rf'<a class="window([^"]*)" href="new/{t.name}\.html">', house)
+            self.assertEqual("lit" in window[1], bool(t.days) and t.days[0][0] == day, t.name)
+        self.assertIn("first download", house)
+        self.assertNotIn("first download", news.house(found, False))
 
     def test_the_notes_of_a_release(self):
         topics, text = [self.read(self.PAGE)], "# x\n\n## Versions\n\n- **1.5.1**, 26 December 2026\n- **1.5.0**, 25 December 2026\n"

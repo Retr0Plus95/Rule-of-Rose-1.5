@@ -66,6 +66,13 @@ def doors(h, c, x, foot, size):
                     f'<circle cx="{n(x - 77 * size)}" cy="{n(foot - 74 * size)}" r="{n(4 * size)}" fill="{c["window"]}"/>', fill(place(GIRL, x + 4 * size, foot + 8 * size, 1.45 * size), c["near"])])
 
 
+def brown(h, c, x, foot, size):
+    """He sits before the moon in his red collar, and a stick lies before him."""
+    shape, line = at(x, foot, size)
+    return "".join([fill(place(SITS, x - 8 * size, foot, 2.75 * size), c["near"]), fill(place(SITS_EAR, x - 8 * size, foot, 2.75 * size), c["mid"]), line("M17 -92 C26 -84 36 -86 43 -94", c["red"], 6),
+                    f'<circle cx="{n(x + 30 * size)}" cy="{n(foot - 79 * size)}" r="{n(5 * size)}" fill="{c["window"]}"/>', line("M84 -4 L128 -10", c["soft"], 9)])
+
+
 def puzzles(h, c, x, foot, size):
     """The children's poster with a key on it, and a knitted rabbit that has lost an eye leans against it. Its thread leads away."""
     shape, line = at(x, foot, size)
@@ -142,6 +149,7 @@ TOPICS = {
     "bag-map-and-menus": (bag, "A red bag, and a map with a cross on it looks out"),
     "tools": (tools, "An old television. On its screen the moon has a red ring round it, and beside it is a green tick"),
     "rosepan-and-the-release": (release, "A parcel with a red ribbon, and a rose on top"),
+    "brown": (brown, "A dog with a red collar sits before the moon"),
 }
 
 
@@ -170,7 +178,8 @@ def wide_one(c, name):
     inside.append(draw_it(h, lit(c), m, Y(42), 1.16))
     if name not in ("movement", "doors-and-rooms"):                 # there she is in it herself
         inside.append(girl(c, X(.27), Y(49), 1.35))
-    inside.append(fill(place(SITS, X(.735), Y(42), 1.25, True), c["near"]) + fill(place(SITS_EAR, X(.735), Y(42), 1.25, True), c["mid"]))
+    if name != "brown":                                             # and there he is
+        inside.append(fill(place(SITS, X(.735), Y(42), 1.25, True), c["near"]) + fill(place(SITS_EAR, X(.735), Y(42), 1.25, True), c["mid"]))
     return picture(wide, high, framed(h, x, y, w, hh, c, "".join(inside), "frame", 70), words, defs(c))
 
 

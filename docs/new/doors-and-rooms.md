@@ -51,11 +51,11 @@ What waits in these rooms stands on the page of the [puzzles](puzzles.md).
 - The other closed rooms of chapter 1 open
 - Small new rooms and side stories
 
-From the [roadmap](../../ROADMAP.md#5-doors-and-rooms).
+From the [roadmap](../../ROADMAP.md#6-doors-and-rooms).
 <!-- next: end -->
 
 ---
 
 <!-- way: begin -->
-[All that's new](../../CHANGELOG.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · **Doors and rooms** · [Puzzles](puzzles.md) · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
+[All that's new](../../CHANGELOG.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Brown](brown.md) · **Doors and rooms** · [Puzzles](puzzles.md) · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
 <!-- way: end -->

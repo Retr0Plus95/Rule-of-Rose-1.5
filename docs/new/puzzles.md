@@ -146,11 +146,11 @@ A wrong piece snaps the thread, and somebody giggles. After two mistakes she loo
 - Outfits and weapons behind puzzles
 - The puzzles of 2006 in chapters 2 to 5, looked at again
 
-From the [roadmap](../../ROADMAP.md#6-puzzles).
+From the [roadmap](../../ROADMAP.md#7-puzzles).
 <!-- next: end -->
 
 ---
 
 <!-- way: begin -->
-[All that's new](../../CHANGELOG.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · **Puzzles** · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
+[All that's new](../../CHANGELOG.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Brown](brown.md) · [Doors and rooms](doors-and-rooms.md) · **Puzzles** · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
 <!-- way: end -->

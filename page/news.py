@@ -24,6 +24,8 @@ from diary import in_words
 from ink import ROOT
 
 FOLDER, LIST = ROOT / "docs/new", ROOT / "CHANGELOG.md"
+ROOF = ('<svg class="roof" viewBox="0 0 920 250" aria-hidden="true"><circle class="glow" cx="742" cy="78" r="86"/><circle class="moon" cx="742" cy="78" r="54"/>'
+        '<path class="tiles" d="M40 250V166l-14-4L88 40l62 122-14 4v18l84-50V92h34v24L460 14l206 102V96h34v38l84 50v-30l-14-4 62-116 62 116-14 4v96z"/><path class="lamp" d="M78 126q10-18 20 0v24H78zM822 118q10-18 20 0v24h-20z"/></svg>')
 ROADMAP_ONLY = ("chapters",)                                         # parts of the roadmap that are no part of what's new
 MONTHS = [in_words(f"2026-{m:02}-01").split()[1] for m in range(1, 13)]
 FIRST = 6                                                           # so many lines stand under "Latest", at most one from each part
@@ -97,18 +99,32 @@ def latest(found: list[Topic]) -> str:
 
 
 def cards(found: list[Topic]) -> str:
-    """A picture for each part, the one with the newest news wide above the others. GitHub shows a table; the site makes tiles of it, and a list on a phone."""
+    """A picture for each part, the one with the newest news wide above the others. This is what GitHub shows; the site has house() instead."""
     cells, wide, day = [], newest(found), max((d for t in found for d, _ in t.days), default="")
     for t in [wide, *(t for t in found if t is not wide)]:
         many = f"{t.lines} {'change' if t.lines == 1 else 'changes'} · {in_words(t.days[0][0]).rpartition(' ')[0]}" if t.days else "Nothing yet"
         if t is wide:
             shown = pic(f"new/{t.name}-wide", topics.TOPICS[t.name][1], more='width="790"', small=f"new/{t.name}")
-            top = f'<tr>\n<td class="wide" align="center" valign="top" colspan="4">\n<a href="docs/new/{t.name}.md">\n{shown}\n<br><b>{html.escape(t.step.head)}</b></a>\n<br>{html.escape(t.about, quote=False)}\n<br><sub>{"New · " if day else ""}{many}</sub>\n</td>\n</tr>'
+            top = f'<tr>\n<td class="wide" align="center" valign="top" colspan="3">\n<a href="docs/new/{t.name}.md">\n{shown}\n<br><b>{html.escape(t.step.head)}</b></a>\n<br>{html.escape(t.about, quote=False)}\n<br><sub>{"New · " if day else ""}{many}</sub>\n</td>\n</tr>'
             continue
-        shown = pic(f"new/{t.name}", topics.TOPICS[t.name][1], more='width="185"')
-        cells.append(f'<td align="center" valign="top" width="25%">\n<a href="docs/new/{t.name}.md">\n{shown}\n<br><b>{html.escape(t.step.head)}</b></a>\n<br>{html.escape(t.about, quote=False)}\n<br><sub>{many}</sub>\n</td>')
-    rows = ["<tr>\n" + "\n".join(cells[i:i + 4]) + "\n</tr>" for i in range(0, len(cells), 4)]
-    return '<table class="cards four">\n' + "\n".join([top, *rows]) + "\n</table>"
+        shown = pic(f"new/{t.name}", topics.TOPICS[t.name][1], more='width="250"')
+        cells.append(f'<td align="center" valign="top" width="33%">\n<a href="docs/new/{t.name}.md">\n{shown}\n<br><b>{html.escape(t.step.head)}</b></a>\n<br>{html.escape(t.about, quote=False)}\n<br><sub>{many}</sub>\n</td>')
+    rows = ["<tr>\n" + "\n".join(cells[i:i + 3]) + "\n</tr>" for i in range(0, len(cells), 3)]
+    return '<table class="cards">\n' + "\n".join([top, *rows]) + "\n</table>"
+
+
+def house(found: list[Topic], no_version: bool) -> str:
+    """The same for the site: a house, and every part is a window. Light stands where something is new; the newest part lives under the roof."""
+    top, day = newest(found), max((d for t in found for d, _ in t.days), default="")
+    out = []
+    for t in [top, *(t for t in found if t is not top)]:
+        lit, name = bool(t.days) and t.days[0][0] == day, f"pictures/new/{t.name}{'-wide' if t is top else ''}"
+        by_night = "" if lit else f'<source media="(prefers-color-scheme: dark)" srcset="{name}-dark.svg">'
+        when = (in_words(t.days[0][0]).rpartition(" ")[0] if t.days else "Nothing yet") + (" · new" if lit else "")
+        out.append(f'<a class="window{" top" if t is top else ""}{" lit" if lit else ""}" href="new/{t.name}.html"><span class="glass"><picture>{by_night}<img alt="" src="{name}-light.svg"></picture></span>'
+                   f"<b>{html.escape(t.step.head)}</b><small>{when}</small></a>")
+    door = '<p>Light in a window: something is new behind it.<br>The door opens with the first download.</p>' if no_version else "<p>Light in a window: something is new behind it.</p>"
+    return f'<div class="house">{ROOF}<div class="walls"><div class="windows">{"".join(out)}</div><div class="step"><span class="door"></span>{door}</div></div></div>'
 
 
 def to_come(t: Topic) -> str:

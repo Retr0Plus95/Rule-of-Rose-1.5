@@ -26,6 +26,7 @@ from ink import DARK, LIGHT
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
+HOUSE = '<div class="house"></div>'                                       # where news.house() goes
 HOME = "https://github.com/Retr0Plus95/Rule-of-Rose-1.5"
 BASE = f"/{HOME.rpartition('/')[2]}/"                                    # the folder GitHub Pages puts the site in
 SITE = f"https://retr0plus95.github.io{BASE}"
@@ -205,8 +206,19 @@ li.done .box::after { content: ""; position: absolute; left: .24em; top: .02em; 
 .latest li a { display: inline-block; text-decoration: none; padding: .1rem .5rem; border: 1.5px solid var(--rose); border-radius: 7px 4px 8px 5px; } .latest li a:hover { background: var(--paper); }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.6rem 1.4rem; min-width: 0; margin: 0 0 2rem; } .cards tbody, .cards tr { display: contents; } .cards td { display: block; width: auto; border: 0; padding: 0; text-align: center; line-height: 1.5; text-wrap: balance; }
 .cards br { display: none; } .cards a { display: block; text-decoration: none; } .cards picture { margin: 0; } .cards img { width: 100%%; display: block; aspect-ratio: 13 / 11; object-fit: contain; } .cards b { display: block; font: 400 1.5rem/1.25 "Patrick Hand", cursive; margin: .4rem 0 .15rem; }
-.cards a:hover b { text-decoration: underline; text-underline-offset: .18em; } .cards.four { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); } .cards.four b { font-size: 1.35rem; } .cards td.wide { grid-column: 1 / -1; } .cards td.wide img { aspect-ratio: 830 / 290; }
+.cards a:hover b { text-decoration: underline; text-underline-offset: .18em; }
 .cards sub { display: block; font-size: .85rem; line-height: 1.5; vertical-align: baseline; opacity: .8; margin-top: .2rem; }
+.house { --sky1: #ecd8ab; --sky2: #c98d5e; --wall: #2a1c17; --frame: #54392c; --say: #f3e8cd; --dim: #bda68a; --moon: #fbf1d3; max-width: 920px; margin: 1rem auto 1.8rem; padding: 1.7rem 4%% 0; border-radius: 14px; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2) 60%%); }
+@media (prefers-color-scheme: dark) { .house { --sky1: #111827; --sky2: #2b3a57; --wall: #0a0e18; --frame: #1f2a40; --say: #eee4d2; --dim: #98a1b3; --moon: #efe6c9; } }
+.roof { display: block; width: 100%%; overflow: visible; } .roof .tiles { fill: var(--wall); } .roof .moon, .roof .glow { fill: var(--moon); } .roof .glow { opacity: .16; } .roof .lamp { fill: #f3c866; }
+.walls { margin: -2px 4.4%% 0; padding: .3rem 5%% 0; background: var(--wall); } .windows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem 1.4rem; }
+.window { display: block; min-width: 0; text-align: center; text-decoration: none; color: var(--say); } .window b { display: block; margin-top: .5rem; font: 400 1.45rem/1.15 "Patrick Hand", cursive; } .window small { display: block; font-size: .82rem; line-height: 1.5; color: var(--dim); } .window:hover b { text-decoration: underline; text-underline-offset: .18em; }
+.glass { display: block; overflow: hidden; aspect-ratio: 13 / 11; border: solid var(--frame); border-width: 7px 7px 12px; border-radius: 48%% 48%% 5px 5px / 34%% 34%% 4px 4px; } .glass picture { margin: 0; height: 100%%; } .glass img { display: block; width: 112%%; max-width: none; height: 108%%; margin: -4%% 0 0 -6%%; object-fit: cover; filter: brightness(.5) saturate(.6); transition: filter .3s; }
+.window.lit .glass { border-color: #6b4d2b; box-shadow: 0 0 60px 6px rgb(255 205 110 / .42); } .window.lit img, .window:hover img, .window:focus-visible img { filter: none; } .window.lit small { color: #ffdf8f; } .window:focus-visible { outline-color: #ffdf8f; }
+.window.top { grid-column: 1 / -1; width: 100%%; max-width: 640px; margin: 0 auto; } .top .glass { aspect-ratio: 830 / 300; } .window.top b { font-size: 1.9rem; }
+.step { display: flex; justify-content: center; align-items: flex-end; gap: 1.4rem; margin-top: 2.1rem; } .step p { margin: 0; padding-bottom: 1.1rem; font-size: .88rem; color: var(--dim); } .door { flex: none; position: relative; width: 74px; height: 120px; background: #4a2022; border: solid var(--frame); border-width: 6px 6px 0; border-radius: 36px 36px 0 0; } .door::after { content: ""; position: absolute; right: 9px; top: 62px; width: 8px; height: 8px; border-radius: 50%%; background: #f3c866; }
+@media (max-width: 40rem) { .house { padding: 1.2rem 0 0; } .windows { grid-template-columns: 1fr 1fr; gap: 1.2rem .9rem; } .window b { font-size: 1.25rem; } .window.top b { font-size: 1.5rem; } .window:last-child { grid-column: 1 / -1; width: 50%%; margin: 0 auto; } }
+@media (prefers-reduced-motion: reduce) { .glass img { transition: none; } }
 .newest { display: flow-root; margin: 1.8rem 0 0; } .newest img { width: 40%%; margin: 0; } .newest > p, .newest > h2 { margin-left: 44%%; } .newest h2 { font-size: 2.3rem; margin-top: .1rem; margin-bottom: .5rem; } .newest br { display: none; }
 .newest h2 ~ p { max-width: none; } .newest > p:first-of-type { font: 1.35rem/1.3 "Patrick Hand", cursive; color: var(--link); margin-bottom: 0; } .newest > p strong { font-weight: 400; }
 .days { display: grid; gap: 2rem; margin: 1.4rem 0; min-width: 0; } .days tbody { display: contents; } .days tr { display: grid; grid-template-columns: 19rem 1fr; gap: 1.8rem; align-items: start; } .days td { display: block; width: auto; border: 0; padding: 0; max-width: 34rem; }
@@ -224,7 +236,7 @@ footer { padding-top: 1.4rem; padding-bottom: 2.5rem; font-size: .92rem; color: 
 @media (max-width: 40rem) { main { padding: 1rem 1.1rem 2rem; border-radius: 0; border-width: 1px 0; } nav, footer { padding-left: 1.1rem; padding-right: 1.1rem; } nav a:last-child { margin-left: 0; }
   h1 { font-size: 2.2rem; } h2 { font-size: 1.7rem; } .latest { padding: .8rem 1rem .4rem; }
   .newest img { float: none; width: 100%%; margin: 0 0 .8rem; } .newest > p, .newest > h2 { margin-left: 0; } .newest h2 { font-size: 1.9rem; } .days tr { grid-template-columns: 1fr; gap: .7rem; }
-  .cards, .cards.four { grid-template-columns: 1fr; gap: 1.1rem; } .cards td { position: relative; min-height: 7.4rem; padding-left: 9.3rem; text-align: left; text-wrap: wrap; } .cards picture { position: absolute; left: 0; top: 0; width: 8.4rem; } .cards b { margin-top: 0; } .cards td.wide img { aspect-ratio: 13 / 11; } }
+  .cards { grid-template-columns: 1fr; gap: 1.1rem; } .cards td { position: relative; min-height: 7.4rem; padding-left: 9.3rem; text-align: left; text-wrap: wrap; } .cards picture { position: absolute; left: 0; top: 0; width: 8.4rem; } .cards b { margin-top: 0; } }
 """
 SCRIPT = """// A tap on a screenshot shows it big; on a phone held upright it is pushed along with a finger. Without this script the tap opens the picture itself.
 const box = document.createElement("dialog"), room = document.createElement("div"), shut = document.createElement("button"), picture = new Image();
@@ -331,7 +343,12 @@ def page(name: str, text: str, pages: dict[str, str], at: str = "", base: str = 
     head = re.search(r"^# (.+)$", text, re.M)
     title = re.sub(r"[*`]", "", head[1]) if head and name != "README.md" else "Rule of Rose 1.5"
     nav = "".join(f"<a href=\"{up}{to}\"{' aria-current=\"page\"' if to == at or (to.startswith('diary') and at.startswith('diary')) or (to == 'changelog.html' and at.startswith('new/')) else ''}>{words}</a>" for to, words in NAV)
+    if name == "CHANGELOG.md":                                      # the house stands where GitHub has the first picture, and its windows are the categories
+        none = "None yet." in text
+        text = re.sub(r"^## Categories$.*?(?=^## )", "", re.sub(r"<picture>.*?</picture>", HOUSE, text, count=1, flags=re.S), flags=re.M | re.S)
     body = bigger(turned(markdown(text), name, at, pages))
+    if name == "CHANGELOG.md":
+        body = body.replace(HOUSE, news.house(news.all_topics(), none), 1)
     script = f"\n<script src=\"{up}bigger.js\" defer></script>" if 'class="bigger"' in body else ""
     return PAGE.format(title=html.escape(title if title == "Rule of Rose 1.5" else f"{title} · Rule of Rose 1.5"), about=html.escape(ABOUT), up=up, nav=nav, home=HOME, body=body, script=script,
                        site=SITE, address=SITE + ("" if at == "index.html" else at),

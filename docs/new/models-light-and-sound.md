@@ -32,11 +32,11 @@ What you see and hear: the picture, the sky, the light.
 - Injuries you can see, and bandaging by hand
 - Better light, surfaces and sound
 
-From the [roadmap](../../ROADMAP.md#7-models-light-and-sound).
+From the [roadmap](../../ROADMAP.md#8-models-light-and-sound).
 <!-- next: end -->
 
 ---
 
 <!-- way: begin -->
-[All that's new](../../CHANGELOG.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · [Puzzles](puzzles.md) · **Models, light and sound** · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
+[All that's new](../../CHANGELOG.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Brown](brown.md) · [Doors and rooms](doors-and-rooms.md) · [Puzzles](puzzles.md) · **Models, light and sound** · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
 <!-- way: end -->
