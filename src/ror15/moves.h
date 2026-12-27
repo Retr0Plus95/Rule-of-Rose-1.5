@@ -66,6 +66,7 @@ float run();
 bool  otherCamera(bool pressed);                /* R2, pressed in this step or held: the game may change its camera */
 bool  sprintDown();                             /* the sprint button is held */
 float walk();
+void  had(float x, float z);                    /* cm a step: with that she goes on */
 void  step(MagLifePC *pc, float *move);         /* the way of this step: it grows and fades, and through her eyes it goes where the stick points */
 
 /* The classic cameras: the stick keeps its direction through a cut until it points elsewhere. */

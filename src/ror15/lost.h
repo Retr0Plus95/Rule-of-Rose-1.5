@@ -16,6 +16,7 @@ namespace ror15::lost
 {
 constexpr int THINGS = 5;
 extern const char *const NAMES[THINGS];                         /* button shell tooth moth ribbon */
+constexpr int RIBBON = 4;                                       /* its place among them */
 constexpr int FIRST_THING = 101000;                             /* their numbers for furnish.cpp */
 constexpr int HERS = -100, OUT = -110, GIVEN = -120;            /* and as words of the file, less their place in the list: she has it; it is out of its drawer; it lies at the kennel */
 
@@ -40,12 +41,18 @@ int  hand();
 void step(bool free);                                           /* free: she can be moved. Every step of the game */
 bool pad(unsigned pressed, unsigned held);                      /* true: these buttons are for the thing in her hand */
 bool pockets(int room, const float *me, float reach);                     /* the child upstairs has come to it, and now it has it. Each works once */
-void givesBack();                                               /* all it has: she has them again */
+std::vector<int> givesBack();                                   /* all it has: she has them again. Which it was */
+void toGirl(bool so);                                           /* the ribbon: the girl upstairs has it now, or Jennifer has it back (soothes.cpp) */
+bool withGirl();
+std::string picture(int which);
 bool busy();                                                    /* her arm is at it */
-bool allGiven();                                                /* all five lie at the kennel */
-void accepted();                                                /* and somebody has made use of them: they are gone */
-void homewards();                                               /* what lies upstairs or in the child's pocket is at the kennel from now on: the story shuts the way there */
+bool allGiven();                                                /* all that the kennel wants lies there (the line "kennel" of the file says what) */
+void sewn();                                                     /* the rabbit is mended: the button and the ribbon are on it */
+void accepted();                                                /* and somebody has taken them */
+void homewards(bool all);                                       /* nobody gets upstairs any more: what lies there or in the child's pocket is at the kennel, or hers if the kennel doesn't want it.
+                                                                 * all: the yard is shut as well, and what the kennel doesn't want is hers wherever it lies */
 int  his();                                                     /* so many */
+int  hisLoud();                                                 /* and so many of them that clink */
 void draw(ImDrawList *draw, ImVec2 a, ImVec2 b);
 void forgets();
 void facts(std::map<std::string, std::string> *f);

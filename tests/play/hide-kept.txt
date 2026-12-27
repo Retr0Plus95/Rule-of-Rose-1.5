@@ -1,0 +1,40 @@
+# Hide and seek upstairs: his wet prints and what he has in his pocket, in all three views, with a save, a load and dying. Prints are gone with the load, what he has picked up never is.
+room 1 194 step 1014
+hide open
+hide new
+set more_children = 0
+hide blind on
+yard lost moth his
+yard lost button his
+her at -300 300 facing -300 -400
+set view = behind
+hide at 197 60 -20 facing 207 -30
+hide stop 1
+until hide.room is 194.00 within 25
+until hide.prints > 6 within 9
+until hide.rattles > 0 within 9
+reload
+free
+expect hide.prints is 0
+expect lost.button is his
+# the next round, seen through her eyes
+set view = eyes
+hide blind on
+hide at 197 60 -20 facing 207 -30
+hide stop 1
+until hide.room is 194.00 within 25
+until hide.prints > 6 within 9
+until hide.rattles > 0 within 9
+die
+free
+expect hide.prints is 0
+expect lost.button is his
+# and as in 2006
+set view = original
+hide blind on
+hide at 197 60 -20 facing 207 -30
+hide stop 1
+until hide.room is 194.00 within 25
+until hide.prints > 6 within 9
+until hide.rattles > 0 within 9
+expect lost.button is his

@@ -1,6 +1,7 @@
-# Caught upstairs. It gets dark, and she wakes in the Sickroom, without having lost anything. The first time he stands guard and goes away now and then: then she slips out. The second time the
+# Caught upstairs, without the puzzle in the Sickroom (sick-kept.txt has that). It gets dark, and she wakes in the Sickroom, without having lost anything. The first time he stands guard and goes away now and then: then she slips out. The second time the
 # other door has a bolt on her side. The third time the door stands open. Whoever does nothing gets out as well, and a save never brings the lock back.
 room 1 194 step 1014
+set sickroom = 0
 hide open
 hide new
 her at -300 380 facing -300 -300

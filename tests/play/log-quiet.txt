@@ -1,0 +1,12 @@
+# Through the gate into the backyard and back. The lock on the next gate was held at the very end of its move, and the game complained about it in every step: 2,800 lines in one visit.
+# (The runner counts what the game says about itself; more than a hundred times in one test is wrong.)
+room 1 169 step 1014
+yard new
+yard has key glass bolt
+door to 170
+free
+wait 4
+door to 169
+free
+wait 2
+expect room is 169

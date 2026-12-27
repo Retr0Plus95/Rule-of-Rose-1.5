@@ -231,6 +231,14 @@ bool open() { return !s_shows.pages.empty(); }
 bool leafing() { return open() && s_shows.papers; }
 const Paper *now() { return open() ? &s_shows.pages[s_shows.page] : nullptr; }
 
+std::string throwing()
+{
+    if (!s_shows.papers || !open() || now()->thing.empty())
+        return "";
+    const std::string button = controls::buttonName(controls::CROSS);
+    return button.empty() || button == "-" ? "" : button + " throws it.";
+}
+
 std::string shown()
 {
     return !open() ? "nothing" : s_shows.back ? now()->back : now()->front;
@@ -286,13 +294,18 @@ void draw(ImDrawList *draw, ImVec2 a, ImVec2 b)
         const ImVec2 p0(a.x, b.y - low), p1(b.x, b.y);
         const float  wide = std::min(b.x - a.x, high * 1.55f), left = (a.x + b.x - wide) * 0.5f + 10.0f * u, right = (a.x + b.x + wide) * 0.5f - 10.0f * u;
         slate::board(draw, p0, p1, u, in);
-        const bool   says = !p.says.empty() && !s_shows.back;
+        const std::string how = throwing();                     /* nothing on the game's screen says with which button, so it stands here */
+        const float  throwWide = how.empty() ? 0.0f : slate::textSize(how, u).x;
+        const bool   says = !p.says.empty() && !s_shows.back && (how.empty() || left + slate::textSize(p.says, u).x + 14.0f * u < right - throwWide);      /* a key with a very long name: that is more important */
         if (!p.name.empty())
             slate::hand(draw, ImVec2(left, p0.y + (!says ? 0.5f * low - 9.0f * u : 7.0f * u)), u, p.name, slate::faded(slate::BRIGHT, in));
         if (says)
             slate::text(draw, ImVec2(left, p0.y + 29.0f * u), u, p.says, slate::faded(slate::PLAIN, in));
         if (!p.thing.empty() && s_shows.papers)
-            sign(draw, ImVec2(right, (p0.y + p1.y) * 0.5f), u, controls::CROSS, "Throw", in);
+        {
+            sign(draw, ImVec2(right, how.empty() ? (p0.y + p1.y) * 0.5f : p0.y + 16.0f * u), u, controls::CROSS, "Take it out", in);
+            slate::text(draw, ImVec2(right - throwWide, p0.y + 29.0f * u), u, how, slate::faded(slate::PLAIN, in));
+        }
         if (!p.back.empty())
             sign(draw, ImVec2(right, (p0.y + p1.y) * 0.5f), u, controls::SQUARE, "Turn over", in);
     }

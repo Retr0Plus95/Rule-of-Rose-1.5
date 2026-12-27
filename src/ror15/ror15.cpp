@@ -10,6 +10,8 @@
 #include "ror15/ajar.h"
 #include "ror15/debug.h"
 #include "ror15/dens.h"
+#include "ror15/begs.h"
+#include "ror15/lastly.h"
 #include "ror15/kept.h"
 #include "ror15/doorway.h"
 #include "ror15/feel.h"
@@ -19,8 +21,10 @@
 #include "ror15/mirror.h"
 #include "ror15/step.h"
 #include "ror15/moves.h"
+#include "ror15/painted.h"
 #include "ror15/ask.h"
 #include "ror15/swing.h"
+#include "ror15/sewing.h"
 #include "ror15/yard.h"
 
 #include <SDL3/SDL_keyboard.h>
@@ -428,7 +432,7 @@ void logDoor(const char *what, int number)
 /* After an effort she needs a moment, longer when she had nothing left; then it comes back quickly: from empty to full in about
  * three and a half seconds standing, five walking, ten with her fists up, and slowly even at a normal run. */
 static int   s_before = FULL, s_pause;      /* refill: her breath a step ago; steps until it comes back */
-static float s_part;
+static float s_part, s_longer;              /* s_longer: what the mended rabbit has saved of an effort, less than one yet */
 
 void freshBreath()
 {
@@ -469,6 +473,7 @@ void breathGive(const std::string &words)
 static void refill(MagLifePC *pc)
 {
     const float  times = feel().breath_refill;
+    const int    spent = s_before - pc->m_stamina;
     if (feel().effort_only != 0.0f && times > 0.0f)
     {
         s_part += times * moves::rests(pc, s_sprint || moves::leaping() || pc->m_stamina < s_before - 10);
@@ -494,6 +499,13 @@ static void refill(MagLifePC *pc)
             s_part -= (float)whole;
             pc->m_stamina = std::min(pc->m_stamina + whole, FULL);
         }
+    }
+    if (const float longer = sewing::breath(); spent > 0 && longer > 1.0f && pc->m_stamina > TIRED)          /* a bar that is a tenth longer, drawn as long as ever: each effort takes a tenth less of it */
+    {
+        s_longer += (float)spent * (1.0f - 1.0f / longer);
+        const int whole = (int)s_longer;
+        s_longer -= (float)whole;
+        pc->m_stamina = std::min(pc->m_stamina + whole, FULL);
     }
     s_before = pc->m_stamina;
 }
@@ -1287,6 +1299,11 @@ bool viewRotY(float *rot)
 namespace
 {
 float s_reach = 1000.0f;        // how far the camera is from her now, cm
+int   s_gone;                   // steps since "mark" in which the view from behind didn't show her
+int   s_hides;                  // of seven places on her: behind something painted
+
+TUNED float TIGHT_FROM = 105.0f, TIGHT_ALL = 45.0f;        /* nearer than that the camera from behind begins to rise; there it has risen */
+TUNED float TIGHT_UP = 50.0f, TIGHT_DOWN = 0.55f, TIGHT_WIDE = 0.33f;        /* cm over the place where it would be; so far down it looks, radians; so much wider */
 
 /* How far a thing the size of the camera can go from `from` toward `to` before a wall: 0..1.
  * high: the walls count up to the ceiling. Those one bumps into end at about 2 m, 2.5 m at most, lower than the ones one sees, and a camera that looks down on her went out over them. So a line that
@@ -1337,6 +1354,18 @@ void softStick(unsigned char *x, unsigned char *y)
     *y = (unsigned char)(FULL + std::trunc(down * part));
 }
 
+int viewGone(bool again)
+{
+    if (again)
+        s_gone = 0;
+    return s_gone;
+}
+
+int viewHides()
+{
+    return s_hides;
+}
+
 bool wallBetween(const float *a, const float *b)
 {
     const float from[3] = { a[0], a[1] - 90.0f, a[2] }, to[3] = { b[0], b[1] - 90.0f, b[2] }, side[3] = {};
@@ -1385,7 +1414,7 @@ ViewGuard::ViewGuard(MagScene *scene)
 {
     eyes::leaves();
     eyes::spins = 0.0f;
-    if (float eye[3], there[4] = { 0.0f, 0.0f, 0.0f, 1.0f }, lens = 0.72f; askStage(eye, there) || furnish::view(eye, there, &lens) || yard::view(eye, there, &lens) || dens::view(eye, there, &lens) || kept::view(eye, there, &lens))      /* a test looks from a place of its own, and who builds */
+    if (float eye[3], there[4] = { 0.0f, 0.0f, 0.0f, 1.0f }, lens = 0.72f; askStage(eye, there) || furnish::view(eye, there, &lens) || yard::view(eye, there, &lens) || dens::view(eye, there, &lens) || begs::view(eye, there, &lens) || lastly::view(eye, there, &lens) || kept::view(eye, there, &lens))      /* a test looks from a place of its own, and who builds */
     {
         DogCamera &cam = scene->m_camera_entity;
         std::memcpy(m_trans, cam.m_trans, sizeof(m_trans));
@@ -1626,7 +1655,18 @@ ViewGuard::ViewGuard(MagScene *scene)
     if (through)
         std::copy_n(head, 3, from);
     const float whole = std::hypot(wanted[0] - from[0], wanted[1] - from[1], wanted[2] - from[2]);
-    const float free = through ? whole : std::max(whole * freeWay(scene, from, wanted, side, 5, true) - 8.0f, 0.0f);
+    float       free = through ? whole : std::max(whole * freeWay(scene, from, wanted, side, 5, true) - 8.0f, 0.0f);
+    static int   s_covered;                         /* so many steps something painted would hide her: a post she only passes isn't worth a move of the camera */
+    if (!eyes && !opens && !crossing() && feel().beam_view != 0.0f)
+    {
+        const float there[4] = { from[0] + (wanted[0] - from[0]) * free / std::max(whole, 1.0f), from[1] + (wanted[1] - from[1]) * free / std::max(whole, 1.0f), from[2] + (wanted[2] - from[2]) * free / std::max(whole, 1.0f), 1.0f };
+        const float shown = painted::free(scene, from, there, side);
+        s_covered = shown < 1.0f ? std::min(s_covered + 1, 40) : std::max(s_covered - 2, 0);
+        if (shown < 1.0f && (jump || s_covered > 8))
+            free = std::max(free * shown - 12.0f, 0.0f);
+    }
+    else
+        s_covered = 0;
     float       soon = free;                                        /* a wall that is about to get between them: it comes closer in time */
     if (!eyes && !jump && !opens && share(0.5f) < 1.0f && moved > 2.0f)         /* not at a door: the walls know nothing of the way through it */
         for (const float frames : { 4.0f, 8.0f, 12.0f })            /* where she will be if she goes on like this */
@@ -1665,9 +1705,30 @@ ViewGuard::ViewGuard(MagScene *scene)
     }
     const float part = whole > 0.0f ? std::min(s_reach / whole, 1.0f) : 0.0f;
     s_toRight += (right * part - s_toRight) * (jump ? 1.0f : 0.2f);
+    /* A wall right behind her: on the straight way the camera would be in her head. So it goes up instead, looks over her head and down, a little wider, and she stays in the
+     * picture. Who looks up with the stick or the mouse gets the ceiling. */
+    static float s_tight;
+    const bool   may = !eyes && !opens && !crossing() && feel().wall_view != 0.0f;
+    const float  tight = may ? std::clamp((TIGHT_FROM - s_reach) / (TIGHT_FROM - TIGHT_ALL), 0.0f, 1.0f) * std::clamp(1.0f + (s_pitch + 0.15f) * 2.5f, 0.0f, 1.0f) : 0.0f;
+    s_tight = jump ? tight : s_tight + std::clamp((tight - s_tight) * 0.3f, -0.05f, 0.12f);
+    const float  eased = s_tight * s_tight * (3.0f - 2.0f * s_tight);
+    float        rise = 0.0f;
+    if (eased > 0.0f)
+    {
+        float here[4] = { 0.0f, 0.0f, 0.0f, 1.0f }, above[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+        for (int i = 0; i < 3; i++)
+            here[i] = above[i] = from[i] + (wanted[i] - from[i]) * part;
+        above[1] -= TIGHT_UP * eased + 14.0f;
+        rise = std::max((TIGHT_UP * eased + 14.0f) * freeWay(scene, here, above, side, 1) - 14.0f, 0.0f);     /* under a low ceiling not so far */
+        const float down = std::clamp(TIGHT_DOWN * eased, 0.0f, std::max(0.85f - pitch, 0.0f));
+        ahead[0] = ahead[2] = 0.0f;
+        ahead[1] = std::sin(pitch + down);
+        ahead[2] = std::cos(pitch + down);
+        utlVecRotMatY(s_yaw, ahead);
+    }
     for (int i = 0; i < 3; i++)
     {
-        cam.m_trans[i] = from[i] + (wanted[i] - from[i]) * part;
+        cam.m_trans[i] = from[i] + (wanted[i] - from[i]) * part - (i == 1 ? rise : 0.0f);
         const float goes = feel().door_one != 0.0f && i != 1 ? runs[i / 2] : 0.0f;         /* her step over the doorstep is the camera's too */
         s_carry[i] = crossed ? s_was[i] + goes - cam.m_trans[i] : jump ? 0.0f : s_carry[i] * 0.9f;
         cam.m_trans[i] += s_carry[i];
@@ -1678,8 +1739,8 @@ ViewGuard::ViewGuard(MagScene *scene)
         s_was[i] = cam.m_trans[i];
         target[i] = cam.m_trans[i] + ahead[i] * 300.0f;
     }
-    const float close = opens ? std::hypot(cam.m_trans[0] - head[0], cam.m_trans[1] - head[1], cam.m_trans[2] - head[2]) : s_reach;
-    const bool  inside = !eyes && close < 45.0f;                    /* so close that it would look into her head */
+    const float close = opens || eased > 0.0f ? std::hypot(cam.m_trans[0] - head[0], cam.m_trans[1] - head[1], cam.m_trans[2] - head[2]) : s_reach;
+    const bool  inside = !eyes && close < (eased > 0.0f ? 30.0f : 45.0f);      /* so close that it would look into her head */
     if (s_log)
         std::fprintf(stderr, "ror15cam %d %.0f of %.0f at %.1f %.1f %.1f her %.1f %.1f%s looks %.4f %.4f%s\n", gameStep(), s_reach, whole, cam.m_trans[0],
                      cam.m_trans[1], cam.m_trans[2], pc->m_trans[0], pc->m_trans[2], debug::stands() ? " still" : "", s_yaw, s_pitch, locked ? " locked" : "");
@@ -1692,6 +1753,15 @@ ViewGuard::ViewGuard(MagScene *scene)
         s_wide += ((s_sprint && scene->m_pc.m_state == 3 ? 5.0f : 0.0f) - s_wide) * 0.08f;
         if (feel().eyes_wide > 0.0f)
             cam.m_angle = (std::max(feel().eyes_wide, 40.0f) + s_wide * std::min(feel().eyes_sway, 1.0f)) * PI / 180.0f;
+    }
+    if (eased > 0.0f)
+        cam.m_angle *= 1.0f + TIGHT_WIDE * eased;
+    if (!eyes)                                      /* for tests: is she in the picture? Her head or her shoulders are, and nothing painted is before her */
+    {
+        const float way[3] = { head[0] - cam.m_trans[0], head[1] - cam.m_trans[1], head[2] - cam.m_trans[2] }, before = way[0] * std::sin(s_yaw) + way[2] * std::cos(s_yaw), aside = way[0] * std::cos(s_yaw) - way[2] * std::sin(s_yaw);
+        const float look = std::atan2(ahead[1], std::hypot(ahead[0], ahead[2])), high = std::atan2(way[1] - 12.0f, before) - look, wide = std::atan2(aside, std::max(before, 1.0f));
+        s_hides = painted::hides(scene, from, cam.m_trans, side);
+        s_gone += inside || before < 0.0f || std::fabs(high) > cam.m_angle * 0.5f || std::fabs(wide) > cam.m_angle * 0.8f || s_hides >= 5;
     }
     const bool near = !eyes && askClose(pc, cam.m_trans, target);  /* a test looks at a piece of her from close by */
     if (near)
@@ -1728,6 +1798,14 @@ static bool hangs(const DogActor *who, const DogActor *she)
     return true;
 }
 
+int lacks()
+{
+    int all = 0;
+    for (const DogActor &one : g_magSystem.m_scene.m_actors)
+        all += one.isAlive() && one.isHide() != 0 && hangs(&one, g_magSystem.m_scene.m_pc.m_actor);
+    return all;
+}
+
 static bool inHand(const DogActor *who)
 {
     const int no = g_gamMan.m_pcEquipItemChrID;
@@ -1750,6 +1828,8 @@ bool unseen(const DogActor *who)
         return true;
     if (mirror::on())
         return false;
+    if (sewing::unseen() || lastly::busy() || begs::busy())                     /* what is seen then is what she sees. Not with setHide: the game hides what hangs on her as well then, her brooch, the weapon in her hand, and never shows it again */
+        return who == herself() || hangs(who, herself());
     if (s_bodyOnly && eyes::away())
         return who == herself() || hangs(who, herself());
     if (s_bodyOnly)

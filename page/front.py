@@ -24,7 +24,7 @@ from ink import ROOT
 
 FRONT = ROOT / "README.md"
 TOLD = 2                                                            # so many lines of the first part are told
-PLATES = {                                                          # the pictures a headline can have besides the nine of docs/new
+PLATES = {                                                          # the pictures a headline can have besides those of docs/new
     "yard": "A girl with a lantern stands in a yard. A child hides behind the washing on the line; its shadow and its feet give it away.",
     "door": "A girl stands in an open door. Light falls out of the room behind it.",
     "run": "A girl runs through falling leaves, a dog behind her.",
@@ -42,8 +42,8 @@ def headline(topic: news.Topic, day: str) -> tuple[str, str]:
     asked = re.search(r"<!-- front: (.+?) \| ([\w-]+) -->", part[1]) if part else None
     if not asked:
         return "", ""
-    if asked[2] not in PLATES:
-        raise ValueError(f"docs/new/{topic.name}.md: no picture is called {asked[2]}. There are: {', '.join(PLATES)}")
+    if asked[2] not in PLATES and asked[2] not in topics.TOPICS:
+        raise ValueError(f"docs/new/{topic.name}.md: no picture is called {asked[2]}. There are: {', '.join([*PLATES, *topics.TOPICS])}")
     return asked[1], asked[2]
 
 
@@ -52,7 +52,8 @@ def newest(found: list[news.Topic]) -> str:
     fresh = [(t, dict(t.days)[day], *headline(t, day)) for t in found if day in dict(t.days)]
     fresh.sort(key=lambda f: (not f[2], -len(f[1])))
     first, lines, words, picture = fresh[0]
-    shown = pic(picture, PLATES[picture], more='align="left" width="38%"') if picture else pic(f"new/{first.name}", topics.TOPICS[first.name][1], more='align="left" width="38%"')
+    name = picture or first.name
+    shown = pic(name if name in PLATES else f"new/{name}", PLATES.get(name) or topics.TOPICS[name][1], more='align="left" width="38%"')
     parts = " · ".join(f"[{t.step.head}](docs/new/{t.name}.md)" for t, *_ in fresh)
     return "\n\n".join(['<div class="newest">', shown, f"**{diary.in_words(day)}**", f"## {words or first.step.head}", *lines[:TOLD], f"New on this day: {parts}", "[Everything that is new](CHANGELOG.md)", '<br clear="all">', "</div>"])
 
@@ -69,7 +70,7 @@ def ways(steps: list[board.Step]) -> str:
     figure = pic(f"diary/{day}-figure", f"Figure 1. {diary.caption(text)}", more=wide) if figures.figure(day) else pic("writing-phone", "A girl writes at a desk, and her dog sleeps beside it.", more=wide)
     head = lambda name, alt: pic(f"{name}-phone", alt, more=wide)
     cells = [
-        card("CHANGELOG.md", head("changed", "The same old house twice: dark in 2006, with light in its windows in 1.5."), "What's new", "What is different from 2006, day by day and in nine parts."),
+        card("CHANGELOG.md", head("changed", "The same old house twice: dark in 2006, with light in its windows in 1.5."), "What's new", "What is different from 2006, day by day and in ten parts."),
         card("ROADMAP.md", pic("board-small", board.small_words(steps), more=wide), "Roadmap", f"Now: {now[0].lower()}{now[1:]}." if now else "What is done, and what is still to come."),
         card("docs/diary/README.md", figure, "Diary", f"The latest paper: {diary.title(text)}."),
         card("docs/app.md", head("testing", "A girl rings the moon in a picture on an easel, and a dog watches."), "The app", "What we build and test it with, and one key for when something feels wrong."),

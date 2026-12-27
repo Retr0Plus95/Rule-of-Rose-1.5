@@ -6,6 +6,7 @@
 #include "ror15/moments.h"
 #include "ror15/tuned.h"
 #include "ror15/ror15.h"
+#include "ror15/yard.h"
 #include "ror15/block.h"
 #include "ror15/debug.h"
 #include "ror15/feel.h"
@@ -350,7 +351,7 @@ void costAtTheDoor()
     s_now.lost = Lost();
     s_now.petals = std::min(s_fell.petals + 1, MOST_PETALS);
     /* what she only found after the door lies where she found it: nothing to drop then */
-    if (s_drops.id != NOTHING && g_gamMan.hasItem((short)s_drops.id, 0) != 0)
+    if (s_drops.id != NOTHING && g_gamMan.hasItem((short)s_drops.id, 0) != 0 && !yard::paid(s_drops.id))
     {
         g_gamMan.delItem((short)s_drops.id, 1);
         s_now.lost = s_drops;

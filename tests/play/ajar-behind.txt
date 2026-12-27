@@ -1,7 +1,8 @@
 # From behind she is in the way: her back would hide the child in the gap of the gallery's door. While it looks out the camera goes to her other side, and
-# then back. Before one can really see it, it doesn't count as seen.
+# then back. Before one can really see it, it doesn't count as seen. (Without the look over her head, which the camera has with a wall right behind her: at the end.)
 room 1 191 step 1014
 set view = behind
+set wall_view = 0
 door to 171
 free
 her at -247 -60 facing -150 -600
@@ -19,6 +20,7 @@ expect ajar.seen is yes
 # nearer, and further to the railing
 room 1 191 step 1014
 set view = behind
+set wall_view = 0
 door to 171
 free
 her at -200 -140 facing -150 -600
@@ -27,9 +29,22 @@ wait 1
 expect ajar.hidden is no
 room 1 191 step 1014
 set view = behind
+set wall_view = 0
 door to 171
 free
 her at -170 -60 facing -150 -600
 until ajar.is is ajar within 6
 wait 1
 expect ajar.hidden is no
+# with the wall so near the camera looks over her head: her back is never in the way
+room 1 191 step 1014
+set view = behind
+door to 171
+free
+her at -247 -60 facing -150 -600
+wait 0.5
+expect ajar.hidden is no
+until ajar.is is ajar within 6
+expect ajar.hidden is no
+until ajar.is is shut within 8
+expect ajar.seen is yes

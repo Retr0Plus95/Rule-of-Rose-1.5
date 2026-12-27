@@ -1,0 +1,65 @@
+# With a weapon up she is afraid: her hands tremble a little, and with nobody near she looks over her shoulder. It never takes a button or a step of her way.
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1500 facing 1600 1500
+her holds iron pipe
+hold R1
+wait 1
+mark
+wait 2
+expect her.trembles > 0.05
+expect her.trembles < 1
+expect her.stood > 50
+# the look, and back again
+until her.looks isn't 0 within 6
+wait 0.3
+until her.looks is 0 within 2
+# she sets off in the middle of the next one: her way and her pace are the same, and she looks on
+until her.looks isn't 0 within 14
+hold R1+LSUP
+wait 0.27
+mark
+wait 0.4
+expect her.looks isn't 0
+expect her.moved > 70
+expect her.moved < 84
+expect her.turned < 2
+hold R1
+# somebody comes in the middle of a look: at once she has her eyes on him, and a blow comes as fast as ever
+until her.looks isn't 0 within 14
+wait 0.3
+enemy 1 imp at 1450 1500
+her unhurt on
+wait 0.4
+expect her.looks > -10
+expect her.looks < 10
+press R1+CROSS 2
+wait 0.07
+expect her.state is 10
+hold R1
+wait 1
+mark
+wait 8
+expect her.looks is 0
+expect her.trembles > 0.1
+# through her own eyes she doesn't look round by herself
+room 1 168
+set stealth = 0
+set view = eyes
+her at 900 1500 facing 1600 1500
+her holds iron pipe
+hold R1
+wait 6
+expect her.looks is 0
+wait 5
+expect her.looks is 0
+# off: nothing of it
+set view = behind
+set armed_fear = 0
+wait 1
+mark
+wait 7
+expect her.trembles is 0
+expect her.looks is 0
+let go

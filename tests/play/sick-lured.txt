@@ -1,0 +1,75 @@
+# Locked in and never stuck. A lost thing goes under the door, and he goes after it and keeps it. Whoever does nothing gets out as well: after two minutes and a half he opens the door himself.
+# A save has the bottles and the key, but never the lock; and the switch lets her out.
+room 1 196 step 1014
+set sickroom = 1
+hide open
+hide new
+yard lost button hers
+hide catches 1
+until kept is yes within 20
+wait 0.5
+press CROSS 3
+wait 0.8
+expect sick.bed is no
+until kept.away is no within 40
+her at -500 300 facing -400 300
+wait 0.2
+yard lost button hand
+wait 0.2
+press CROSS 24
+until lost.landed is 1 within 4
+expect lost.button is room 194 at -290 -200
+until lost.button is his within 25
+expect kept.away is yes
+# he takes his time
+wait 12
+expect kept.away is yes
+expect kept.hall is shut
+# a save made in there
+hide sick key
+moment keep kept
+moment go kept
+wait 0.5
+expect kept is no
+expect kept.hall is open
+expect kept.side is open
+expect kept.times is 1
+expect sick.key is hers
+expect sick.bed is no
+# in the bed when it is saved, and when the switch goes off
+hide new
+hide catches 1
+until kept is yes within 40
+expect sick.bed is yes
+moment keep bed
+moment go bed
+wait 0.5
+expect sick.bed is no
+expect kept is no
+her at -528 -60
+hide new
+hide catches 1
+until kept is yes within 40
+expect sick.bed is yes
+set sickroom = 0
+wait 0.5
+expect sick.bed is no
+expect kept.puzzle is no
+set sickroom = 1
+# whoever does nothing
+hide new
+hide catches 1
+until kept is yes within 40
+wait 148
+expect kept.hall is shut
+until kept.leaf is 2 within 25
+expect kept.hall is open
+expect kept.side is open
+expect sick.bed is yes
+press CROSS 3
+wait 1
+expect sick.bed is no
+door to 194
+free
+expect room is 194
+expect kept is no

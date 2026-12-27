@@ -11,6 +11,10 @@
 
 What you see and hear: the picture, the sky, the light.
 
+## 27 December 2026
+
+- Three sounds are new: something pulls at the chain in the kennel, the grass gives way when she digs, and somewhere a dog whines.
+
 ## 26 December 2026
 
 - The night sky of 2006 is back over the yards and gardens.
@@ -28,11 +32,11 @@ What you see and hear: the picture, the sky, the light.
 - Injuries you can see, and bandaging by hand
 - Better light, surfaces and sound
 
-From the [roadmap](../../ROADMAP.md#6-models-light-and-sound).
+From the [roadmap](../../ROADMAP.md#7-models-light-and-sound).
 <!-- next: end -->
 
 ---
 
 <!-- way: begin -->
-[All that's new](../../CHANGELOG.md) · [Chapters](chapters.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · **Models, light and sound** · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
+[All that's new](../../CHANGELOG.md) · [Chapters](chapters.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · [Puzzles](puzzles.md) · **Models, light and sound** · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
 <!-- way: end -->

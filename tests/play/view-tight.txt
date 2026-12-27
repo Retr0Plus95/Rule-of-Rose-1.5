@@ -1,0 +1,63 @@
+# A step back or aside until a wall stands right behind her: the view behind her rises and looks over her head, so she stays in the picture. She was gone from it, for up to two seconds.
+room 1 173
+set view = behind
+set stealth = 0
+her unhurt on
+her at 150 58 facing 150 -28
+enemy 1 imp at 150 -28
+wait 0.7
+mark
+press L1+LSDOWN 2
+wait 0.45
+press L1+LSDOWN 2
+wait 0.45
+press L1+LSLEFT 2
+wait 0.8
+expect eye.gone is 0
+expect eye.behind < 1
+# locked on, in the corridor
+room 1 180
+set stealth = 0
+her unhurt on
+her at -280 -30 facing -280 -116
+enemy 1 imp at -280 -116
+wait 0.4
+mark
+hold R1
+wait 0.4
+press L1+LSDOWN 2
+wait 0.45
+press L1+LSDOWN 2
+wait 0.45
+press L1+LSRIGHT 2
+wait 0.8
+expect eye.gone is 0
+expect eye.behind < 1
+let go
+# where it was seen: the classroom
+room 1 187
+set stealth = 0
+her unhurt on
+her at 10 136 facing -76 136
+enemy 1 imp at -76 136
+wait 0.4
+mark
+hold R1
+wait 0.4
+press L1+LSDOWN 2
+wait 0.45
+press L1+LSDOWN 2
+wait 0.45
+press L1+LSRIGHT 2
+wait 0.8
+expect eye.gone is 0
+let go
+# switched off it is as before
+room 1 173
+set wall_view = 0
+her at 150 58 facing 150 -28
+wait 0.7
+mark
+press L1+LSDOWN 2
+wait 1
+expect eye.gone > 5

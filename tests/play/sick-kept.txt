@@ -1,0 +1,75 @@
+# Caught, with the puzzle of the Sickroom: she wakes in the bed. The key is in the cabinet; the side door's lock turns only while the guard is far off, else he hears it and she is back in the bed.
+room 1 194 step 1014
+set sickroom = 1
+hide open
+hide new
+her at -300 380 facing -300 -300
+hide at 194 -300 -330 facing -300 400
+hide stop 2
+until hide.mood is found within 25
+until kept is darkens within 8
+until room is 196 within 15
+until kept is yes within 20
+expect her.life is 3000
+expect kept.way is 1
+expect kept.puzzle is yes
+expect sick.bed is yes
+expect hide.room is 194
+expect kept.hall is shut
+expect kept.side is shut
+wait 0.5
+press CROSS 3
+wait 1
+expect sick.bed is no
+expect her.act is no
+# she can't hide in here now: the bed is what counts
+expect den.name is none
+# the key, and he stands right before the other door: he hears it
+hide sick key
+until kept.away is no within 40
+her at -800 310 facing -800 400
+wait 0.5
+expect notices is place
+press CROSS 3
+until kept is darkens within 4
+expect kept.backs is 1
+until kept is yes within 15
+expect sick.bed is yes
+expect sick.key is hers
+expect kept.times is 1
+expect kept.side is shut
+# he is far off: it turns
+until kept.away is yes within 40
+wait 0.4
+press CIRCLE 3
+wait 0.8
+her at -800 310 facing -800 400
+wait 0.3
+press CROSS 3
+wait 1.6
+expect kept.backs is 1
+expect kept.side is open
+door to 195
+free
+expect room is 195
+expect kept is no
+expect hide.mood is calm
+# the second time she has the key already, and it is he who has to be waited for
+hide catches 2
+until kept is yes within 40
+expect room is 196
+expect kept.way is 2
+expect kept.puzzle is yes
+expect sick.bed is yes
+expect sick.key is hers
+expect hide.room is 194
+# the third time the door stands open, as before, and there is no puzzle
+hide new
+hide catches 3
+until kept is yes within 40
+expect kept.puzzle is no
+expect kept.leaf is 2
+expect sick.bed is no
+door to 194
+free
+expect kept is no

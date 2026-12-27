@@ -1,6 +1,6 @@
 # The backyard of chapter 1, the key puzzle and what is buried (design/backyard.md). The game reads this file again a second after it was changed.
 #
-# thing ROOM WHAT X Z [high CM] [turn DEGREES] [nod D] [lean D] [size N] [light N] [beyond N] [blocks] [views] [flutters]
+# thing ROOM WHAT X Z [high CM] [turn DEGREES] [nod D] [lean D] [size N] [light N] [beyond N] [blocks] [views] [flutters] [aside CM]        aside: not drawn while the picture is taken from nearer than that
 #                                                                                                beyond: its light when it is seen through the glass, from the next room
 #                                                                                                own/yard-NAME: tools/yard.py makes it; other names are the disc's
 # spot NAME ROOM X Z HIGH REACH [shows PICTURE] [sounds NAME] [gives WORD] [opens drawers] [sign WHAT UP]        where Cross does something, REACH: from how far, cm;
@@ -8,8 +8,8 @@
 # drawer ACROSS DOWN [shows PICTURE] [sounds NAME] [gives WORD] [wrong] [sticks]                  1 1 is the one at the left top. wrong: nothing for the hunt in it; sticks: it only rattles
 # cabinet ROOM  eye X Z HIGH  look at X Z HIGH  LENS  left top X Z HIGH  right top X Z HIGH  left bottom X Z HIGH       of all its drawers
 # paper PICTURE [back PICTURE] [name WORDS] [says WORDS]                                           what she has on paper, in her bag too, in this order. back: what is on its other side; name, says: written below it, _ for a space
-# Each line may end with "if WORD" or "unless WORD". Words: poster corner page1 page2 page3 key glass bolt toy dug washkey wash cloth homebolt grabbed face1 face2; clearer: after five wrong drawers;
-#                                                                                                 lit: something has her wrist
+# Each line may end with "if WORD" or "unless WORD". Words: poster corner page1 page2 page3 key glass bolt toy dug washkey wash cloth homebolt grabbed face1 face2 rabbit mended sewkey sewing draped cut pinned sewn ironed worn ranout faced; clearer: after five wrong drawers;
+#                                                                                                 lit: something has her wrist; upstairs: hide and seek is switched on; kept: she is locked in up there; sewroom: the Sewing Room is switched on; drawn: and the children draw her upstairs; caught1 to caught3: he has had her so often; keyleft, keyhere: its key lies upstairs, or before its door
 # giggles NAME ...                                                                                the laughs, one after the other
 # call ROOM X Z HIGH LOUD SOUND [after S] [times N] [every S] [again S] [pitch N] [gives WORD] [loops]   something is heard once she is in this room; seconds; again: from the beginning after so long
 # giggle ROOM X Z HIGH LOUD                                                                       with her in this room it comes from there: the thing itself, or the door before it. LOUD: 0 to 127
@@ -62,14 +62,17 @@ drawer 3 3  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong      # the
 drawer 2 1  shows drawer-button      sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives button  wrong   unless button-out
 drawer 2 1  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   if button-out
 drawer 3 1  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong
-drawer 1 2  shows drawer-moth        sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives moth  wrong   unless moth-out
+drawer 1 2  shows drawer-moth        sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives moth  wrong   unless moth-out unless upstairs      # only when nobody gets upstairs: else it lies there
+drawer 1 2  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   unless moth-out if upstairs
 drawer 1 2  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   if moth-out
 drawer 3 2  shows drawer-ribbon      sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives ribbon  wrong   unless ribbon-out
 drawer 3 2  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   if ribbon-out
-drawer 1 3  shows drawer-shell       sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives shell  wrong   unless shell-out
+drawer 1 3  shows drawer-shell       sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives shell  wrong   unless shell-out unless upstairs      # only when nobody gets upstairs: else it lies there
+drawer 1 3  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   unless shell-out if upstairs
 drawer 1 3  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   if shell-out
 drawer 2 3  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong
-drawer 1 4  shows drawer-tooth       sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives tooth  wrong   unless tooth-out
+drawer 1 4  shows drawer-tooth       sounds ev3_drawer|SE_OPEN  sounds SE_GET_ITEM  gives tooth  wrong   unless tooth-out unless upstairs      # only when nobody gets upstairs: else it lies there
+drawer 1 4  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   unless tooth-out if upstairs
 drawer 1 4  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   if tooth-out
 drawer 2 4  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong
 laugh ev1_susan_laught|ev1_meg_laught|ev1_xavier_laught
@@ -87,8 +90,10 @@ paper crayon-stall-more   if page3 if clearer
 # ---- the yard: what she sees through the glass, and what leads her along the wall
 thing 170 own/yard-kennel   -330 -2082  turn 24  light 0.95  beyond 0.5  blocks
 thing 170 own/yard-eye      -310 -2036  high 66  turn 24  size 0.8  light 0.9
-thing 170 own/yard-toy      -262 -2020  high 1.2  turn 35   unless mended
-spot  toy     170  -262 -2020  10   105  shows toy  gives toy  sign eye 62   unless mended
+thing 170 own/yard-toy      -262 -2020  high 1.2  turn 35   unless rabbit unless mended      # she takes it with her as it is: it is mended in the Sewing Room, later on
+spot  toy     170  -262 -2020  10   105  shows toy  sounds SE_EV2_CLOTH_S  sounds SE_GET_ITEM  gives toy  gives rabbit  sign hand 62   unless rabbit unless mended
+paper flat-rabbit         name Rabbit  says One_of_its_eyes_is_gone.   if rabbit unless mended
+paper flat-rabbit-mended  name Rabbit  says It_can_see_again.          if rabbit if mended
 thing 170 own/yard-thread   -190 -2000  high 1  turn 98  light 1.7
 thing 170 own/yard-prints   -110 -1985  high 1  turn 84  light 1.7
 thing 170 own/yard-thread    -20 -1975  high 1  turn 88  light 1.7
@@ -100,13 +105,14 @@ thing 170 own/yard-prints    480 -1995  high 1  turn 82  light 1.7
 thing 170 own/yard-thread    585 -1950  high 1  turn 62  light 1.7
 thing 170 own/yard-soil      680 -1885  high 8  light 0.5   unless dug
 thing 170 own/yard-dug       680 -1885  high 4  light 0.45   if dug
-spot  earth   170  680 -1885   10   135  sounds SE_DOG_GARIGARI  sounds SE_BOX_NOTOPEN|SE_OPEN  shows tin-key  gives dug gives washkey  item 2636  item 2636  sign hand 62   unless dug
+spot  earth   170  680 -1885   10   135  sounds ev1_kids_grass  sounds SE_BOX_NOTOPEN|SE_OPEN  shows tin-key  gives dug gives washkey  item 2636  item 2636  sign hand 62   unless dug
 
 # ---- the washhouse: under the wet linen somebody has hidden the cloth that belongs into the Sewing Room. It is the cloth of her own dress
 thing 185 own/yard-cloth   1010 -975.4  high 59   light 0.8   unless cloth
 spot  linen   185  1010 -976   85   135  sounds SE_EV2_CLOTH_S  shows trough-cloth shows cloth  gives cloth  sign hand 48   unless cloth
 spot  linen   185  1010 -976   85   135  sounds SE_EV2_CLOTH_S  shows trough-empty  sign hand 48   if cloth
-paper cloth               if cloth
+paper cloth               if cloth unless draped
+paper flat-key-sewing     name Key  says There_is_red_thread_round_it.   if sewkey unless sewing      # what he gives her at the end of hide and seek
 
 # ---- the shut hallway: small bare wet feet went from the trough to the door of the front hall. It is bolted on this side, and nobody is there
 thing 185 own/yard-feet    985 -930   high 0.7  turn -72
@@ -156,6 +162,15 @@ plan 176 -500 -900
 plan 177 -500 -900
 plan 178 -600 -1600
 #                           somebody else is on it as well. Before the first drawing at the far end of the hall
+#      the rooms upstairs, on the free corner of the paper, once she has been let in. The boy stands where she last heard him, not where he is
+# upstairs PICTURE  LEFT RIGHT TOP BOTTOM (parts of the paper)  how high a figure on it is
+# attic ROOM  LEFT RIGHT TOP BOTTOM (its place on the paper)  Z Z (cm of the room, from left to right)  X X (from top to bottom)
+upstairs map-upstairs  0.470 0.959  0.666 0.814  0.064
+attic 194  0.5545 0.9467  0.7565 0.8056   -600 600   -400 300
+attic 195  0.8228 0.9467  0.6761 0.7523    400 840   -950 -400
+attic 196  0.6875 0.8115  0.6761 0.7523   -220 400   -900 -400
+attic 197  0.5545 0.6763  0.6761 0.7523   -160 110    400 -400
+#                           somebody else down here, before the first drawing at the far end of the hall
 other 171  -50 1030     unless page1
 other 173  -50 1030     unless page1
 other 172  -50 1030     unless page1
@@ -198,18 +213,32 @@ lost tooth   shows own/yard-tooth   sounds ev11_knock_wall|SE_DIAL_OPEN  heard 8
 lost moth    shows own/yard-moth
 lost ribbon  shows own/yard-ribbon
 throw 55 620 1.1            # cm: laid down before her feet; thrown as far as she can; and so many seconds she holds the button for that
-kennel 170  -330 -2082  125         # there they belong: what comes to lie so near it is given
+#      At the kennel lies a plank with three of them in chalk. What is laid so near the kennel (cm) lies in its place there: X Z TURN of each. What isn't named here stays hers: the rabbit needs it.
+#      Which it wants is our proposal: another name here, and its place, and it wants something else. sounds: something in there notices
+kennel 170  -330 -2082  125   tooth -284 -2018.5 24   moth -301.5 -2011 24   shell -319 -2003 24   sounds ev10_cage_hold
+thing 170 own/yard-plank    -301.5 -2011  high 1  turn 24  light 0.8
 paper flat-button  name Button  says Somebody_has_lost_it.           thing button  if button
 paper flat-shell   name Shell   says From_somewhere_with_a_sea.      thing shell   if shell
 paper flat-tooth   name Tooth   says It_is_a_small_one.              thing tooth   if tooth
 paper flat-moth    name Moth    says It_doesn't_move_any_more.       thing moth    if moth
 paper flat-ribbon  name Ribbon  says There_is_hair_in_the_knot.      thing ribbon  if ribbon
-#      all five at the kennel, and she has been away: somebody has been at it
-thing 170 own/yard-mended  -292 -2022  high 0  turn 24  if mended
-spot  mended  170  -292 -2022  30   110  shows rabbit-mended  sounds SE_GET_ITEM  item 2636  gives sweet  sign hand 40   if mended unless sweet
-spot  mended  170  -292 -2022  30   110  shows rabbit-mended  sign eye 40   if sweet
+#      where three of them lie: upstairs, one in each room of hide and seek, on the way that he walks. The tooth under the pillow, the moth in the light of the lamp, the shell on the balcony's rail
+thing 196 own/yard-hanky  -578 -165  high 57  turn 90  size 1.6  light 1.0   unless tooth-out
+spot  pillow 196  -585 -150   55   130  shows under-pillow  sounds SE_EV2_CLOTH_S  sounds SE_GET_ITEM  gives tooth  sign hand 20   if upstairs unless tooth-out unless kept
+thing 195 own/yard-moth   -884 552   high 82.5  turn 40  size 1.4  light 0.85   unless moth-out
+spot  lamp   195  -868 552    82   128  shows by-the-lamp   sounds SE_GET_ITEM  gives moth   sign hand 14   if upstairs unless moth-out
+thing 197 own/yard-shell  372 -84    high 67.5  turn 200  size 1.5  light 1.5   unless shell-out
+spot  ledge  197  372 -84     70   135  shows on-the-ledge  sounds SE_GET_ITEM  gives shell  sign hand 14   if upstairs unless shell-out
+#      all three at the kennel, and she has been away: they are gone, and a sweet lies there. Something in there moves when she comes
+thing 170 own/yard-sweet  -301.5 -2011  high 2  turn 40  light 1.2  size 1.2   if brought unless sweet
+spot  sweet   170  -301.5 -2011  10   110  sounds SE_GET_ITEM  item 2636  gives sweet  sign hand 40   if brought unless sweet
+call  170  -330 -2082 30   66  ev10_cage   after 1.4  times 2  every 0.45   if brought unless sweet
+#      a save from when all five were wanted and the rabbit sat there mended by itself: it still does, with its sweet, and she can take it
+thing 170 own/yard-mended  -292 -2022  high 0  turn 24  if mended unless rabbit
+spot  mended  170  -292 -2022  30   110  shows rabbit-mended  sounds SE_GET_ITEM  item 2636  gives sweet  gives rabbit  sign hand 40   if mended unless sweet unless rabbit
+spot  mended  170  -292 -2022  30   110  shows rabbit-mended  sounds SE_GET_ITEM  gives rabbit  sign hand 40   if mended if sweet unless rabbit
 #      the collar from the barn, held at the kennel: somewhere below the earth a dog whines. She keeps it
-spot  kennel  170  -330 -2082  40   135  sounds ev7_cry_dog  gives whined  sign hand 60   if has:Dog_Collar unless whined
+spot  kennel  170  -330 -2082  40   135  sounds ev7_cry_dog  gives whined  sign hand 60   if has:coller unless whined
 
 # ---- the red face: look here. One beside the door, and one in the room, where she has to go round something or to follow the giggle. Then a drawer is free
 thing 175 own/yard-face      -95 -757     high 98  turn 90  light 1.2      # the Closet Room's door
@@ -248,3 +277,79 @@ spot gramophone 172  -756 -215 95   200  sounds wo_turn_on_stand|SE_DIAL_OPEN  g
 thing 174 own/yard-glow  206 332  high 85  turn 180  if lit      # a little light, so that one sees what has her wrist
 spot  boards  174  200 352     140  125  sounds SE_EV2_CLOTH_S  gives key gives grabbed  opens reach  sign hand 0   unless grabbed unless key
 reach 174  her 186 302  gap 206 345 142  deep 206 372 140  arm 220 376 119  eye 246 266 166  look 202 346 139  lens 0.85  seconds 2.5 6
+
+# ---- upstairs the children draw the new girl: in each of the four rooms hangs one, in pencil, and one thing she wears is drawn with care. The Sewing Room asks for these four. Drawn by tools/yardart.py (her-...)
+thing 194 own/yard-her-collar  -204 118   high 104  turn -90  light 1.3   if drawn      # across from the girl who cries
+thing 195 own/yard-her-sleeve  -401 655   high 104  turn -90  light 1.3   if drawn      # seen from behind the screen, where she hides
+thing 196 own/yard-her-front   -401 62    high 104  turn -90  light 1.1   if drawn      # and here from the bed
+thing 197 own/yard-her-hem     20 92.6    high 104  turn 180  light 0.6   if drawn      # the wall by the pots
+
+# ---- one stroke of chalk for each time he has had her, on the inside of the Sickroom's door, high enough for a child's hand. "leaf X Z": it turns with that door
+thing 196 own/yard-stroke-1  -406 292   high 108  turn -90  light 1.2  leaf -400 300   if caught1
+thing 196 own/yard-stroke-2  -406 301   high 110  turn -90  light 1.2  leaf -400 300   if caught2
+thing 196 own/yard-stroke-3  -406 309   high 107  turn -90  light 1.2  leaf -400 300   if caught3
+
+# ---- the Sewing Room (design/sewing-room.md, src/ror15/sewing.cpp). The key comes from the boy upstairs at the end of hide and seek (gives_key in hide.txt)
+#      a save from before that: it lies where he sat last, in the hallway up there; and with that end switched off before the door itself
+thing 194 own/yard-sewkey    -262 345  high 0.8  turn 30  light 1.4   if sewroom if keyleft
+spot  sewkey  194  -262 345   10   105  shows flat-key-sewing  sounds SE_GET_ITEM  gives sewkey  sign hand 40   if sewroom if keyleft
+thing 199 own/yard-sewkey    845 128   high 0.8  turn 70  light 1.4   if keyhere unless sewkey
+spot  sewkey  199  845 128    10   105  shows flat-key-sewing  sounds SE_GET_ITEM  gives sewkey  sign hand 40   if keyhere unless sewkey
+spot  sewlock 199  872 100   105  105  sounds wo_open_key|SE_DIAL_OPEN  gives sewing  sign hand 0   if sewroom if sewkey unless sewing
+#      no ceiling on the disc there either
+thing 200 own/yard-ceiling-200  1099 198  high 300  light 0.6  views
+#      the machine is missing in chapter 1: scissors and thread hung in the air. And the crates make room for the doll
+thing 200 misin              1246 301.1  high 0  turn 90  blocks   if sewroom
+gone  200 264   if sewroom
+#      a chair that has fallen down in the way to the small desk, and what stands on the cabinet where the collars lie
+gone  200 1608  if sewroom
+gone  200 3543  if sewroom
+gone  200 210   if sewroom
+gone  200 0     if sewroom
+#      the doll, and what she has made of the cloth so far
+thing 200 own/yard-doll-leg      1224 188  turn -90  aside 48  blocks   if sewroom
+thing 200 own/yard-doll          1224 188  high 60  turn -90  aside 48   if sewroom
+thing 200 own/yard-doll-skirt-raw 1222.6 188  high 44  turn -90  aside 48   if sewroom if draped unless ironed
+thing 200 own/yard-doll-skirt    1222.9 188  high 44  turn -90  aside 48   if sewroom if ironed unless worn
+thing 200 own/yard-doll-top-raw  1224 188  high 99  turn -90  aside 48   if sewroom if draped unless sewn
+thing 200 own/yard-doll-top      1224 188  high 99  turn -90  aside 48   if sewroom if sewn unless worn
+thing 200 own/yard-doll-collar   1224 188  high 132.6  turn -90  aside 48   if sewroom if cut unless worn
+thing 200 own/yard-doll-sleeves  1222 188  high 76.9  turn -90  aside 48   if sewroom if pinned unless worn
+spot  doll    200  1224 188  125  125  shows form-bare  sign hand 0                       if sewroom unless draped unless cloth
+spot  doll    200  1224 188  125  125  sounds SE_EV2_CLOTH_L|ev2_cloth_l  gives draped  sign hand 0   if sewroom if cloth unless draped
+paper form-bare   says It_waits_for_a_dress._Cloth_is_washed_before_anyone_sews_it.
+#      the red thread: it begins at the door and leads from stop to stop; what is done, it leaves behind (python3 tools/yard.py --thread: where each piece stands)
+thing 200 own/yard-red-1   944.4 153.9  light 1.0  flutters   if sewroom unless cut
+thing 200 own/yard-red-2  1033.0 136.8  light 1.0  flutters   if sewroom unless pinned
+thing 200 own/yard-red-3  1165.4 154.5  light 1.0  flutters   if sewroom unless sewn
+thing 200 own/yard-red-4  1200.0 364.0  light 1.0  flutters   if sewroom unless ironed
+#      what the children think their mother wore. Something is always wrong. When the dress is done they hang with their faces to the wall
+thing 200 own/yard-mother-1  1296 224  high 126  turn -90  size 1.3  light 1.2   if sewroom unless faced
+thing 200 own/yard-mother-2  1009 445  high 128  turn 180  size 1.3  light 1.2   if sewroom unless faced
+thing 200 own/yard-mother-3  1190 445  high 124  turn 180  size 1.3  light 1.2   if sewroom unless faced
+thing 200 own/yard-mother-4  902 196   high 127  turn 90   size 1.3  light 1.2   if sewroom unless faced
+thing 200 own/yard-mother-back  1296 224  high 126  turn -90  size 1.3  light 1.2   if sewroom if faced
+thing 200 own/yard-mother-back  1009 445  high 128  turn 180  size 1.3  light 1.2   if sewroom if faced
+thing 200 own/yard-mother-back  1190 445  high 124  turn 180  size 1.3  light 1.2   if sewroom if faced
+thing 200 own/yard-mother-back  902 196   high 127  turn 90   size 1.3  light 1.2   if sewroom if faced
+sew_drawing 1296 224 148
+sew_drawing 1009 445 150
+sew_drawing 1190 445 146
+sew_drawing 902 196 149
+#      the rabbit gets its second eye and its ribbon at the machine, whenever she has both, and then she keeps it. sew_breath: so much longer lasts her breath from then on
+spot  rabbit  200  1262 301  85   135  shows rabbit-sewn  sounds SE_EV2_CLOTH_S  gives mended  sign hand 0   if sewroom if rabbit if button if ribbon unless mended
+sew_breath 1.1
+# sew_stop KIND  A B C (the three pieces from left to right, 1 is what she wears herself)  from X Z HIGH  to X Z HIGH TURN SIZE  stand X Z REACH  seen (eye X Z HIGH, at X Z HIGH, lens)
+#          herself HIGH FAR SIDE LENS (the same part of her: how high, from how far, from which side)  sound AFTER NAME LOUD PITCH ...
+sew_stop collar 3 1 2  from 929 180 101  to 929 215 101  90 0.78  stand 990 196 75  seen 984 197.5 150  928 197.5 100  0.62  herself 139 62 0 0.62   sound 0.1 ev2_cut_rope 96 1.5  sound 0.55 ev2_cut_rope 96 1.35  sound 1.0 hoff_cloth 80 1.1
+sew_stop sleeve 2 3 1  from 1143 60 52.5  to 1143 14 52.5  90 0.8  stand 1078 66 70  seen 1082 37 118  1145 37 52  0.72  herself 110 78 55 0.72   sound 0.1 wo_skip_needle 74 1.6  sound 0.5 wo_skip_needle 74 1.75  sound 0.9 wo_skip_needle 74 1.5
+sew_stop front 2 1 3  from 1268 350 85  to 1268 252 85  -90 0.8  stand 1140 300 75  seen 1200 301 146  1268 301 86  0.86  herself 131 70 0 0.70   sound 0.1 hoff_cloth 70 1.1  sound 2.1 hoff_cloth 76 1
+sew_stop hem 1 3 2  from 1116 397 84  to 1184 400 85  180 0.85  stand 1142 330 80  seen 1149 332 158  1149 400 84  0.92  herself 58 112 205 0.72   sound 0.1 hoff_cloth 84 1  sound 0.6 ev6_greg_cloth 84 1
+sew_doll 1224 188 120  125  ev2_cloth_l|hoff_cloth
+# sew_machine X Z HIGH  LOUD NEAR FAR (cm)  SECONDS until it runs out once she is in there   START MOVE STOP
+sew_machine 1268 301 90  92 160 1300  2.4  wo_mishin_start wo_mishin_move wo_mishin_stop
+sew_wheel 1275 269.6 93  90
+sew_thread ev5_rope_cut|ev2_cut_rope  ev5_rope_creak|cl_rope
+sew_giggles 940 420 90  ev1_meg_laught ev1_susan_laught
+# dress NAME BODY RED GREEN BLUE  MATERIALS...      her clothes, one row each. How her own dress is to look isn't decided: so far her usual one in the colour of the washhouse's cloth
+dress wool 0  0.78 0.92 0.88  1 2 3 4 5

@@ -1,0 +1,107 @@
+# The Sewing Room from the hallway to the dress and out again: the machine is heard and runs out, the doll gets the cloth, four stops in the order of the thread, one of them wrong once; what is done stays done.
+room 1 199 step 1014
+yard new
+yard has sewkey cloth
+wait 1.5
+expect sew.machine is runs
+go to 800 100
+wait 0.3
+expect yard.near is sewlock
+press CROSS 3
+wait 1
+expect yard.has has sewing
+door to 200
+free
+expect sew.machine isn't stands
+until sew.machine is stands within 8
+expect yard.has has ranout
+picture sew-comes
+# not yet: there is nothing on the doll
+her at 1027 124 facing 1090 50
+go to 1090 50
+wait 0.3
+expect sew.near is sleeve
+press CROSS 3
+wait 0.5
+expect sew.shows is nothing
+expect sew.tugs is 1
+her at 1138 269 facing 1224 188
+go to 1165 228
+wait 0.3
+expect yard.near is doll
+press CROSS 3
+wait 1
+expect yard.has has draped
+picture sew-draped
+# the collar
+her at 990 196 facing 927 196
+wait 0.3
+expect sew.near is collar
+press CROSS 3
+wait 0.5
+expect sew.shows is chooses
+picture sew-collar
+yard sew wrong
+press CROSS 3
+wait 0.3
+expect sew.shows is snaps
+expect sew.giggles is 1
+until sew.shows is nothing within 6
+expect sew.next is collar
+press CROSS 3
+wait 0.5
+yard sew right
+press CROSS 3
+until sew.next is sleeve within 6
+expect yard.has has cut
+# the sleeves
+her at 1027 124 facing 1090 50
+go to 1090 50
+wait 0.4
+press CROSS 3
+wait 0.5
+picture sew-sleeve
+yard sew right
+press CROSS 3
+until sew.next is front within 6
+# the front, at the machine: afterwards it runs again
+her at 1138 300 facing 1228 301
+wait 0.4
+press CROSS 3
+wait 0.5
+picture sew-front
+yard sew right
+press CROSS 3
+until sew.next is hem within 6
+wait 1
+expect sew.machine is runs
+# the hem
+her at 1142 330 facing 1149 400
+wait 0.4
+press CROSS 3
+wait 0.5
+picture sew-hem
+yard sew right
+press CROSS 3
+until sew.next is done within 6
+until sew.machine is stands within 6
+wait 0.5
+picture sew-done
+# she puts it on and takes it off
+her at 1138 269 facing 1224 188
+go to 1165 228
+wait 0.3
+expect sew.near is doll
+press CROSS 3
+until sew.shows is nothing within 4
+expect sew.wears is wool
+picture sew-worn of her
+press CROSS 3
+until sew.shows is nothing within 4
+expect sew.wears is usual
+press CROSS 3
+until sew.shows is nothing within 4
+door to 199
+free
+expect sew.wears is wool
+expect her.life is 3000

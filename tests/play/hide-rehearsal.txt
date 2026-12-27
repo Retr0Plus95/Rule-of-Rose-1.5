@@ -1,0 +1,57 @@
+# Hide and seek upstairs, the rehearsal. The first time a girl sits by the wall with her face in her hands, and nobody else is there. Who creeps past isn't heard. Who runs is: the sobs stop, she gets up,
+# turns round and looks, and nothing else comes of it. When she is through one of the doors somebody knocks, and from then on the boy walks his round, also in a save.
+room 1 171 step 1014
+hide open
+hide new
+hide rehearsal
+wait 0.3
+door to 194
+free
+expect cries is calm
+expect cries.does is cries
+expect hide.mood is nobody
+expect tells is nobody
+expect hide.rehearsed is no
+wait 0.5
+expect ears.name is ev3_olivia_cry
+# hers, out of the pack of chapter 3: the game would play Meg's laugh for it, which has the same number in this chapter's pack
+expect ears.all has track
+go to -285 440 walk
+hold toward -285 0 sneak
+until her.z < 0 within 9
+let go
+expect cries.times is 0
+expect cries.does is cries
+# back again, and loud
+hold toward -290 400 run
+until cries.times is 1 within 3
+until cries.does is rises within 2
+until cries.does is stands within 5
+let go
+wait 0.5
+expect ears.all hasn't ev3_olivia_cry
+expect hide.caught is 0
+expect her.life is 3000
+until cries.does is stands within 2
+until cries.does is sits within 6
+until cries.does is cries within 4
+wait 1
+expect ears.name is ev3_olivia_cry
+# past her, through a door
+door to 196
+free
+expect hide.rehearsed is no
+until hide.rehearsed is yes within 5
+wait 0.3
+expect cries is nobody
+expect hide.mood is calm
+expect hide.lost is 0
+until ears.name is ev11_knock_wall within 3
+door to 194
+free
+expect cries is nobody
+reload
+free
+expect hide.rehearsed is yes
+expect cries is nobody
+expect hide.mood isn't nobody

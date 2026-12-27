@@ -1,0 +1,49 @@
+# The step aside is done with her whole body: she goes down for it and lands in her knees. As far and as soon as before.
+room 1 168
+set view = behind
+her at 300 1500 facing 1600 1500
+wait 0.5
+mark
+press L1+LSLEFT 1
+wait 0.6
+expect her.hips < 71
+expect her.moved > 115
+expect her.moved < 140
+expect her.foot < 2
+# switched off only her legs do it
+room 1 168
+set view = behind
+set step_body = 0
+her at 300 1500 facing 1600 1500
+wait 0.5
+mark
+press L1+LSLEFT 1
+wait 0.6
+expect her.hips > 74
+expect her.moved > 115
+# a picture taken on the way draws the same step twice: her feet flew up to the side for six steps afterwards, 40 cm high
+room 1 168
+set view = behind
+her holds iron pipe
+her at 300 1500 facing 1600 1500
+hold R1
+wait 0.8
+press R1+L1+LSLEFT 1
+wait 0.3
+picture step-landed of her
+wait 0.17
+expect her.foot < 3
+wait 0.04
+expect her.foot < 3
+wait 0.04
+expect her.foot < 3
+let go
+# through her own eyes the view stays level
+room 1 168
+set view = eyes
+her at 300 1500 facing 1600 1500
+wait 0.5
+mark
+press L1+LSLEFT 1
+wait 0.6
+expect her.hips > 84

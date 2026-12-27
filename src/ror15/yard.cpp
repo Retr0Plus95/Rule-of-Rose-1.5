@@ -16,15 +16,26 @@
 #include "ror15/yard.h"
 
 #include "ror15/about.h"
+#include "ror15/acts.h"
+#include "ror15/ask.h"
+#include "ror15/begs.h"
 #include "ror15/ears.h"
 #include "ror15/feel.h"
 #include "ror15/fists.h"
+#include "ror15/hide.h"
 #include "ror15/hunt.h"
+#include "ror15/kept.h"
+#include "ror15/lastly.h"
 #include "ror15/lost.h"
+#include "ror15/moves.h"
 #include "ror15/notice.h"
 #include "ror15/papers.h"
 #include "ror15/ror15.h"
 #include "ror15/seize.h"
+#include "ror15/sewing.h"
+#include "ror15/sick.h"
+#include "ror15/soothes.h"
+#include "ror15/tricks.h"
 #include "ror15/ui/crayon.h"
 #include "ror15/ui/slate.h"
 #include "ror15/ui/ui.h"
@@ -35,6 +46,8 @@
 #include "mag/magsystem.h"
 #include "sequence/sequence.h"
 #include "utl/utlgame.h"
+
+#include <cstring>
 
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_timer.h>
@@ -60,14 +73,15 @@ constexpr int KENNEL_ROOM = 170, SHUT_FROM = 1018, STEP = 0x27;              /* 
 constexpr int LAUGHS = 3, CLEARER = 5;                          /* so many wrong drawers: somebody laughs next door; the drawing grows clearer */
 /* Each word is a bit of the save, and the number of that bit: what an older save has written keeps its place. */
 enum Word { POSTER, CORNER, PAGE1, PAGE2, PAGE3, KEY, GLASSOPEN, BOLT, TOY, DUG, WASHKEY, WASHOPEN, CLOTH, HOMEBOLT, GRABBED, FACE1, FACE2,
-    STOPPED = MORE, LAUGHED, MENDED, SWEET, WHINED };
+    STOPPED = MORE, LAUGHED, MENDED, SWEET, WHINED, RABBIT, BROUGHT, SEWKEY, SEWING, DRAPED, CUT, PINNED, SEWN, IRONED, WORN, RANOUT, FACED };
 constexpr std::pair<const char *, int> NAMES[] = { { "poster", POSTER }, { "corner", CORNER }, { "page1", PAGE1 }, { "page2", PAGE2 }, { "page3", PAGE3 }, { "key", KEY }, { "glass", GLASSOPEN },
     { "bolt", BOLT }, { "toy", TOY }, { "dug", DUG }, { "washkey", WASHKEY }, { "wash", WASHOPEN }, { "cloth", CLOTH }, { "homebolt", HOMEBOLT }, { "grabbed", GRABBED }, { "face1", FACE1 }, { "face2", FACE2 }, { "stopped", STOPPED },
-    { "laughed", LAUGHED }, { "mended", MENDED }, { "sweet", SWEET }, { "whined", WHINED } };
+    { "laughed", LAUGHED }, { "mended", MENDED }, { "sweet", SWEET }, { "whined", WHINED }, { "rabbit", RABBIT }, { "brought", BROUGHT },
+    { "sewkey", SEWKEY }, { "sewing", SEWING }, { "draped", DRAPED }, { "cut", CUT }, { "pinned", PINNED }, { "sewn", SEWN }, { "ironed", IRONED }, { "worn", WORN }, { "ranout", RANOUT }, { "faced", FACED } };
 using papers::UP, papers::LEFT, papers::RIGHT, papers::CROSS, papers::CIRCLE, papers::SQUARE, papers::TRIANGLE, papers::SELECT;
 constexpr unsigned DOWN_ = papers::DOWN;
 
-constexpr int CLEAR = -2, NEVER = -3, ALWAYS = -4, LIT = -5, ITEM = -10000;      /* instead of a word: enough wrong drawers; there is no such word; something has her wrist; less its number: that thing is in her bag */
+constexpr int CLEAR = -2, NEVER = -3, ALWAYS = -4, LIT = -5, UPSTAIRS = -6, KEPT = -7, SEWROOM = -8, KEYLEFT = -9, KEYHERE = -10, DRAWN = -11, STROKE = -14, ITEM = -10000;      /* instead of a word: enough wrong drawers; there is no such word; something has her wrist; the rooms of hide and seek are there; she is locked in up there, or lies in the bed; the Sewing Room is there; he was found before he had its key, or nobody hides at the end, so that it lies in the hallway up there or before the door; the children draw her; less its number: that thing is in her bag */
 
 struct Ours                                                     /* a door that is another one than in 2006 */
 {
@@ -85,8 +99,9 @@ constexpr Ours DOORS[] = {
     { "kitchen",  3015, ALWAYS,    LOCKED, LOCKED, { 183, 181 }, { 183, -1 } },
     { "martha",   3020, NEVER,     LOCKED, 0,      { 181, 182 }, { -1, 182 } },
     { "home",     3003, HOMEBOLT,  SHUT,   SHUT,   { 171, 183 }, { 171, 183 } },
+    { "sewroom",  3034, SEWING,    LOCKED, LOCKED, { 199, 200 }, { 199, -1 } },
 };
-constexpr int WING[] = { 181, 183, 185, 186 };                  /* where nobody gets in 2006 */
+constexpr int WING[] = { 181, 183, 185, 186, sewing::ROOM };     /* where nobody gets in 2006 */
 
 struct Stands
 {
@@ -94,6 +109,8 @@ struct Stands
     furnish::Thing thing;
     When           when;
     bool           flutters = false;                            /* a paper: a draught takes it when she comes in */
+    float          aside = 0.0f;                                /* not drawn while the picture is taken from nearer than that, cm: the view behind her would stand in it */
+    float          leaf[2] = {};                                /* it is on the leaf of the door that is there, and turns with it; 0 0: it isn't */
     float          beyond = -1.0f;                              /* its light when it is seen from the next room, where only that room's walls' light reaches it; -1: the same */
 };
 struct Spot                                                     /* a place where Cross does something */
@@ -138,6 +155,8 @@ Uint64                          s_looked;
 unsigned                        s_state = 1;
 bool                            s_read, s_fresh, s_saved;
 std::vector<unsigned>           s_before;                       /* our flags when she died */
+std::vector<int>                s_paid;                         /* and has got back */
+std::vector<int>                s_owed;                         /* what she had taken out of our places since the save she wakes in: her bag is that of the save */
 
 /* ---- what is open now ---- */
 struct
@@ -206,7 +225,7 @@ int opened(int across, int down)
 bool holds(const When &when)
 {
     return std::all_of(when.all.begin(), when.all.end(), [](const std::pair<int, bool> &w) {
-        return w.first == NEVER ? false : (w.first <= ITEM ? g_gamMan.hasItem((short)(ITEM - w.first), 0) != 0 : w.first <= lost::HERS ? lost::holds(w.first) : w.first == CLEAR ? wrongs() >= CLEARER : w.first == LIT ? seize::lit() : flag(w.first)) == w.second;
+        return w.first == NEVER ? false : (w.first <= ITEM ? g_gamMan.hasItem((short)(ITEM - w.first), 0) != 0 : w.first <= lost::HERS ? lost::holds(w.first) : w.first == CLEAR ? wrongs() >= CLEARER : w.first == LIT ? seize::lit() : w.first == UPSTAIRS ? hide::on() : w.first == SEWROOM ? sewing::on() : w.first == KEYLEFT ? lastly::leavesKey() : w.first == KEYHERE ? sewing::on() && !lastly::on() : w.first >= STROKE && w.first < DRAWN ? hide::on() && feel().strokes != 0.0f && kept::times() >= DRAWN - w.first : w.first == DRAWN ? hide::on() && sewing::on() && feel().drawn_upstairs != 0.0f : w.first == KEPT ? kept::way() == 1 || kept::way() == 2 || kept::busy() || sick::busy() : flag(w.first)) == w.second;
     });
 }
 
@@ -249,13 +268,16 @@ int wordOf(const std::string &name)
             return bit;
     if (const int thing = lost::word(name); thing != 0)
         return thing;
-    if (name.compare(0, 4, "has:") == 0)
-        return ITEM - itemCalled(name.substr(4));
-    return name == "clearer" ? CLEAR : name == "lit" ? LIT : NEVER;
+    if (name.compare(0, 4, "has:") == 0)                       /* a name the game doesn't have is a wrong line, not a thing she never has */
+    {
+        const int item = itemCalled(name.substr(4));
+        return item > 0 ? ITEM - item : NEVER;
+    }
+    return name == "clearer" ? CLEAR : name == "lit" ? LIT : name == "upstairs" ? UPSTAIRS : name == "sewroom" ? SEWROOM : name == "keyleft" ? KEYLEFT : name == "keyhere" ? KEYHERE : name == "drawn" ? DRAWN : name == "caught1" ? DRAWN - 1 : name == "caught2" ? DRAWN - 2 : name == "caught3" ? DRAWN - 3 : name == "kept" ? KEPT : NEVER;
 }
 
 /* The words that every kind of line may end with. false: one isn't known. */
-bool rest(std::istringstream &in, When *when, std::vector<std::string> *shows, std::vector<std::string> *sounds, std::vector<int> *gives, furnish::Thing *thing, Spot *spot, bool *wrong, float *beyond = nullptr, bool *sticks = nullptr, bool *flutters = nullptr)
+bool rest(std::istringstream &in, When *when, std::vector<std::string> *shows, std::vector<std::string> *sounds, std::vector<int> *gives, furnish::Thing *thing, Spot *spot, bool *wrong, float *beyond = nullptr, bool *sticks = nullptr, bool *flutters = nullptr, float *aside = nullptr, float *leaf = nullptr)
 {
     for (std::string word, what; in >> word;)
     {
@@ -273,7 +295,11 @@ bool rest(std::istringstream &in, When *when, std::vector<std::string> *shows, s
         else if (word == "gives" && gives != nullptr && in >> what && (wordOf(what) >= 0 || (wordOf(what) <= lost::HERS && wordOf(what) > lost::OUT)))
             gives->push_back(wordOf(what));
         else if (word == "item" && spot != nullptr && in >> what)
+        {
             spot->items.push_back(itemCalled(what));
+            if (spot->items.back() <= 0)
+                return false;
+        }
         else if (word == "wrong" && wrong != nullptr)
             *wrong = true;
         else if (word == "flutters" && flutters != nullptr)
@@ -303,6 +329,10 @@ bool rest(std::istringstream &in, When *when, std::vector<std::string> *shows, s
             in >> thing->light;
         else if (beyond != nullptr && word == "beyond")
             in >> *beyond;
+        else if (aside != nullptr && word == "aside")
+            in >> *aside;
+        else if (leaf != nullptr && word == "leaf")
+            in >> leaf[0] >> leaf[1];
         else if (thing != nullptr && word == "views")
             thing->views = true;
         else if (thing != nullptr && word == "blocks")
@@ -335,6 +365,7 @@ void reads()
     papers::clears();
     lost::clears();
     seize::clears();
+    sewing::clears();
     std::ifstream file(path);
     int           number = 0, id = FIRST_THING;
     for (std::string line; std::getline(file, line);)
@@ -352,7 +383,7 @@ void reads()
             s.thing.id = id++;
             s.thing.free = true;
             s.thing.blocks = furnish::PASSES;
-            good = good && rest(in, &s.when, nullptr, nullptr, nullptr, &s.thing, nullptr, nullptr, &s.beyond, nullptr, &s.flutters);
+            good = good && rest(in, &s.when, nullptr, nullptr, nullptr, &s.thing, nullptr, nullptr, &s.beyond, nullptr, &s.flutters, &s.aside, s.leaf);
             s_all.things.push_back(s);
         }
         else if (kind == "spot")
@@ -387,7 +418,7 @@ void reads()
                 f.across[i] = (a[i] - f.first[i]) / (float)ACROSS, f.down[i] = (b[i] - f.first[i]) / (float)DOWN;
         }
         else
-            good = kind == "reach" ? seize::reads(in) : kind == "lost" || kind == "kennel" || kind == "throw" ? lost::reads(kind, in) : hunt::reads(kind, in);
+            good = kind == "reach" ? seize::reads(in) : kind == "dress" || kind.compare(0, 4, "sew_") == 0 ? sewing::reads(kind, in) : kind == "lost" || kind == "kennel" || kind == "throw" ? lost::reads(kind, in) : hunt::reads(kind, in);
         if (!good)
         {
             s_wrong += (s_wrong.empty() ? "" : ", ") + std::to_string(number);
@@ -402,28 +433,28 @@ void reads()
 bool sounds(const std::string &names, const float *at = nullptr)
 {
     std::istringstream in(names);
+    const DogActor    *she = g_magSystem.m_scene.m_pc.m_actor;
+    bool               known = false;
     for (std::string name; std::getline(in, name, '|');)
     {
-        int id = -1;
-        if (name.compare(0, 3, "SE_") == 0)
-        {
-            for (int i = 0; i < 200 && id < 0; i++)
-                if (const char *is = utlGetSoundName(i); is != nullptr && name == is)
-                    utlPlaySe(i, 0, at), id = i;
-        }
-        else
-        {
-            float where[4] = { at != nullptr ? at[0] : 0.0f, at != nullptr ? at[1] : 0.0f, at != nullptr ? at[2] : 0.0f, 1.0f };
-            id = g_gamMan.m_sndMan.playSEByName(name.c_str(), true, at != nullptr ? where : nullptr);
-            if (id < 0 && at != nullptr)                        /* out of another chapter's pack */
-                id = ears::plays(name, at, {});
-        }
+        const int no = ears::called(name);
+        int       id = -1;
+        if (no == 0)
+            continue;
+        known = true;
+        float where[4] = { at != nullptr ? at[0] : 0.0f, at != nullptr ? at[1] : 0.0f, at != nullptr ? at[2] : 0.0f, 1.0f };
+        if (ears::loaded(no))
+            id = g_gamMan.m_sndMan.playSE((u_int)no, true, at != nullptr ? where : nullptr, 0);
+        else if (at != nullptr || she != nullptr)               /* out of another chapter's pack; without a place it is where she is */
+            id = ears::plays(name, at != nullptr ? at : she->m_trans, {});
         if (id >= 0)
         {
             s_heard = name;
             return true;
         }
     }
+    if (!known)
+        std::fprintf(stderr, "ror15pack nothing is called %s: it stays silent\n", names.c_str());
     return false;
 }
 
@@ -433,6 +464,13 @@ const char *nameOf(int bit)
 {
     const auto known = std::find_if(std::begin(NAMES), std::end(NAMES), [&](const auto &n) { return n.second == bit; });
     return known != std::end(NAMES) ? known->first : "?";
+}
+
+void getsAll(const std::vector<int> &items)
+{
+    for (const int item : items)
+        if (const DogActor *she = g_magSystem.m_scene.m_pc.m_actor; g_gamMan.addItem((short)item, 0) != 0 && she != nullptr)
+            leftPut(item, she->m_trans);                        /* a full bag: it lies before her, and what she leaves for it is asked as always */
 }
 
 void gives(const std::vector<int> &words)
@@ -473,9 +511,7 @@ void does(const Spot &spot)
     }
     show(now.shows);
     gives(now.gives);
-    for (const int item : now.items)
-        if (const DogActor *she = g_magSystem.m_scene.m_pc.m_actor; g_gamMan.addItem((short)item, 0) != 0 && she != nullptr)
-            leftPut(item, she->m_trans);                        /* a full bag: it lies before her, and what she leaves for it is asked as always */
+    getsAll(now.items);
     if (now.drawers)
     {
         s_drawers.on = true;
@@ -619,9 +655,11 @@ void doors()
     for (const Ours &d : DOORS)
         if (GamObjRec *rec = entry(d.door); rec != nullptr)
         {
-            const bool open = now ? d.opens == ALWAYS || (d.opens >= 0 && flag(d.opens)) : out ? d.opens != NEVER : d.then == 0;
+            const bool own = d.rooms[1] == sewing::ROOM && now && !sewing::on();                    /* this room has a switch of its own */
+            const bool ours = now && !own, leaves = own ? g_gamMan.getWrdNo() == sewing::ROOM : out;
+            const bool open = ours ? d.opens == ALWAYS || (d.opens >= 0 && flag(d.opens)) : leaves ? d.opens != NEVER : d.then == 0;
             rec->m_flags = open ? rec->m_flags & ~d.mark : rec->m_flags | d.mark;
-            rec->m_28 = now || out ? d.rooms[0] : d.before[0], rec->m_2c = now || out ? d.rooms[1] : d.before[1];
+            rec->m_28 = ours || leaves ? d.rooms[0] : d.before[0], rec->m_2c = ours || leaves ? d.rooms[1] : d.before[1];
         }
 }
 
@@ -631,6 +669,7 @@ void forgets()
         g_sequence.m_bits[(FIRST >> 5) + i] = 0;
     lost::forgets();
     papers::forgets();
+    sewing::forgets();
     s_takesOut = -1;
     s_laughed = s_rattles = 0;
     s_state++;
@@ -642,6 +681,7 @@ void closes()
     papers::folds();
     if (seize::busy())
         seize::ends();
+    sewing::leaves();
     s_drawers = {};
 }
 
@@ -677,14 +717,16 @@ void things()
 {
     if (s_takesOut >= 0 && !bagOpen() && free_())
         lost::inHand(s_takesOut), s_takesOut = -1;
-    if (!flag(MENDED) && g_gamMan.getWrdNo() != KENNEL_ROOM && lost::allGiven())      /* she has gone away from there: when she comes back, somebody has been at it */
+    if (flag(MENDED))
+        lost::sewn();
+    if (!flag(BROUGHT) && g_gamMan.getWrdNo() != KENNEL_ROOM && lost::allGiven())      /* she has gone away from there: when she comes back, somebody has taken it and left something for it */
     {
-        flag(MENDED, true);
+        flag(BROUGHT, true);
         lost::accepted();
         s_state++;
     }
-    if (g_sequence.m_global[STEP] >= SHUT_FROM)                  /* nobody gets upstairs any more */
-        lost::homewards();
+    if (const bool shut = g_sequence.m_global[STEP] >= SHUT_FROM; shut || !hide::on())      /* nobody gets upstairs any more */
+        lost::homewards(shut);
 }
 
 /* What a save of the first round of the puzzle means now: whoever had a drawing had been where it leads. */
@@ -700,14 +742,18 @@ void older()
 
 int wordNumber(const std::string &word) { return wordOf(word); }
 
-void has(int word)
+void has(int word, bool so)
 {
-    if (!flag(word))
+    if (word >= 0 && flag(word) != so)
     {
-        flag(word, true);
+        flag(word, so);
         s_state++;
     }
 }
+
+bool hasWord(int word) { return word >= 0 && flag(word); }
+
+void read() { reads(); }
 
 bool when(std::istringstream &in, When *out)
 {
@@ -730,6 +776,16 @@ std::vector<furnish::Thing> things(int chapter, int room, bool beyond)
     if (on())
         for (const furnish::Thing &t : lost::things(room))
             all.push_back(t);
+    for (const furnish::Thing &t : sewing::things(room))
+        all.push_back(t);
+    for (const furnish::Thing &t : sick::things(room))          /* upstairs: hide and seek has a switch of its own */
+        all.push_back(t);
+    for (const furnish::Thing &t : tricks::things(room))
+        all.push_back(t);
+    for (const furnish::Thing &t : soothes::things(room))
+        all.push_back(t);
+    for (const furnish::Thing &t : begs::things(room))
+        all.push_back(t);
     return all;
 }
 
@@ -743,13 +799,52 @@ std::set<int> gone(int chapter, int room)
     return all;
 }
 
+namespace
+{
+/* What is drawn on a door turns round its hinge as the leaf does. */
+void withLeaf(const float *door, float *m)
+{
+    unsigned oid = 0;
+    float    hinge[2], along[2], shut[2];
+    if (nearestDoor(door[0], door[1], &oid) > 60.0f)
+        return;
+    DogActor *leaf = hide::doorLeafOf(oid);
+    if (leaf == nullptr || !acts::leafLine(leaf, hinge, along, shut))
+        return;
+    const float turn = std::atan2(along[0], along[1]) - std::atan2(shut[0], shut[1]), s = std::sin(turn), c = std::cos(turn);
+    m[12] -= hinge[0], m[14] -= hinge[1];
+    for (int i = 0; i < 16; i += 4)
+    {
+        const float x = m[i], z = m[i + 2];
+        m[i] = x * c + z * s, m[i + 2] = z * c - x * s;
+    }
+    m[12] += hinge[0], m[14] += hinge[1];
+}
+} // namespace
+
 void moves(int id, float *m)
 {
+    if (id >= soothes::FIRST_THING)
+        return soothes::moves(id, m);
+    if (id >= begs::FIRST_THING)
+        return begs::moves(id, m);
+    if (id >= sewing::FIRST_THING)
+        return sewing::moves(id, m);
+    if (id >= tricks::FIRST_THING)
+        return tricks::moves(id, m);
+    if (id >= sick::FIRST_THING)
+        return sick::moves(id, m);
     if (id >= lost::FIRST_THING)
         return lost::moves(id, m);
     const std::size_t which = (std::size_t)(id - FIRST_THING);
+    if (which < s_all.things.size() && s_all.things[which].aside > 0.0f && std::hypot(viewAt()[0] - m[12], viewAt()[2] - m[14]) < s_all.things[which].aside)
+        m[13] += 9000.0f;                                       /* out of sight (furnish.cpp) */
+    if (which < s_all.things.size() && s_all.things[which].leaf[0] != 0.0f)
+        withLeaf(s_all.things[which].leaf, m);
     if (which >= s_all.things.size() || !s_all.things[which].flutters)
         return;
+    if (s_all.things[which].room == sewing::ROOM)               /* there it is the thread */
+        return sewing::trembles(m);
     const float t = hunt::inHere() - 1.1f;
     if (t <= 0.0f || t > 2.6f)
         return;
@@ -764,7 +859,14 @@ void moves(int id, float *m)
 
 unsigned state()
 {
-    return on() && g_gamMan.m_chapter == CHAPTER ? (s_state + lost::state()) * 2 + 1 : 0;
+    if (g_gamMan.m_chapter != CHAPTER)
+        return 0;
+    return (on() ? (s_state + lost::state() + sewing::state()) * 2 + 1 : 0) + (sick::state() << 16) + (tricks::state() << 24) + (begs::state() << 23) + (soothes::state() << 21) + (feel().drawn_upstairs != 0.0f ? 1u << 22 : 0u) + ((unsigned)kept::times() + (feel().strokes != 0.0f ? 4u : 0u)) * 0x1010101u;
+}
+
+bool paid(int item)
+{
+    return std::find(s_paid.begin(), s_paid.end(), item) != s_paid.end();
 }
 
 void stageComes()
@@ -780,12 +882,21 @@ void saveComes(const void *)
     s_saved = true;
     s_state++;
     lost::inHand(-1);
+    s_owed.clear();
+    s_paid.clear();
     if (!s_before.empty())
+    {
+        std::vector<int> seen;                                  /* two places can give the same */
+        for (const Spot &spot : s_all.spots)
+            if (const auto w = std::find_if(spot.gives.begin(), spot.gives.end(), [&](int one) { return one >= 0 && !flag(one) && (s_before[one >> 5] >> (one & 31) & 1u) != 0; });
+                !spot.items.empty() && w != spot.gives.end() && std::find(seen.begin(), seen.end(), *w) == seen.end())
+                seen.push_back(*w), s_owed.insert(s_owed.end(), spot.items.begin(), spot.items.end());
         for (std::size_t i = 0; i < s_before.size(); i++)
         {
             unsigned &word = g_sequence.m_bits[(FIRST >> 5) + (int)i];
             word = i == 0 ? word | s_before[i] : i == 2 ? (word & ~0xffu) | s_before[i] : s_before[i];     /* what is done stays done; the count and where things lie are as they were a moment ago */
         }
+    }
     s_before.clear();
 }
 
@@ -797,6 +908,7 @@ void dies()
 
 void step()
 {
+    sewing::anywhere();
     if (!playing())
     {
         if (papers::open() || s_drawers.on)
@@ -822,6 +934,8 @@ void step()
         s_took = false;
         return;
     }
+    if (!s_owed.empty() && free_())
+        getsAll(s_paid = std::exchange(s_owed, {}));
     const unsigned pressed = s_pressed;
     const bool     took = s_took;                               /* never both: a press that the game got isn't ours as well */
     s_pressed = 0;
@@ -841,6 +955,12 @@ void step()
         return;
     }
     s_near = !papers::open() && !s_drawers.on && lost::hand() < 0 && !lost::busy() && free_() ? finds() : nullptr;
+    sewing::step(s_near == nullptr && !papers::open() && !s_drawers.on && lost::hand() < 0 && !lost::busy() && free_());
+    if (sewing::busy())
+    {
+        s_near = nullptr;
+        return sewing::presses(pressed);
+    }
     if (papers::open())
         return leafs(pressed);
     if (s_drawers.on)
@@ -862,6 +982,8 @@ void step()
         return papers::opens();
     if (took && s_near != nullptr)
         does(*s_near);
+    else if (took)
+        sewing::cross();
 }
 
 /* Which room lies behind a door is written in the script of each place as well, beside the door's number: -1 at these. Global 130 is where. */
@@ -894,7 +1016,7 @@ void pad(unsigned char *six)
     const unsigned fresh = now & ~s_held;
     s_held = now;
     s_pressed |= fresh;
-    const bool ours = papers::open() || s_drawers.on, throws = !ours && lost::pad(fresh, now);
+    const bool ours = papers::open() || s_drawers.on || sewing::busy(), throws = !ours && lost::pad(fresh, now);
     if (s_takesOut >= 0 && !ours && bagOpen())                  /* and the bag closes by itself */
     {
         static int s_calls;
@@ -910,7 +1032,7 @@ void pad(unsigned char *six)
                 six[i] = i < 2 ? 0xff : 0x7f;
         return;
     }
-    if (ours || ((fresh & CROSS) != 0 && s_near != nullptr))
+    if (ours || ((fresh & CROSS) != 0 && (s_near != nullptr || sewing::near())))
         s_swallow = true, s_took = !ours;
     if (ours)                                                   /* she stands and looks: nothing of it is for the game */
     {
@@ -929,24 +1051,26 @@ void pad(unsigned char *six)
 
 bool looks()
 {
-    return papers::open() || s_drawers.on || seize::busy();
+    return papers::open() || s_drawers.on || seize::busy() || sewing::busy();
 }
 
 bool sees(float *at)
 {
     float least = 1e9f;
-    if (papers::open() || s_drawers.on || lost::busy() || !free_())
+    if (papers::open() || s_drawers.on || lost::busy() || sewing::busy() || !free_())
         return false;
     for (const Spot &spot : s_all.spots)
         if (const float far = notice::counts(spot.at[0], spot.at[2]);
             spot.room == g_gamMan.getWrdNo() && far < least && holds(spot.when))
             least = far, at[0] = spot.at[0], at[1] = spot.at[1] - spot.up, at[2] = spot.at[2];
+    if (float there[3]; sewing::sees(there) && notice::counts(there[0], there[2]) < least)
+        least = 0.0f, std::copy_n(there, 3, at);
     return least < 1e9f;
 }
 
 bool view(float *eye, float *at, float *lens)
 {
-    if (seize::view(eye, at, lens))
+    if (seize::view(eye, at, lens) || (playing() && sewing::view(eye, at, lens)))
         return true;
     const DogCamera &cam = g_magSystem.m_scene.m_camera_entity;
     if (s_drawers.part <= 0.0f || !playing())
@@ -1033,6 +1157,11 @@ void facts(std::map<std::string, std::string> *f)
             words += (words.empty() ? "" : " ") + std::string(name);
     (*f)["yard.has"] = words.empty() ? "nothing" : words;
     (*f)["yard.shows"] = papers::shown();
+    (*f)["yard.throwing"] = papers::throwing().empty() ? "nothing" : papers::throwing();
+    std::string stands;
+    for (const furnish::Thing &t : things(CHAPTER, g_gamMan.getWrdNo()))
+        stands += (stands.empty() ? "" : " ") + (t.what.starts_with("own/yard-") ? t.what.substr(9) : t.what);
+    (*f)["yard.things"] = stands.empty() ? "nothing" : stands;     /* what we have put into this room */
     (*f)["yard.last"] = s_last;
     (*f)["yard.near"] = s_near != nullptr ? s_near->name : "nothing";
     (*f)["yard.sign"] = s_near != nullptr ? "eye" : "none";
@@ -1052,6 +1181,7 @@ void facts(std::map<std::string, std::string> *f)
     (*f)["yard.file"] = s_wrong.empty() ? "good" : "wrong in line " + s_wrong;
     hunt::facts(f);
     seize::facts(f);
+    sewing::facts(f);
     ears::facts(f);
     lost::facts(f);
     (*f)["yard.papers"] = std::to_string(papers::hers().size());
@@ -1071,6 +1201,8 @@ bool order(const std::string &line, std::string *more)
         return hunt::order(in, more);
     else if (verb == "lost")
         return lost::order(in, more);
+    else if (verb == "sew")
+        return sewing::order(in, more);
     else if (verb == "has" || verb == "hasn't")
         while (in >> word)
         {
@@ -1086,7 +1218,7 @@ bool order(const std::string &line, std::string *more)
         }
     else
     {
-        *more = "yard new | has WORD ... | hasn't WORD ... | hunt ...";
+        *more = "yard new | has WORD ... | hasn't WORD ... | hunt ... | lost ... | sew ...";
         return false;
     }
     return true;

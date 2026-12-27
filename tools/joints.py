@@ -29,6 +29,11 @@ UP, RUN = ["hold R1", "wait 0.8"], ["hold LSUP", "wait 1"]
 FISTS = ["her holds bare hands", *UP]
 MOVES = {           # what comes before, the button, how long to look at it
     "walk": ([], "hold toward 1600 1500 walk", 0.6), "run": ([], "hold LSUP", 0.6), "stop": (RUN, "let go", 0.6), "turn": (RUN, "hold LSDOWN", 0.7), "sprint": (RUN, "hold L3+LSUP", 0.6),
+    "walk-run": (["hold LSUP*0.6", "wait 1"], "hold LSUP", 0.8), "run-sprint": (RUN, "hold L3+LSUP", 0.8), "sprint-run": (["hold L3+LSUP", "wait 1"], "hold LSUP", 0.8), "run-walk": (RUN, "hold LSUP*0.6", 0.8),
+    "walk-stop": (["hold LSUP*0.6", "wait 1"], "let go", 0.7), "sprint-stop": (["hold L3+LSUP", "wait 1"], "let go", 0.8), "walk-on": (["hold LSUP*0.6", "wait 1"], "hold LSUP*0.6", 1.2), "run-on": (RUN, "hold LSUP", 1.2),
+    "sprint-on": (["hold L3+LSUP", "wait 1"], "hold L3+LSUP", 1.0), "corner": (RUN, "hold LSRIGHT", 0.9), "walk-corner": (["hold LSUP*0.6", "wait 1"], "hold LSRIGHT*0.6", 1.0), "walk-turn": (["hold LSUP*0.6", "wait 1"], "hold LSDOWN*0.6", 1.2),
+    "run-tap": (RUN, "press R2+LSUP 2;hold LSUP", 0.9), "stand-tap": ([], "press L3 2", 0.9),
+    "stand-turn": ([], "hold LSDOWN*0.6", 1.2), "stand-side": ([], "hold LSRIGHT", 0.9),
     "weapon-up": ([], "hold R1", 0.6), "weapon-down": (UP, "let go", 0.6), "blow": (UP, "press R1+CROSS 2", 1.0), "blow-run": (RUN, "hold R1+CROSS", 1.0),
     "blow-2": ([*UP, "press R1+CROSS 2", "wait 0.35"], "press R1+CROSS 2", 0.9), "block": (UP, "hold R1+CIRCLE", 0.6), "push": ([*UP, "hold R1+CIRCLE", "wait 0.6"], "press R1+CIRCLE+CROSS 2", 0.8),
     "step": ([], "press L1+LSLEFT 1", 0.8), "step-right": ([], "press L1+LSRIGHT 1", 0.8), "step-back": ([], "press L1+LSDOWN 1", 0.8), "step-on": ([], "press L1+LSLEFT 1;hold LSLEFT", 0.8),

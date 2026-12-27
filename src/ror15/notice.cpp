@@ -5,11 +5,16 @@
 #include "ror15/about.h"
 #include "ror15/acts.h"
 #include "ror15/ajar.h"
+#include "ror15/begs.h"
 #include "ror15/child.h"
 #include "ror15/dens.h"
 #include "ror15/feel.h"
 #include "ror15/kept.h"
 #include "ror15/lost.h"
+#include "ror15/tricks.h"
+#include "ror15/lastly.h"
+#include "ror15/sick.h"
+#include "ror15/soothes.h"
 #include "ror15/moves.h"
 #include "ror15/ror15.h"
 #include "ror15/yard.h"
@@ -104,7 +109,7 @@ Sees looksFor(MagLifePC &pc)
         takes(&best, 1, things[i].m_pos[0], things[i].m_pos[1] - 5.0f, things[i].m_pos[2]);
     for (const lost::Lies &one : lost::lying(g_gamMan.getWrdNo()))
         takes(&best, 1, one.at[0], one.at[1] - 5.0f, one.at[2]);
-    for (const auto sees : { yard::sees, dens::sees, kept::sees, ajar::sees })
+    for (const auto sees : { yard::sees, dens::sees, kept::sees, tricks::sees, lastly::sees, begs::sees, soothes::sees, ajar::sees })
         if (sees(at))
             takes(&best, 2, at[0], at[1], at[2]);
     if (gameStep() - s_worksAt <= 1)
@@ -167,6 +172,11 @@ void turnsHead(DogActor *she, bool may)
 }
 } // namespace
 
+float head()
+{
+    return s_yaw;
+}
+
 float counts(float x, float z)
 {
     const float far = std::hypot(x - her()[0], z - her()[2]);
@@ -218,7 +228,7 @@ void tick()
         s_yaw = s_pitch = 0.0f;
         return;
     }
-    const bool plays = !sceneRuns() && gameStep() - controlFrame() < 3 && (int)scene.m_menu_id == -1 && !yard::looks() && !dens::busy() && !kept::busy() && lost::hand() < 0 && scene.m_pc.m_state >= 1 &&
+    const bool plays = !sceneRuns() && gameStep() - controlFrame() < 3 && (int)scene.m_menu_id == -1 && !yard::looks() && !dens::busy() && !lastly::busy() && !kept::busy() && !sick::busy() && lost::hand() < 0 && scene.m_pc.m_state >= 1 &&
                        scene.m_pc.m_state <= 3;
     const Sees now = plays ? looksFor(scene.m_pc) : Sees{};
     if (now.kind != 0 && (now.kind != s_now.kind || std::hypot(now.at[0] - s_now.at[0], now.at[2] - s_now.at[2]) > 5.0f || gameStep() - s_goneAt > AGAIN))
@@ -245,7 +255,12 @@ void tick()
             if (std::find(s_before.begin(), s_before.end(), one) != s_before.end())
                 want.push_back({ one });
         s_before = lies;
-        if (eyes && now.kind == 2)
+        if (begs::busy())                                       /* it is her own look in every view then: his empty hand glints when she has something for it */
+        {
+            if (begs::sees(at))
+                want.push_back({ { at[0], at[1] - 4.0f, at[2] }, true });
+        }
+        else if (eyes && now.kind == 2)
             want.push_back({ { now.at[0], now.at[1], now.at[2] }, true });
     }
     glitters(want);

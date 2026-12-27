@@ -10,7 +10,9 @@ struct DogActor;
 
 namespace ror15::child
 {
-enum Does { STANDS, WALKS, RUNS, TURNS, LOOKS, STARTLED, PEEKS, CLOSES };         /* the last two: behind a door that stands ajar, and shutting it */
+/* PEEKS, CLOSES: behind a door that stands ajar, and shutting it. LAUGHS: at her. SITS, CRIES, RISES: down on its heels, its face in its hands on and on, and up again; only Olivia has those.
+ * ASKS: its hand is out, and stays so; TAKES, after that: it looks at what lies in it now. Both are Nicholas' */
+enum Does { STANDS, WALKS, RUNS, TURNS, LOOKS, STARTLED, PEEKS, CLOSES, LAUGHS, CRIES, SITS, RISES, ASKS, TAKES };
 
 class Body
 {
@@ -24,9 +26,10 @@ public:
     void      way(std::vector<std::array<float, 3>> points, bool run);      /* along these; there it stands */
     void      stands();
     void      turns(float heading);                         /* on the spot, with its feet */
-    void      plays(Does what);                             /* LOOKS or STARTLED: once, then it stands */
+    void      plays(Does what);                             /* LOOKS or STARTLED: once, then it stands. SITS: then it cries */
     void      pace(float walk, float run, float quick) { m_walk = walk, m_run = run, m_quick = quick; }        /* times the speed of its moves on the disc; quick: of turning round */
     float     faces();                                      /* where its face points, as it was drawn last; its heading without a figure: for tests */
+    void      learns(const Body *from) { m_teacher = from; }        /* a move it doesn't have it does as this one does (SITS, CRIES, RISES), as long as that one is there too, seen or not */
     void      looksAt(const float *place);                  /* its eyes go there, as far as a neck turns; nullptr: straight on */
     bool      met() const { return m_held >= HELD; }        /* behind the door: its look has found her */
     void      step();                                       /* every step of the game */
@@ -37,6 +40,7 @@ public:
     const float *at() const { return m_at; }
     float     heading() const { return m_heading; }
     bool      head(float *out) const;                       /* where its head is, in the world */
+    bool      hand(float *out) const;                       /* and its left hand */
     DogActor *actor() const;
     float     slip() const { return m_steps > 0 ? m_slip / (float)m_steps : 0.0f; }     /* for tests: cm a step that the foot on the floor slides, on average */
     float     speed() const { return m_speed; }             /* cm a second */
@@ -48,6 +52,7 @@ private:
     void      turn(float to, float most);
     void      feet();
     void      gazes();
+    void      lends();
 
     int       m_no = -1, m_id = -1;
     std::string m_name;
@@ -61,6 +66,9 @@ private:
     bool      m_looks = false;
     int       m_since = 0, m_steps = 0, m_foot = -1, m_treads = 0, m_trod = 0;
     float     m_slip = 0.0f, m_lowest = 100.0f, m_was[2][3] = {};
+    const Body *m_teacher = nullptr;
+    float     m_lentSpeed = 0.0f, m_lentLong = 0.0f;        /* seconds of that move in a step; how long it is */
+    bool      m_lent = false, m_lentLoops = false, m_lentOver = false;
 };
 
 void bend(DogActor *who, unsigned char *poses, int count);      /* its neck, before its pose of this step becomes matrices */

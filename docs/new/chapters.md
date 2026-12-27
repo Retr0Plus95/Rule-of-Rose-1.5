@@ -32,5 +32,5 @@ From the [roadmap](../../ROADMAP.md#1-chapters).
 ---
 
 <!-- way: begin -->
-[All that's new](../../CHANGELOG.md) · **Chapters** · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
+[All that's new](../../CHANGELOG.md) · **Chapters** · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · [Puzzles](puzzles.md) · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
 <!-- way: end -->

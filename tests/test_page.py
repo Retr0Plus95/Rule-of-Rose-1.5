@@ -192,10 +192,10 @@ class Board(unittest.TestCase):
         self.assertEqual([(i.words, i.done, i.now) for i in step.items], [("One thing", True, False), ("Another", False, True)])
 
     def test_the_parts_fit_the_tools(self):
-        """The tool that writes the diary knows a part by one figure."""
+        """Ten at most: What's new shows one of them wide, and three rows of three below it."""
         parts = board.read((ROOT / "ROADMAP.md").read_text(encoding="utf-8"))
         self.assertEqual([p.number for p in parts], list(range(1, len(parts) + 1)))
-        self.assertLess(len(parts), 10)
+        self.assertLessEqual(len(parts), 10)
         self.assertEqual(sum(i.now for p in parts for i in p.items), 1)
         self.assertNotRegex(board.in_words(parts), r"\b1\. ")
 

@@ -14,6 +14,9 @@ struct How
     float sides = 14.0f, behind = 5.0f;                         /* decibels: so much less in the ear that is turned away from it, and so much less in both when it is behind her */
     float pitch = 1.0f;
 };
+bool loaded(int id);                                            /* the pack it lies in is the one the game has in its memory now. The game itself only asks whether there is any pack in that place, and then plays whatever has the same number in it */
+void outOf(const char *name, int pack, int bank, int there);     /* the game plays this one, which belongs to that pack, out of the one that lies in the bank now */
+int  called(const std::string &name);                           /* its number: a name of the disc, or one of the game's own list, "SE_GET_ITEM". 0: nothing is called that */
 int  plays(const std::string &names, const float *at, const How &how);         /* the first of these names (with | between them) that can be had, also out of another chapter's pack. -1: none */
 void goes(int which, const float *at);                          /* it comes from there now */
 bool sounds(int which);

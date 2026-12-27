@@ -11,8 +11,12 @@ mark
 press SQUARE 1
 wait 0.1
 expect her.blow is SHIN
-wait 0.9
+# on its way up
+wait 0.2
 expect body.knee > -30
+expect body.knee < -17
+mark
+wait 0.65
 expect body.knee < -19
 expect body.wrong is 0
 her strikes BELLY
@@ -20,8 +24,12 @@ mark
 press SQUARE 1
 wait 0.1
 expect her.blow is BELLY
-wait 0.9
+# on its way up
+wait 0.2
 expect body.knee > -30
+expect body.knee < -17
+mark
+wait 0.65
 expect body.knee < -19
 expect body.wrong is 0
 her strikes anything

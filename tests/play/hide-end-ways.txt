@@ -1,0 +1,78 @@
+# Hide and seek upstairs, the end: the other two ways to it, and all of it off. Caught three times; or all four rooms seen since he hunted her last; a save in the middle, and she walks out while he hides.
+room 1 194 step 1014
+hide open
+hide new
+hide blind on
+her at 245 544 facing -300 500
+hide caught 3
+hide at 196 -655 170
+hide stop 3
+hide tells at 195 -640 520
+hide tells stop 1
+until lastly is hides within 12
+hide new
+expect lastly is no
+wait 0.3
+hide blind on
+# four rooms, and he never hunts her
+hide at 196 -655 170
+wait 11
+expect lastly.rooms is 1
+door to 195
+free
+wait 11
+expect lastly.rooms is 2
+door to 194
+free
+door to 196
+free
+wait 11
+door to 194
+free
+# hunted meanwhile: from the beginning
+hide seeks 195 -640 480
+wait 0.2
+expect lastly.rooms is 3
+door to 197
+free
+until lastly is hides within 30
+expect lastly.rooms is 4
+door to 194
+free
+reload
+free
+expect lastly is hides
+until ears.name is ev1_xavier_laught within 12
+die
+free
+expect lastly is hides
+# standing before him is enough
+hide turns curtain
+wait 0.2
+expect lastly.den is curtain
+door to 196
+free
+expect hide.does is cries
+go to -520 30
+until lastly.does is she turns within 9
+until yard.shows is flat-key-sewing within 9
+wait 0.7
+press CROSS 3
+until lastly.does is he looks within 9
+until lastly.does is no within 4
+expect lastly.gave is 0
+expect lastly.volume is 0
+wait 0.5
+# she loads in the middle of the silence: it is over
+reload
+free
+expect lastly is gone
+wait 1.5
+expect lastly.volume is 128
+# switched off he seeks her again
+set hide_end = 0
+wait 0.5
+expect lastly is no
+door to 194
+free
+expect hide.mood isn't nobody

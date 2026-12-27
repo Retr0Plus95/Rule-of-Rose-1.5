@@ -1,0 +1,91 @@
+# In a hiding place that has worked before he looks first, and finds her. Whoever holds her breath just then isn't found. Whoever holds it too long gasps, and is.
+room 1 196 step 1014
+set sickroom = 0
+set sweet_buys = 0
+hide open
+hide new
+hide used curtain
+hide blind on
+hide still on
+her at -520 -40
+wait 0.3
+press CROSS 3
+until den.hides is yes within 3
+expect den.still is no
+# she leans out, and back
+hold R1
+wait 1
+expect den.leans is yes
+let go
+wait 1
+expect den.leans is no
+# he looks for her here, and she holds her breath as long as he stands there
+hide still off
+hide blind off
+hide at 196 -680 160 facing -900 160
+hide seeks 196 -680 160
+wait 0.6
+hold L1
+until hide.far < 140 within 6
+expect den.still is yes
+wait 0.6
+expect hide.mood isn't found
+let go
+until den.still is no within 1
+# without that he has her
+room 1 196 step 1014
+set sickroom = 0
+set sweet_buys = 0
+hide open
+hide new
+hide used curtain
+hide blind on
+hide still on
+her at -520 -40
+wait 0.3
+press CROSS 3
+until den.hides is yes within 3
+hide still off
+hide blind off
+hide at 196 -680 160 facing -900 160
+hide seeks 196 -680 160
+until hide.mood is found within 9
+# until there is nothing left of it: that he hears
+room 1 196 step 1014
+set sickroom = 0
+set sweet_buys = 0
+hide open
+hide new
+hide blind on
+hide still on
+her at -520 -40
+wait 0.3
+press CROSS 3
+until den.hides is yes within 3
+hide at 196 -600 120
+hold L1
+wait 1
+expect den.still is yes
+until den.still is no within 9
+let go
+hide still off
+hide blind off
+until hide.mood is hunting within 3
+until hide.mood is found within 8
+# switched off the two buttons do nothing
+room 1 196 step 1014
+set holds_breath = 0
+hide open
+hide new
+hide blind on
+hide still on
+her at -520 -40
+wait 0.3
+press CROSS 3
+until den.hides is yes within 3
+hold R1+L1
+wait 1
+expect den.leans is no
+expect den.still is no
+let go
+expect den.hides is yes

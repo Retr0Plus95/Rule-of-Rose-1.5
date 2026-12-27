@@ -141,7 +141,8 @@ bool sets(int model, const float *at, const float *turn, int pose = -1, float mo
     if (const int n = pose < 0 ? -1 : actor.findMotionById(pose); n >= 0)            /* coats on a rail that were pushed aside, a lid that is open: held in that moment */
     {
         actor.resetMotion(n);
-        actor.m_motion.m_frame = moment;
+        actor.m_motion.m_frame = std::clamp(moment, 0.0f, std::max(actor.getMotionLength(pose) - 0.001f, 0.0f));       /* what has come to its end stands there: a moment before it, for at the very end the move
+                                                                                                                            would begin anew, and in every step the game says so in the log */
         actor.m_motion.m_speed = 0.0f;
     }
     actor.m_dirty = 1;

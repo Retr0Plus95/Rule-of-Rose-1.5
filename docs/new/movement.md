@@ -13,6 +13,7 @@ How she walks, runs and dodges, and how you look at her.
 
 ## 26 December 2026
 
+- Walking, running and sprinting flow into each other, and when she turns round her feet stay on the floor.
 - Through her own eyes you see her hands and the gun, and they no longer go into a wall she stands before.
 
 ## 25 December 2026
@@ -57,5 +58,5 @@ From the [roadmap](../../ROADMAP.md#3-movement).
 ---
 
 <!-- way: begin -->
-[All that's new](../../CHANGELOG.md) · [Chapters](chapters.md) · [Combat](combat.md) · **Movement** · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
+[All that's new](../../CHANGELOG.md) · [Chapters](chapters.md) · [Combat](combat.md) · **Movement** · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · [Puzzles](puzzles.md) · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
 <!-- way: end -->

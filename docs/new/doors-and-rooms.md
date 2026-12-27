@@ -13,21 +13,13 @@ Doors to walk through, places to find, and where she wakes after dying.
 
 ## 26 December 2026
 
-<!-- front: Somebody hides in chapter 1 | yard -->
-
-- The backyard of chapter 1 is open. The puzzle for its key has grown into a treasure hunt: a poster to take off the wall and turn over, a giggle to follow, a map that changes while it is folded, and a gap between boards to reach into.
+- The backyard of chapter 1 is open. Its key is at the end of a treasure hunt.
 - The washhouse and the shut wing behind it are open. Both stood finished on the disc, and in this chapter nobody could get in.
-- Upstairs a child looks out of the gallery's door, shuts it and knocks. Whoever knocks back may come in.
-- Behind that door hide and seek begins: a child walks through the shut rooms, hears her, looks for her and runs after her. It costs no life. She can hide at four places, and each is good once. Caught, she loses nothing and gets out by herself, another way each time. The end of the game is still being made.
+- Upstairs a child looks out of the gallery's door, shuts it and knocks. Whoever knocks back may come in, to four rooms that were locked in this chapter.
 - She walks up to the handle on her own feet, and a door sounds as she goes through it: quiet at a walk, loud at a run.
 - The three yards of chapter 1 are one place outdoors: over the fence you see the real yard beyond it.
 
-<details>
-<summary><b>How the puzzle goes</b> (this gives it away)</summary>
-
-A poster, drawings by the children, a cabinet full of drawers, and something buried.
-
-</details>
+What waits in these rooms stands on the page of the [puzzles](puzzles.md).
 
 ## 25 December 2026
 
@@ -53,13 +45,11 @@ A poster, drawings by the children, a cabinet full of drawers, and something bur
 ## Still to come
 
 <!-- next: begin -->
-- **Now:** Hide and seek upstairs
 - The last two doors in the kitchen, and the doors of the other chapters
 - Doors to listen at, and places to hide
 - Chapter 1 first: dark, alive, made for sneaking
-- The other closed rooms of chapter 1 open, the Sewing Room first
+- The other closed rooms of chapter 1 open
 - Small new rooms and side stories
-- Outfits and weapons behind puzzles
 
 From the [roadmap](../../ROADMAP.md#5-doors-and-rooms).
 <!-- next: end -->
@@ -67,5 +57,5 @@ From the [roadmap](../../ROADMAP.md#5-doors-and-rooms).
 ---
 
 <!-- way: begin -->
-[All that's new](../../CHANGELOG.md) · [Chapters](chapters.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · **Doors and rooms** · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
+[All that's new](../../CHANGELOG.md) · [Chapters](chapters.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · **Doors and rooms** · [Puzzles](puzzles.md) · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
 <!-- way: end -->

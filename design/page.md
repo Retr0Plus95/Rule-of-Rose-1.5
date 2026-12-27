@@ -1,6 +1,6 @@
 # What these pages still need
 
-What's new has its nine categories, the app has [a page of its own](../docs/app.md), the front page is short, and the [diary's list](../docs/diary/README.md) shows each day with its drawing.
+What's new has its ten categories, the one with the newest news wide above the others, the app has [a page of its own](../docs/app.md), the front page is short, and the [diary's list](../docs/diary/README.md) shows each day with its drawing.
 
 What is new also comes as a feed, made by [page/site.py](../page/site.py). What could come next: a list of what is left until the first download, and a few small tasks for whoever wants to help.
 
@@ -11,6 +11,7 @@ What is new also comes as a feed, made by [page/site.py](../page/site.py). What 
 | What is new | a page in [docs/new](../docs/new), or `python3 page/news.py add combat "One sentence."` | `python3 page/build.py` |
 | How far it is | [ROADMAP.md](../ROADMAP.md) | `python3 page/build.py` |
 | A day in the diary | a page in [docs/diary](../docs/diary) | `python3 page/build.py` |
+| The puzzles and their answers | [docs/new/puzzles.md](../docs/new/puzzles.md). An answer always stands in a folded part, its pictures too | `python3 page/build.py` |
 | A drawing | [page/topics.py](../page/topics.py), [page/heads.py](../page/heads.py), [page/draw.py](../page/draw.py) | `python3 page/build.py` |
 | The newest news on the front page | the newest day in [docs/new](../docs/new). A line under that day gives it a headline and a picture, as [page/front.py](../page/front.py) says | `python3 page/build.py` |
 | How the site looks | [page/site.py](../page/site.py) | `python3 page/site.py show` |

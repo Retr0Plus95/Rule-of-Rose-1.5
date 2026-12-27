@@ -49,6 +49,10 @@ CONTROL(RELOAD,   FIGHT, KEYS(L1),               NONE,   ALWAYS,                
 
 CONTROL(SHAKE,    HELD,  KEYS(ANY),              NONE,   ALWAYS,                                     "Any button, quickly: tear loose")
 
+CONTROL(HUSH,     HIDES, KEYS(L1),               NONE,   feel().holds_breath != 0.0f,                "Held: she holds her breath. Not too long")
+CONTROL(PEEP,     HIDES, KEYS(R1),               NONE,   feel().holds_breath != 0.0f,                "Held: she leans out and sees more. And can be seen")
+CONTROL(OUT,      HIDES, KEYS(CROSS),            NONE,   ALWAYS,                                     "She comes out. The stick does it too")
+
 CONTROL(WAIT,     SCENE, KEYS(START),            NONE,   feel().scene_buttons != 0.0f,               "It waits. Once more: it goes on")
 CONTROL(PAGES,    SCENE, KEYS(START, HOLD),      NONE,   feel().scene_buttons != 0.0f,               "Held: on to where she can move")
 

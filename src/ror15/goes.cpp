@@ -408,6 +408,33 @@ bool ways::open(const float *a, const float *b)
     return ror15::open(a, b);
 }
 
+const char *const ways::GROUND[GROUNDS] = { "nothing", "wood", "metal", "metal grating", "stone", "earth", "grass", "ladder", "metal steps", "cellar", "carpet", "water" };
+
+ways::Ground ways::ground(const float *at)
+{
+    const SctLayer &floor = g_magSystem.m_scene.m_8542c.m_list[0];
+    const GamSecta *cell = cellAt(at[0], at[1], at[2]);
+    const int       own = cell != nullptr && floor.m_sectors != nullptr ? floor.m_sectors[cell->m_sector].m_snd : -1, kind = own >= 0 ? own : g_magSystem.m_scene.m_854a4;
+    return kind > 0 && kind < GROUNDS ? (Ground)kind : NOTHING;
+}
+
+std::string ways::grounds()
+{
+    const SctLayer &floor = g_magSystem.m_scene.m_8542c.m_list[0];
+    const int       room = g_magSystem.m_scene.m_854a4;
+    std::string     all = room > 0 && room < GROUNDS ? GROUND[room] : "nothing";
+    if (floor.m_head == nullptr || floor.m_sectors == nullptr)
+        return all;
+    for (int i = 0; i < floor.m_head->m_sector_num; i++)
+        if (const SctSector &s = floor.m_sectors[i]; s.m_snd >= 0 && s.m_snd != room && s.m_snd < GROUNDS)
+        {
+            char out[96];
+            std::snprintf(out, sizeof(out), "; %s x %.0f to %.0f, z %.0f to %.0f", GROUND[s.m_snd], s.m_x0, s.m_x1, s.m_z0, s.m_z1);
+            all += out;
+        }
+    return all;
+}
+
 std::vector<std::array<float, 3>> ways::over(const float *from, const float *to)
 {
     std::vector<std::array<float, 3>> all, out;

@@ -1,0 +1,19 @@
+# Help nobody notices: caught twice, he sees less far. The same two places before and after.
+room 1 194 step 1014
+hide open
+hide new
+set more_children = 0
+her at -300 340 facing -300 -300
+hide at 194 -300 -330 facing -300 400
+hide stop 2
+hide still off
+wait 1.2
+expect hide.alert > 0.1
+hide new
+hide caught 2
+her at -300 340 facing -300 -300
+hide at 194 -300 -330 facing -300 400
+hide stop 0
+wait 1.2
+expect hide.alert < 0.05
+expect hide.half is first

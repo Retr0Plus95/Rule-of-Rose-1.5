@@ -2,6 +2,7 @@
  * lights it up; a tick says that the game has done it, a small empty ring that it has not. It takes no clicks, and moves to the other side when
  * Jennifer stands behind it. The lines stand in controls.def (no ROM counterpart). */
 #include "ror15/controls.h"
+#include "ror15/dens.h"
 #include "ror15/tuned.h"
 #include "ror15/session.h"
 #include "ror15/acts.h"
@@ -150,6 +151,8 @@ When moment()
         return SCENE;
     if (her().m_state == 8 || her().m_state == 9)
         return HELD;
+    if (dens::busy())
+        return HIDES;
     return her().m_stance != 0 || her().m_state == 10 ? FIGHT : WALK;
 }
 
@@ -463,7 +466,7 @@ std::string buttonName(int button)
 
 namespace
 {
-constexpr const char *TITLES[WHENS] = { "Walking", "Weapon up", "Somebody holds her", "A scene", "Something to read", "A menu" };
+constexpr const char *TITLES[WHENS] = { "Walking", "Weapon up", "Somebody holds her", "A scene", "Something to read", "A menu", "Hiding" };
 float                 s_row = 27.0f;            /* a line; closer together when all of them are shown, so the letters can be bigger */
 TUNED float       KEYS_WIDE = 128.0f, PAD_WIDE = 104.0f, WORDS_WIDE = 236.0f, WHOLE = KEYS_WIDE + PAD_WIDE + WORDS_WIDE + 46.0f;
 

@@ -6,7 +6,7 @@
     python3 page/news.py add combat "She can duck." 2026-12-27         or under another day
 
 By hand: the lines under a day ("## 26 December 2026", the newest first), the sentence at the top of a page, the pictures. What stands between two marks
-is put together here: the newest lines and the nine pictures in CHANGELOG.md, what is still to come from ROADMAP.md, and the way from page to page.
+is put together here: the newest lines and the pictures of all parts in CHANGELOG.md, what is still to come from ROADMAP.md, and the way from page to page.
 """
 
 from __future__ import annotations
@@ -78,6 +78,12 @@ def all_topics() -> list[Topic]:
     return [read(step, name, (FOLDER / f"{name}.md").read_text(encoding="utf-8")) for step, name in zip(steps, names)]
 
 
+def newest(found: list[Topic]) -> Topic:
+    """The part with the most news on the newest day; with none at all the first one."""
+    day = max((d for t in found for d, _ in t.days), default="")
+    return max(found, key=lambda t: len(dict(t.days).get(day, [])))
+
+
 def latest(found: list[Topic]) -> str:
     """The newest line of each part, the newest day first."""
     out, seen = [], set()
@@ -90,14 +96,18 @@ def latest(found: list[Topic]) -> str:
 
 
 def cards(found: list[Topic]) -> str:
-    """The nine pictures. GitHub shows a table; the site makes tiles of it, and a list on a phone."""
-    cells = []
-    for t in found:
+    """A picture for each part, the one with the newest news wide above the others. GitHub shows a table; the site makes tiles of it, and a list on a phone."""
+    cells, wide, day = [], newest(found), max((d for t in found for d, _ in t.days), default="")
+    for t in [wide, *(t for t in found if t is not wide)]:
         many = f"{t.lines} {'change' if t.lines == 1 else 'changes'} · {in_words(t.days[0][0]).rpartition(' ')[0]}" if t.days else "Nothing yet"
+        if t is wide:
+            shown = pic(f"new/{t.name}-wide", topics.TOPICS[t.name][1], more='width="790"', small=f"new/{t.name}")
+            top = f'<tr>\n<td class="wide" align="center" valign="top" colspan="3">\n<a href="docs/new/{t.name}.md">\n{shown}\n<br><b>{html.escape(t.step.head)}</b></a>\n<br>{html.escape(t.about, quote=False)}\n<br><sub>{"New · " if day else ""}{many}</sub>\n</td>\n</tr>'
+            continue
         shown = pic(f"new/{t.name}", topics.TOPICS[t.name][1], more='width="250"')
         cells.append(f'<td align="center" valign="top" width="33%">\n<a href="docs/new/{t.name}.md">\n{shown}\n<br><b>{html.escape(t.step.head)}</b></a>\n<br>{html.escape(t.about, quote=False)}\n<br><sub>{many}</sub>\n</td>')
     rows = ["<tr>\n" + "\n".join(cells[i:i + 3]) + "\n</tr>" for i in range(0, len(cells), 3)]
-    return '<table class="cards">\n' + "\n".join(rows) + "\n</table>"
+    return '<table class="cards">\n' + "\n".join([top, *rows]) + "\n</table>"
 
 
 def to_come(t: Topic) -> str:
@@ -115,7 +125,10 @@ def with_line(text: str, words: str, day: str) -> str:
     head = f"## {in_words(day)}"
     if re.search(rf"^{head}$", text, re.M):
         return re.sub(rf"^{head}\n+", lambda m: f"{m[0]}- {words}\n", text, count=1, flags=re.M)
-    later = next(m.start() for m in re.finditer(r"^## (.+)$", text, re.M) if to_day(m[1]) < day)      # an older day, or the first heading that is no day
+    heads = [(to_day(m[1]), m.start()) for m in re.finditer(r"^## (.+)$", text, re.M)]
+    older = [spot for known, spot in heads if known and known < day]
+    last = [k for k, (known, _) in enumerate(heads) if known]
+    later = older[0] if older else heads[last[-1] + 1][1] if last else heads[0][1]      # before an older day, else behind the last day, else before the first heading
     return f"{text[:later]}{head}\n\n- {words}\n\n{text[later:]}"
 
 

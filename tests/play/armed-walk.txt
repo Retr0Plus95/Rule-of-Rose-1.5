@@ -1,4 +1,5 @@
-# With a weapon up she walks with her whole body (546). Before: six footfalls a second of 12 cm each, one pace whatever the stick does, a chest that stands still, no sprint, and never a turn.
+# With a weapon up she walks as with her hands down: upright, on the legs of the game's own walk and run, her chest to the front, and no foot slides.
+# Forwards three quarters of her run (256 cm a second), aside a little less, backwards half of it; there within four steps.
 room 1 168
 set stealth = 0
 set view = behind
@@ -6,46 +7,97 @@ her at 300 1500 facing 1600 1500
 her holds iron pipe
 hold R1
 wait 0.8
-# all the way: about twice the pace of before (76 cm a second), with two or three long footfalls a second, and her chest goes along
+mark
 hold R1+LSUP
-wait 0.7
+wait 0.14
+expect her.moved > 15
+wait 0.4
 mark
-wait 2
-expect her.moved > 270
-expect her.moved < 330
-expect her.falls > 3
-expect her.falls < 8
-expect her.hops is 0
-expect her.chest > 5
-expect her.slid < 3
-expect her.wide < 95
-expect her.state is 6
-# a little: as slow as ever
-hold R1
-wait 0.8
-hold R1+LSUP*0.45
-wait 0.6
-mark
-wait 2
-expect her.moved > 135
-expect her.moved < 165
-expect her.falls > 2
-expect her.falls < 7
-expect her.hops is 0
-expect her.slid < 3
-let go
 wait 1
-# nobody near: she turns to where she goes
-her at 900 1700 facing 1600 1700
+expect her.moved > 180
+expect her.moved < 200
+expect her.skates < 24
+expect her.leans < 18
+expect her.falls > 1
+# let go she stands at once
+hold R1
+mark
+wait 0.5
+expect her.moved < 14
+expect her.leans < 12
+# the stick a little: slow
+hold R1+LSUP*0.45
+wait 0.5
+mark
+wait 1
+expect her.moved > 68
+expect her.moved < 84
+expect her.skates < 24
+expect her.leans < 10
+hold R1
+wait 0.4
+# aside with somebody to keep an eye on, here: without the turning
+set armed_turns = 0
+her at 300 1500 facing 1600 1500
+wait 0.3
+hold R1+LSRIGHT
+wait 0.5
+mark
+wait 1
+expect her.moved > 150
+expect her.moved < 175
+expect her.skates < 24
+expect her.turned < 3
+hold R1
+wait 0.4
+set armed_turns = 1
+# the stick pulled back, alone: she steps backwards and keeps facing forwards
+her at 900 1500 facing 1600 1500
+wait 0.4
+hold R1+LSDOWN
+wait 0.4
+mark
+wait 1
+expect her.moved > 115
+expect her.moved < 140
+expect her.turned < 5
+expect her.skates < 24
+expect her.leans < 10
+# the weapon let go while she still walks that way: she turns to where she goes and doesn't stand still in between
+mark
+hold LSDOWN
+wait 0.14
+expect her.moved > 15
+wait 0.36
+expect her.turned > 160
+expect her.stood < 1
+expect her.moved > 75
+wait 0.3
+expect her.state is 3
+expect her.moved > 140
+let go
+wait 0.5
+# alone, aside: she turns to where she goes
+her at 900 1500 facing 1600 1500
 hold R1
 wait 0.6
 mark
 hold R1+LSRIGHT
-wait 0.8
-expect her.turned > 70
-expect her.state is 6
+wait 0.6
+expect her.turned > 60
 let go
-wait 1
+wait 0.5
+# a blow out of the middle of a step
+her at 300 1500 facing 1600 1500
+hold R1
+wait 0.6
+hold R1+LSUP
+wait 0.63
+press R1+CROSS 2
+wait 0.1
+expect her.state is 10
+let go
+wait 1.5
 # half a turn asked for with the stick held, the view of 2006: she faces the other way until the stick is let go
 set view = original
 her at 900 1700 facing 1600 1700
@@ -58,14 +110,19 @@ press R1+R2+LSUP 1
 hold R1+LSUP
 wait 1
 expect her.turned > 150
-hold R1
-wait 0.3
-mark
-hold R1+LSUP
-wait 0.8
-expect her.turned > 100
 let go
 wait 1
+# back in the view of 2006: against the way she faced when she set out
+her at 900 1700 facing 1600 1700
+hold R1
+wait 0.6
+mark
+hold R1 toward 300 1700 run
+wait 1
+expect her.turned < 12
+expect her.moved > 90
+let go
+wait 0.5
 set view = behind
 # sprint: the weapon sinks to her side and she runs; let go, and it is up again
 her at 300 1500 facing 1600 1500

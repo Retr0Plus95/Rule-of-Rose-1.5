@@ -1,0 +1,46 @@
+# Which pack a sound comes from, not only what it is called: sobs of chapter 3 are cut out of their own pack while chapter 1's lies in that bank. (A sound out of the wrong pack, or a name the disc doesn't have, makes every test wrong by itself: tools/game.py, strange_sounds.)
+room 1 171 step 1014
+hide open
+hide new
+hide rehearsal
+wait 0.3
+door to 194
+free
+wait 0.5
+expect ears.name is ev3_olivia_cry
+expect ears.all has track
+# the kennel notices what it gets
+room 1 170 step 1014
+yard new
+yard has glass
+yard lost shell hers
+her at -270 -1960 facing -330 -2082
+wait 0.3
+yard lost shell hand
+press CROSS 3
+until ears.name is ev10_cage_hold within 3
+expect ears.left > 5
+# out of the game's own list
+room 1 176 step 1014
+yard new
+her at -200 -136 facing -300 -136
+wait 0.3
+press CROSS 3
+wait 0.1
+expect yard.sound is SE_GET_ITEM
+expect ears.outof has of 0000
+expect ears.strange hasn't ev
+# the collar held at the kennel: far below a dog whines, once
+room 1 170 step 1014
+yard new
+yard has glass toy rabbit
+her has a5d
+her at -330 -1960 facing -330 -2082
+wait 0.4
+expect yard.near is kennel
+press CROSS 3
+wait 0.3
+expect yard.has has whined
+expect yard.sound is ev7_cry_dog
+expect bag isn't nothing
+her lacks a5d

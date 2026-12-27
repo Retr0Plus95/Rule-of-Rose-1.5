@@ -1,0 +1,97 @@
+# The map on the back of the poster shows the rooms upstairs as well once she has been let in, and the boy where she last heard him: not where he is. A girl who has never been up there has no such rooms on it.
+room 1 194 step 1014
+yard new
+yard has poster corner
+hide new
+her at -300 200 facing -300 -300
+wait 0.3
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+press SQUARE 3
+wait 0.6
+expect yard.shows is map-whole
+expect hunt.upstairs is no
+expect hunt.she.up is nowhere
+press CIRCLE 3
+wait 0.4
+press START 4
+wait 0.7
+free
+# let in, and nobody heard yet
+hide open
+hide still on
+wait 0.3
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+press SQUARE 3
+wait 0.6
+expect hunt.upstairs is drawn
+expect hunt.she.up isn't nowhere
+expect hunt.he.up is nowhere
+press CIRCLE 3
+wait 0.4
+press START 4
+wait 0.7
+free
+# from the Sick Bay she hears his feet in the Sickroom, through the door between them
+hide at 197 200 -30
+door to 195
+free
+hide at 196 -640 200
+hide still off
+hide blind on
+hide stop 5
+wait 3
+expect hide.room is 196.00
+hide still on
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+press SQUARE 3
+wait 0.6
+expect hunt.he.up is 797 706
+whole on
+wait 0.6
+picture map-upstairs
+whole off
+press CIRCLE 3
+wait 0.4
+press START 4
+wait 0.7
+free
+# he is somewhere else now, and she hasn't heard it: on the paper he still stands where he was
+hide at 197 200 -30
+wait 1
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+press SQUARE 3
+wait 0.6
+expect hide.room is 197.00
+expect hunt.he.up is 797 706
+press CIRCLE 3
+wait 0.4
+press START 4
+wait 0.7
+free
+# switched off: only the house below
+set map_upstairs = 0
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+press SQUARE 3
+wait 0.6
+expect hunt.upstairs is no
+expect hunt.he.up is nowhere
+press CIRCLE 3
+wait 0.4
+press START 4
+wait 0.7
+free

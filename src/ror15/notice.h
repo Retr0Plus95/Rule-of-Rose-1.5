@@ -14,6 +14,7 @@ bool  asks(const GamAreaTrg &trg, const float **pos);
 void  works(const GamAreaTrg &trg);                             /* all but the press is there */
 float counts(float x, float z);                                 /* how far it is for her, and further when she doesn't look that way: the least one is what she notices */
 void  tick();                                                   /* once a step */
+float head();                                                   /* how far her head is turned to it, radians */
 float faint(const Eff0 *eff);                                   /* effman.cpp: how strong this flicker is drawn, 1: as in 2006 */
 void  facts(std::map<std::string, std::string> *f);
 } // namespace ror15::notice

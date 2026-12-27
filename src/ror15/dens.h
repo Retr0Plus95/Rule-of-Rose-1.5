@@ -16,6 +16,7 @@ struct Den
     std::string name;
     int         room = 0;
     float       at[2] = {}, to[2] = {};                         /* where she sits, and what she looks at */
+    float       leans[2] = {};                              /* and where her head is when she leans out; 0 0: a hand's breadth to the freer side */
 };
 
 void clears();                                                  /* the file is read anew */
@@ -31,6 +32,9 @@ void rises();                                                   /* found: she ge
 bool sees(float *at);                                          /* the nearest place in this room that can be used (notice.cpp) */
 bool pad(unsigned char *six);                                   /* true: the buttons are for this */
 bool view(float *eye, float *at, float *lens);
+bool still();                                                   /* she holds her breath: whoever looks into a place that has worked before doesn't notice her */
+bool leans(float *eye);                                         /* she has leaned out so far that she can be seen, and there her head is */
+float gasps();                                                  /* once: she has let go of her breath too late, and so far off it is heard, cm; 0: she hasn't */
 void ends();
 void facts(std::map<std::string, std::string> *f);
 } // namespace ror15::dens

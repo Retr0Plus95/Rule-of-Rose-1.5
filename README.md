@@ -5,7 +5,12 @@
   <img alt="Rule of Rose 1.5, a fan mod of the game from 2006. An open picture book. Left: a girl with a lantern and her dog walk up to an old house. Right: the title, and a rose that grows out of the page." src="pictures/title-light.svg" width="830">
 </picture>
 
-**Rule of Rose 1.5** is a free, open source fan mod for *Rule of Rose*, the PlayStation 2 game from 2006. The story, the music and the mood stay as they are; the way Jennifer moves, fights and finds her way is made new, and chapter 1 has new places to find.
+**Rule of Rose 1.5** is a free, open source fan mod for *Rule of Rose*, the PlayStation 2 game from 2006. The story, the music and the mood stay as they are. This is new:
+
+- **She does what you want.** Jennifer walks, turns, dodges and fights faster, and you can look over her shoulder or through her eyes.
+- **No black screen at the doors.** The room behind is already there, and dying takes her back to the last door.
+- **Chapter 1 has more to find.** Rooms that stood locked are open, with four new puzzles in them.
+- **Everything can be switched off.** The game of 2006 is still there.
 
 > **Built on [RosePan](https://github.com/wagrenier/RosePan) by [wagrenier](https://github.com/wagrenier).** RosePan is *Rule of Rose* rebuilt as a real PC program. 1.5 is a mod on top of it, made with wagrenier's permission. Without RosePan there would be no 1.5. If you want to thank somebody, [thank wagrenier](https://github.com/sponsors/wagrenier).
 
@@ -15,19 +20,19 @@
 <div class="newest">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="pictures/yard-dark.svg">
-  <img alt="A girl with a lantern stands in a yard. A child hides behind the washing on the line; its shadow and its feet give it away." src="pictures/yard-light.svg" align="left" width="38%">
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/puzzles-dark.svg">
+  <img alt="A poster drawn by children, with a key on it, and a knitted rabbit that has lost an eye" src="pictures/new/puzzles-light.svg" align="left" width="38%">
 </picture>
 
-**26 December 2026**
+**27 December 2026**
 
-## Somebody hides in chapter 1
+## Four new puzzles in chapter 1
 
-The backyard of chapter 1 is open. The puzzle for its key has grown into a treasure hunt: a poster to take off the wall and turn over, a giggle to follow, a map that changes while it is folded, and a gap between boards to reach into.
+The Sewing Room is open. A doll waits half dressed, a red thread shows the way through the room, and the right pieces are to be found somewhere nobody looks.
 
-The washhouse and the shut wing behind it are open. Both stood finished on the disc, and in this chapter nobody could get in.
+Hide and seek has an end: when the boy has had enough, they change places. He hides, and she looks for him.
 
-New on this day: [Doors and rooms](docs/new/doors-and-rooms.md) · [Models, light and sound](docs/new/models-light-and-sound.md) · [Tools](docs/new/tools.md) · [Combat](docs/new/combat.md) · [Movement](docs/new/movement.md) · [Enemies](docs/new/enemies.md) · [Bag, map and menus](docs/new/bag-map-and-menus.md)
+New on this day: [Puzzles](docs/new/puzzles.md) · [Models, light and sound](docs/new/models-light-and-sound.md) · [Bag, map and menus](docs/new/bag-map-and-menus.md)
 
 [Everything that is new](CHANGELOG.md)
 
@@ -35,6 +40,10 @@ New on this day: [Doors and rooms](docs/new/doors-and-rooms.md) · [Models, ligh
 
 </div>
 <!-- newest: end -->
+
+<img alt="Four pictures. The treasure hunt: a poster hangs on the wall beside a desk. Hide and seek: a boy with a cap stands at the end of a hallway. Locked in the Sickroom: Jennifer lies in a bed with stained sheets. The Sewing Room: a doll without a face stands beside a sewing machine." src="pictures/shots/puzzles.jpg" width="830">
+
+**[See the four puzzles](docs/new/puzzles.md)**, with pictures. The answers are folded, so nothing is given away before you want it.
 
 ## Which page do you open?
 
@@ -48,16 +57,16 @@ New on this day: [Doors and rooms](docs/new/doors-and-rooms.md) · [Models, ligh
   <img alt="The same old house twice: dark in 2006, with light in its windows in 1.5." src="pictures/changed-phone-light.svg" width="250">
 </picture>
 <br><b>What's new</b></a>
-<br>What is different from 2006, day by day and in nine parts.
+<br>What is different from 2006, day by day and in ten parts.
 </td>
 <td align="center" valign="top" width="33%">
 <a href="ROADMAP.md">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/board-small-dark.svg">
-  <img alt="The roadmap on a small slate. Chapters: 3 of 9 done. Movement: 2 of 3 done. Doors and rooms: 4 of 11 done." src="pictures/board-small-light.svg" width="250">
+  <img alt="The roadmap on a small slate. Chapters: 3 of 9 done. Doors and rooms: 4 of 9 done. Puzzles: 4 of 10 done." src="pictures/board-small-light.svg" width="250">
 </picture>
 <br><b>Roadmap</b></a>
-<br>Now: hide and seek upstairs.
+<br>Now: a doll that turns its head, and a poster that remembers.
 </td>
 <td align="center" valign="top" width="33%">
 <a href="docs/diary/README.md">
@@ -106,7 +115,9 @@ New on this day: [Doors and rooms](docs/new/doors-and-rooms.md) · [Models, ligh
   <img alt="" src="pictures/divider-light.svg" width="830">
 </picture>
 
-**2006 and now.** In 2006 the picture went black at every door. Now she opens it, and you see where she is going. More pictures: [Movement](docs/new/movement.md#2006-and-now), [Combat](docs/new/combat.md#2006-and-now), [Doors and rooms](docs/new/doors-and-rooms.md#2006-and-now).
+## 2006 and now
+
+In 2006 the picture went black at every door. Now she opens it, and you see where she is going. More pictures: [Movement](docs/new/movement.md#2006-and-now), [Combat](docs/new/combat.md#2006-and-now), [Doors and rooms](docs/new/doors-and-rooms.md#2006-and-now).
 
 <img alt="Two rows of three pictures. 2006: she opens a door, the picture goes black, she stands in the next room, seen from above. 1.5: she opens the same door, the Reception Room can be seen through it, and the camera follows her in." src="pictures/shots/doors.jpg" width="830">
 

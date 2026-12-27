@@ -1,0 +1,108 @@
+# What clinks brings him to the door, and he looks in. Whoever lies in the bed then sleeps; whoever doesn't is back in it. Nothing she has done with the bottles is lost.
+room 1 196 step 1014
+set sickroom = 1
+hide open
+hide new
+hide catches 1
+until kept is yes within 20
+expect sick.bed is yes
+wait 0.5
+press CROSS 3
+wait 0.8
+expect sick.bed is no
+# a right one first
+her at -648 300 facing -648 380
+wait 0.3
+press CROSS 3
+wait 0.4
+press RIGHT 3
+press RIGHT 3
+press RIGHT 3
+press RIGHT 3
+press CROSS 3
+wait 0.2
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press CROSS 3
+wait 0.7
+expect sick.right is 1
+expect kept.visit is nobody
+# and a wrong one
+press RIGHT 3
+press CROSS 3
+wait 0.2
+press RIGHT 3
+press CROSS 3
+wait 0.6
+expect kept.visit is comes
+go to -528 -60
+press CROSS 3
+wait 0.7
+expect sick.bed is yes
+until kept.visit is looks within 8
+wait 0.6
+expect kept.leaf is 1
+expect kept.hall is shut
+wait 1.5
+expect sick.bed is yes
+until kept.visit is nobody within 6
+expect kept.backs is 0
+expect kept.leaf is 0
+expect sick.right is 2
+# he hears another one, and she stands there
+press CROSS 3
+wait 0.8
+her at -648 300 facing -648 380
+wait 0.3
+press CROSS 3
+wait 0.4
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press RIGHT 3
+press CROSS 3
+wait 0.2
+press RIGHT 3
+press CROSS 3
+wait 0.6
+expect kept.visit is comes
+until kept is darkens within 15
+until kept is yes within 15
+expect kept.backs is 1
+expect sick.bed is yes
+expect sick.right is 1
+expect kept.times is 1
+expect her.life is 3000
+# getting up while he looks isn't sleeping either
+wait 0.4
+press CROSS 3
+wait 0.8
+her at -648 300 facing -648 380
+wait 0.3
+press CROSS 3
+wait 0.4
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press RIGHT 3
+press RIGHT 3
+press RIGHT 3
+press CROSS 3
+wait 0.2
+press RIGHT 3
+press CROSS 3
+wait 0.6
+expect kept.visit is comes
+go to -528 -60
+press CROSS 3
+until kept.visit is looks within 15
+wait 1
+press CROSS 3
+until kept is darkens within 5
+expect kept.backs is 2
+until kept is yes within 15
+expect sick.bed is yes

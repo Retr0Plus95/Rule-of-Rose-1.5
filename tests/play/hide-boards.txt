@@ -1,0 +1,52 @@
+# Hide and seek upstairs: loose boards. Whoever walks on one is heard: he turns round and comes to see. Creeping over it he hears it only from close by, and beside it there is nothing to hear.
+# They creak under his feet as well, so she knows how far he is. The game knows its floors by kind: up here all of it is wood, the balcony is stone.
+room 1 194 step 1014
+hide open
+hide new
+set more_children = 0
+expect her.ground is wood
+her at -256 -40 facing -256 -400
+hide at 197 100 -20
+hide still on
+wait 0.5
+# creeping past it, on the side
+hold toward -256 -900 sneak
+until her.z < -300 within 8
+let go
+expect hide.creaks is 0
+# over it
+her at -300 -20 facing -300 -400
+hide at 194 -300 400 facing -300 600
+wait 0.3
+hold toward -300 -330 sneak
+until hide.creaks is 1 within 8
+let go
+expect ears.name is ev5_creak_floor
+wait 0.5
+expect hide.mood is calm
+# running, and he is near enough
+her at -300 -20 facing -300 -400
+hide at 194 -300 90 facing -300 600
+hide stop 3
+hide still off
+hold toward -300 -330 run
+until hide.creaks is 2 within 5
+let go
+until hide.mood is curious within 1
+# his own feet
+hide new
+hide blind on
+her at 245 544 facing -300 500
+hide at 194 -300 60 facing -300 -400
+hide stop 0
+until hide.creaked > 0 within 10
+# off: nothing creaks
+set hide_traces = 0
+hide new
+her at -300 -20 facing -300 -400
+hide at 197 100 -20
+wait 0.3
+hold toward -300 -330 walk
+until her.z < -300 within 6
+let go
+expect hide.creaks is 0

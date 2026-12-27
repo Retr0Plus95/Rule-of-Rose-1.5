@@ -1,0 +1,104 @@
+# He has caught her and holds out his hand. A sweet laid into it buys her free: he looks at it, lets her go, and it doesn't count as caught. With an empty bag he gives up sooner, and it is as before. In every view the picture is hers then.
+room 1 194 step 1014
+set sickroom = 0
+hide open
+hide new
+yard lost button his
+her lacks a4c
+her has a4c
+expect begs.sweets is 1
+her at -300 200 facing -300 -300
+hide at 194 -300 40 facing -300 400
+hide stop 2
+until begs is asks within 18
+until begs.near is yes within 2
+expect hide.does is asks
+expect notices is none
+hold UP
+wait 0.5
+let go
+expect her.x > -330
+expect her.z > 150
+press CROSS 3
+wait 0.2
+expect begs is takes
+expect begs.sweets is 0
+until begs is no within 6
+wait 0.3
+expect kept is no
+expect kept.times is 0
+expect hide.mood is calm
+expect room is 194
+expect her.life is 3000
+expect lost.button is his
+# he goes his way, and she stands right there: he leaves her alone
+hide stop 2
+wait 12
+expect hide.mood is calm
+# she can walk again, and use what she stands before
+hide blind on
+go to -300 330
+expect her.z > 280
+# nothing in the bag: he waits a moment, and it gets dark
+hide blind off
+hide new
+her at -300 200 facing -300 -300
+hide at 194 -300 40 facing -300 400
+hide stop 2
+until begs is asks within 18
+wait 0.4
+expect begs.near is no
+press CROSS 3
+until begs is no within 3
+until kept is yes within 20
+expect kept.times is 1
+# through her eyes, and he waits longer for it than she thinks: she keeps it
+room 1 194 step 1014
+set sickroom = 0
+hide open
+hide new
+set view = eyes
+her has a4c
+her at -300 200 facing -300 -300
+hide at 194 -300 40 facing -300 400
+hide stop 2
+until begs.near is yes within 18
+wait 2.5
+expect begs is asks
+until begs is no within 3
+expect begs.sweets is 1
+until kept is yes within 20
+# the cameras of 2006, and she dies while he looks at it: nothing hangs on
+room 1 194 step 1014
+set sickroom = 0
+hide open
+hide new
+set view = original
+her has a4c
+her at -300 200 facing -300 -300
+hide at 194 -300 40 facing -300 400
+hide stop 2
+until begs.near is yes within 18
+picture sweet-original
+press CROSS 3
+wait 0.3
+expect begs is takes
+die
+free
+expect begs is no
+expect kept is no
+expect moves is 1
+# switched off he takes nothing
+room 1 194 step 1014
+set sickroom = 0
+set sweet_buys = 0
+hide open
+hide new
+her has a4c
+her at -300 200 facing -300 -300
+hide at 194 -300 40 facing -300 400
+hide stop 2
+until hide.mood is found within 18
+until kept is yes within 20
+expect begs.sweets is 1
+her lacks a4c

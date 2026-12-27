@@ -647,6 +647,12 @@ static bool turnsAtPace(MagLifePC *pc, float *move)
     return true;                                /* s_way: with that she runs on, or comes to a stop */
 }
 
+void had(float x, float z)
+{
+    s_way[0] = x, s_way[1] = z;
+    s_even = std::hypot(x, z);
+}
+
 void step(MagLifePC *pc, float *move)
 {
     const int state = pc->m_state;
@@ -669,6 +675,14 @@ void step(MagLifePC *pc, float *move)
         }
         else
             s_even = s_even < 0.5f ? len : s_even + (len - s_even) * 0.12f;
+        if (acts::unwinds())                                 /* the weapon let go: where she went, whichever way she faces; quicker only when she sees where */
+        {
+            const float to = pc->m_stick_roty, along = std::max(std::cos(to - pc->m_actor->m_rotate[1]), 0.0f), most = std::max(std::hypot(s_way[0], s_way[1]), 5.0f + 5.5f * along);
+            s_even = std::min(s_even, most);
+            for (int i = 0; i < 2; i++)
+                move[i * 2] = s_way[i] += ((i == 0 ? std::sin(to) : std::cos(to)) * s_even - s_way[i]) * 0.5f;
+            return;
+        }
         if (freeEyes() && pc->m_stick_mag > 0.0f)
         {
             float yaw = 0.0f;

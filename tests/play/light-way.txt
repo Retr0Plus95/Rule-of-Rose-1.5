@@ -19,7 +19,8 @@ wait 0.1
 mark
 wait 0.8
 expect her.moved > 45
-expect her.went > -20
+# Down is where the camera had it when the stick went there, and that camera travels after her
+expect her.went > -25
 expect her.went < 20
 expect her.stood < 2
 expect her.slid < 8

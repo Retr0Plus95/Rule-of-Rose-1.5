@@ -4,7 +4,10 @@
   python3 tools/moves.py                          as 1.5 is now
   python3 tools/moves.py "turn_speed = 1" ...      the same with other settings, side by side with now
   python3 tools/moves.py --2006                   as in 2006, side by side with now
+  python3 tools/moves.py --steps "ORDER" "ORDER"  these orders of a test, and then every step of it in a line: what she does, how fast she goes,
+                                                  and how far she faces beside her way (180: she goes backwards)
 """
+import math
 import sys
 
 import game
@@ -72,7 +75,31 @@ def measure(settings: list[str]) -> dict[str, str]:
     return out
 
 
+def each(orders: list[str]) -> int:
+    """These orders, step by step."""
+    one = game.Game("a")
+    log = game.log_of(one.open())
+    before = log.stat().st_size
+    good = game.play(one, "these orders", [*orders, "trace off"], True, False)
+    with log.open("rb") as f:
+        f.seek(before)
+        steps = game.steps_of(f.read().decode("utf-8", "replace"))
+    now: dict[str, str] = {}
+    last = None
+    print("step state act   cm/s  faces  beside her way")
+    for step in range(min(steps, default=0), max(steps, default=-1) + 1):
+        now.update(steps.get(step, {}))
+        at = tuple(float(now.get(name, 0)) for name in ("her.x", "her.z"))
+        gone = (at[0] - last[0], at[1] - last[1]) if last else (0.0, 0.0)
+        pace, faces, last = float(now.get("her.pace", 0)) * 30, float(now.get("her.faces", 0)), at
+        way = f"{abs(math.remainder(math.degrees(math.atan2(*gone)) - faces, 360)):4.0f}" if pace > 15 else "   -"
+        print(f"{step:4d} {now.get('her.state', '?'):>5s} {now.get('her.act', ''):5s} {pace:4.0f}  {faces:5.0f}  {way}")
+    return 0 if good else 1
+
+
 def main() -> int:
+    if sys.argv[1:2] == ["--steps"]:
+        return each(sys.argv[2:])
     old = ["run_speed = 1", "run_from = 0.97", "turn_speed = 1", "turn_lean = 0", "turn_animation = 1", "pace_eases = 0", "effort_only = 0"]
     tries = [[]] + ([old if "--2006" in sys.argv else sys.argv[1:]] if len(sys.argv) > 1 else [])
     found = [measure(t) for t in tries]

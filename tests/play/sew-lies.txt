@@ -1,0 +1,66 @@
+# The key to the Sewing Room lies there for whoever can't get it from him: he was found in a save from before he had it, so it lies in the hallway upstairs; and with "At the end he hides" switched off it lies before the door.
+room 1 196 step 1014
+hide open
+hide new
+yard new
+hide turns bedend
+wait 0.5
+go to -830 -80
+wait 0.3
+press CROSS 3
+until yard.shows is flat-key-sewing within 12
+wait 0.7
+press CROSS 3
+until lastly.does is no within 9
+door to 194
+free
+expect lastly is gone
+# she has it from him: nothing lies there
+go to -300 380
+wait 0.3
+expect yard.near isn't sewkey
+# and now as if he had had none
+yard hasn't sewkey
+wait 0.5
+her at -300 420 facing -262 345
+wait 0.3
+expect yard.near is sewkey
+picture key-upstairs
+# the same from the front
+close at -262 -1 345 0 60 60
+picture key-near
+close off
+press CROSS 3
+until yard.shows is flat-key-sewing within 3
+wait 0.5
+press CIRCLE 3
+wait 0.5
+expect yard.has has sewkey
+expect yard.near isn't sewkey
+# nobody hides at the end
+room 1 199 step 1014
+yard new
+wait 0.5
+her at 800 128 facing 845 128
+wait 0.3
+expect yard.near isn't sewkey
+set hide_end = 0
+wait 0.5
+expect yard.near is sewkey
+picture key-before-the-door
+press CROSS 3
+until yard.shows is flat-key-sewing within 3
+wait 0.5
+press CIRCLE 3
+wait 0.5
+expect yard.has has sewkey
+go to 830 100
+wait 0.4
+expect yard.near is sewlock
+press CROSS 3
+wait 1
+door to 200
+free
+expect room is 200
+# the room is hers from now on
+expect yard.sewroom is open

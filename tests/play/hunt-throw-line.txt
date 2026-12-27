@@ -1,0 +1,29 @@
+# In her bag, at a thing that can be thrown, one line says with which button. It is the one the player has: put on another key, the line says that one. What can't be thrown has no such line.
+room 1 177 step 1014
+yard new
+yard has poster
+yard lost shell hers
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+expect yard.shows is poster
+expect yard.throwing is nothing
+press RIGHT 3
+wait 0.5
+expect yard.shows is flat-shell
+expect yard.throwing isn't nothing
+expect yard.throwing isn't J throws it.
+key CROSS J
+wait 0.1
+expect yard.throwing is J throws it.
+whole on
+wait 0.3
+picture throw-line
+whole off
+press CIRCLE 3
+wait 0.4
+expect yard.throwing is nothing
+press START 4
+wait 0.7
+free

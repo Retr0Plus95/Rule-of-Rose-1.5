@@ -22,7 +22,9 @@ expect step is 1014
 door to 194
 free
 expect room is 194
-expect hide.mood isn't nobody
+# the first time a girl stands there with her face to the wall, and he isn't there yet
+expect cries is calm
+expect hide.mood is nobody
 door to 171
 free
 reload

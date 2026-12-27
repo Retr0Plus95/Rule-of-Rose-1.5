@@ -1463,6 +1463,8 @@ static void drawOne(I3dLayer *layer, const Stands &s)
     std::copy_n(s.matrix, 16, world);
     if (s.thing.id >= yard::FIRST_THING)
         yard::moves(s.thing.id, world);
+    if (world[13] > s.matrix[13] + 3000.0f)                     /* put out of sight: a footprint that isn't there, a thing still in her hand */
+        return;
     bright = s.thing.light;
     utlDrawI3r(layer, s.model->model->m_i3r_root, s.model->model->m_mat_model, (sceVu0FVECTOR *)world, NULL);
     bright = 1.0f;

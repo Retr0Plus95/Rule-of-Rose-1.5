@@ -3,6 +3,7 @@
 room 1 170 step 1014
 yard new
 yard has poster corner page1 page2 page3 key glass
+her lacks a4c
 her at 620 -1840 facing 680 -1885
 wait 0.3
 expect hunt.called is 0
@@ -15,6 +16,20 @@ press CROSS 3
 until yard.has has laughed within 4
 expect hunt.called is 3
 expect bag has candy
+# dying right afterwards: her bag is that of the save she wakes in, and the two sweets are in it all the same, once
+expect begs.sweets is 2
+die
+wait 3
+free
+wait 0.3
+expect yard.has has washkey
+expect begs.sweets is 2
+# and once more: from now on they are hers like everything in her bag, and falling costs one (it lies where she fell)
+die
+wait 3
+free
+wait 0.3
+expect begs.sweets is 1
 wait 3
 expect hunt.called is 3
 press START 4

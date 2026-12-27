@@ -1,0 +1,20 @@
+# One stroke of chalk on the inside of the Sickroom's door for each time he has had her. They stay when the game is over, in a save too.
+room 1 196 step 1014
+hide open
+hide new
+hide still on
+wait 0.2
+expect yard.things hasn't stroke
+hide caught 1
+wait 0.2
+expect yard.things has stroke-1
+expect yard.things hasn't stroke-2
+hide caught 3
+wait 0.2
+expect yard.things has stroke-3
+reload
+free
+expect yard.things has stroke-3
+set strokes = 0
+wait 0.2
+expect yard.things hasn't stroke

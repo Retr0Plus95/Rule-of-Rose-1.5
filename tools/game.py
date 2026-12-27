@@ -129,12 +129,12 @@ class Game:
     def used_by(self, name: str) -> None:
         """The last test that was played in it."""
         if known := self.known():
-            self.card.write_text(json.dumps({**known, "used": name, "doing": name, "since": int(time.time())}), encoding="utf-8")
+            self.card.write_text(json.dumps({**known, "used": name, "doing": name, "since": int(time.time()), "count": getattr(HERE, "count", "")}), encoding="utf-8")
 
     def asked_by_hand(self, orders: list[str]) -> None:
         """No test, single orders: ROR shows the first ones above the picture."""
         if known := self.known():
-            self.card.write_text(json.dumps({**known, "doing": "by hand: " + ", ".join(orders)[:80], "since": int(time.time())}), encoding="utf-8")
+            self.card.write_text(json.dumps({**known, "doing": "by hand: " + ", ".join(orders)[:80], "since": int(time.time()), "count": ""}), encoding="utf-8")
 
     def ask(self, lines: list[str], limit: float = 0):
         """Sends all lines at once and gives each back with its answer: (line, good, words, what it listed)."""
@@ -233,7 +233,16 @@ def try_numbers(game: Game, words: list[str]) -> bool:
 
 
 def lines_of(path: Path) -> list[str]:
-    return [line for raw in path.read_text(encoding="utf-8").splitlines() if (line := raw.split("#")[0].strip())]
+    """The orders of a test. "like OTHER with NAME = VALUE" stands for all orders of another test, with that switch set after every "room" (which sets all switches back): one way through the game, in every view."""
+    found = []
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.split("#")[0].strip()
+        if like := re.fullmatch(r"like (\S+) with (.+)", line):
+            for its in lines_of(path.with_name(f"{like[1]}.txt")):
+                found += [its, f"set {like[2]}"] if its.startswith("room ") else [its]
+        elif line:
+            found.append(line)
+    return found
 
 
 def begins_with(path: Path, word: str) -> bool:
@@ -319,10 +328,43 @@ def play(game: Game, name: str, lines: list[str], fast: bool, wordy: bool, light
         return play_now(game, name, lines, fast, wordy, light)
 
 
+FILLS = 100                                         # so often in one test, and something goes wrong in every step
+
+
+def complaints(log: Path, begin: int) -> dict[str, int]:
+    """The game of 2006 checks itself; a check that fails is a line in the log, and the game goes on. How often each one failed since then."""
+    found: dict[str, int] = {}
+    if not log.is_file():
+        return found
+    with log.open("rb") as f:
+        f.seek(begin)
+        for line in f:
+            if line.startswith(b"Assertion Failed: "):
+                what = " ".join(line[18:].decode("utf-8", "replace").split()).rsplit("/", 1)[-1]
+                found[what] = found.get(what, 0) + 1
+    return found
+
+
+OWN_MIXUPS = re.compile(r"Null of |wo_open_dooro_o_h of 10|\S+ of (12|64)")      # 2006 does that by itself: a name for silence, the handle of a door that its table of the three floors' sounds (utlConvSndId) has left out,
+                                                                               # and enemies (12) and weapons (64) that a test has put into another chapter's room
+
+
+def strange_sounds(log: Path, begin: int) -> list[str]:
+    """A sound of ours that nobody would notice in a silent test: out of another pack than its name says (it is another sound then), or with a name the disc doesn't have. Lines "ror15pack" (src/ror15/ears.cpp)."""
+    if not log.is_file():
+        return []
+    with log.open("rb") as f:
+        f.seek(begin)
+        found = {line[10:].decode("utf-8", "replace").strip() for line in f if line.startswith(b"ror15pack ")}
+    return sorted(what for what in found if not OWN_MIXUPS.match(what))
+
+
 def play_now(game: Game, name: str, lines: list[str], fast: bool, wordy: bool, light: float) -> bool:
     known = game.open()
     game.used_by(name)
     began = time.monotonic()
+    log = log_of(known)
+    read = log.stat().st_size if log.is_file() else 0
     wrong, first, pictures = 0, "", []
     film = films.Film(game.name, name, about(name))
     lines = [line.replace("build folder /tmp/ror15-rooms-test", f"build folder /tmp/ror15-rooms-test/{game.name}") for line in lines]       # two games at once would find each other's things in the room
@@ -348,6 +390,16 @@ def play_now(game: Game, name: str, lines: list[str], fast: bool, wordy: bool, l
         film.done("wrong", time.monotonic() - began, f"The game ended at: {error}")
         return False
     seconds = time.monotonic() - began
+    for what, often in complaints(log, read).items():
+        if often > FILLS:
+            wrong += 1
+            first = first or f"the log fills: {what}"
+        if often > FILLS or wordy:
+            say(f"  {'NO ' if often > FILLS else '   '} the game's own check failed {often} times: {what}")
+    for what in strange_sounds(log, read):
+        wrong += 1
+        first = first or f"a sound: {what}"
+        say(f"  NO  a sound: {what}")
     on_one_sheet(name, pictures, light)
     say(f"{'good ' if wrong == 0 else 'WRONG'} {name} ({seconds:.1f} s)")
     remember(name, "good" if wrong == 0 else "wrong", seconds, first)
@@ -478,6 +530,7 @@ def all_of(paths: list[Path], args: argparse.Namespace) -> list[bool]:
                         if not left:
                             return
                         path = left.pop(0)
+                        HERE.count = f"{len(paths) - len(left)} of {len(paths)}" if len(paths) >= 10 else ""       # the stream page counts along
                     HERE.said = []
                     fine = judge(Game(name), path, not args.slow, args.all, args.light)
                     with BOTH:

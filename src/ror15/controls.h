@@ -9,7 +9,7 @@ namespace ror15::controls
 {
 /* As rosepan_input.h counts them, and then what isn't one button. */
 enum Button { UP, DOWN, LEFT, RIGHT, TRIANGLE, CROSS, SQUARE, CIRCLE, L1, L2, R1, R2, START, SELECT, L3, R3, LS, RS, ANY, HOLD, MARK, BUTTONS };
-enum When { WALK, FIGHT, HELD, SCENE, READS, MENU, WHENS };
+enum When { WALK, FIGHT, HELD, SCENE, READS, MENU, HIDES, WHENS };
 enum Control
 {
 #define CONTROL(name, when, keys, move, counts, words) name##_DOES,

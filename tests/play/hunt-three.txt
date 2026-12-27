@@ -1,0 +1,83 @@
+# The tooth, the moth and the shell lie upstairs, one in each room of hide and seek: under the pillow, in the light of the lamp, on the balcony's rail. In the drawers there is nothing then.
+# With hide and seek switched off nobody gets up there, and they lie in the drawers as before.
+room 1 177 step 1014
+yard new
+yard has poster
+her at -180 -355 facing -264 -355
+wait 0.4
+press CROSS 3
+wait 0.8
+press DOWN 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-empty
+expect lost.moth is drawer
+press CROSS 3
+wait 0.4
+press CIRCLE 3
+wait 0.5
+# under the pillow, and from then on there is nothing
+room 1 196 step 1014
+hide still on
+her at -528 -70 facing -585 -150
+wait 0.4
+expect yard.near is pillow
+expect yard.sign is hand
+press CROSS 3
+wait 0.5
+expect yard.shows is under-pillow
+expect lost.tooth is hers
+press CROSS 3
+wait 0.4
+expect yard.near isn't pillow
+# in the light of the lamp, before the paper that lies there can be read
+room 1 195 step 1014
+her at -755 520 facing -860 549
+wait 0.4
+expect yard.near is lamp
+press CROSS 3
+wait 0.5
+expect yard.shows is by-the-lamp
+expect lost.moth is hers
+press CROSS 3
+wait 0.4
+expect yard.near isn't lamp
+# the shell on the rail
+room 1 197 step 1014
+her at 300 -45 facing 352 -82
+wait 0.4
+expect yard.near is ledge
+press CROSS 3
+wait 0.5
+expect yard.shows is on-the-ledge
+expect lost.shell is hers
+press CROSS 3
+wait 0.4
+# what lies up there when the story shuts the way is at the kennel, and what the rabbit needs is hers wherever it was
+room 1 206 step 1018
+yard lost shell his
+yard lost tooth hers
+yard lost button his
+yard lost ribbon kennel
+wait 0.3
+expect lost.shell is kennel
+expect lost.tooth is hers
+expect lost.button is hers
+expect lost.ribbon is hers
+expect lost.moth is drawer
+# switched off: in the drawers
+room 1 177 step 1014
+set hide_and_seek = 0
+yard new
+yard has poster
+her at -180 -355 facing -264 -355
+wait 0.4
+press CROSS 3
+wait 0.8
+press DOWN 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-moth
+expect lost.moth is hers

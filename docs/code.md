@@ -95,6 +95,9 @@ The rest is sorted like the [roadmap](../ROADMAP.md) and [What's new](../CHANGEL
 | [hunt.cpp](../src/ror15/hunt.cpp), [papers.cpp](../src/ror15/papers.cpp), [lost.cpp](../src/ror15/lost.cpp) | The treasure hunt: what calls her, the poster and its map, and what the children have lost |
 | [seize.cpp](../src/ror15/seize.cpp) | Something takes her hand |
 | [hide.cpp](../src/ror15/hide.cpp), [hide.txt](../mods/ror15/hide.txt) | Hide and seek upstairs: the child's way, its eyes and its ears |
+| [tricks.cpp](../src/ror15/tricks.cpp), [begs.cpp](../src/ror15/begs.cpp), [soothes.cpp](../src/ror15/soothes.cpp), [lastly.cpp](../src/ror15/lastly.cpp) | How they cheat, the hand that asks for a sweet, the girl who cries, and the end, when he hides |
+| [sick.cpp](../src/ror15/sick.cpp) | The five bottles in the Sickroom |
+| [sewing.cpp](../src/ror15/sewing.cpp), [dress.cpp](../src/ror15/dress.cpp) | The Sewing Room, and the dress she wears |
 | [child.cpp](../src/ror15/child.cpp), [ajar.cpp](../src/ror15/ajar.cpp) | A child that walks by itself, and the door it looks out of |
 | [dens.cpp](../src/ror15/dens.cpp), [kept.cpp](../src/ror15/kept.cpp) | Where she can hide, and how she gets out when she was caught |
 | [yardart.py](../tools/yardart.py), [yard.py](../tools/yard.py) | Draw the papers and the things of the yard, and make models of them |

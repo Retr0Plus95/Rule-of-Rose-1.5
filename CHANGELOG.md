@@ -14,14 +14,17 @@ Written for players. How it came about is in the [diary](docs/diary/README.md). 
 <!-- latest: begin -->
 <div class="latest">
 
+**27 December 2026**
+
+- **[Puzzles](docs/new/puzzles.md)** The Sewing Room is open. A doll waits half dressed, a red thread shows the way through the room, and the right pieces are to be found somewhere nobody looks.
+- **[Models, light and sound](docs/new/models-light-and-sound.md)** Three sounds are new: something pulls at the chain in the kennel, the grass gives way when she digs, and somewhere a dog whines.
+- **[Bag, map and menus](docs/new/bag-map-and-menus.md)** A thing that can be thrown says so in the bag, with the button you have put it on.
+
 **26 December 2026**
 
 - **[Combat](docs/new/combat.md)** Her blows with bare hands go together in five short rows: a punch leads to the next one, to a kick or to a push.
-- **[Movement](docs/new/movement.md)** Through her own eyes you see her hands and the gun, and they no longer go into a wall she stands before.
+- **[Movement](docs/new/movement.md)** Walking, running and sprinting flow into each other, and when she turns round her feet stay on the floor.
 - **[Enemies](docs/new/enemies.md)** While a few strike, the others stand close round her and wait for their turn.
-- **[Doors and rooms](docs/new/doors-and-rooms.md)** The backyard of chapter 1 is open. The puzzle for its key has grown into a treasure hunt: a poster to take off the wall and turn over, a giggle to follow, a map that changes while it is folded, and a gap between boards to reach into.
-- **[Models, light and sound](docs/new/models-light-and-sound.md)** The night sky of 2006 is back over the yards and gardens.
-- **[Bag, map and menus](docs/new/bag-map-and-menus.md)** No signs with buttons lie over the picture any more. Things flicker as in 2006, and she turns her head to what she can use.
 
 </div>
 <!-- latest: end -->
@@ -32,6 +35,20 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 
 <!-- cards: begin -->
 <table class="cards">
+<tr>
+<td class="wide" align="center" valign="top" colspan="3">
+<a href="docs/new/puzzles.md">
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="pictures/new/puzzles-dark.svg">
+  <source media="(max-width: 600px)" srcset="pictures/new/puzzles-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/puzzles-wide-dark.svg">
+  <img alt="A poster drawn by children, with a key on it, and a knitted rabbit that has lost an eye" src="pictures/new/puzzles-wide-light.svg" width="790">
+</picture>
+<br><b>Puzzles</b></a>
+<br>The games that the children play with her, and how they end.
+<br><sub>New · 10 changes · 27 December</sub>
+</td>
+</tr>
 <tr>
 <td align="center" valign="top" width="33%">
 <a href="docs/new/chapters.md">
@@ -61,7 +78,7 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 </picture>
 <br><b>Movement</b></a>
 <br>How she walks, runs and dodges, and how you look at her.
-<br><sub>7 changes · 26 December</sub>
+<br><sub>8 changes · 26 December</sub>
 </td>
 </tr>
 <tr>
@@ -83,7 +100,7 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 </picture>
 <br><b>Doors and rooms</b></a>
 <br>Doors to walk through, places to find, and where she wakes after dying.
-<br><sub>9 changes · 26 December</sub>
+<br><sub>8 changes · 26 December</sub>
 </td>
 <td align="center" valign="top" width="33%">
 <a href="docs/new/models-light-and-sound.md">
@@ -93,7 +110,7 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 </picture>
 <br><b>Models, light and sound</b></a>
 <br>What you see and hear: the picture, the sky, the light.
-<br><sub>4 changes · 26 December</sub>
+<br><sub>5 changes · 27 December</sub>
 </td>
 </tr>
 <tr>
@@ -105,7 +122,7 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 </picture>
 <br><b>Bag, map and menus</b></a>
 <br>What she carries, where she finds her way, and the menus.
-<br><sub>2 changes · 26 December</sub>
+<br><sub>3 changes · 27 December</sub>
 </td>
 <td align="center" valign="top" width="33%">
 <a href="docs/new/tools.md">

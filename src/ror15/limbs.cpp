@@ -133,8 +133,16 @@ void look(DogActor *her, const float *nodes)
     if (s_log)
     {
         std::fprintf(stderr, "ror15limbs %d %d %.1f %.1f %.3f", gameStep(), (int)g_magSystem.m_scene.m_pc.m_state, her->m_trans[0], her->m_trans[2], std::atan2(her->m_matrix[2][0], her->m_matrix[2][2]));
+        /* seen the way she faces, but upright: running round a corner all of her leans, and her feet seemed to slide by as much */
+        const float way = std::atan2(her->m_matrix[2][0], her->m_matrix[2][2]), s = std::sin(way), c = std::cos(way);
+        const auto  says_ = [&](const float *p) {
+            float d[3];
+            for (int i = 0; i < 3; i++)
+                d[i] = p[0] * her->m_matrix[0][i] + p[1] * her->m_matrix[1][i] + p[2] * her->m_matrix[2][i];
+            std::fprintf(stderr, " %.1f %.1f %.1f", d[0] * c - d[2] * s, d[1], d[0] * s + d[2] * c);
+        };
         for (int i = 0; i < JOINTS; i++)
-            std::fprintf(stderr, " %.1f %.1f %.1f", at(i)[0], at(i)[1], at(i)[2]);
+            says_(at(i));
         /* how high the middle of her bones is over the floor, then her toes, and how much lower the ground is there: for tools/joints.py */
         std::fprintf(stderr, " %.1f", her->m_trans[1] - her->m_matrix[3][1]);
         for (const char *toe : { "Bip01 R Toe0", "Bip01 L Toe0" })
@@ -142,7 +150,8 @@ void look(DogActor *her, const float *nodes)
             {
                 float at[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
                 her->getNodeWorldPos(at, node);
-                std::fprintf(stderr, " %.1f %.1f %.1f %.1f", nodes[node * 16 + 12], nodes[node * 16 + 13], nodes[node * 16 + 14], acts::ground(at[0], at[2], her->m_trans[1]) - her->m_trans[1]);
+                says_(&nodes[node * 16 + 12]);
+                std::fprintf(stderr, " %.1f", acts::ground(at[0], at[2], her->m_trans[1]) - her->m_trans[1]);
             }
         std::fprintf(stderr, "\n");
     }

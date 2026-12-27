@@ -1,16 +1,24 @@
 # Hide and seek upstairs in chapter 1 (design/chapter-one.md). The game reads this file again a second after it was changed.
 # Rooms: 194 the hallway, 195 the Sick Bay, 196 the Sickroom, 197 the balcony. Places in cm, as "where" on the Debug page shows them.
 
-child nic                   # the figure on the disc: nic, xbe or olv have all the moves
 steps 1014 1018             # of the story, in which the door can be open
 
-# ---- its round: stop ROOM X Z  LOOKS-AT-X LOOKS-AT-Z  SECONDS [looks]        looks: it looks round there
+# ---- who plays, and its round: child FIGURE seeks|tells|cries, and after it its stops. The figure is one of the disc: nic, xbe or olv have all the moves
+#      stop ROOM X Z  LOOKS-AT-X LOOKS-AT-Z  SECONDS [looks]        looks: it looks round there
+child nic seeks             # he looks for her. Once she has been caught or lost his round goes the other way, and he bolts the door between the two sickrooms
 stop 194  -300 -330   -200 -400   3
 stop 197   207  -30    330  -60   5
 stop 194  -300   60   -300  400   2  looks
 stop 196  -655  170   -640  -70   5
 stop 195  -755  520   -860  549   4  looks
 stop 194   120  500    290  500   3  looks
+child xbe tells             # from then on this one walks about as well: he never touches her, but he laughs when he sees her, and that calls the other one
+stop 194  -270  430   -300 -400   6
+stop 195  -487  674   -640  520   6
+stop 194   200  520   -300  500   5  looks
+stop 197  -325    0    200  -30   5
+child olv cries             # and before all that: she sits there with her face to the wall, once. Who creeps past isn't heard; who is heard has lost nothing
+stop 194  -345  150   -500  150   0
 
 # ---- where it looks when it has lost her, those nearest to where she was first
 search 194  -300 -330
@@ -29,11 +37,41 @@ den cot     195  -750  745   -560  520
 den curtain 196  -455  -45   -640  200
 den bedend  196  -845 -140   -620  180
 
+# ---- loose boards: creak ROOM X Z TURN. They can be seen, and stepped over. Whoever walks on one is heard, she and the boys alike
+creak 194 -300 -215   0
+creak 194 -290  395   0
+creak 194   40  500  90
+creak 195 -600  500   0
+creak 196 -580  236  90
+creak_loud 92               # 0 to 127, for whoever runs; creeping it is half of that
+creak_heard 330             # cm, running; creeping half of it, sprinting half as much more
+
 # ---- caught: it gets dark, a door falls shut, and she wakes in the Sickroom. It costs no life. First time a guard who looks away, second time a bolt, third time an open door
 wakes -640 150   -400 300            # where she lies, and which way she stands afterwards
 wakes_seen -478 330 150   -650 140 35   0.80     # and from where it is seen: X Z HIGH, what it looks at, how wide
-kept_for 45                          # seconds, then every door is open in any case
+kept_for 45 150                      # seconds, then every door is open in any case; and with the puzzle: then he opens it himself
 guard -285 262   -300 -480   6 8     # where he stands, where he goes, how long he stays at each (seconds)
+
+# ---- a sweet buys her free: when he has reached her he holds out his hand. With a sweet in her bag she can lay it into it (Cross); he looks at it and lets her go
+begs 4.0 1.9 2.3 45                  # seconds: he waits for it; the same when she has none; he looks at it; and so long he leaves her alone then
+
+# ---- the puzzle, when she is caught for the first and the second time. She wakes in the bed. Five bottles stand on the cabinet in the wrong order; the drawing by the bed has the right
+#      one. In the right order a drawer opens: the key to the side door. A bottle put to a wrong place clinks, and he comes and looks in; whoever isn't in the bed then is back in it
+bottles       ball tall squat waist cone            # from left to right, as they stand at first (models own/yard-bottle-NAME)
+bottles_right cone squat waist ball tall            # and as they belong: tools/yardart.py draws the same
+bottles_stand -679 358 112   -618 358 112           # the outermost two: X Z HIGH
+bottles_seen  -648 262 150   -648 362 119   0.70    # from where: X Z HIGH, what it looks at, how wide
+cabinet       -648 214   -648 380                   # she stands there, and looks there
+cabinet_drawer      -631 339 14                     # X Z HIGH of the middle of it, pulled out, and its lower edge
+cabinet_drawer_seen -640 258 92   -632 334 14   0.55
+drawing       -778 -206 62  0   -832 -105           # X Z HIGH TURN, and where she stands before it
+drawing_seen  -778 -132 86   -778 -215 82   0.72
+bed           -640 -68 58  90   -528 -60   -400 200  # she lies there: X Z HIGH TURN; she stands there, and looks there
+bed_seen      -842 -192 178   -560 20 50   1.05
+looks_in 4.5 3.2                     # seconds from what he heard until his hand is on the door, at least; and so long he looks
+guard_peeks -394 308 -106            # where he stands in the gap: X Z, and which way he faces
+guard_lured 14                       # so long he stays away when something has come out under the door
+under_door -290 -200                 # and it comes to lie there
 
 # ---- the door: how she gets in there. It stands ajar and the child looks out at her; when she has seen it, it shuts the door; it knocks; she knocks back
 peeks_after 3               # seconds after she can walk in the hall
@@ -70,6 +108,29 @@ step_far 1500               # cm, there they are gone
 step_high 1.18              # times the pitch of hers
 door_loud 46
 muffled 0.4                 # so much is left of it through a door
+
+# ---- what each child sounds like, so that she knows who is near before she sees anybody. Loudness 0 to 127, seconds
+stop_knock 44               # he knocks once at each of his stops
+cry_loud 66
+cry_every 5.6
+cry_stares 3.4              # heard, she turns round and looks for so long, and then she cries again
+breath_loud 22              # the one who tells breathes with his mouth open
+breath_every 2.6
+laugh_loud 104
+pocket_loud 16              # what she has thrown and he has picked up rattles in his pocket, with every second step, a little louder with each thing
+tells_again 16              # and then he leaves her alone for so long
+
+# ---- the end: then he hides, where she has hidden, and she looks for him. He giggles; found he gives back what he has picked up. Then it is silent, they all look at her, and one door later
+#      they are gone
+he_turns 2 3 10             # given up so often, or she was caught so often, or she has been in all four rooms for so many seconds since he hunted her last
+he_giggles ev1_xavier_laught 1.16 84  9 5.5      # sound, pitch, loudness; seconds until the next one, and with her in his room
+he_waits 130 5              # Cross from so near, cm; standing before him for so many seconds is enough as well
+stare 195  -500 610   -640 470       # there the two others stand then: X Z  X Z
+stare 196  -500 215   -700 330
+gives_key 1                 # and the key to the Sewing Room. 0: not
+
+# ---- help nobody notices: caught twice, they see and hear only so much of it, and look for her only for so much of the time
+eased 0.7
 
 # ---- what it notices. Its own numbers: "They see" and "They hear" on the Feel page are for enemies
 sees 800                    # cm

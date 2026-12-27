@@ -4,6 +4,7 @@
 #include "ror15/child.h"
 #include "ror15/ears.h"
 #include "ror15/feel.h"
+#include "ror15/hide.h"
 #include "ror15/ror15.h"
 #include "ror15/seize.h"
 #include "ror15/ui/ui.h"
@@ -59,6 +60,11 @@ struct Room                                                     /* every room co
     int   room = 0;
     float x = 0.0f, z = 0.0f;
 };
+struct Attic                                                    /* a room upstairs has a place of its own on the paper: parts of it, 0 to 1, for these cm of the room. Across the paper lies its z, down lies its x */
+{
+    int   room = 0;
+    float left = 0.0f, right = 0.0f, top = 0.0f, bottom = 0.0f, across[2] = {}, down[2] = {};
+};
 struct Other                                                    /* with her in this room somebody else stands there on the paper */
 {
     int         room = 0;
@@ -73,6 +79,9 @@ struct
     std::vector<Map>         maps;
     std::vector<Room>        rooms;
     std::vector<Other>       others;
+    std::vector<Attic>       attics;
+    std::string              upstairs;                          /* their drawing, and where it lies on the paper */
+    float                    lies[4] = {}, high = 0.07f;
     std::vector<Stays>       stays;
     std::vector<std::string> laughs;
     std::map<std::string, float> numbers = { { "giggle_first", 2.0f }, { "giggle_every", 20.0f }, { "giggle_until", 40.0f }, { "giggle_near", 150.0f }, { "giggle_far", 1700.0f }, { "giggle_sides", 14.0f }, { "giggle_behind", 5.0f } };
@@ -192,7 +201,20 @@ struct
     bool        out = false, she = false, other = false;
     float       her[2] = {}, him[2] = {};
     int         times = 0;
+    bool        up = false, sheUp = false, himUp = false;       /* the rooms upstairs are on it; and who is there: parts of the paper */
+    float       herUp[2] = {}, hisUp[2] = {};
 } s_map;
+
+bool upThere(int room, float x, float z, float *on)
+{
+    const auto a = std::find_if(s_all.attics.begin(), s_all.attics.end(), [&](const Attic &one) { return one.room == room; });
+    if (a == s_all.attics.end())
+        return false;
+    const auto part = [](float v, const float *of, float edge) { return std::clamp((v - of[0]) / (of[1] - of[0]), edge, 1.0f - edge); };
+    on[0] = a->left + (a->right - a->left) * part(z, a->across, 0.12f);
+    on[1] = a->top + (a->bottom - a->top) * part(x, a->down, std::min(s_all.high * 0.46f / (a->bottom - a->top), 0.5f));      /* the rooms are hardly higher than a figure: nobody stands with the feet in another one */
+    return true;
+}
 
 /* The papers come out: from now until they are folded again everybody stands still on them. */
 void unfolds(const Map &map)
@@ -201,6 +223,11 @@ void unfolds(const Map &map)
     s_map.out = true;
     s_map.times++;
     const int room = g_gamMan.getWrdNo();
+    s_map.up = feel().map_upstairs != 0.0f && !s_all.upstairs.empty() && hide::letIn();
+    s_map.sheUp = s_map.up && she != nullptr && upThere(room, she->m_trans[0], she->m_trans[2], s_map.herUp);
+    s_map.himUp = false;
+    if (int his = 0; s_map.up && hide::heard(&his, s_map.hisUp))
+        s_map.himUp = upThere(his, s_map.hisUp[0], s_map.hisUp[1], s_map.hisUp);
     const auto r = std::find_if(s_all.rooms.begin(), s_all.rooms.end(), [&](const Room &one) { return one.room == room; });
     s_map.she = she != nullptr && r != s_all.rooms.end();
     if (s_map.she)
@@ -237,6 +264,8 @@ void clears()
     s_all.maps.clear();
     s_all.rooms.clear();
     s_all.others.clear();
+    s_all.attics.clear();
+    s_all.upstairs.clear();
     s_all.stays.clear();
     s_all.laughs.clear();
     s_all.numbers = s_none;
@@ -308,6 +337,16 @@ bool reads(const std::string &kind, std::istringstream &in)
         s_all.rooms.push_back(r);
         return true;
     }
+    if (kind == "upstairs")
+        return (bool)(in >> s_all.upstairs >> s_all.lies[0] >> s_all.lies[1] >> s_all.lies[2] >> s_all.lies[3] >> s_all.high);
+    if (kind == "attic")
+    {
+        Attic a;
+        if (!(in >> a.room >> a.left >> a.right >> a.top >> a.bottom >> a.across[0] >> a.across[1] >> a.down[0] >> a.down[1]) || a.across[0] == a.across[1] || a.down[0] == a.down[1])
+            return false;
+        s_all.attics.push_back(a);
+        return true;
+    }
     if (kind == "other")
     {
         Other       o;
@@ -338,10 +377,25 @@ void onPaper(ImDrawList *draw, const std::string &picture, const std::function<I
         return;
     if (!s_map.out)
         unfolds(*map);
-    bool over = false;                                          /* the game is over: whoever is on it now stays where the child has drawn them */
+    const bool over = std::any_of(s_all.stays.begin(), s_all.stays.end(), [](const Stays &one) { return yard::holds(one.when); });      /* the game is over: whoever is on it now stays where the child has drawn them */
+    const auto stands = [&](const char *name, const float *where) {
+        if (ImTextureData *t = ui::photo(yard::folder() + name + ".png"); t != nullptr)
+        {
+            const ImVec2 c = at(where[0], where[1]);
+            const float  y = high * s_all.high * 0.5f, x = y * (float)t->Width / (float)t->Height;
+            draw->AddImage(t->GetTexRef(), ImVec2(c.x - x, c.y - y), ImVec2(c.x + x, c.y + y), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(alpha * 255.0f)));
+        }
+    };
+    if (s_map.up)
+        if (ImTextureData *t = ui::photo(yard::folder() + s_all.upstairs + ".png"); t != nullptr)
+            draw->AddImage(t->GetTexRef(), at(s_all.lies[0], s_all.lies[2]), at(s_all.lies[1], s_all.lies[3]), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(alpha * 255.0f)));
+    if (s_map.himUp)
+        stands("figure-boy", s_map.hisUp);
+    if (s_map.sheUp && !over)
+        stands("figure-she", s_map.herUp);
     for (const Stays &s : s_all.stays)
         if (yard::holds(s.when))
-            figure(draw, s.picture.c_str(), *map, s.at, at, high, alpha), over = true;
+            figure(draw, s.picture.c_str(), *map, s.at, at, high, alpha);
     if (over)
         return;
     if (s_map.other)
@@ -445,6 +499,10 @@ void facts(std::map<std::string, std::string> *f)
     const auto place = [](bool there, const float *at) { return there ? std::to_string((int)std::lround(at[0])) + " " + std::to_string((int)std::lround(at[1])) : std::string("nowhere"); };
     (*f)["hunt.stays"] = std::to_string(std::count_if(s_all.stays.begin(), s_all.stays.end(), [](const Stays &s) { return yard::holds(s.when); }));
     (*f)["hunt.she"] = place(s_map.she, s_map.her);
+    (*f)["hunt.upstairs"] = s_map.up ? "drawn" : "no";
+    const auto part = [](bool there, const float *at) { return there ? std::to_string((int)std::lround(at[0] * 1000.0f)) + " " + std::to_string((int)std::lround(at[1] * 1000.0f)) : std::string("nowhere"); };
+    (*f)["hunt.she.up"] = part(s_map.sheUp, s_map.herUp);
+    (*f)["hunt.he.up"] = part(s_map.himUp, s_map.hisUp);
     (*f)["hunt.other"] = place(s_map.other, s_map.him);
 }
 } // namespace ror15::hunt

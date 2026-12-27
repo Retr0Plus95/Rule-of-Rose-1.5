@@ -2,13 +2,16 @@
  * from that plan on top of the motion that is playing (standing, or the weapon up): hips first, then her trunk; the legs are bent so that each
  * foot is exactly where the plan has it, so a foot on the ground can't slide; arms, head and coat hang on springs and come late. The numbers of
  * each move stand together in tables of keys: at which step, how much. */
+#include "ror15/about.h"
 #include "ror15/acts.h"
 #include "ror15/block.h"
 #include "ror15/chain.h"
 #include "ror15/feel.h"
 #include "ror15/lockon.h"
 #include "ror15/moves.h"
+#include "ror15/notice.h"
 #include "ror15/ror15.h"
+#include "ror15/tuned.h"
 
 #include <algorithm>
 #include <cmath>
@@ -158,6 +161,8 @@ struct Held
     float twist = 0;            /* her hips turn into the way */
     float arms = 0;             /* how much the arms are these: */
     float swing[2] = {}, out[2] = {}, elbow[2] = {};       /* 0: on the side of the foot that goes first */
+    float tip = 0;              /* her shoulders alone, over the way */
+    float head = 0, nod = 0;    /* she looks where she goes; her chin goes down */
 };
 
 /* The step aside. The hips go first, so she leans the other way for a moment; then she is over the foot that landed. */
@@ -176,6 +181,19 @@ constexpr Key   ASIDE_OUT[] = { { 0, 6 }, { 3, 18 }, { 6, 34 }, { 9, 24 }, { 13,
 constexpr float LIGHT_ON[2] = { 7.0f, 7.9f }, LIGHT_OFF = 0.6f;                      /* when the feet come down; when the second one leaves */
 constexpr Key   LIGHT_LOW[] = { { 0, 0 }, { 1.5f, 7 }, { 4, 6 }, { 7, 12 }, { 8.5f, 12 }, { 11, 5 }, { 13, 0 } };
 constexpr Key   LIGHT_TWIST[] = { { 0, 0 }, { 3, 26 }, { 7, 20 }, { 10, 6 }, { 13, 0 } };
+/* The same with her whole body (switch step_body): she ducks and throws herself off the far foot, head first; in the air her arms go out for balance; she comes down in her knees, her
+ * shoulders and arms still going, and catches herself. Way, time and feet are those above. */
+constexpr Key   BODY_LOW[] = { { 0, 0 }, { 1.6f, 9.5f }, { 4.4f, 1 }, { 7.4f, 15 }, { 9.2f, 20 }, { 11, 14 }, { 13, 6 } }, BODY_LEAN[] = { { 0, 0 }, { 1.5f, 6 }, { 3.5f, 12 }, { 6, 4 }, { 7.5f, -3 }, { 10, 8 }, { 13, 3 } };
+constexpr Key   BODY_BEND[] = { { 0, 0 }, { 2, 14 }, { 5, 6 }, { 8.4f, 22 }, { 10.5f, 19 }, { 13, 9 } }, BODY_TWIST[] = { { 0, 0 }, { 2.5f, 30 }, { 6, 18 }, { 9, -4 }, { 11, -3 }, { 13, 0 } };
+constexpr Key   BODY_ARMS[] = { { 0, 0 }, { 2, 0.85f }, { 9.5f, 0.9f }, { 11.5f, 0.65f }, { 13, 0.35f } }, BODY_ELBOW[] = { { 0, 24 }, { 2, 56 }, { 5, 44 }, { 8, 40 }, { 10.5f, 56 }, { 13, 24 } };
+constexpr Key   BODY_FIRST[] = { { 0, 0 }, { 2, -20 }, { 5, 22 }, { 8, 34 }, { 10.5f, 12 }, { 13, 2 } }, BODY_SECOND[] = { { 0, 0 }, { 2, 30 }, { 5, -12 }, { 8, -24 }, { 10.5f, 4 }, { 13, 0 } };
+constexpr Key   BODY_REACH[] = { { 0, 6 }, { 2, 22 }, { 5, 52 }, { 8, 46 }, { 10.5f, 22 }, { 13, 7 } }, BODY_TRAIL[] = { { 0, 6 }, { 2, 16 }, { 5, 36 }, { 8, 56 }, { 10.5f, 26 }, { 13, 7 } };
+constexpr Key   BODY_TIP[] = { { 0, 0 }, { 2, -5 }, { 5, 3 }, { 8.6f, 14 }, { 10.5f, 9 }, { 13, 3 } }, BODY_HEAD[] = { { 0, 0 }, { 1.5f, 18 }, { 4, 20 }, { 8, 6 }, { 11, 0 } }, BODY_NOD[] = { { 0, 0 }, { 2, 8 }, { 5, 2 }, { 8.4f, 13 }, { 10.5f, 9 }, { 13, 4 } };
+/* back: she recoils, hands before her face, and folds over her knees where she lands */
+constexpr Key   COIL_LOW[] = { { 0, 0 }, { 1.6f, 8 }, { 4.4f, 3 }, { 7.4f, 13 }, { 9.2f, 18 }, { 11, 12 }, { 13, 5 } }, COIL_LEAN[] = { { 0, 0 }, { 2, 5 }, { 4, 8 }, { 7, -4 }, { 9, -10 }, { 11, -6 }, { 13, -2 } };
+constexpr Key   COIL_BEND[] = { { 0, 0 }, { 2, 10 }, { 5, 3 }, { 8.4f, 21 }, { 10.5f, 17 }, { 13, 8 } }, COIL_ARMS[] = { { 0, 0 }, { 2, 0.8f }, { 9, 0.85f }, { 11.5f, 0.6f }, { 13, 0.35f } };
+constexpr Key   COIL_FIRST[] = { { 0, 0 }, { 2.5f, 34 }, { 6, 52 }, { 9, 38 }, { 13, 5 } }, COIL_SECOND[] = { { 0, 0 }, { 2.5f, 46 }, { 6, 44 }, { 9, 30 }, { 13, 5 } };
+constexpr Key   COIL_OUT[] = { { 0, 6 }, { 3, 22 }, { 6, 30 }, { 9, 18 }, { 13, 7 } }, COIL_ELBOW[] = { { 0, 24 }, { 3, 84 }, { 6, 92 }, { 9, 82 }, { 13, 24 } }, COIL_NOD[] = { { 0, 0 }, { 3, -4 }, { 8.4f, 11 }, { 10.5f, 8 }, { 13, 3 } };
 constexpr int   TURNS_TO = 6;                                                           /* up to this step her way still follows the stick */
 constexpr float TURNS_BY = 0.30f;                                                       /* radians in each of them */
 
@@ -287,6 +305,8 @@ struct Shown
     R   turn[2];
     V   arm[2][2];                  /* which way her upper arms and forearms pointed: to her right, down, ahead */
     int frame = -10;
+    int phase = 0;                  /* of the move, when that was over (phase()) */
+    float way = 0.0f;               /* and the matrix all of her was drawn with */
 } s_shown;
 float s_ankle = 6.5f;           /* over the ground when she stands */
 V     s_was, s_went;            /* where she was a step ago, and how far she has gone in it */
@@ -1006,9 +1026,30 @@ Held held(float t)
         h.low = at(LIGHT_LOW, t);
         h.twist = s_back ? 0.0f : at(LIGHT_TWIST, t);
     }
+    if (s_light && s_kind == ASIDE && feel().step_body != 0.0f)
+    {
+        if (s_back)
+        {
+            h.low = at(COIL_LOW, t), h.lean = at(COIL_LEAN, t), h.bend = at(COIL_BEND, t), h.arms = at(COIL_ARMS, t), h.nod = at(COIL_NOD, t);
+            h.swing[0] = at(COIL_FIRST, t), h.swing[1] = at(COIL_SECOND, t), h.out[0] = h.out[1] = at(COIL_OUT, t), h.elbow[0] = h.elbow[1] = at(COIL_ELBOW, t);
+        }
+        else
+        {
+            h.low = at(BODY_LOW, t), h.lean = at(BODY_LEAN, t), h.bend = at(BODY_BEND, t), h.twist = at(BODY_TWIST, t), h.arms = at(BODY_ARMS, t);
+            h.swing[0] = at(BODY_FIRST, t), h.swing[1] = at(BODY_SECOND, t), h.out[0] = at(BODY_REACH, t), h.out[1] = at(BODY_TRAIL, t), h.elbow[0] = h.elbow[1] = at(BODY_ELBOW, t);
+            h.tip = at(BODY_TIP, t), h.nod = at(BODY_NOD, t), h.head = at(BODY_HEAD, t) * (s_stance ? 0.3f : 1.0f);         /* weapon up: her eyes stay with him */
+        }
+        const float strong = 0.55f + 0.45f * std::min(s_strong, 1.0f);          /* a wall right there, or no breath: less of all */
+        h.lean *= strong, h.bend *= strong, h.tip *= strong, h.twist *= strong;
+    }
     if (s_kind == ASIDE)
         h.low *= 0.4f + 0.6f * std::min(s_strong, 1.0f);
     return h;
+}
+
+int phase()                     /* where the move is: another number, and she has to be posed anew */
+{
+    return s_on ? 100 * ((int)s_kind + 1) + s_t : -s_after;
 }
 
 /* In the air: a foot seen from her hips. */
@@ -1059,6 +1100,8 @@ void bends(std::vector<M> &bones, int top, int mid, int end, V to, V out, V hing
 }
 
 float s_slid, s_slidNow[2], s_wide;
+float s_skates, s_gone, s_leans, s_hipsLeast;               /* for tests, since mark() */
+int   s_sounds;
 int   s_stoodNow, s_stoodMost;
 bool  s_stood[2];
 V     s_stoodAt[2];
@@ -1227,7 +1270,7 @@ bool holds(DogActor *she, std::vector<M> &bones, bool again)
                 const float u = one.goes > 0 ? (float)one.goes / (float)(one.lasts + 1) : 1.0f, left = 1.0f - ease(u);
                 V           at = foot + one.off * left;
                 /* a foot that goes is off the ground */
-                const float over = std::min(std::hypot(one.off.x, one.off.z) * 0.45f + 1.5f, 9.0f) * std::sin(PI * u), swings = one.calm == 0 && pace > 0.8f ? 7.0f : 0.0f;
+                const float over = std::min(std::hypot(one.off.x, one.off.z) * 0.45f + 1.5f, 9.0f) * std::sin(PI * u) * std::clamp(1.0f - high / 10.0f, 0.0f, 1.0f), swings = one.calm == 0 && pace > 0.8f ? 7.0f : 0.0f;
                 const float lifts = std::min(swings, s_lift[side] + 2.6f), hangs = std::clamp(node(s_toe[side]).at().y - foot.y - s_ankle, 0.0f, 12.0f);     /* its toes point down */
                 at.y = std::min(foot.y + one.off.y * left - (one.goes > 0 ? over : 0.0f), low - s_ankle - lifts - (swings > 0.0f ? hangs * lifts / swings : 0.0f));
                 s_lift[side] = swings > 0.0f ? lifts : std::max(s_lift[side] - 3.0f, 0.0f);
@@ -1252,21 +1295,6 @@ constexpr float LEADS = 3.4f;                               /* steps of her way 
 constexpr int   IN_AIR = 5;                                 /* steps a foot is on its way */
 constexpr float TWISTS = 32.0f;                             /* degrees her hips turn into the way when she goes sideways */
 
-/* And with her whole body in it (switch armed_walk): two to three footfalls a second as in any walk, so that each is as long as the pace asks for. Aside her hips turn
- * further into the way, else her legs would cross. */
-struct Gait
-{
-    float beat = 0.0f;                                      /* steps from one footfall to the next; 0: the small quick ones */
-    int   air = IN_AIR;
-    float leads = LEADS;
-} s_gait;
-constexpr float GAIT_LEADS = 0.61f, GAIT_AIR = 0.78f;       /* beats that a foot lands before its place, as many as she has gone past it when it leaves; and how long it is on its way */
-constexpr float GAIT_NARROW = 0.85f, GAIT_AHEAD = 5.0f;      /* she stands with one foot far before the other: so much of that goes while she walks. cm: she leans forwards, her feet with her */
-constexpr float BEAT_SLOW = 15.0f, BEAT_QUICK = 11.0f, QUICK = 2.0f, TWISTS_FAR = 56.0f;     /* at her old pace, and at QUICK times it */
-float s_clock;                                              /* steps until the next foot leaves: right, left, right, whatever the way does */
-int   s_nextFoot;
-float s_legs, s_beats;                                      /* which leg is ahead: 1 the right one, -1 the left one; how much of the gait is in her body */
-int   s_same, s_lastFall = -1, s_fallAt = -100;                              /* twice the same foot, or both at once */
 int   s_falls;                                              /* for tests: footfalls since mark(), and how far her chest has turned either way against where she faces */
 float s_chestMost[2];
 
@@ -1297,6 +1325,10 @@ int   s_treadAt = -10, s_walkedAt = -10, s_calm;           /* the last step with
 V     s_goesNow, s_wish;                                    /* how she really goes, cm a step; how her body wants to go */
 float s_hipsTurn, s_lowNow, s_lateMuch;
 bool  s_trod;
+bool  s_homes, s_settled = true;                            /* she comes to a stop with her hands down: where her feet will stand then, and whether they do */
+V     s_homeAt[2], s_homeLocal[2];
+R     s_homeTurn[2], s_homeSole[2];
+const void *s_homeRoot;
 V     s_leftOff[2];
 R     s_leftTurn[2];
 
@@ -1318,9 +1350,9 @@ bool sways(DogActor *she, std::vector<M> &bones, bool again)
     if (!again)
     {
         const bool  walks_ = !s_on && state == 6 && gameStep() - s_walkedAt <= 1;
-        const float pace = std::min(length(s_goesNow) / PACE, 1.0f), to = walks_ && pace > 0.2f ? (feel().armed_walk != 0.0f ? TWISTS_FAR : TWISTS) * std::sin(wrap(std::atan2(s_goesNow.x, s_goesNow.z) - she->m_rotate[1])) * pace : 0.0f;
+        const float pace = std::min(length(s_goesNow) / PACE, 1.0f), to = walks_ && pace > 0.2f ? TWISTS * std::sin(wrap(std::atan2(s_goesNow.x, s_goesNow.z) - she->m_rotate[1])) * pace : 0.0f;
         s_hipsTurn += std::clamp((to - s_hipsTurn) * 0.3f, -7.0f, 7.0f);
-        s_lowNow += ((walks_ ? (2.6f + 2.2f * s_beats) * pace : s_round.on && state == 5 ? 3.4f : 0.0f) - s_lowNow) * 0.3f;
+        s_lowNow += ((walks_ ? 2.6f * pace : s_round.on && state == 5 ? 3.4f : 0.0f) - s_lowNow) * 0.3f;
         if (state != 5 && state != 6)
             s_lateMuch = 0.0f;
     }
@@ -1516,21 +1548,9 @@ void treads(DogActor *she, std::vector<M> &bones, bool again, bool body)
     R           sole[2];
     for (int side = 0; side < 2; side++)
     {
-        place[side] = node(s_ankleNode[side]).at(), sole[side] = upright(node(s_ankleNode[side]).turn());
+        place[side] = s_homes ? s_homeAt[side] : node(s_ankleNode[side]).at(), sole[side] = s_homes ? s_homeTurn[side] : upright(node(s_ankleNode[side]).turn());
         thighWas[side] = whole(node(s_calf[side]).at() - node(s_thigh[side]).at());
     }
-    const auto narrows = [&] {                              /* the places below her: one behind the other as in any walk, not in a fighting stance */
-        const V d = whole(s_goesNow);
-        if (s_beats > 0.02f && length(s_goesNow) > 0.3f)
-            for (V &p : place)
-            {
-                V from = p - node(s_hip).at();
-                from.y = 0.0f;
-                p = p + d * (s_beats * (GAIT_AHEAD * std::max(dot(d, f), 0.0f) - GAIT_NARROW * dot(from, d)));
-            }
-    };
-    if (again)
-        narrows();
     if (!again)
     {
         const bool fresh = s_treadAt < frame - 1 || std::hypot(root.x - s_was.x, root.z - s_was.z) > 60.0f;
@@ -1540,16 +1560,6 @@ void treads(DogActor *she, std::vector<M> &bones, bool again, bool body)
         const float pace = length(s_goesNow);
         const V     d = whole(s_goesNow);
         const bool  moving = pace > 0.7f;
-        s_gait = {};
-        if (feel().armed_walk != 0.0f && moving && !s_round.on && frame - s_walkedAt <= 1)       /* not at a door, where she has these feet as well */
-        {
-            const float quick = std::clamp((pace / PACE - 1.0f) / (QUICK - 1.0f), 0.0f, 1.0f), aside = std::fabs(dot(d, r));
-            s_gait.beat = (BEAT_SLOW + (BEAT_QUICK - BEAT_SLOW) * quick) * (1.0f - 0.12f * aside);
-            s_gait.air = (int)std::lround(s_gait.beat * GAIT_AIR);
-            s_gait.leads = s_gait.beat * GAIT_LEADS;
-        }
-        s_beats += ((s_gait.beat > 0.0f ? 1.0f : 0.0f) - s_beats) * 0.2f;
-        narrows();
         for (int side = 0; side < 2; side++)
         {
             Tread &one = s_tread[side];
@@ -1562,16 +1572,13 @@ void treads(DogActor *she, std::vector<M> &bones, bool again, bool body)
             else if (!one.stands && ++one.t >= one.lasts)
             {
                 one.stands = true;
-                one.at = place[side] + s_goesNow * s_gait.leads;
+                one.at = place[side] + s_goesNow * LEADS;
                 one.turn = sole[side];
                 if (s_round.on)
                     roundWay(side, place[side], sole[side], root, ground, 1.0f, &one.at, &one.turn);
                 one.at.y = floorAt(one.at, ground) - s_ankle;
                 s_trod = s_trod || moving || s_round.on;
-                s_falls += moving;
-                s_same += moving && (s_lastFall == side || frame - s_fallAt < 4);
-                s_fallAt = frame;
-                s_lastFall = side;
+                s_falls += feel().armed_walk == 0.0f;
             }
         }
         const auto  off = [&](int side) { V a = place[side] - s_tread[side].at; a.y = 0.0f; return a; };
@@ -1581,33 +1588,14 @@ void treads(DogActor *she, std::vector<M> &bones, bool again, bool body)
             rounds(place, sole, root, heading);
         const auto  lifts = [&](int side) {
             Tread &one = s_tread[side];
-            if (std::getenv("ROR15_FEET") != nullptr)
-                std::fprintf(stderr, "ror15foot %d lifts %d off %.1f along %.1f beat %.1f air %d other %s\n", frame, side, (double)length(off(side)), (double)dot(off(side), d), (double)s_gait.beat, s_gait.air, s_tread[1 - side].stands ? "stands" : "up");
             one.from = one.at, one.fromTurn = one.turn;
             one.stands = false;
             one.t = 0;
-            one.lasts = s_gait.beat > 0.0f ? s_gait.air : length(off(side)) > 30.0f ? IN_AIR + 2 : IN_AIR;
+            one.lasts = length(off(side)) > 30.0f ? IN_AIR + 2 : IN_AIR;
         };
         const bool both = s_tread[0].stands && s_tread[1].stands && !s_round.on;
-        static bool s_ticks;
-        const bool  ticked = std::exchange(s_ticks, s_gait.beat > 0.0f && !fresh);
-        if (s_ticks)
-        {
-            if (!ticked)                                        /* out of a stand: the foot goes first that is further back */
-                s_clock = 0.0f, s_nextFoot = !s_tread[0].stands ? 1 : !s_tread[1].stands ? 0 : dot(off(0), d) > dot(off(1), d) ? 0 : 1;
-            s_clock = std::min(s_clock, s_gait.beat) - 1.0f;
-            const bool late = dot(off(s_nextFoot), d) > 0.85f * s_gait.beat * pace;             /* she has just got quicker: it doesn't wait for the beat */
-            if ((s_clock <= 0.0f || late) && s_tread[0].stands && s_tread[1].stands)
-            {
-                lifts(s_nextFoot);
-                Tread &one = s_tread[s_nextFoot];
-                if (!ticked)                                    /* out of a stand a short one first */
-                    one.lasts = std::min(one.lasts, 7);
-                s_nextFoot = 1 - s_nextFoot;
-                s_clock = ticked ? std::min(s_clock, 0.0f) + s_gait.beat : (float)one.lasts + 1.0f;
-            }
-        }
-        else if (both && moving)
+        s_settled = false;
+        if (both && moving)
         {
             /* out of a stand the foot on that side goes first; then always the one she has gone past further */
             const int   leads = dot(place[0] - place[1], d) > 0.0f ? 0 : 1, past = dot(off(0), d) > dot(off(1), d) ? 0 : 1;
@@ -1621,40 +1609,19 @@ void treads(DogActor *she, std::vector<M> &bones, bool again, bool body)
         {
             const auto twists = [&](int side) { return 1.0f - dot(whole(V{ s_tread[side].turn.z.x, 0.0f, s_tread[side].turn.z.z }), whole(V{ sole[side].z.x, 0.0f, sole[side].z.z })); };
             const auto wrong = [&](int side) { return length(off(side)) + 60.0f * twists(side); };
-            if (const int side = wrong(0) > wrong(1) ? 0 : 1; wrong(side) > (s_calm < 25 ? 4.5f : 7.0f))
+            if (const int side = wrong(0) > wrong(1) ? 0 : 1; wrong(side) > (s_homes ? 1.5f : s_calm < 25 ? 4.5f : 7.0f))
                 lifts(side);
+            else
+                s_settled = true;
         }
         for (int side = 0; side < 2 && !s_round.on; side++)                /* out of reach: it can't wait for the other one */
-            if (const float reach = length(node(s_calf[side]).at() - node(s_thigh[side]).at()) + length(node(s_ankleNode[side]).at() - node(s_calf[side]).at()); s_tread[side].stands && !s_ticks && length(s_tread[side].at - node(s_thigh[side]).at()) > reach * 0.999f)
+            if (const float reach = length(node(s_calf[side]).at() - node(s_thigh[side]).at()) + length(place[side] - node(s_calf[side]).at()); s_tread[side].stands && length(s_tread[side].at - node(s_thigh[side]).at()) > reach * 0.999f)
                 lifts(side);
         s_calm = moving ? 0 : s_calm + 1;
         s_lateMuch = body ? s_lateMuch + (1.0f - s_lateMuch) * 0.2f : 0.0f;
     }
     const float pace = std::min(length(s_goesNow) / PACE, 1.0f), calm = eyes ? 0.15f : 1.0f;
     const V     d = whole(s_goesNow);
-
-    /* which leg is ahead: that hip goes with it, and the other shoulder, and on them the arms with what they hold */
-    if (!again)
-    {
-        float legs = 0.0f;
-        for (int side = 0; side < 2; side++)
-            if (const Tread &one = s_tread[side]; !one.stands && s_tread[1 - side].stands)
-                legs = (side == 0 ? -1.0f : 1.0f) * std::cos(PI * (float)one.t / (float)one.lasts);
-            else if (one.stands && s_tread[1 - side].stands)
-                legs = s_legs;
-        s_legs += (legs - s_legs) * 0.45f;
-    }
-    if (body && s_beats > 0.02f && !s_round.on)
-    {
-        const float strong = s_beats * std::clamp(length(s_goesNow) / PACE, 0.0f, 1.7f) * (eyes ? 0.35f : 1.0f), along = std::fabs(dot(d, f)), way = dot(d, f) < -0.3f ? -1.0f : 1.0f;
-        const float turns = 8.0f * GRAD * s_legs * strong * way * (0.35f + 0.65f * along);
-        moves(bones, 0, node(s_hip).at(), then(around(DOWN, -turns), around(f, 2.4f * GRAD * s_legs * strong)));
-        moves(bones, s_spine, node(s_spine).at(), around(DOWN, turns * 1.1f));
-        moves(bones, s_chest, node(s_chest).at(), around(DOWN, turns * 1.1f));
-        for (int side = 0; side < 2; side++)                /* what she holds sinks a little with every footfall and goes along with her shoulders */
-            moves(bones, s_upper[side], node(s_chest).at(), then(around(DOWN, turns * 0.7f), around(cross(UP, f), 6.0f * GRAD * strong * (std::fabs(s_legs) - 0.5f))));
-        moves(bones, s_neck, node(s_neck).at(), around(DOWN, -turns * 1.4f));               /* her eyes stay where they were */
-    }
 
     /* her body: a little lower, over the foot that stands, and what hangs on it late */
     if (body)
@@ -1666,8 +1633,8 @@ void treads(DogActor *she, std::vector<M> &bones, bool again, bool body)
                 const float up = std::sin(PI * (float)one.t / (float)one.lasts);
                 V           to = s_tread[1 - side].at - node(s_hip).at();
                 to.y = 0.0f;
-                shift = shift + whole(to) * ((1.5f + 1.2f * s_beats) * up * pace * calm);
-                shift.y -= (1.3f + 2.4f * s_beats) * up * pace * calm;
+                shift = shift + whole(to) * (1.5f * up * pace * calm);
+                shift.y -= 1.3f * up * pace * calm;
             }
         const R leans = around(cross(UP, d), 3.5f * GRAD * pace * calm);
         moves(bones, 0, node(s_hip).at(), length(d) > 0.5f ? leans : NONE, shift);
@@ -1719,7 +1686,7 @@ void treads(DogActor *she, std::vector<M> &bones, bool again, bool body)
         if (!one.stands)
         {
             const float u = (float)one.t / (float)one.lasts, there = ease(u);
-            V           goal = place[side] + s_goesNow * ((float)(one.lasts - one.t) + s_gait.leads);
+            V           goal = place[side] + s_goesNow * ((float)(one.lasts - one.t) + LEADS);
             goal.y = floorAt(goal, ground) - s_ankle;
             const V     way = goal - one.from;
             const float high = std::clamp(std::hypot(way.x, way.z) * 0.14f + 4.0f, 4.0f, 10.0f);
@@ -1742,6 +1709,603 @@ void treads(DogActor *she, std::vector<M> &bones, bool again, bool body)
 }
 
 /* She lowers it and walks or runs off: from where her feet were into the motion. */
+bool lonely(DogActor *she)                                  /* and that for a moment already, so that she doesn't turn her back on somebody who steps behind a corner */
+{
+    static int  s_asked = -100, s_since;
+    static bool s_somebody;
+    const int   frame = gameStep();
+    if (frame - s_asked >= 4 || frame < s_asked)
+    {
+        s_since = frame - s_asked > 12 ? 0 : s_since;
+        s_somebody = someNear(she);
+        s_since = s_somebody ? 0 : s_since + frame - s_asked;
+        s_asked = frame;
+    }
+    return !s_somebody && s_since >= 0;
+}
+
+/* ---- walking with the weapon up (switch armed_walk) ----
+ * Legs, hips and back are those of the game's own walk and run, upright; her arms and what they hold are those of the stance. The time of the motion
+ * runs by the way she really goes, so no foot slides. Aside her hips turn into the way and her chest stays; from a little behind that on she walks backwards. */
+struct Gait
+{
+    int   motion = -1;
+    float all = 0.0f;                                       /* its length, seconds */
+    float far = 0.0f;                                       /* cm she goes in one round of it at its own speed */
+    float first = 0.0f;                                     /* the part of it at which her right foot is furthest ahead */
+    float low = 0.0f;                                       /* how far down her ankles get in it: there is the ground */
+    float rises[48] = {}, lowRises = 0.0f;                  /* her body goes up and down in it, cm (a track of its own on the disc); and the ground with that */
+};
+struct
+{
+    const I3rRoot *root = nullptr;
+    Gait  walk, back, run;
+    Gait  waits;
+    int   frame = -10;
+    float stands = 0.0f;                                    /* where in the motion she stands in */
+    float round = 0.0f;                                     /* where in the round she is, from her right foot ahead on, 0..1 */
+    float much = 0.0f, runs = 0.0f, hips = 0.0f, legs = 0.0f, low = 0.0f; /* how much of it is in her; of the run; how far her hips are turned, and her legs further than they; how much of the crouch of the stance */
+    bool  backs = false, goes = false;
+    int   planted = -10;                                    /* the step in which her feet were last put where they stand */
+    struct { bool stands = false; V at, was, off, root; float up = 0.0f; int flies = 0, turns = 0; R turned = NONE; float lag = 0.0f; } foot[2];     /* it stands there; where the motion had it; what is left between the two; how much higher it swings; steps left of a quick one of its own */
+    std::vector<M> last;                                    /* as she was drawn, seen from her: what comes next begins there */
+    std::vector<M> drawn, from;                             /* the same in every other state: a blow, a step, a run; and where this began */
+    int            drawnAt = -10, comes = 0;                /* steps since she came out of one of those */
+    float          faced = 0.0f;
+    bool           down = false;                            /* her hands are down (gait_flow) */
+} s_str;
+constexpr float RUNS_FROM = 4.4f, RUNS_AT = 7.4f, HIPS = 72.0f, LOW_NOW = 0.45f;       /* cm a step: from where on the run comes in, and all of it; degrees; near an enemy, standing */
+constexpr int   LEAVES = 7;                                 /* steps in which a blow or a run takes over from here */
+constexpr int   COMES = 6;                                  /* and in which this takes over from those */
+
+R inverse(const R &r) { return { { r.x.x, r.y.x, r.z.x }, { r.x.y, r.y.y, r.z.y }, { r.x.z, r.y.z, r.z.z } }; }
+
+/* From one figure to another, bone by bone: every joint turns, and no bone gets longer. */
+void blends(std::vector<M> &a, const std::vector<M> &b, float t)
+{
+    static std::vector<M> s_a;
+    if (t <= 0.0f || a.size() != b.size())
+        return;
+    s_a = a;
+    for (std::size_t i = 0; i < a.size(); i++)
+    {
+        const int up = s_parent[i];
+        if (up < 0)
+        {
+            a[i].turn(mix(upright(s_a[i].turn()), upright(b[i].turn()), t));
+            a[i].put(mix(s_a[i].at(), b[i].at(), t));
+            continue;
+        }
+        const M &pa = s_a[(std::size_t)up], &pb = b[(std::size_t)up];
+        const R  ra = upright(pa.turn()), rb = upright(pb.turn()), now = a[(std::size_t)up].turn();
+        a[i].turn(then(mix(then(upright(s_a[i].turn()), inverse(ra)), then(upright(b[i].turn()), inverse(rb)), t), now));
+        a[i].put(a[(std::size_t)up].at() + by(mix(by(s_a[i].at() - pa.at(), inverse(ra)), by(b[i].at() - pb.at(), inverse(rb)), t), now));
+    }
+}
+
+Gait gait(DogActor *she, const char *name, float speed)
+{
+    Gait           one;
+    std::vector<M> bones;
+    one.motion = she->findMotionByName(name);
+    if (one.motion < 0)
+        return one;
+    one.all = she->getMotionLength(one.motion);
+    one.far = speed * one.all * 60.0f;                     /* a step of the game is a sixtieth of the motion */
+    float most = -1.0e9f, middle = 0.0f;
+    one.low = one.lowRises = -1.0e9f;
+    if (DogMotionTrack *track = she->getRootTrack(one.motion); track != nullptr && she->getTrackNumFrame(track) > 1)
+    {
+        const int was = she->m_motion.m_no;
+        she->m_motion.m_no = one.motion;                    /* it is asked about the motion that plays */
+        for (int i = 0; i < 48; i++)
+        {
+            float at[4] = {};
+            she->getRootMove((float)(she->getTrackNumFrame(track) - 1) * (float)i / 48.0f, at);
+            one.rises[i] = at[1], middle += at[1] / 48.0f;
+        }
+        she->m_motion.m_no = was;
+        for (float &rise : one.rises)
+            rise -= middle;
+    }
+    for (int i = 0; i < 48; i++)
+        if (pose(she, one.motion, one.all * (float)i / 48.0f, bones))
+        {
+            for (const int ankle : s_ankleNode)
+                one.low = std::max(one.low, bones[(std::size_t)ankle].at().y), one.lowRises = std::max(one.lowRises, bones[(std::size_t)ankle].at().y + one.rises[i]);
+            if (const float z = bones[(std::size_t)s_ankleNode[0]].at().z - bones[(std::size_t)s_hip].at().z; z > most)
+                most = z, one.first = (float)i / 48.0f;
+        }
+    return one;
+}
+
+/* A motion at that part of its round, where she is and as she faces, her hips turned. */
+bool figure(DogActor *she, const Gait &g, float round, float hips, std::vector<M> &out, bool rises = false)
+{
+    float part = round + g.first;
+    part -= std::floor(part);
+    if (g.motion < 0 || !pose(she, g.motion, part * g.all, out))
+        return false;
+    const R turn = around({ 0.0f, 1.0f, 0.0f }, she->m_rotate[1] + hips);
+    const float step = part * 48.0f, more = step - std::floor(step), rise = g.rises[(int)step % 48] * (1.0f - more) + g.rises[((int)step + 1) % 48] * more;
+    const V     at = out[(std::size_t)s_hip].at(), to = { she->m_trans[0], she->m_trans[1] - s_ankle - (rises ? g.lowRises - rise : g.low), she->m_trans[2] };
+    for (M &m : out)
+    {
+        m.put(by(m.at() - V{ at.x, 0.0f, at.z }, turn) + to);
+        m.turn(then(m.turn(), turn));
+    }
+    return true;
+}
+
+/* The part of its round in which her feet are nearest to where they are now. */
+float nearest(DogActor *she, const Gait &g, float hips)
+{
+    static std::vector<M> s_try;
+    float best = 1.0e9f, when = 0.0f;
+    for (int i = 0; i < 24; i++)
+    {
+        const float part = (float)i / 24.0f;
+        if (!figure(she, g, part, hips, s_try))
+            return 0.0f;
+        float off = 0.0f;
+        for (int side = 0; side < 2; side++)
+        {
+            const V d = s_try[(std::size_t)s_ankleNode[side]].at() - s_shown.ankle[side];
+            off += dot(d, d);
+        }
+        if (off < best)
+            best = off, when = part;
+    }
+    return when;
+}
+
+/* Her upper body, arms and weapon out of the stance go on those hips, as upright as the walk has it. */
+void carries(DogActor *she, const std::vector<M> &stance, std::vector<M> &out, float hips, float swings)
+{
+    const auto  in = [&](int i) -> const M & { return stance[(std::size_t)i]; };
+    const auto  node = [&](int i) -> M & { return out[(std::size_t)i]; };
+    const float heading = she->m_rotate[1];
+    const R     back = around({ 0.0f, 1.0f, 0.0f }, -hips);
+    const V     up = by(node(s_neck).at() - node(s_spine).at(), back), had = in(s_neck).at() - in(s_spine).at(), at = node(s_spine).at();
+    const R     rises = arc(had, up);
+    const V     across = by(node(s_upper[0]).at() - node(s_upper[1]).at(), back), f = ahead(heading), r = right(heading);
+    const float goes = std::clamp(std::atan2(dot(across, f), dot(across, r)), -0.5f, 0.5f) * swings;                    /* her shoulders go with her steps */
+    const R     hip = upright(node(s_spine).turn());
+    for (std::size_t i = (std::size_t)s_spine; i < out.size(); i++)
+        if (under((int)i, s_spine))
+            out[i] = in((int)i);
+    moves(out, s_spine, in(s_spine).at(), then(rises, around({ 0.0f, 1.0f, 0.0f }, -goes)), at - in(s_spine).at());
+    if (const int head = she->getNodeIndexByName("Bip01 Head"); head >= 0)                                               /* her eyes stay where they were */
+        moves(out, head, node(head).at(), inverse(then(rises, around({ 0.0f, 1.0f, 0.0f }, -goes))));
+    node(s_spine).turn(mix(upright(node(s_spine).turn()), hip, 0.5f));
+}
+
+constexpr float WALKS = 3.74f, WALKS_BACK = 2.35f, RUNS_ = 6.84f;                      /* cm a step that each of them goes at its own speed */
+
+void gaits(DogActor *she)
+{
+    if (s_str.root == s_root)
+        return;
+    s_str.root = s_root;
+    s_str.walk = gait(she, "pc_walk__x", WALKS), s_str.back = gait(she, "pc_walk_b__x", WALKS_BACK), s_str.run = gait(she, "pc_run__x", RUNS_);
+    s_str.waits = gait(she, "pc_wait", 1.0f), s_str.waits.first = 0.0f;
+}
+
+/* So much of a figure that was kept, as she stands and faces now. */
+void fades(std::vector<M> &bones, const M &world, const std::vector<M> &kept, float much)
+{
+    static std::vector<M> s_then;
+    const R               turn = upright(world.turn());
+    s_then = kept;
+    for (M &m : s_then)
+    {
+        m.put(by(m.at(), turn) + world.at());
+        m.turn(then(m.turn(), turn));
+    }
+    blends(bones, s_then, much);
+}
+
+/* The walks of 2006 don't go at an even pace, she does: so a foot that stands is kept where it came down until the motion lifts it, and what is
+ * between the two is gone by the time it comes down again. It is the ball of the foot that stands: the heel comes up first. */
+void plants(DogActor *she, std::vector<M> &bones, bool again)
+{
+    constexpr float MOST = 14.0f, REACH = 34.0f, LAGS = 35.0f;
+    constexpr int   QUICK = 5;
+    const auto  node = [&](int i) -> M & { return bones[(std::size_t)i]; };
+    const int   frame = gameStep();
+    const float ground = she->m_trans[1], pace = length(s_goesNow);
+    const V     f = ahead(she->m_rotate[1]), r = right(she->m_rotate[1]);
+    const bool  fresh = s_str.planted < frame - 1;
+    for (int side = 0; side < 2; side++)
+    {
+        auto   &one = s_str.foot[side];
+        const V ball = node(s_toe[side]).at(), ankle = node(s_ankleNode[side]).at();
+        if (!again)
+        {
+            if (fresh)                                      /* from where it was drawn a moment ago */
+            {
+                const bool known = s_shown.frame == frame - 1;
+                one.off = known ? s_shown.ball[side] - ball : V{ 0, 0, 0 }, one.stands = false, one.was = s_str.down ? ball : ball - s_goesNow;
+                if (s_str.down)
+                {
+                    one.up = known ? std::clamp(ball.y - s_shown.ball[side].y, -12.0f, 25.0f) : 0.0f;
+                    const V now = ball - ankle, was = s_shown.ball[side] - s_shown.ankle[side];
+                    one.lag = known ? wrap(std::atan2(was.x, was.z) - std::atan2(now.x, now.z)) : 0.0f;
+                    one.turned = known ? then(inverse(then(upright(node(s_ankleNode[side]).turn()), around(DOWN, one.lag))), s_shown.turn[side]) : NONE, one.turns = known ? 5 : 0;
+                    one.flies = length({ one.off.x, 0.0f, one.off.z }) > MOST ? QUICK : 0;
+                }
+            }
+            one.turns = std::max(one.turns - 1, 0);
+            /* she turns over a foot that stands: it stays as it is, up to so many degrees, and comes along in the air */
+            one.lag = !s_str.down ? 0.0f : fresh ? one.lag : one.stands ? std::clamp(one.lag - wrap(she->m_rotate[1] - s_str.faced), -LAGS * GRAD, LAGS * GRAD) : one.lag * 0.6f;
+            if (s_str.down && !fresh)                       /* against her body, which turns: else no foot stands in a corner */
+                one.was = one.root + by(one.was - one.root, around(DOWN, wrap(she->m_rotate[1] - s_str.faced)));
+            one.root = { she->m_trans[0], 0.0f, she->m_trans[2] };
+            const float went = std::hypot(ball.x - one.was.x, ball.z - one.was.z), low = floorAt(ball, ground);
+            const bool  down = low - ankle.y < s_ankle + 7.0f && low - ball.y < 6.0f && went < (s_str.down && s_str.much < 1.0f ? 1.5f : 0.8f) * pace + (s_str.down ? 0.4f : 0.0f);
+            one.was = ball;
+            if (one.flies > 0)
+                one.stands = false, one.off = one.off * ((float)(one.flies - 1) / (float)one.flies), one.flies--;
+            else
+            {
+                if (down && !one.stands)
+                    one.at = ball + one.off, s_trod = true;
+                one.stands = down;
+                one.off = one.stands ? one.at - ball : one.off * 0.72f;
+                if (one.stands && length(one.off) > MOST && s_str.foot[1 - side].flies == 0)       /* her way has changed under it: a quick step, one foot after the other */
+                    one.flies = QUICK, one.stands = false;
+            }
+            one.off.y = 0.0f;
+            /* a foot on its way forwards passes over the ground and not along it: in the motions it skims the last third of its way */
+            const float high = std::min(low - ankle.y - s_ankle, low - ball.y), over = one.stands ? 0.0f : one.flies > 0 || length(one.off) > 5.0f ? 5.0f : 5.0f * std::clamp((went / std::max(pace, 0.5f) - 1.0f) * 1.6f, 0.0f, 1.0f);
+            one.up += std::clamp(std::max(over - high, 0.0f) - one.up, -3.0f, 4.0f);
+            if (const float much = length(one.off); much > REACH && one.flies == 0)
+                one.off = one.off * (REACH / much), one.at = ball + one.off;
+        }
+        if (length(one.off) > 0.05f || std::fabs(one.up) > 0.05f || one.turns > 0 || std::fabs(one.lag) > 0.01f)
+        {
+            const R lags = around(DOWN, one.lag), more = one.turns > 0 ? then(lags, mix(NONE, one.turned, ease((float)one.turns / 5.0f))) : lags;        /* on its ball */
+            puts(bones, side, ball + by(ankle - ball, more) + one.off - DOWN * one.up, then(upright(node(s_ankleNode[side]).turn()), more), f, r);
+        }
+    }
+    if (!again)
+        s_str.planted = frame, s_str.faced = she->m_rotate[1];
+}
+
+/* ---- walking, running and sprinting with her hands down (switch gait_flow) ----
+ * In 2006 the run begins anew when the walk ends, at its own first step, and a sprint is the same run played faster: she patters. Here one round goes on through all three. How
+ * much of the run is in it comes from how fast she really goes, and so do her steps: faster is a little quicker and a good deal longer. She leans into it when she sets off and
+ * back when she stops, and sprinting her arms swing wider. How fast she goes, and when she answers, is not touched here: this is only what one sees. */
+constexpr float FLOW_FROM = 5.0f, FLOW_AT = 7.6f, SPRINT_AT = 10.8f;       /* cm a step: where the run begins and is all of it; the sprint */
+TUNED float     LONGER = 0.45f, SETS_OFF = 5.0f, SPRINT_LEAN = 6.0f, WIDE_ARMS = 0.4f;           /* how much of the pace is in the length of her steps; degrees for a cm a step more */
+struct
+{
+    int   frame = -10, went = -100;                         /* the last step she really went */
+    float pace = 0.0f, lean = 0.0f, sprint = 0.0f, longer = 1.0f;
+    float stood = 0.0f, faced = 0.0f;                       /* which way she was drawn when this began, and faced then */
+} s_flow;
+
+bool flowing(DogActor *she)
+{
+    const MagLifePC &pc = g_magSystem.m_scene.m_pc;
+    if (feel().gait_flow == 0.0f || !own() || pc.m_actor != she || pc.m_stance != 0 || pc.m_health > 1 || moves::busy())
+        return false;
+    if (pc.m_state == 1)                                    /* she comes to a stop */
+        return s_flow.frame >= gameStep() - 1 && s_str.frame >= gameStep() - 1 && (s_str.much > 0.0f || !s_settled) && gameStep() - s_flow.went < 45;
+    if (pc.m_state != 2 && pc.m_state != 3)
+        return false;
+    const int   no = she->m_motion.getNo();
+    const char *name = no >= 0 ? she->getMotionName(no) : nullptr;
+    if (name == nullptr || std::strstr(name, "turn") != nullptr || std::strstr(name, "_w_") != nullptr || (std::strstr(name, "walk") == nullptr && std::strstr(name, "run") == nullptr))
+        return false;
+    gaits(she);
+    return s_str.walk.motion >= 0 && s_str.run.motion >= 0 && s_str.back.motion >= 0;
+}
+
+/* Her legs reach further and she leans, arms wider: on top of the figure. */
+void accents(DogActor *she, std::vector<M> &bones, const std::vector<M> &other, float hips)
+{
+    const auto node = [&](int i) -> M & { return bones[(std::size_t)i]; };
+    const V    f = ahead(she->m_rotate[1]), r = right(she->m_rotate[1]), way = ahead(she->m_rotate[1] + hips) * (s_str.backs ? -1.0f : 1.0f), at = node(s_hip).at();
+    V          to[2];
+    R          sole[2];
+    for (int side = 0; side < 2; side++)
+    {
+        to[side] = node(s_ankleNode[side]).at(), sole[side] = upright(node(s_ankleNode[side]).turn());
+        to[side] = to[side] + way * (dot(to[side] - at, way) * (s_flow.longer - 1.0f));
+    }
+    if (s_flow.sprint > 0.01f && other.size() == bones.size())                  /* as far again to its side as this arm is from where the other half of the round has it */
+        for (const int arm : s_upper)
+        {
+            const int fore = arm == s_upper[0] ? s_fore[0] : s_fore[1];
+            const V   now = whole(node(fore).at() - node(arm).at()), then_ = whole(other[(std::size_t)fore].at() - other[(std::size_t)arm].at());
+            moves(bones, arm, node(arm).at(), arc(now, whole(now + (now - then_) * (0.5f * WIDE_ARMS * s_flow.sprint))));
+        }
+    const V over = cross(UP, way);
+    moves(bones, 0, at, around(over, 0.45f * s_flow.lean * GRAD), DOWN * (10.0f * std::max(s_flow.longer - 1.0f, 0.0f)));
+    moves(bones, s_spine, node(s_spine).at(), around(over, 0.55f * s_flow.lean * GRAD));
+    moves(bones, s_neck, node(s_neck).at(), around(over, -0.7f * s_flow.lean * GRAD));
+    for (int side = 0; side < 2; side++)
+        puts(bones, side, to[side], sole[side], f, r);
+}
+
+void flows(DogActor *she, std::vector<M> &bones, bool again)
+{
+    static std::vector<M> s_go, s_other, s_straight;
+    const int             frame = gameStep(), state = g_magSystem.m_scene.m_pc.m_state;
+    const V               root = { she->m_trans[0], 0.0f, she->m_trans[2] };
+    if (!again)
+    {
+        const bool  fresh = s_str.frame < frame - 1 || std::hypot(root.x - s_was.x, root.z - s_was.z) > 60.0f;
+        const V     went = s_shown.frame == frame - 1 ? root - s_was : V{ 0, 0, 0 };
+        const float pace = length(went), way = pace > 0.05f && moves::freeEyes() ? wrap(std::atan2(went.x, went.z) - she->m_rotate[1]) : 0.0f, runs = std::clamp((pace - FLOW_FROM) / (FLOW_AT - FLOW_FROM), 0.0f, 1.0f);
+        const bool  running = fresh && pace > 3.0f;                 /* out of a turn, a step, a jump: she is on her way already */
+        s_str.goes = (state == 2 || state == 3) && pace > 0.5f;
+        if (fresh)
+        {
+            s_str.much = running ? 1.0f : 0.0f, s_str.runs = running ? runs : 0.0f, s_str.hips = 0.0f, s_str.legs = 0.0f, s_str.low = 0.0f, s_str.backs = false;
+            s_str.comes = s_str.drawnAt == frame - 1 && s_str.drawn.size() == bones.size() ? 0 : COMES;
+            s_str.from = s_str.drawn;
+            s_flow.stood = s_shown.way, s_flow.faced = she->m_rotate[1];
+            s_flow.pace = running ? pace : 0.0f, s_flow.lean = s_flow.sprint = 0.0f, s_flow.longer = 1.0f;
+        }
+        else if (!s_str.down)                               /* the weapon has just gone down */
+            s_str.comes = 0, s_str.from = s_str.last, s_flow.stood = s_shown.way, s_flow.faced = she->m_rotate[1], s_flow.pace = pace, s_flow.lean = s_flow.sprint = 0.0f, s_flow.longer = 1.0f;
+        s_str.down = true;
+        if (s_str.goes)
+        {
+            const bool was_ = s_str.backs;
+            s_str.backs = std::fabs(way) > (s_str.backs ? 1.6f : 1.92f);                         /* only through her own eyes: she faces where she looks */
+            const float to = std::clamp(s_str.backs ? wrap(way - PI) : way, -HIPS * GRAD, HIPS * GRAD);
+            if (running || s_str.much <= 0.05f)             /* there where her feet are now: out of a stand one of them carries her, and the other one is just passing it */
+                s_str.round = nearest(she, s_str.backs ? s_str.back : runs > 0.5f ? s_str.run : s_str.walk, to);
+            else if (was_ != s_str.backs)
+                s_str.round = nearest(she, s_str.backs ? s_str.back : s_str.walk, to);
+            const float rest = std::clamp((s_str.backs ? wrap(way - PI) : way) - to, -24.0f * GRAD, 24.0f * GRAD), soon = s_str.much <= 0.05f || running ? 1.0f : 0.3f;
+            s_str.hips += (to - s_str.hips) * soon, s_str.legs += (rest - s_str.legs) * soon;
+            s_goesNow = went;
+            s_str.runs += ((s_str.backs ? 0.0f : runs) - s_str.runs) * 0.35f;
+            const float own_ = s_str.backs ? WALKS_BACK : WALKS + (RUNS_ - WALKS) * s_str.runs, far = s_str.backs ? s_str.back.far : s_str.walk.far + (s_str.run.far - s_str.walk.far) * s_str.runs;
+            s_flow.longer += (std::clamp(std::pow(std::max(pace, 0.5f) / own_, LONGER), 0.8f, 1.24f) - s_flow.longer) * 0.25f;
+            const float was = s_str.round;
+            s_str.round += pace / std::max(far * s_flow.longer, 20.0f);
+            for (const float half : { 0.5f, 1.0f })
+                s_falls += was < half && s_str.round >= half;
+            s_str.round -= std::floor(s_str.round);
+        }
+        const bool  hard = state == 3 && sprints();
+        const float wants = state == 1 ? 0.0f : hard ? SPRINT_AT : state == 3 ? 8.6f : WALKS;       /* what the buttons ask for: her body answers before her legs are that fast */
+        s_flow.sprint += ((hard ? 1.0f : 0.0f) - s_flow.sprint) * 0.2f;
+        const float more = wants - s_flow.pace;
+        s_flow.pace += more * 0.3f;
+        s_flow.lean += (std::clamp(more * SETS_OFF, -std::max(1.0f, 0.9f * s_flow.pace), 1.1f * wants) + SPRINT_LEAN * s_flow.sprint - s_flow.lean) * 0.28f;
+        s_str.comes = std::min(s_str.comes + (s_str.goes ? 2 : 1), COMES + 1);
+        s_str.much = std::clamp(s_str.much + (s_str.goes ? 0.34f : -0.17f), 0.0f, 1.0f);
+        s_str.frame = s_flow.frame = frame;
+    }
+    for (int side = 0; side < 2; side++)
+        s_homeAt[side] = bones[(std::size_t)s_ankleNode[side]].at(), s_homeTurn[side] = upright(bones[(std::size_t)s_ankleNode[side]].turn());
+    if (!s_str.goes && s_homeRoot == s_root)
+        for (int side = 0; side < 2; side++)
+            s_homeAt[side] = V{ she->m_trans[0], she->m_trans[1], she->m_trans[2] } + turned(s_homeLocal[side], she->m_rotate[1]), s_homeTurn[side] = then(s_homeSole[side], around(DOWN, she->m_rotate[1]));
+    if (s_str.much > 0.0f && figure(she, s_str.backs ? s_str.back : s_str.walk, s_str.round, s_str.hips, s_go, true))
+    {
+        const auto runsIn = [&](std::vector<M> &to, float round, float hips) {
+            if (s_str.runs > 0.01f && figure(she, s_str.run, round, hips, s_other, true))
+                blends(to, s_other, s_str.runs);
+        };
+        runsIn(s_go, s_str.round, s_str.hips);
+        if (std::fabs(s_str.legs) > 0.5f * GRAD)
+            for (const int thigh : s_thigh)
+                moves(s_go, thigh, s_go[(std::size_t)thigh].at(), around({ 0.0f, 1.0f, 0.0f }, s_str.legs));
+        if (std::fabs(s_str.hips) > 2.0f * GRAD && figure(she, s_str.backs ? s_str.back : s_str.walk, s_str.round, 0.0f, s_straight, true))         /* her chest stays towards where she looks */
+        {
+            runsIn(s_straight, s_str.round, 0.0f);
+            carries(she, s_straight, s_go, s_str.hips, 0.8f);
+        }
+        if (s_flow.sprint > 0.01f && !s_str.backs)
+            figure(she, s_str.run, s_str.round + 0.5f, s_str.hips, s_straight, true);
+        accents(she, s_go, s_straight, s_str.hips);
+        blends(bones, s_go, ease(s_str.much));
+    }
+    if (s_str.comes <= COMES)
+    {
+        M world;
+        std::memcpy(&world, she->m_matrix, sizeof(world));
+        /* out of the move for turning round the game draws her further and further round for five steps, though she faces that way at once: what she comes out of stays where it was */
+        world.turn(then(world.turn(), around(DOWN, wrap(s_flow.stood + she->m_rotate[1] - s_flow.faced - std::atan2(she->m_matrix[2][0], she->m_matrix[2][2])))));
+        fades(bones, world, s_str.from, 1.0f - ease((float)s_str.comes / (float)(COMES + 1)));
+    }
+    if (!s_str.goes)
+    {
+        s_homes = true;
+        treads(she, bones, again, false);
+        s_homes = false;
+    }
+    else
+    {
+        plants(she, bones, again);
+        s_flow.went = frame, s_settled = false;
+    }
+}
+
+/* ---- she is afraid (switch armed_fear) ----
+ * It shows in small things only: she breathes quicker, what she holds trembles now and then, and with nobody near she looks over her shoulder. Nothing of it
+ * takes a button or costs a step of her way; a blow, a block or a step begins from wherever her head and her hands are. */
+struct
+{
+    float fear = 0.0f, much = 0.0f, air = 0.0f, looks = 0.0f;      /* 0 to 1; how much of all this is in her; her breath, a round of it 2 pi; her head, degrees */
+    int   alone = 0, next = 0, t = -1, side = 1, at = -10;
+    float went = 0.0f;                                      /* for tests: the furthest a hand trembled, cm */
+} s_fear;
+constexpr int   LOOK_FIRST = 130, LOOK_OUT = 8, LOOK_STAYS = 24, LOOK_BACK = 36;     /* steps: alone until the first look; her head is round; it goes back; it is over */
+constexpr float LOOK_HEAD = 58.0f, LOOK_CHEST = 17.0f, TREMBLES = 0.55f;             /* degrees; cm */
+
+void strides(DogActor *she, std::vector<M> &bones, bool again)
+{
+    static std::vector<M> s_go, s_other, s_stand;
+    const int             frame = gameStep();
+    const V               root = { she->m_trans[0], 0.0f, she->m_trans[2] };
+    gaits(she);
+    if (!again)
+    {
+        const bool  fresh = s_str.frame < frame - 1 || std::hypot(root.x - s_was.x, root.z - s_was.z) > 60.0f;
+        const V     went = s_shown.frame == frame - 1 ? root - s_was : V{ 0, 0, 0 };
+        const float pace = length(went), way = pace > 0.05f ? wrap(std::atan2(went.x, went.z) - she->m_rotate[1]) : 0.0f;
+        s_str.goes = (frame - s_walkedAt <= 1 || unwinds()) && pace > 0.5f && !s_round.on;
+        if (fresh)
+        {
+            s_str.much = 0.0f, s_str.runs = 0.0f, s_str.hips = 0.0f, s_str.low = 0.0f;
+            s_str.comes = s_str.drawnAt == frame - 1 && s_str.drawn.size() == bones.size() ? 0 : COMES;
+            s_str.from = s_str.drawn;
+        }
+        else if (s_str.down)                                /* she raises it on the way */
+            s_str.comes = 0, s_str.from = s_str.last;
+        s_str.down = false;
+        if (s_str.goes)
+        {
+            if (s_str.much <= 0.05f)                        /* the foot that is ahead now is ahead in the walk as well */
+            {
+                const V d = whole(went), off = s_shown.ankle[0] - s_shown.ankle[1];
+                s_str.round = dot(off, d) * (std::fabs(way) > 1.75f ? -1.0f : 1.0f) > 0.0f ? 0.06f : 0.56f;
+                s_str.backs = std::fabs(way) > 1.75f;
+            }
+            const bool  was_ = s_str.backs;
+            s_str.backs = std::fabs(way) > (s_str.backs ? 1.6f : 1.92f);
+            const float to = std::clamp(s_str.backs ? wrap(way - PI) : way, -HIPS * GRAD, HIPS * GRAD);
+            if (was_ != s_str.backs)
+                s_str.round = nearest(she, s_str.backs ? s_str.back : s_str.walk, to);
+            s_str.hips = s_str.much <= 0.05f ? to : s_str.hips + (to - s_str.hips) * 0.3f;
+            const float rest = std::clamp((s_str.backs ? wrap(way - PI) : way) - to, -24.0f * GRAD, 24.0f * GRAD);
+            s_str.legs = s_str.much <= 0.05f ? rest : s_str.legs + (rest - s_str.legs) * 0.3f;
+            s_goesNow = went;
+            s_str.runs += ((s_str.backs ? 0.0f : std::clamp((pace - RUNS_FROM) / (RUNS_AT - RUNS_FROM), 0.0f, 1.0f)) - s_str.runs) * 0.35f;
+            const float far = s_str.backs ? s_str.back.far : s_str.walk.far + (s_str.run.far - s_str.walk.far) * s_str.runs, was = s_str.round;
+            s_str.round += pace / std::max(far, 20.0f);
+            for (const float half : { 0.5f, 1.0f })
+                s_falls += was < half && s_str.round >= half;
+            s_str.round -= std::floor(s_str.round);
+        }
+        s_str.comes = std::min(s_str.comes + (s_str.goes ? 2 : 1), COMES + 1);      /* on her way it is over when her legs walk */
+        s_str.much = std::clamp(s_str.much + (s_str.goes ? 0.25f : -0.17f), 0.0f, 1.0f);
+        s_str.low += ((lonely(she) || s_str.goes ? 0.0f : LOW_NOW) - s_str.low) * 0.15f;
+        s_str.frame = frame;
+    }
+    /* standing: as with her hands down; with somebody near she sinks a part of the way into the stance */
+    const std::vector<M> stance = bones;
+    if (!again && s_str.waits.all > 0.0f)                   /* she stands as she always does, and breathes quicker */
+        s_str.stands += (1.0f + (feel().armed_fear != 0.0f ? 0.4f * s_fear.fear : 0.0f)) / 60.0f / s_str.waits.all, s_str.stands -= std::floor(s_str.stands);
+    if (figure(she, s_str.waits, s_str.stands, 0.0f, s_stand))
+    {
+        carries(she, stance, s_stand, 0.0f, 0.0f);
+        blends(s_stand, stance, s_str.low);
+        bones = s_stand;
+    }
+    if (s_str.much > 0.0f && figure(she, s_str.backs ? s_str.back : s_str.walk, s_str.round, s_str.hips, s_go))
+    {
+        if (s_str.runs > 0.01f && figure(she, s_str.run, s_str.round, s_str.hips, s_other))
+            blends(s_go, s_other, s_str.runs);
+        if (std::fabs(s_str.legs) > 0.5f * GRAD)
+            for (const int thigh : s_thigh)
+                moves(s_go, thigh, s_go[(std::size_t)thigh].at(), around({ 0.0f, 1.0f, 0.0f }, s_str.legs));
+        carries(she, stance, s_go, s_str.hips, 0.8f);
+        blends(bones, s_go, ease(s_str.much));
+    }
+    if (s_str.comes <= COMES)                               /* out of a blow or a run: from how she was */
+    {
+        M world;
+        std::memcpy(&world, she->m_matrix, sizeof(world));
+        fades(bones, world, s_str.from, 1.0f - ease((float)s_str.comes / (float)(COMES + 1)));
+    }
+    if (!s_str.goes || s_str.much < 0.99f)                  /* her feet stand, or go one after the other to where they are to stand */
+        treads(she, bones, again, !s_str.goes && s_str.much <= 0.0f);
+    else
+        plants(she, bones, again);
+}
+
+/* Throws of its own: those of the game stay as they are. */
+int chance(int n, int from, int to)
+{
+    const unsigned x = (unsigned)n * 2654435761u;
+    return from + (int)((x ^ x >> 15) % (unsigned)(to - from + 1));
+}
+
+void fears(DogActor *she, std::vector<M> &bones, bool again)
+{
+    MagLifePC &pc = g_magSystem.m_scene.m_pc;
+    const int  frame = gameStep();
+    const bool eyes = eyesOn(), may = feel().armed_fear != 0.0f && (pc.m_state == 5 || pc.m_state == 6) && !s_round.on && !block::blocks();
+    if (!again)
+    {
+        if (frame - s_fear.at > 1 || frame < s_fear.at)
+            s_fear.much = s_fear.looks = 0.0f, s_fear.t = -1, s_fear.alone = 0, s_fear.next = LOOK_FIRST;
+        s_fear.at = frame;
+        const bool  alone = lonely(she);
+        const float life = (float)pc.getPcParam1b() / (float)std::max((int)pc.getPcParam1c(), 1);
+        const float fear = std::clamp((alone ? 0.3f : 0.75f) + 0.4f * (1.0f - life) + (breathLeft() < 0.3f ? 0.2f : 0.0f), 0.0f, 1.0f);
+        s_fear.fear += (fear - s_fear.fear) * 0.04f;
+        s_fear.much += ((may ? 1.0f : 0.0f) - s_fear.much) * 0.15f;
+        s_fear.air = std::fmod(s_fear.air + (0.28f + 0.42f * s_fear.fear) / 30.0f * 2.0f * PI, 2.0f * PI);
+        s_fear.alone = may && alone ? s_fear.alone + 1 : 0;
+        if (s_fear.alone == 0)
+            s_fear.t = -1, s_fear.next = LOOK_FIRST;
+        else if (s_fear.t < 0 && s_fear.alone >= s_fear.next && !eyes && std::fabs(notice::head()) < 0.05f)
+            s_fear.t = 0, s_fear.side = chance(s_fear.next + s_fear.side, 0, 2) == 0 ? s_fear.side : -s_fear.side, s_fear.next = s_fear.alone + chance(s_fear.next, 170, 380);
+        if (s_fear.t >= 0 && ++s_fear.t > LOOK_BACK)
+            s_fear.t = -1;
+        const float t = (float)s_fear.t, there = s_fear.t < 0 ? 0.0f : t <= LOOK_OUT ? ease(t / LOOK_OUT) : t <= LOOK_STAYS ? 1.0f : 1.0f - ease((t - LOOK_STAYS) / (LOOK_BACK - LOOK_STAYS));
+        s_fear.looks = s_fear.t >= 0 ? there * (float)s_fear.side : s_fear.looks * 0.6f;                      /* somebody comes: her eyes are at once with him */
+    }
+    if (s_fear.much < 0.02f)
+        return;
+    const auto  node = [&](int i) -> M & { return bones[(std::size_t)i]; };
+    const float heading = she->m_rotate[1], calm = eyes ? 0.5f : 1.0f;
+    const V     f = ahead(heading), r = right(heading), across = cross(UP, f);
+    /* her chest: breath and the turn of the look; her head keeps level */
+    const float air = std::sin(s_fear.air) * (0.7f + 1.3f * s_fear.fear) * s_fear.much * calm;
+    const R     breath = around(across, -air * GRAD), looks = around(DOWN, LOOK_CHEST * 0.5f * s_fear.looks * GRAD);
+    moves(bones, s_spine, node(s_spine).at(), looks);
+    moves(bones, s_chest, node(s_chest).at(), then(breath, looks));
+    moves(bones, s_neck, node(s_neck).at(), then(inverse(breath), around(DOWN, (LOOK_HEAD - LOOK_CHEST) * s_fear.looks * GRAD)));
+    /* her hands: both the same, so that a long weapon stays in them. In bouts, never quite even */
+    const float n = (float)frame, bout = 0.3f + 0.7f * std::max(0.0f, std::sin(n * 0.045f) * std::sin(n * 0.021f + 1.0f) * 1.6f);
+    const float k = std::min(bout, 1.0f) * s_fear.fear * s_fear.much * calm * TREMBLES;
+    const V     off = r * (k * (0.6f * std::sin(n * 1.13f) + 0.4f * std::sin(n * 1.71f + 0.7f))) + DOWN * (k * (0.6f * std::sin(n * 1.37f + 2.0f) + 0.4f * std::sin(n * 0.93f)));
+    if (!again)
+        s_fear.went = std::max(s_fear.went, length(off));
+    if (length(off) > 0.02f)
+        for (int side = 0; side < 2; side++)
+        {
+            const V top = node(s_upper[side]).at(), elbow = node(s_fore[side]).at(), was = node(s_hand[side]).at(), bent = cross(whole(elbow - top), whole(was - elbow));
+            const R had = upright(node(s_hand[side]).turn());
+            bends(bones, s_upper[side], s_fore[side], s_hand[side], was + off, whole(elbow - (top + was) * 0.5f), length(bent) > 0.1f ? whole(bent) : r);
+            const R is = upright(node(s_hand[side]).turn());
+            moves(bones, s_hand[side], node(s_hand[side]).at(), then(then(inverse(is), had), around(f, k * 1.6f * std::sin(n * 1.51f) * GRAD)));
+        }
+}
+
+/* As she was drawn, seen from her. */
+void keeps(std::vector<M> &out, const std::vector<M> &bones, const M &world)
+{
+    const R back = inverse(upright(world.turn()));
+    out = bones;
+    for (M &m : out)
+    {
+        m.put(by(m.at() - world.at(), back));
+        m.turn(then(m.turn(), back));
+    }
+}
+
+/* What she was a moment ago goes over into what comes now. */
+bool lets(std::vector<M> &bones, const M &world)
+{
+    const int since = gameStep() - s_str.frame;
+    if (since < 1 || since > LEAVES || s_str.last.size() != bones.size() || (feel().armed_walk == 0.0f && feel().gait_flow == 0.0f))
+        return false;
+    fades(bones, world, s_str.last, 1.0f - ease((float)since / (float)(LEAVES + 1)));
+    return true;
+}
+
 bool leaves(DogActor *she, std::vector<M> &bones)
 {
     constexpr int SOFT = 6;
@@ -2116,7 +2680,7 @@ void shape(DogActor *she)
     if (!s_knows)
         return;
     const int  frame = gameStep();
-    const bool again = s_shown.frame == frame;
+    const bool again = s_shown.frame == frame && s_shown.phase == phase();       /* drawn twice in one step. But a picture that is kept is drawn before her step, and her move goes on in the same one */
     static std::vector<M> s_bones;
     M                     world;
     std::memcpy(&world, she->m_matrix, sizeof(world));
@@ -2136,6 +2700,7 @@ void shape(DogActor *she)
     if (const int state = g_magSystem.m_scene.m_pc.m_state; !again && s_on && state != s_state && !(s_stance && state == 6))
         stops();                                            /* a blow has hit her: her feet are no longer where the step wanted them */
     const V    plain[2] = { node(s_ankleNode[0]).at(), node(s_ankleNode[1]).at() };
+    const R    plainTurn[2] = { upright(node(s_ankleNode[0]).turn()), upright(node(s_ankleNode[1]).turn()) };
     const bool shapes = s_on || s_after > 0, guard = shapes && !s_on && guards();     /* her feet are those of the guard at once */
     if (s_door.on && !shapes)
     {
@@ -2150,15 +2715,26 @@ void shape(DogActor *she)
     else
     {
         s_door.on = false;
-        const int state = g_magSystem.m_scene.m_pc.m_state;
+        const int  state = g_magSystem.m_scene.m_pc.m_state;
+        const bool armed = state == 5 || state == 6 || ((state == 2 || state == 3) && unwinds());     /* or she has just let it go */
+        const bool flow = !armed && !shapes && flowing(she);
+        const bool walked = !armed && !shapes && !flow && lets(bones, world);
         if (!shapes && own())
         {
-            bool other = sways(she, bones, again);
-            if (state == 5 || state == 6)
+            bool other = sways(she, bones, again) || walked;
+            if (armed && feel().armed_walk != 0.0f)
+                strides(she, bones, again), other = true;
+            else if (flow)
+                flows(she, bones, again), other = true;
+            else if (state == 5 || state == 6)
                 treads(she, bones, again, true), other = true;
             else if (holds(she, bones, again) || leaves(she, bones))
                 other = true;
             other = sinks(she, bones, again) || other;
+            if (state == 5 || state == 6)
+                fears(she, bones, again);
+            if (flow || (armed && feel().armed_walk != 0.0f))
+                keeps(s_str.last, bones, world);
             if (other)
                 gives(she, bones, world);
         }
@@ -2179,7 +2755,7 @@ void shape(DogActor *she)
         float      yaw;
         const bool own_eyes = feel().view == VIEW_EYES && viewRotY(&yaw);
         if (own_eyes && s_kind == ASIDE)                    /* the view stays level, so her arms have to: her legs do the step */
-            h.low *= 0.08f, h.lean *= 0.2f, h.bend *= 0.1f;
+            h.low *= 0.08f, h.lean *= 0.2f, h.bend *= 0.1f, h.tip *= 0.1f, h.head = h.nod = 0.0f;
         const V d = ahead(s_to);
 
         /* her hips and all that hangs on them */
@@ -2220,9 +2796,12 @@ void shape(DogActor *she)
         const R back = then(around(cross(UP, ahead(heading)), 0.5f * h.bend * GRAD * much), arc(UP, UP * 46.0f + chestOff, 0.5f));
         const R turnsBack = around(DOWN, -0.6f * std::clamp(wrap(s_to - heading), -1.0f, 1.0f) * h.twist * GRAD * much);
         moves(bones, s_spine, node(s_spine).at(), then(back, turnsBack));
-        moves(bones, s_chest, node(s_chest).at(), back);
-        const R up_ = around(cross(UP, ahead(heading)), -0.75f * h.bend * GRAD * much), up2 = around(cross(UP, d), -0.5f * h.lean * GRAD * much);
-        moves(bones, s_neck, node(s_neck).at(), then(up_, up2));
+        moves(bones, s_chest, node(s_chest).at(), h.tip != 0.0f ? then(back, around(cross(UP, d), h.tip * GRAD * much)) : back);
+        const R up_ = around(cross(UP, ahead(heading)), -0.75f * h.bend * GRAD * much), up2 = around(cross(UP, d), -0.5f * (h.lean + h.tip) * GRAD * much);
+        R       nods = then(up_, up2);
+        if (h.head != 0.0f || h.nod != 0.0f)
+            nods = then(then(around(cross(UP, ahead(heading)), h.nod * GRAD * much), around(DOWN, std::clamp(wrap(s_to - heading), -1.0f, 1.0f) * h.head * GRAD * much)), nods);
+        moves(bones, s_neck, node(s_neck).at(), nods);
 
         /* her arms */
         const R trunk = then(then(around(cross(UP, ahead(heading)), 1.2f * h.bend * GRAD * much), leans), arc(UP, UP * 46.0f + chestOff));
@@ -2235,7 +2814,9 @@ void shape(DogActor *she)
                 const float cs = std::cos(swing * GRAD), ss = std::sin(swing * GRAD), co = std::cos(out * GRAD), so = std::sin(out * GRAD);
                 return by(DOWN * (cs * co) + f * (ss * co) + r * (away * so), trunk);
             };
-            const V hangs = level(s_lateArms.x, 26.0f) * (much * (!s_stance ? 1.0f : s_light && !own_eyes ? 0.45f : 0.18f));       /* weapon and arms come a little late; before her eyes they stay calm */
+            V       hangs = level(s_lateArms.x, 26.0f) * (much * (!s_stance ? 1.0f : s_light && !own_eyes ? 0.45f : 0.18f));       /* weapon and arms come a little late; before her eyes they stay calm */
+            if (s_kind == ASIDE && feel().step_body != 0.0f && !own_eyes)          /* and they sink when she lands */
+                hangs.y = std::clamp(s_lateArms.x.y, -9.0f, 9.0f) * much * (s_stance ? 0.6f : 0.4f);
             const V a = node(s_upper[side]).at(), b = node(s_fore[side]).at(), c = node(s_hand[side]).at();
             V       upper = whole(b - a), fore = whole(c - b);
             const V wantsUpper = points(h.swing[role], h.out[role]), wantsFore = points(h.swing[role] + h.elbow[role], h.out[role] * 0.5f);
@@ -2433,6 +3014,23 @@ void shape(DogActor *she)
 
     /* what a foot on the ground slides; and how she was drawn, for the next step */
     const bool firm = shapes || guards();
+    if (!again)                                             /* walking: the slower one of her feet is the one she stands on; and how far her back leans */
+    {
+        static V   s_balls[2];
+        static int s_ballsAt = -10;
+        const V    balls[2] = { node(s_toe[0]).at(), node(s_toe[1]).at() }, back = node(s_neck).at() - node(s_spine).at();
+        const float went = std::hypot(she->m_trans[0] - s_was.x, she->m_trans[2] - s_was.z);
+        if (s_ballsAt == frame - 1 && went > 0.5f && went < 60.0f)
+        {
+            float least = 1.0e9f;
+            for (int side = 0; side < 2; side++)
+                least = std::min(least, std::hypot(balls[side].x - s_balls[side].x, balls[side].z - s_balls[side].z));
+            s_skates += least, s_gone += went;
+        }
+        s_balls[0] = balls[0], s_balls[1] = balls[1], s_ballsAt = frame;
+        s_leans = std::max(s_leans, std::atan2(dot(back, ahead(heading)), -back.y) / GRAD);
+        s_hipsLeast = std::min(s_hipsLeast, ground - s_shown.hips.y);
+    }
     for (int side = 0; side < 2; side++)
     {
         const V    ball = node(s_toe[side]).at();
@@ -2445,6 +3043,9 @@ void shape(DogActor *she)
             else
                 s_slidNow[side] = 0.0f;
             s_slid = std::max(s_slid, s_slidNow[side]);
+            static const bool s_logs = std::getenv("ROR15_LOG") != nullptr;
+            if (s_logs && s_slidNow[side] > 2.0f && firm)
+                std::fprintf(stderr, "ror15slid %d state %d act %d side %d now %.1f much %.2f backs %d comes %d planted %d off %.1f tread %d t %d goes %d after %d\n", frame, (int)g_magSystem.m_scene.m_pc.m_state, (int)s_on, side, s_slidNow[side], s_str.much, (int)s_str.backs, s_str.comes, (int)s_str.foot[side].stands, length(s_str.foot[side].off), (int)s_tread[side].stands, s_tread[side].t, (int)s_str.goes, s_after);
             s_stood[side] = stands_;
             s_stoodAt[side] = ball;
         }
@@ -2453,6 +3054,7 @@ void shape(DogActor *she)
         s_shown.turn[side] = upright(node(s_ankleNode[side]).turn());
     }
     s_shown.hips = node(s_hip).at();
+    s_shown.way = std::atan2(she->m_matrix[2][0], she->m_matrix[2][2]);
     for (int side = 0; side < 2; side++)
     {
         const V f = ahead(heading), r = right(heading), a = node(s_upper[side]).at(), b = node(s_fore[side]).at(), c = node(s_hand[side]).at(), way[2] = { whole(b - a), whole(c - b) };
@@ -2472,6 +3074,14 @@ void shape(DogActor *she)
     }
     if (!shapes)
         s_hipsWere[1] = s_hipsWere[0], s_hipsWere[0] = s_shown.hips;
+    if (!again && (feel().armed_walk != 0.0f || feel().gait_flow != 0.0f) && s_str.frame != frame && she == g_magSystem.m_scene.m_pc.m_actor)
+        keeps(s_str.drawn, bones, world), s_str.drawnAt = frame;
+    if (!shapes && !she->isBlendIn() && g_magSystem.m_scene.m_pc.m_state == 1 && she->m_motion.getNo() == s_str.waits.motion && s_str.waits.motion >= 0)      /* so she stands: there her feet go when she stops */
+    {
+        for (int side = 0; side < 2; side++)
+            s_homeLocal[side] = turned(plain[side] - V{ she->m_trans[0], ground, she->m_trans[2] }, -heading), s_homeSole[side] = then(plainTurn[side], around(DOWN, -heading));
+        s_homeRoot = s_root;
+    }
     if (!shapes && !she->isBlendIn() && g_magSystem.m_scene.m_pc.m_state == 1)
         s_ankle += (std::clamp(ground - (plain[0].y + plain[1].y) * 0.5f, 2.0f, 12.0f) - s_ankle) * 0.2f;
     static const bool s_log = std::getenv("ROR15_LOG") != nullptr;
@@ -2479,6 +3089,7 @@ void shape(DogActor *she)
         std::fprintf(stderr, "ror15shape %d act %d step %d after %d floor %.1f under %.1f %.1f hips %.1f high | R %.1f up %s slid %.1f | L %.1f up %s slid %.1f\n", frame, (int)s_kind, s_t, s_after, ground, floorAt(s_shown.ankle[0], ground), floorAt(s_shown.ankle[1], ground), ground - s_shown.hips.y, ground - s_shown.ankle[0].y - s_ankle,
                      s_stood[0] ? "stands" : "-", s_slidNow[0], ground - s_shown.ankle[1].y - s_ankle, s_stood[1] ? "stands" : "-", s_slidNow[1]);
     s_shown.frame = frame;
+    s_shown.phase = phase();
 }
 
 /* ---- the same, for the game's own walk ---- */
@@ -2488,21 +3099,6 @@ bool light(MagLifePC *pc)
         return false;
     learn(pc->m_actor);
     return s_knows;
-}
-
-bool lonely(DogActor *she)                                  /* and that for a moment already, so that she doesn't turn her back on somebody who steps behind a corner */
-{
-    static int  s_asked = -100, s_since;
-    static bool s_somebody;
-    const int   frame = gameStep();
-    if (frame - s_asked >= 4 || frame < s_asked)
-    {
-        s_since = frame - s_asked > 12 ? 0 : s_since;
-        s_somebody = someNear(she);
-        s_since = s_somebody ? 0 : s_since + frame - s_asked;
-        s_asked = frame;
-    }
-    return !s_somebody && s_since >= 0;
 }
 
 void turnsAlong(DogActor *she, float way)
@@ -2516,33 +3112,95 @@ void turnsAlong(DogActor *she, float way)
     she->addBaseRotY(step);
 }
 
+/* Where forwards is: where the picture looks; with the cameras of 2006, where she faced when she set out. */
+float forwards(const DogActor *she, bool fresh)
+{
+    static float s_faced;
+    float        yaw;
+    if (viewNow(&yaw))
+        return yaw;
+    if (fresh)
+        s_faced = she->m_rotate[1];
+    return s_faced;
+}
+
 bool walks(MagLifePC *pc, float way)
 {
+    constexpr float RUN = 8.5f, AHEAD = 0.75f, ASIDE = 0.64f, BACK = 0.5f;     /* cm a step: her run; and the parts of it with the weapon up, the stick all the way */
     if (!light(pc))
         return false;
-    const int frame = gameStep();
-    const bool fresh = frame - s_walkedAt > 1;
+    DogActor  *she = pc->m_actor;
+    const int  frame = gameStep();
+    const bool fresh = frame - s_walkedAt > 1, whole_ = feel().armed_walk != 0.0f;
     if (fresh)                                              /* out of a step, a blow or a run: what she had goes on */
     {
-        const float had = length(s_went), most = (feel().armed_walk != 0.0f ? QUICK : 1.4f) * PACE;
+        const float had = length(s_went), most = whole_ ? RUN * AHEAD : 1.4f * PACE;
         s_wish = had > most ? s_went * (most / had) : s_went;
     }
     s_walkedAt = frame;
-    /* she sees where she goes: forwards as quick as ever, sideways a little slower, backwards slowest */
-    const float along = std::cos(wrap(way - pc->m_actor->m_rotate[1])), sees = feel().way_paces != 0.0f ? 0.9f + 0.1f * along : 1.0f;
-    /* the stick a little: as slow as ever. All the way: twice that forwards, half as much more aside, and back hardly more */
-    const float push = feel().armed_walk != 0.0f && pc->m_health < 2 ? std::clamp((pc->m_stick_mag - 0.45f) / 0.45f, 0.0f, 1.0f) : 0.0f, quick = 1.0f + push * (QUICK - 1.0f) * (0.575f + 0.425f * along);
     static float s_kept = NAN;                              /* half a turn was asked for with the stick held: she faces that way until it is let go or points somewhere else */
+    static bool  s_backs;                                   /* the stick is pulled back: she steps back and keeps facing forwards */
     if (frame - s_round.at <= 18 && frame >= s_round.at)
         s_kept = way;
     else if (fresh || !(std::fabs(wrap(way - s_kept)) < 0.7f))
         s_kept = NAN;
-    if (feel().armed_turns != 0.0f && feel().view != VIEW_EYES && s_eager >= 1.0f && std::isnan(s_kept) && lonely(pc->m_actor))      /* nobody to keep an eye on: she turns to where she goes */
-        turnsAlong(pc->m_actor, way);
-    s_wish = mix(s_wish, ahead(way) * (PACE * s_eager * sees * quick), feel().armed_walk != 0.0f ? 0.35f : 0.55f);
+    const float front = forwards(she, fresh);
+    s_backs = std::fabs(wrap(way - front)) > (s_backs && !fresh ? 1.75f : 2.1f);
+    if (feel().armed_turns != 0.0f && feel().view != VIEW_EYES && s_eager >= 1.0f && std::isnan(s_kept) && lonely(she))      /* nobody to keep an eye on: she turns to where she goes */
+        turnsAlong(she, s_backs ? way + PI : way);
+    /* she sees where she goes: forwards as quick as ever, sideways a little slower, backwards slowest */
+    const float along = std::cos(wrap(way - she->m_rotate[1])), sees = feel().way_paces != 0.0f ? 0.9f + 0.1f * along : 1.0f;
+    float       pace = PACE * sees;
+    if (whole_)                                             /* the stick a little: as slow as ever. All the way: three quarters of her run, less aside, half of it back */
+    {
+        const float full = RUN * (feel().way_paces == 0.0f ? AHEAD : along > 0.0f ? ASIDE + (AHEAD - ASIDE) * along * along : ASIDE + (BACK - ASIDE) * along * along);
+        const float push = pc->m_health < 2 ? std::clamp((pc->m_stick_mag - 0.45f) / 0.45f, 0.0f, 1.0f) : 0.0f;
+        pace += (full - pace) * push;
+    }
+    s_wish = mix(s_wish, ahead(way) * (pace * s_eager), 0.55f);
     const float move[4] = { s_wish.x, 0.0f, s_wish.z, 1.0f };
-    pc->moveBy(move, pc->m_actor->m_trans_ofs[1], 0.0f);
+    pc->moveBy(move, she->m_trans_ofs[1], 0.0f);
     return true;
+}
+
+/* ---- the weapon let go while she walks with it ----
+ * In 2006 she stopped, turned on the spot and began anew. Here she goes on where she went and turns into it meanwhile; under her the legs walk
+ * as they did with the weapon up, backwards until she is half round. Then the walk or the run takes over at the foot that is ahead. */
+struct
+{
+    int  frame = -10;
+    bool on = false;
+} s_unwind;
+constexpr float UNWINDS = 21.0f * GRAD;                     /* a step */
+
+bool unwinds()
+{
+    return s_unwind.on && gameStep() - s_unwind.frame <= 2 && gameStep() >= s_unwind.frame;
+}
+
+bool goesOn(MagLifePC *pc)
+{
+    s_unwind.on = false;
+    if (feel().armed_walk == 0.0f || s_on || !light(pc) || gameStep() - s_walkedAt > 2 || length(s_wish) < 1.0f || pc->m_stick_mag <= 0.0f || pc->m_health > 1)
+        return false;
+    moves::had(s_wish.x, s_wish.z);
+    if (!moves::freeEyes())
+        s_unwind.on = true, s_unwind.frame = gameStep();
+    return true;
+}
+
+float unwinds(MagLifePC *pc, float off)
+{
+    const float left = std::fabs(off), turns = std::min(left, std::clamp(left * 0.4f, 5.0f * GRAD, UNWINDS));
+    s_unwind.frame = gameStep();
+    if (left - turns < 3.0f * GRAD)                         /* round: from here on it is the motion alone, with the foot ahead that is ahead now */
+    {
+        s_unwind.on = false;
+        const int no = pc->m_actor->findMotionByName(pc->m_state == 3 ? "pc_run__x" : "pc_walk__x");
+        if (no >= 0 && no == pc->m_actor->m_motion.getNo())
+            pc->m_actor->setMotionTime(stride(pc->m_actor, no));
+    }
+    return turns;
 }
 
 float low()
@@ -2590,6 +3248,27 @@ void glides(MagLifePC *pc, float *move)
     move[2] += s_wish.z;
 }
 
+bool flows(const void *who)
+{
+    return who == &g_magSystem.m_scene.m_pc && s_flow.frame >= gameStep() - 1 && s_str.down && s_str.goes;
+}
+
+void sounded(const void *who) { s_sounds += who == &g_magSystem.m_scene.m_pc; }
+int  sounds() { return s_sounds; }
+
+/* The clips of 2006 have marks of their own for a step, often a moment beside the foot that lands: one foot, one sound. Her quickest steps are five apart. */
+bool echo(const void *who, bool foot)
+{
+    static struct { int step = -100; bool foot = false; } s_heard;
+    if (who != &g_magSystem.m_scene.m_pc)
+        return false;
+    const int since = (int)gameStep() - s_heard.step;
+    if (since >= 0 && since < 4 && (foot || s_heard.foot))
+        return true;
+    s_heard = { (int)gameStep(), foot };
+    return false;
+}
+
 bool trod(const void *who)
 {
     if (who != &g_magSystem.m_scene.m_pc)
@@ -2610,7 +3289,12 @@ float leaf()
 }
 
 int   falls() { return s_falls; }
-int   hops() { return s_same; }
+float skates() { return s_gone > 1.0f ? 100.0f * s_skates / s_gone : 0.0f; }
+float foot() { return g_magSystem.m_scene.m_pc.m_actor == nullptr ? 0.0f : g_magSystem.m_scene.m_pc.m_actor->m_trans[1] - std::max(s_shown.ankle[0].y, s_shown.ankle[1].y) - s_ankle; }
+float hips() { return s_hipsLeast; }
+float leans() { return s_leans; }
+float trembles() { return s_fear.went; }
+float looksBack() { return LOOK_HEAD * s_fear.looks; }
 bool  somebody()
 {
     DogActor *she = g_magSystem.m_scene.m_pc.m_actor;
@@ -2630,7 +3314,8 @@ int stood()
 void mark()
 {
     s_slid = s_wide = 0.0f;
-    s_falls = s_same = 0, s_chestMost[0] = 90.0f, s_chestMost[1] = -90.0f;
+    s_skates = s_gone = 0.0f, s_leans = -90.0f, s_fear.went = 0.0f, s_hipsLeast = 999.0f, s_sounds = 0;
+    s_falls = 0, s_chestMost[0] = 90.0f, s_chestMost[1] = -90.0f;
     s_stoodNow = s_stoodMost = 0;
     s_slidNow[0] = s_slidNow[1] = 0.0f;                     /* what was before it doesn't count */
     s_leaf = 999.0f;

@@ -1,0 +1,14 @@
+# The beams under the roof are only painted, no wall knows of them. One stood between the view behind her and her: now the camera comes before it.
+room 1 206
+set view = behind
+set beam_view = 0
+her at -50 -1150 facing -340 -1228
+wait 1.5
+expect eye.hides is 7
+set beam_view = 1
+wait 1
+expect eye.hides is 0
+# a chair, a lamp or a beam beside her doesn't bring it closer
+her at -50 -1014 facing 300 -1014
+wait 1.5
+expect eye.hides < 5

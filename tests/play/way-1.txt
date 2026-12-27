@@ -127,7 +127,16 @@ until ajar.is is open within 6
 free
 door to 194
 on skip
+# the first time a girl sits there and cries; the boy comes when she is past her
+expect cries isn't nobody
+expect hide.mood is nobody
+door to 195
+on skip
+wait 5
 expect hide.mood isn't nobody
+hide blind on
+door to 194
+on skip
 door to 171
 on skip
 expect step is 1014
@@ -187,7 +196,7 @@ door to 189
 on skip
 expect step is 1020
 # with all our doors open: the story has shut the hallway (3087) and the wing (3016) from the stairs, so they lead round nothing
-yard has key glass bolt washkey wash homebolt
+yard has key glass bolt washkey wash homebolt rabbit mended
 door to 180
 on skip
 go to -375 0
@@ -208,3 +217,5 @@ hold START
 until chapter is 2 within 120
 let go
 until step is 2001 within 60
+# the mended rabbit's longer breath comes along
+expect sew.breath is 1.10

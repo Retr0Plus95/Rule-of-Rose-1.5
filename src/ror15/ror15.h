@@ -148,6 +148,8 @@ int   doorWait(const void *thread, int frames, bool fresh);
 
 /* The heading "up" on the stick means: the drawn view's, when it isn't the game's own camera. */
 bool viewRotY(float *rot);
+int  viewGone(bool again = false);             /* the view from behind: steps in which it didn't show her, since "mark"; again: count from here */
+int  viewHides();                              /* of seven places on her, how many something painted hides from it now */
 bool behindHer(const float *at);                /* the view from behind: she stands between the picture and this place, so nobody sees it */
 void viewHears(float *eye, float *rot);         /* in the two new views: where the picture is seen from, for sounds with a place */
 void viewLooks(float *yaw, float *pitch);       /* where the two new views look, radians */
@@ -442,6 +444,7 @@ void          doorStep();
 void          drawMelt();
 
 const Smooth &smooth();
+int           lacks();                         // so much of what hangs on her isn't drawn, her brooch, a weapon: 0, or something has hidden her with setHide
 bool          leavesMenu();                    // before a jump to a room: closes the menu that is open; true until it is gone
 int           sceneListTask();                 // the task of the list that is open (the gift door), or -1 (scenes.cpp)
 void          watchPicture(double gap);

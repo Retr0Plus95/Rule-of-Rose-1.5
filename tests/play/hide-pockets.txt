@@ -1,0 +1,27 @@
+# He is looking for her already, and a thrown button calls him away to where it clinks. He puts it into his pocket, so it works once; from then on it rattles there with his steps. The moth is silent.
+room 1 194 step 1014
+hide open
+hide new
+set more_children = 0
+her at 200 500 facing -400 500
+hide at 194 -300 -100 facing -300 -900
+hide seeks 194 -300 -330
+expect hide.mood is searching
+yard lost moth his
+yard lost button hand
+wait 1
+expect hide.rattles is 0
+hold CROSS
+wait 1.2
+let go
+until lost.landed is 1 within 3
+wait 0.4
+expect hide.mood is searching
+# whether he finds HER as well is another thing
+hide blind on
+expect lost.button has room 194
+until lost.button is his within 15
+until hide.mood is calm within 30
+wait 5
+expect hide.rattles > 1
+expect hide.met is 0

@@ -1,0 +1,45 @@
+# Hide and seek upstairs: he waters the pots on the balcony, and his shoes are wet afterwards. For a while one sees where he has gone, also where she wasn't there to see him go; then it dries.
+room 1 194 step 1014
+hide open
+hide new
+hide blind on
+her at 245 544 facing -300 500
+hide at 197 60 -20 facing 207 -30
+hide stop 1
+wait 0.5
+expect hide.prints is 0
+expect hide.wet is 0
+until hide.wet > 20 within 10
+until hide.room is 194.00 within 20
+until hide.prints > 6 within 8
+expect hide.prints.fresh > 1
+# next door there are some as well, from before the door
+door to 195
+free
+door to 194
+free
+expect hide.prints > 3
+until hide.prints is 0 within 70
+# she comes in and he has been through already
+her at 245 544 facing -300 500
+hide at 197 60 -20 facing 207 -30
+hide stop 1
+door to 195
+free
+until hide.room is 194.00 within 20
+wait 4
+door to 194
+free
+expect hide.prints > 2
+# the switch
+set hide_traces = 0
+wait 0.3
+expect hide.wet > -1
+hide at 197 60 -20 facing 207 -30
+hide new
+hide at 197 60 -20 facing 207 -30
+hide stop 1
+until hide.room is 194.00 within 20
+wait 2
+expect hide.prints is 0
+expect hide.wet is 0

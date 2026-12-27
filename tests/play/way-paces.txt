@@ -1,4 +1,4 @@
-# Weapon up, the stick all the way: forwards twice as quick as before (300 cm in two seconds), sideways less, backwards hardly more. Without "Walks with her whole body": forwards as quick as before
+# Weapon up, the stick all the way: forwards three quarters of her run (375 cm in two seconds), sideways 310, backwards 250. Without "Walks with her whole body": forwards as quick as before
 # (150 cm in two seconds), sideways a tenth slower, backwards a fifth (327). Off: every way the same.
 room 1 168
 set stealth = 0
@@ -11,22 +11,22 @@ wait 0.8
 mark
 hold R1+LSUP
 wait 2
-expect her.moved > 290
-expect her.moved < 318
+expect her.moved > 360
+expect her.moved < 390
 hold R1
 wait 0.5
 mark
 hold R1+LSLEFT
 wait 2
-expect her.moved > 200
-expect her.moved < 228
+expect her.moved > 298
+expect her.moved < 325
 hold R1
 wait 0.5
 mark
 hold R1+LSDOWN
 wait 2
-expect her.moved > 130
-expect her.moved < 152
+expect her.moved > 238
+expect her.moved < 262
 expect her.slid < 3
 let go
 room 1 168

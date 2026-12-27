@@ -1,0 +1,450 @@
+# With a weapon up a blow, a block and a step aside begin in every moment of a step at once, forwards, backwards, and while she turns after letting go.
+# Through her own eyes she steps back, and letting go of the weapon she goes on without a stop.
+room 1 168
+set stealth = 0
+set view = behind
+her holds iron pipe
+# forwards, 0.1 s into it
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.1
+press R1+LSUP+CROSS 2
+wait 0.04
+expect her.state is 10
+let go
+wait 0.9
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.1
+hold R1+LSUP+CIRCLE
+wait 0.1
+expect her.blocks is yes
+let go
+wait 0.4
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.1
+press R1+L1+LSUP 1
+hold R1+LSUP
+wait 0.04
+expect her.act is step
+let go
+wait 1
+# forwards, 0.4 s into it
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.4
+press R1+LSUP+CROSS 2
+wait 0.04
+expect her.state is 10
+let go
+wait 0.9
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.4
+hold R1+LSUP+CIRCLE
+wait 0.1
+expect her.blocks is yes
+let go
+wait 0.4
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.4
+press R1+L1+LSUP 1
+hold R1+LSUP
+wait 0.04
+expect her.act is step
+let go
+wait 1
+# forwards, 0.47 s into it
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.47
+press R1+LSUP+CROSS 2
+wait 0.04
+expect her.state is 10
+let go
+wait 0.9
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.47
+hold R1+LSUP+CIRCLE
+wait 0.1
+expect her.blocks is yes
+let go
+wait 0.4
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.47
+press R1+L1+LSUP 1
+hold R1+LSUP
+wait 0.04
+expect her.act is step
+let go
+wait 1
+# forwards, 0.54 s into it
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.54
+press R1+LSUP+CROSS 2
+wait 0.04
+expect her.state is 10
+let go
+wait 0.9
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.54
+hold R1+LSUP+CIRCLE
+wait 0.1
+expect her.blocks is yes
+let go
+wait 0.4
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.54
+press R1+L1+LSUP 1
+hold R1+LSUP
+wait 0.04
+expect her.act is step
+let go
+wait 1
+# forwards, 0.6 s into it
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.6
+press R1+LSUP+CROSS 2
+wait 0.04
+expect her.state is 10
+let go
+wait 0.9
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.6
+hold R1+LSUP+CIRCLE
+wait 0.1
+expect her.blocks is yes
+let go
+wait 0.4
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.6
+press R1+L1+LSUP 1
+hold R1+LSUP
+wait 0.04
+expect her.act is step
+let go
+wait 1
+# forwards, 0.67 s into it
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.67
+press R1+LSUP+CROSS 2
+wait 0.04
+expect her.state is 10
+let go
+wait 0.9
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.67
+hold R1+LSUP+CIRCLE
+wait 0.1
+expect her.blocks is yes
+let go
+wait 0.4
+her at 500 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSUP
+wait 0.67
+press R1+L1+LSUP 1
+hold R1+LSUP
+wait 0.04
+expect her.act is step
+let go
+wait 1
+# backwards, 0.1 s into it
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.1
+press R1+LSDOWN+CROSS 2
+wait 0.04
+expect her.state is 10
+let go
+wait 0.9
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.1
+hold R1+LSDOWN+CIRCLE
+wait 0.1
+expect her.blocks is yes
+let go
+wait 0.4
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.1
+press R1+L1+LSDOWN 1
+hold R1+LSDOWN
+wait 0.04
+expect her.act is step
+let go
+wait 1
+# backwards, 0.4 s into it
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.4
+press R1+LSDOWN+CROSS 2
+wait 0.04
+expect her.state is 10
+let go
+wait 0.9
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.4
+hold R1+LSDOWN+CIRCLE
+wait 0.1
+expect her.blocks is yes
+let go
+wait 0.4
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.4
+press R1+L1+LSDOWN 1
+hold R1+LSDOWN
+wait 0.04
+expect her.act is step
+let go
+wait 1
+# backwards, 0.47 s into it
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.47
+press R1+LSDOWN+CROSS 2
+wait 0.04
+expect her.state is 10
+let go
+wait 0.9
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.47
+hold R1+LSDOWN+CIRCLE
+wait 0.1
+expect her.blocks is yes
+let go
+wait 0.4
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.47
+press R1+L1+LSDOWN 1
+hold R1+LSDOWN
+wait 0.04
+expect her.act is step
+let go
+wait 1
+# backwards, 0.54 s into it
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.54
+press R1+LSDOWN+CROSS 2
+wait 0.04
+expect her.state is 10
+let go
+wait 0.9
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.54
+hold R1+LSDOWN+CIRCLE
+wait 0.1
+expect her.blocks is yes
+let go
+wait 0.4
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.54
+press R1+L1+LSDOWN 1
+hold R1+LSDOWN
+wait 0.04
+expect her.act is step
+let go
+wait 1
+# backwards, 0.6 s into it
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.6
+press R1+LSDOWN+CROSS 2
+wait 0.04
+expect her.state is 10
+let go
+wait 0.9
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.6
+hold R1+LSDOWN+CIRCLE
+wait 0.1
+expect her.blocks is yes
+let go
+wait 0.4
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.6
+press R1+L1+LSDOWN 1
+hold R1+LSDOWN
+wait 0.04
+expect her.act is step
+let go
+wait 1
+# backwards, 0.67 s into it
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.67
+press R1+LSDOWN+CROSS 2
+wait 0.04
+expect her.state is 10
+let go
+wait 0.9
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.67
+hold R1+LSDOWN+CIRCLE
+wait 0.1
+expect her.blocks is yes
+let go
+wait 0.4
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.67
+press R1+L1+LSDOWN 1
+hold R1+LSDOWN
+wait 0.04
+expect her.act is step
+let go
+wait 1
+# let go while she steps back, and up again in the middle of the turn: a blow comes at once
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.5
+hold LSDOWN
+wait 0.07
+hold R1+LSDOWN
+wait 0.1
+press R1+CROSS 2
+hold R1
+until her.state is 10 within 0.2
+let go
+wait 1
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.5
+hold LSDOWN
+wait 0.17
+hold R1+LSDOWN
+wait 0.1
+press R1+CROSS 2
+hold R1
+until her.state is 10 within 0.2
+let go
+wait 1
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.7
+hold R1+LSDOWN
+wait 0.5
+hold LSDOWN
+wait 0.3
+hold R1+LSDOWN
+wait 0.1
+press R1+CROSS 2
+hold R1
+until her.state is 10 within 0.2
+let go
+wait 1
+# through her own eyes
+set view = eyes
+her at 1100 1500 facing 1600 1500
+hold R1
+wait 0.8
+mark
+hold R1+LSDOWN
+wait 1
+expect her.moved > 95
+expect her.turned < 3
+mark
+hold LSDOWN
+wait 0.5
+expect her.stood < 2
+expect her.moved > 50
+expect her.turned < 3
+let go

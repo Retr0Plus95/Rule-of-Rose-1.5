@@ -1,0 +1,101 @@
+# The girl who cries can be comforted: the ribbon in her lap, and the sobs stop. She gets up, and from then on she stands there and looks to where the boy is. At the end the ribbon comes back.
+room 1 194 step 1014
+hide open
+hide new
+hide rehearsal
+her lacks a4c
+yard lost ribbon drawer
+her at -300 235 facing -345 150
+wait 0.6
+# with nothing for her there is nothing to do
+expect soothes is cries
+yard lost ribbon hers
+wait 0.2
+expect soothes is near
+press CROSS 3
+wait 0.3
+expect soothes is comforted
+expect lost.ribbon is the girl's
+expect ears.all hasn't ev3_olivia_cry
+until cries.does is stands within 5
+wait 2.5
+expect her.act is no
+go to -285 440
+expect her.z > 380
+# a noise is nothing to her any more
+hold toward -285 150 run
+wait 0.6
+let go
+expect cries.does is stands
+expect cries.times is 0
+# past her: he comes, and she is still there
+door to 196
+free
+until hide.rehearsed is yes within 6
+hide blind on
+wait 1
+door to 194
+free
+expect cries is calm
+expect cries.does isn't cries
+expect lost.ribbon is the girl's
+reload
+free
+expect soothes is comforted
+expect lost.ribbon is the girl's
+die
+wait 1
+free
+expect soothes is comforted
+expect lost.ribbon is the girl's
+# the end: he gives it back with what he has
+yard lost button his
+hide turns curtain
+wait 0.3
+door to 196
+free
+go to -520 30
+until yard.shows is flat-button within 12
+expect lost.ribbon is hers
+expect lost.button is hers
+# a sweet does it too, and then it is gone
+room 1 194 step 1014
+hide open
+hide new
+hide rehearsal
+yard lost ribbon drawer
+her lacks a4c
+her has a4c
+her at -300 235 facing -345 150
+wait 0.6
+set view = eyes
+wait 0.3
+press CROSS 3
+wait 0.3
+expect soothes is comforted
+expect begs.sweets is 0
+# laid down before her
+room 1 194 step 1014
+hide open
+hide new
+hide rehearsal
+set view = original
+her at -300 260 facing -345 150
+wait 0.5
+yard lost ribbon hand
+press CROSS 3
+until soothes is comforted within 3
+expect lost.ribbon is the girl's
+# nobody plays any more: the ribbon is hers at once. And switched off she can't be comforted
+set hide_and_seek = 0
+wait 0.3
+expect lost.ribbon is hers
+room 1 194 step 1014
+set comforts = 0
+hide open
+hide new
+hide rehearsal
+yard lost ribbon hers
+her at -300 235 facing -345 150
+wait 0.6
+expect soothes is no

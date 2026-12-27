@@ -89,35 +89,63 @@ expect yard.near is shell
 press CROSS 3
 wait 0.4
 expect lost.shell is hers
-# all five at the kennel; nothing happens as long as she is there
+# at the kennel lies a plank with three of them in chalk: each comes to lie in its place, whoever wants it notices, and nothing more happens as long as she is there
 room 1 170 step 1014
+yard new
 yard has glass
-yard lost button kennel
-yard lost shell kennel
 yard lost tooth kennel
 yard lost moth kennel
+yard lost shell hers
+yard lost button hers
+her at -270 -1960 facing -330 -2082
 wait 0.3
-yard lost ribbon hers
-her at -270 -1970 facing -330 -2082
-wait 0.3
-yard lost ribbon hand
+yard lost shell hand
 press CROSS 3
 wait 1.2
-expect lost.ribbon is kennel
-expect yard.has hasn't mended
-door to 175
-free
-expect yard.has has mended
-expect lost.ribbon is given
-door to 170
-free
-her at -270 -1960 facing -292 -2022
+expect lost.shell is kennel
+expect yard.has hasn't brought
+# the button isn't wanted there: it lies where she put it, and she can take it again
+yard lost button hand
+press CROSS 3
+wait 1.2
+expect lost.button has room 170
+yard lost button hers
+# the chewed rabbit goes with her as it is, and doesn't mend itself
+her at -240 -1960 facing -262 -2020
 wait 0.4
-expect yard.near is mended
+expect yard.near is toy
+expect yard.sign is hand
 press CROSS 3
 wait 0.5
-expect yard.shows is rabbit-mended
-expect bag isn't nothing
-expect yard.has has sweet
+expect yard.shows is toy
+expect yard.has has rabbit
 press CROSS 3
 wait 0.4
+door to 175
+free
+expect yard.has has brought
+expect yard.has hasn't mended
+expect lost.shell is given
+expect lost.tooth is given
+expect lost.moth is given
+expect lost.button is hers
+door to 170
+free
+her at -270 -1960 facing -301 -2011
+wait 0.4
+expect yard.near is sweet
+mark
+press CROSS 3
+wait 0.6
+expect bag isn't nothing
+expect yard.has has sweet
+expect yard.near isn't sweet
+# the rabbit is among her papers, and it can't be thrown
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+expect yard.shows is flat-rabbit
+press CROSS 3
+wait 0.5
+expect lost.hand is none

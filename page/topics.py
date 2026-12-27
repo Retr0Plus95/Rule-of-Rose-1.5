@@ -77,6 +77,24 @@ def doors(h, c, x, foot, size):
                     f'<circle cx="{n(x - 77 * size)}" cy="{n(foot - 74 * size)}" r="{n(4 * size)}" fill="{c["window"]}"/>', fill(place(GIRL, x + 4 * size, foot + 8 * size, 1.45 * size), c["near"])])
 
 
+def puzzles(h, c, x, foot, size):
+    """The children's poster with a key on it, and a knitted rabbit that has lost an eye leans against it. Its thread leads away."""
+    shape, line = at(x, foot, size)
+    edge = f'stroke="{c["near"]}" stroke-width="{n(2.2 * size)}"'
+    out = [shape("M-78 -4 L-84 -152 L-30 -148 L34 -154 L38 -40 L22 -34 L26 -6 L-20 -2 Z", c["page"], edge),
+           line("M-74 -112 L30 -114 M-76 -76 L32 -78 M-77 -40 L22 -42 M-42 -112 L-40 -6 M-6 -113 L-4 -6", c["soft"], 1.8),
+           line("M-52 -131 C-52 -141 -36 -141 -36 -131 C-36 -121 -52 -121 -52 -131 M-36 -131 L4 -132 M-4 -132 L-4 -122 M4 -132 L4 -120", c["near"], 3.6),
+           line("M-66 -84 L-66 -100 L-59 -106 L-52 -100 L-52 -84 Z M-32 -84 L-32 -96 L-14 -96 L-14 -84 M-30 -96 L-27 -103 L-19 -103 L-16 -96 M6 -84 L22 -100 M6 -92 L14 -84", c["soft"], 2.2),
+           line("M-67 -62 C-67 -70 -52 -70 -52 -62 C-52 -52 -67 -52 -67 -62 M-62 -63 L-61 -62 M-57 -63 L-56 -62 M-63 -58 C-61 -55 -58 -55 -56 -58", c["red"], 2.2),
+           line("M-32 -50 L-16 -66 M-32 -66 L-16 -50", c["red"], 3.8), line("M-64 -14 L-64 -28 L-54 -28 L-54 -14 M-32 -16 L-24 -30 L-14 -16 Z", c["soft"], 2.2)]
+    wool = c["mid"]
+    out += [shape("M46 -92 C36 -116 34 -146 44 -150 C56 -150 58 -118 58 -94 Z M66 -94 C68 -118 78 -142 88 -140 C96 -134 88 -108 78 -90 Z", wool, edge), shape("M36 -78 C36 -104 88 -104 88 -78 C88 -58 76 -52 62 -52 C48 -52 36 -58 36 -78 Z", wool, edge),
+            shape("M34 0 C28 -34 42 -52 62 -52 C82 -52 96 -34 90 0 Z", wool, edge), shape("M22 0 C20 -14 44 -16 48 0 Z M78 0 C80 -16 104 -14 102 0 Z", wool, edge), shape("M46 -54 C54 -47 72 -47 78 -54 L80 -47 C70 -40 54 -40 44 -47 Z", c["red"]),
+            f'<circle cx="{n(x + 74 * size)}" cy="{n(foot - 79 * size)}" r="{n(6.4 * size)}" fill="{c["window"]}" stroke="{c["near"]}" stroke-width="{n(1.6 * size)}"/>', line("M72 -79 L72 -78 M76 -79 L76 -78", c["near"], 2.2),
+            line("M45 -84 L55 -74 M55 -84 L45 -74", c["near"], 2.8), line("M58 -66 L62 -62 L67 -66", c["red"], 2.2), line("M98 -4 C116 -16 122 4 108 6 C96 8 104 -10 128 -6", c["red"], 3)]
+    return "".join(out)
+
+
 def models(h, c, x, foot, size):
     """A lantern, and notes in its light."""
     shape, line = at(x, foot, size)
@@ -131,6 +149,7 @@ TOPICS = {
     "movement": (movement, "A girl runs, and leaves fly round her"),
     "enemies": (enemies, "Three children with the heads of rabbits, their eyes alight"),
     "doors-and-rooms": (doors, "A girl stands in an open door, and light falls out of the room behind her"),
+    "puzzles": (puzzles, "A poster drawn by children, with a key on it, and a knitted rabbit that has lost an eye"),
     "models-light-and-sound": (models, "A lantern, and notes in its light"),
     "bag-map-and-menus": (bag, "A red bag, and a map with a cross on it looks out"),
     "tools": (tools, "An old television. On its screen the moon has a red ring round it, and beside it is a green tick"),

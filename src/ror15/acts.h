@@ -28,11 +28,18 @@ void stops();                                   /* something else took her in th
 /* Weapon up, switch light_feet: she walks with steps of her own instead of the motions of 2006. */
 bool light(MagLifePC *pc);                      /* it is so: the motion under it is the one she stands in */
 bool walks(MagLifePC *pc, float way);           /* one step of that way; false: the game's own */
+bool goesOn(MagLifePC *pc);                     /* the weapon is let go, or sinks for a sprint, while she walks with it: she goes on, and turns into her way as she goes */
+bool unwinds();                                 /* she does that now */
+float unwinds(MagLifePC *pc, float off);        /* one step of it: how far she turns, of so much that is left */
 float low();                                    /* nobody is near, and what she holds has sunk: 0 to 1 */
 void eager(float much);                         /* of that pace from now on, 0 to 1 */
 void rounds(int step, float by, float left);    /* she turns round on the spot (about.cpp): this step of it, how far in all, what is still to go. Her feet do it in two steps */
 void shifts(MagLifePC *pc, int steps);          /* her body goes with it over the foot that has landed, in so many steps */
 void glides(MagLifePC *pc, float *move);        /* she stops: what is left of her pace */
+bool flows(const void *who);                    /* walking and running, her feet are where acts.cpp has them (gait_flow): the steps in the motion aren't hers */
+void sounded(const void *who);                  /* a step of somebody was heard */
+int  sounds();                                  /* so many of hers since mark() */
+bool echo(const void *who, bool foot);          /* that foot was heard a moment ago already */
 bool trod(const void *who);                     /* one of those steps has just come down, once: for the sound of it */
 
 /* On her way through a door: her hand leads it, her arm pushes it, her shoulder hits it, both hands and her weight push it (no breath left);
@@ -53,7 +60,12 @@ float wide();                                   /* and the furthest her two ankl
 int   stood();                                  /* and the most steps in a row in which she hardly went */
 int   falls();                                  /* for tests: footfalls with the weapon up since mark() */
 bool  somebody();                               /* an enemy near her, or one she keeps her eye on */
-int   hops();                                   /* of them: twice the same foot, or both in the same step */
+float skates();                                 /* how much of her way the foot she stands on goes along, percent */
+float trembles();                               /* the furthest her hands trembled since mark(), cm */
+float looksBack();                              /* how far her head is turned over her shoulder, degrees; to her left it is below 0 */
+float foot();                                   /* how high the lower one of her feet is over the ground now, cm */
+float hips();                                   /* the lowest her hips were since mark(), cm over the ground */
+float leans();                                  /* degrees her back leans forward at most */
 float chestWent();                              /* and how many degrees her chest went to and fro against where she faces */
 float slides();                                 /* for tests: the most a standing foot slid during a move since mark(), cm; sum of one stand */
 float leaf();                                   /* how near her hand or her shoulder came to a door she went through, cm */

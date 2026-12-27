@@ -32,11 +32,11 @@ How we test with it: [The app, and how we test](../app.md).
 - A list of buttons that light up as you press them
 - Mods by others: our tools explained
 
-From the [roadmap](../../ROADMAP.md#8-tools).
+From the [roadmap](../../ROADMAP.md#9-tools).
 <!-- next: end -->
 
 ---
 
 <!-- way: begin -->
-[All that's new](../../CHANGELOG.md) · [Chapters](chapters.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · **Tools** · [RosePan and the release](rosepan-and-the-release.md)
+[All that's new](../../CHANGELOG.md) · [Chapters](chapters.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · [Puzzles](puzzles.md) · [Models, light and sound](models-light-and-sound.md) · [Bag, map and menus](bag-map-and-menus.md) · **Tools** · [RosePan and the release](rosepan-and-the-release.md)
 <!-- way: end -->

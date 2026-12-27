@@ -1,0 +1,52 @@
+# Hide and seek upstairs, the second half: they cheat. He bolts the door between the two sickrooms, on the Sickroom's side, and she can hear it. She can draw it again there; a save keeps it.
+room 1 195 step 1014
+hide open
+hide new
+hide lost 1
+set more_children = 1
+wait 0.2
+expect hide.bolt is open
+hide blind on
+hide at 196 -655 170 facing -640 -70
+hide stop 3
+until hide.bolt is shut within 20
+expect ears.name is wo_lock_the_door
+# from this side it doesn't open
+her at -800 425 facing -800 350
+press CROSS 3
+wait 1
+on
+expect room is 195
+reload
+free
+expect hide.bolt is shut
+door to 194
+free
+door to 196
+free
+go to -800 325
+expect hide.bolt.near is yes
+wait 0.3
+expect notices is place
+press CROSS 3
+wait 0.6
+expect hide.bolt is open
+expect hide.bolt.near is no
+expect her.state is 1
+expect room is 196
+# in the two new views the same
+set view = behind
+hide bolt shut
+wait 0.3
+press CROSS 3
+wait 0.3
+expect hide.bolt is open
+set view = eyes
+hide bolt shut
+wait 0.3
+press CROSS 3
+wait 0.3
+expect hide.bolt is open
+door to 195
+free
+expect room is 195

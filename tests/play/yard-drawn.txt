@@ -1,0 +1,31 @@
+# The children draw the new girl: one drawing in each of the four rooms upstairs, and one thing she wears is drawn with care on each. They are gone with their switch, with the Sewing Room's, whose answers they are, and with hide and seek.
+room 1 194 step 1014
+hide open
+hide new
+hide still on
+wait 0.2
+expect yard.things has her-collar
+door to 195
+free
+expect yard.things has her-sleeve
+door to 196
+free
+expect yard.things has her-front
+door to 194
+free
+door to 197
+free
+expect yard.things has her-hem
+set drawn_upstairs = 0
+wait 0.3
+expect yard.things hasn't her-hem
+set drawn_upstairs = 1
+wait 0.3
+expect yard.things has her-hem
+set sewing_room = 0
+wait 0.3
+expect yard.things hasn't her-hem
+set sewing_room = 1
+set hide_and_seek = 0
+wait 0.3
+expect yard.things hasn't her-hem

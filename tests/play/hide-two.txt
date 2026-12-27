@@ -1,0 +1,18 @@
+# Two boys walk about in a narrow hallway. They don't walk through each other: the second one steps to the wall and lets the first one by, and whoever comes later waits before a door somebody is just coming through.
+room 1 194 step 1014
+hide open
+hide new
+hide lost 1
+hide blind on
+her at 245 544 facing -300 500
+hide at 194 -300 -330 facing -300 400
+hide tells at 194 -300 200 facing -300 -300
+hide tells stop 3
+hide stop 0
+until tells.aside is yes within 12
+until tells.aside is no within 5
+wait 60
+expect hide.closest > 50
+until tells.stop is 0 within 60
+expect hide.closest > 50
+expect hide.closest < 200

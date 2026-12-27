@@ -1,0 +1,32 @@
+# The rabbit is mended in the Sewing Room and nowhere else: only with the button and the ribbon, both are used up, and from then on her breath lasts a little longer, in the next chapter too (the end of this test, and way-1).
+room 1 200 step 1014
+yard new
+yard has sewkey sewing rabbit ranout
+wait 0.5
+her at 1138 300 facing 1240 301
+wait 0.4
+expect yard.near isn't rabbit
+expect sew.breath is 1.00
+yard lost button hers
+yard lost ribbon hers
+wait 0.4
+expect yard.near is rabbit
+press CROSS 3
+wait 0.6
+expect yard.shows is rabbit-sewn
+picture rabbit-sewn
+press CIRCLE 3
+wait 0.5
+expect yard.has has mended
+expect sew.breath is 1.10
+expect yard.near isn't rabbit
+# the story's own way into chapter 2 (a jump begins with a new game's flags and would take it from her)
+room 1 189 step 1020
+yard has sewkey sewing rabbit button ribbon mended
+expect sew.breath is 1.10
+touch 84fc
+hold START
+until chapter is 2 within 120
+let go
+until step is 2001 within 60
+expect sew.breath is 1.10

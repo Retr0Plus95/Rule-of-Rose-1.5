@@ -11,6 +11,7 @@
  *   scene 1 168 ev104       until this scene plays. "hold START" turns its pages, "until scene is 0" waits for its end
  *   fast on|off            as quick as the PC can; off: at the pace of play
  *   set dodge = 1          numbers of feel.def, for this test. After "room": that sets them all back
+ *   key CROSS J            that button is on this key now, as if the player had changed it. After "room"
  *   her at X Z [facing X Z] | her life 50 | her holds iron pipe | her unhurt on|off | her slow 2 (slow motion: a test plays as ever)
  *   brown here | brown at X Z | brown go|stay|come
  *   brown find 2671              he gets the scent of that thing, as from her bag, and leads the way
@@ -23,7 +24,7 @@
  *   flag NUMBER on|off           or only "flag NUMBER": the fact "flag" then says whether it is set, 0 or 1
  *   choose THING                 in the open bag: the cursor goes to that thing, one press after another
  *   press CROSS+UP [STEPS] | hold R1 | let go          the stick: LSUP LSDOWN LSLEFT LSRIGHT (LSUP*0.6: not all the way), for "press" the right one too: RSLEFT ...
- *   hold toward X Z [sneak|walk|run|sprint]     the way from her to there, kept until "let go", also in the next room
+ *   hold [R1] toward X Z [sneak|walk|run|sprint]     the way from her to there, kept until "let go", also in the next room
  *                          X Z can be "place 1" everywhere: the room's good standing places, the roomiest first, the next ones far apart
  *   walk to X Z|brown|enemy|lost [sneak|walk|run|sprint]
  *   chapter 2                    the chapter from its own beginning
@@ -75,6 +76,7 @@
  *   film NAME EVERY [sound] | off      from here on a picture every EVERY steps, whatever is asked meanwhile; no order takes longer by it. sound: NAME.raw is what one
  *                               would hear meanwhile (s16, both ears, 48000 a second), 1600 of them for each step. tools/clip.py makes a film of it
  *   whole on|off                pictures and films with what is drawn over the game: papers, signs, words
+ *   floors                       what the floor of this room is made of, as the game knows it for her steps, and which parts of it are something else
  *   who | facts [BEGINS] | told | places [HOW MANY] | places wall     two places with a wall between, to test what goes through it
  *   close r_hand DEGREES UP CM | close off     a piece of her from close by, view behind: from so many degrees round her (0: before her), so
  *                               many cm higher, so far away. head, chest, r_hand, l_hand, feet, hip
@@ -102,6 +104,7 @@ extern char __executable_start, __data_start, _end;         /* the linker's: whe
 #include "ror15/about.h"
 #include "ror15/ask.h"
 #include "ror15/balance.h"
+#include "ror15/block.h"
 
 #include "dog/dogactor.h"
 #include "emy/emy_main.h"
@@ -135,7 +138,9 @@ extern char __executable_start, __data_start, _end;         /* the linker's: whe
 #include "ror15/doorway.h"
 #include "ror15/scan.h"
 #include "ror15/hide.h"
+#include "ror15/ways.h"
 #include "ror15/yard.h"
+#include "rosepan/io/rosepan_input.h"
 #include "rosepan/rendering/rosepan_renderer.h"
 #include "rosepan/rosepan_eventtest.h"
 #include "sdk/iop_voice.h"
@@ -143,6 +148,7 @@ extern char __executable_start, __data_start, _end;         /* the linker's: whe
 #include "task/tsk_man.h"
 #include "utl/utlrand.h"
 
+#include <SDL3/SDL_keyboard.h>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -188,6 +194,7 @@ bool             s_open;            /* somebody can ask at all */
 
 std::string s_leads;
 unsigned    s_leadNumber;
+std::map<int, RosePan_InputButtonBinding> s_keys;   /* what a test has put on other keys, as it was before */
 bool        s_fast, s_busy, s_looks, s_trace;
 std::string s_film;                         /* film: the first part of its pictures' names; empty: off */
 int         s_filmEvery;
@@ -289,6 +296,7 @@ void mark()
     doorway::mark();
     beyondMark();
     camera::mark();
+    viewGone(true);
     float at[4] = {};
     if (her().m_actor != nullptr)
         std::copy(her().m_actor->m_trans, her().m_actor->m_trans + 3, at);
@@ -461,6 +469,9 @@ Facts facts()
         const float *at = her().m_actor != nullptr ? her().m_actor->m_trans : viewAt(), from[3] = { at[0], at[1] - 150.0f, at[2] }, to[3] = { viewAt()[0], from[1], viewAt()[2] };
         number("eye.behind", (1.0f - freeShare(from, to)) * std::hypot(to[0] - from[0], to[2] - from[2]));
     }
+    number("eye.gone", viewGone());             /* from behind: steps since "mark" in which she wasn't in the picture */
+    number("eye.lens", std::round(g_magSystem.m_scene.m_camera_entity.m_angle * 573.0f) / 10.0f);      /* the game's own camera: how wide it looks, degrees */
+    number("eye.hides", viewHides());           /* from behind: of seven places on her, how many something painted hides */
     number("door.over", beyondOver());             /* cm that the floor or a wall of one room was drawn into the other one, while the door stood open */
     f["sky"] = skyShows();                      /* own, behind the door, none */
     f["door.glass"] = glassShows();             /* the room behind the panes of a shut door */
@@ -470,10 +481,18 @@ Facts facts()
     number("her.slid", acts::slides());             /* a foot that stood on the ground, during a move of her own, cm */
     number("her.wide", acts::wide());              /* the furthest her ankles were from each other, cm, seen from above */
     number("her.falls", acts::falls());
-    number("her.hops", acts::hops());
+    number("her.sounds", acts::sounds());           /* steps of hers that were heard */
+    number("her.skates", acts::skates());
+    number("her.leans", acts::leans());
+    number("her.foot", acts::foot());               /* the lower one of her feet over the ground, cm */
+    number("her.hips", acts::hips());               /* the lowest her hips were since "mark", cm over the ground */
+    number("her.trembles", acts::trembles());
+    number("her.looks", std::round(acts::looksBack()));
     number("her.chest", acts::chestWent());
     number("her.low", acts::low());                /* what she holds hangs down before her: 0 held up, 1 low */
     number("her.stood", acts::stood());            /* the longest she went less than 0.6 cm a step, in steps */
+    f["her.blocks"] = block::blocks() ? "yes" : "no";
+    f["her.lacks"] = std::to_string(lacks());
     f["her.act"] = about::on() ? "turn" : !acts::on() ? "no" : acts::kind() == acts::ASIDE ? "step" : acts::kind() == acts::LEAP ? "leap" : acts::kind() == acts::RUNS ? "jump" : "hop";
     number("eyes.jolt", eyes::jolt());
     number("camera.asked", camera::asked());       /* cuts the game wanted */
@@ -498,13 +517,17 @@ Facts facts()
     f["fog"] = text("%d: %.3g %.3g %.3g %.3g", (int)scene.m_2aa84, fog[0], fog[1], fog[2], fog[3]);
     f["flags"] = text("%08x %08x, drawn %x", g_gamMan.m_flags, g_gamMan.m_flags2, g_magSystem.m_scene.getDrawFlags());
     f["dark"] = g_magSystem.m_scene.getFadeState() == 6 ? "yes" : "no";      /* gone to black, and nobody has brought the light back */
+    f["her.ground"] = ways::GROUND[ways::ground(at)];
     f["her.floor"] = g_gamMan.pickSectaCell(at, 0) != nullptr ? "yes" : "no";
     notice::facts(&f);
     f["place"] = placeShown();
     f["her.holds"] = itemName((u_short)g_gamMan.m_equipItem);
     place("her", at);
     if (her().m_actor != nullptr)
+    {
+        number("her.faces", std::round(her().m_actor->m_rotate[1] * 57.29578f));
         number("her.turned", std::round(std::fabs(std::remainder(her().m_actor->m_rotate[1] - s_faced, 6.2831853f)) * 57.29578f));
+    }
     number("her.moved", std::round(std::hypot(at[0] - s_mark[0][0], at[2] - s_mark[0][1])));
     if (const marks::Again again = marks::again(); again.known)       /* a mark was played: cm beside the way of then */
     {
@@ -693,6 +716,9 @@ Done room(std::istringstream &in)
             return no(text("she is in %d:%d instead", (int)g_gamMan.m_chapter, (int)g_gamMan.m_wrdNo));
         seed();
         look::walks(false);
+        for (const auto &[button, was] : s_keys)
+            RosePan_InputSetButtonBinding(button, &was);
+        s_keys.clear();
         /* much is only looked at every fourth or tenth or thirtieth frame: each room begins with the same count, whatever was played before it */
         constexpr int ROUND = 360;
         g_magSystem.m_frame += (ROUND - g_magSystem.m_frame % ROUND) % ROUND;
@@ -990,7 +1016,15 @@ Done she(std::istringstream &in)
             g_gamMan.equipItem((short)id);
         return yes();
     }
-    return no("her at X Z, life N, holds THING, has THING, unhurt on|off");
+    if (what == "lacks")                                       /* all of it is out of her bag */
+    {
+        const int id = itemCalled(rest);
+        if (id < 0)
+            return no("nothing is called " + rest);
+        g_gamMan.delItemAll((short)id);
+        return yes();
+    }
+    return no("her at X Z, life N, holds THING, has THING, lacks THING, unhurt on|off");
 }
 
 Done enemy(std::istringstream &in)
@@ -1209,7 +1243,7 @@ Done goesOn(const std::string &rest, long steps)
 /* Does this order let the game's time pass? */
 bool passes(const std::string &verb)
 {
-    for (const char *still : { "picture", "show", "expect", "who", "facts", "told", "moves", "places", "set", "scan", "triggers", "things", "doors", "scents", "where", "fast", "film", "whole", "note", "mark", "profile", "trace", "build", "yard", "hide" })
+    for (const char *still : { "picture", "show", "expect", "who", "facts", "told", "moves", "places", "floors", "set", "scan", "triggers", "things", "doors", "scents", "where", "fast", "film", "whole", "note", "mark", "profile", "trace", "build", "yard", "hide" })
         if (verb == still)
             return false;
     return true;
@@ -1353,13 +1387,15 @@ Done run(const std::string &line, std::string *more)
             jump.restart = true;
             jump.label = "a chapter";
             RosePanEventTest_Request(jump);
+            s_calm = 0;
             return NOT_YET;
         }
         RosePanEventStatus status;
         RosePanEventTest_GetStatus(&status);
+        s_calm = status.busy ? 0 : s_calm + 1;
         s_roomBegan = s_clock;
         s_stepBegan = gameStep();
-        return steps > 10 && !status.busy ? yes() : steps > 30 * 60 ? no("the chapter doesn't begin") : NOT_YET;
+        return steps > 10 && s_calm > 8 ? yes() : steps > 30 * 60 ? no("the chapter doesn't begin") : NOT_YET;
     }
     if (verb == "where")
     {
@@ -1529,17 +1565,20 @@ Done run(const std::string &line, std::string *more)
         s_pressed = down > 0 ? 1u << 1 : down < 0 ? 1u << 0 : right > 0 ? 1u << 3 : right < 0 ? 1u << 2 : 0u;
         return NOT_YET;
     }
-    if (verb == "hold" && rest.rfind("toward ", 0) == 0)
+    if (const std::size_t to = rest.find("toward "); verb == "hold" && to != std::string::npos)
     {
         std::string how;
         float       x, z;
-        in >> how;
+        bool        known = true;
+        const unsigned with = to > 0 ? buttons(rest.substr(0, to - 1), &known, s_hold) : 0u;
+        while (in >> how && how != "toward")
+            ;
         if (!target(in, &x, &z, &how) || !alive())
             return no("hold toward X Z, or toward brown, enemy or lost, when there is one");
         s_way = std::atan2(x - her().m_actor->m_trans[0], z - her().m_actor->m_trans[2]);
         s_wayPush = howFar(how);
-        s_held = how == "sprint" ? 1u << 14 : 0u;
-        return yes();
+        s_held = with | (how == "sprint" ? 1u << 14 : 0u);
+        return known ? yes() : no("I don't know these buttons");
     }
     if (verb == "hold")
     {
@@ -1798,6 +1837,8 @@ Done run(const std::string &line, std::string *more)
         s_traced.clear();
         return yes();
     }
+    if (verb == "floors")                   /* what the floor here is made of, and which parts of it are something else */
+        return yes(ways::grounds());
     if (verb == "places")
     {
         if (rest.rfind("wall", 0) == 0)             /* two places she can stand on, with a wall between */
@@ -1861,6 +1902,22 @@ Done run(const std::string &line, std::string *more)
         std::string how;
         in >> how;
         look::walks(how == "walk");
+        return yes();
+    }
+    if (verb == "key")                      /* CROSS J: that key does it from now on, as if the player had changed it; "room" gives it back */
+    {
+        static const std::map<std::string, int> KEYS = { { "CROSS", controls::CROSS }, { "CIRCLE", controls::CIRCLE }, { "SQUARE", controls::SQUARE }, { "TRIANGLE", controls::TRIANGLE } };
+        std::string button, name;
+        in >> button >> name;
+        const SDL_Scancode code = SDL_GetScancodeFromName(name.c_str());
+        RosePan_InputButtonBinding is;
+        if (!KEYS.contains(button) || code == SDL_SCANCODE_UNKNOWN || !RosePan_InputGetButtonBinding(KEYS.at(button), &is))
+            return no("key CROSS|CIRCLE|SQUARE|TRIANGLE and the name of a key");
+        s_keys.try_emplace(KEYS.at(button), is);
+        for (RosePan_InputSource &src : is.src)
+            if (src.kind == ROSEPAN_SRC_KEY)
+                src.code = (int)code;
+        RosePan_InputSetButtonBinding(KEYS.at(button), &is);
         return yes();
     }
     if (verb == "look")                     /* degrees to the right, and down */

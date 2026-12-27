@@ -1,0 +1,32 @@
+# The switch "More children upstairs" goes off in the middle: the second boy is gone, the bolt is open, and whoever is with the girl by the wall has him to look out for. On again, and it goes on.
+room 1 196 step 1014
+hide open
+hide new
+hide blind on
+hide lost 1
+wait 0.2
+expect tells isn't nobody
+hide at 196 -655 170 facing -640 -70
+set more_children = 0
+wait 0.3
+expect tells is nobody
+expect hide.half is first
+expect hide.bolt is open
+expect hide.mood is calm
+door to 195
+free
+expect room is 195
+set more_children = 1
+wait 0.3
+expect tells isn't nobody
+door to 194
+free
+hide new
+hide rehearsal
+wait 0.3
+expect cries isn't nobody
+expect hide.mood is nobody
+set more_children = 0
+wait 0.3
+expect cries is nobody
+expect hide.mood is calm

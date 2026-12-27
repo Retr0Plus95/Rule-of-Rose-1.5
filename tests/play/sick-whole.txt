@@ -1,0 +1,109 @@
+# The whole of it, through her own eyes and only with buttons: caught, she wakes in the bed, looks at the drawing, puts the bottles right with one mistake, pretends to sleep, takes the key,
+# waits until he goes, and is out. It has to fit well into the time after which he opens the door himself.
+room 1 194 step 1014
+set view = eyes
+hide open
+hide new
+expect sick.key is locked
+her at -300 380 facing -300 -300
+hide at 194 -300 -330 facing -300 400
+hide stop 2
+until hide.mood is found within 25
+until room is 196 within 20
+until kept is yes within 20
+expect kept.puzzle is yes
+wait 0.6
+press CIRCLE 3
+wait 1
+expect sick.bed is no
+# round the foot of the bed to the drawing
+go to -800 60
+go to -806 -140
+her at -806 -140 facing -780 -220
+wait 0.4
+press CROSS 3
+wait 1.5
+expect sick.shows is drawing
+press CROSS 3
+wait 0.5
+expect sick.shows is nothing
+go to -648 300
+her at -648 300 facing -648 380
+wait 0.4
+press CROSS 3
+wait 0.5
+expect sick.shows is bottles
+# a mistake: the first two
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press CROSS 3
+wait 0.3
+press RIGHT 3
+press CROSS 3
+wait 0.8
+expect sick.clinks is 1
+go to -545 40
+press CROSS 3
+wait 0.8
+expect sick.bed is yes
+until kept.visit is looks within 10
+until kept.visit is nobody within 10
+expect kept.backs is 0
+press CROSS 3
+wait 0.8
+go to -648 300
+her at -648 300 facing -648 380
+wait 0.4
+press CROSS 3
+wait 0.5
+# tall ball squat waist cone: cone, squat and waist go to their places, and then the last two are right as well when they change
+press RIGHT 3
+press RIGHT 3
+press RIGHT 3
+press RIGHT 3
+press CROSS 3
+wait 0.2
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press CROSS 3
+wait 0.8
+expect sick.row is cone ball squat waist tall
+press RIGHT 3
+press RIGHT 3
+press CROSS 3
+wait 0.2
+press LEFT 3
+press CROSS 3
+wait 0.8
+expect sick.row is cone squat ball waist tall
+press RIGHT 3
+press RIGHT 3
+press CROSS 3
+wait 0.2
+press LEFT 3
+press CROSS 3
+until sick.shows is drawer within 4
+expect sick.clinks is 1
+wait 1.2
+press CROSS 3
+wait 1
+expect sick.key is hers
+until kept.away is yes within 40
+go to -800 310
+her at -800 310 facing -800 400
+wait 0.4
+expect kept.away is yes
+press CROSS 3
+wait 1.5
+expect kept.side is open
+expect kept.way is 1
+door to 195
+free
+expect room is 195
+expect kept is no
+expect her.life is 3000
+expect kept.times is 1

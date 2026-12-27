@@ -30,6 +30,7 @@ bool leafs(unsigned pressed);                                   /* a page is ope
 void folds();
 bool open();
 bool leafing();                                                 /* through what she has, not at a place */
+std::string throwing();                                         /* one line at a thing of hers that can be thrown: with which button of the player's, so it changes when they change it */
 std::string shown();                                            /* the picture that is up now, or "nothing" */
 const Paper *now();
 

@@ -1,0 +1,120 @@
+# The Sickroom's puzzle, without anybody near: five bottles on the cabinet, the drawing by the bed, the drawer with the key. A bottle where it belongs stands there quietly; a wrong place
+# clinks and is heard. What is right is kept, in a save too.
+room 1 196 step 1014
+set sickroom = 1
+hide open
+hide new
+hide blind on
+hide at 197 100 -20
+expect hide.file is good
+expect sick.key is locked
+expect sick.right is 0
+expect sick.row is ball tall squat waist cone
+# the drawing
+her at -810 -130 facing -780 -220
+wait 0.4
+expect notices is place
+expect sick.near is drawing
+press CROSS 3
+wait 0.5
+expect sick.shows is drawing
+press CIRCLE 3
+wait 0.4
+expect sick.shows is nothing
+# the bottles: the cone goes to the first place
+her at -648 300 facing -648 380
+wait 0.4
+expect sick.near is bottles
+press CROSS 3
+wait 0.5
+expect sick.shows is bottles
+expect her.act is no
+press RIGHT 3
+press RIGHT 3
+press RIGHT 3
+press RIGHT 3
+wait 0.3
+expect sick.at is 5
+press CROSS 3
+wait 0.2
+expect sick.taken is 5
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press CROSS 3
+wait 0.7
+expect sick.row is cone tall squat waist ball
+expect sick.quiet is 1
+expect sick.clinks is 0
+expect sick.right is 1
+expect sick.shows is bottles
+# taken and put back: nothing happens
+press CROSS 3
+wait 0.2
+press CIRCLE 3
+wait 0.2
+expect sick.taken is 0
+expect sick.shows is bottles
+# a wrong one clinks, and she turns away from it
+press RIGHT 3
+press CROSS 3
+wait 0.2
+press RIGHT 3
+press RIGHT 3
+press CROSS 3
+wait 1.2
+expect sick.clinks is 1
+expect sick.row is cone waist squat tall ball
+expect sick.right is 1
+expect sick.shows is nothing
+expect kept is no
+# what she has done is in the save
+moment keep sick
+hide sick new
+expect sick.right is 0
+moment go sick
+wait 0.5
+expect sick.row is cone waist squat tall ball
+# the last one: something clicks, and the drawer comes open
+hide sick right
+her at -648 300 facing -648 380
+wait 0.4
+press CROSS 3
+wait 0.4
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press CROSS 3
+wait 0.2
+press RIGHT 3
+press CROSS 3
+until sick.shows is drawer within 3
+expect sick.right is 5
+expect sick.key is drawer
+wait 1.2
+# she may leave it there and come back
+press CIRCLE 3
+wait 0.5
+expect sick.shows is nothing
+expect sick.key is drawer
+her at -648 300 facing -648 380
+wait 0.3
+press CROSS 3
+wait 0.5
+expect sick.shows is drawer
+press CROSS 3
+wait 1
+expect sick.key is hers
+expect sick.shows is nothing
+her at -648 300 facing -648 380
+wait 0.3
+expect sick.near is nothing
+# off: nothing of it is there
+set sickroom = 0
+wait 0.3
+her at -810 -130 facing -780 -220
+wait 0.3
+expect sick.near is nothing
+hide blind off

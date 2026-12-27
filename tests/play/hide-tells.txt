@@ -1,0 +1,34 @@
+# Hide and seek upstairs, the second half: he has lost her once, and now a second boy walks about as well. He never touches her. He breathes with his mouth open, he laughs when he sees her, and that calls the first one.
+room 1 194 step 1014
+hide open
+hide new
+wait 0.2
+expect hide.half is first
+expect tells is nobody
+hide lost 1
+wait 0.2
+expect hide.half is second
+expect tells isn't nobody
+her at 100 500 facing -300 500
+hide at 197 100 -20
+# one hears him from the next room already
+hide blind on
+hide tells at 195 -640 520
+until ears.name is ev4_xav_breath1 within 7
+expect ears.sounds > 0
+hide blind off
+hide tells at 194 -300 500 facing 100 500
+hide tells stop 2
+until tells is telling within 4
+until ears.name is ev1_xavier_laught within 3
+until tells.does is laughs within 2
+until hide.mood is curious within 1
+expect tells.times is 1
+# and he comes to see
+until hide.room is 194.00 within 20
+wait 3
+expect hide.caught is 0
+# then the second one leaves her alone for a while
+until tells is calm within 4
+wait 6
+expect tells.times is 1

@@ -1,0 +1,447 @@
+# long
+# The treasure hunt, the hide and seek and the Sewing Room as one game, from the poster on the wall to her own dress: all of it found, opened and laid down with her own buttons, with saves, a load and a death on the way. The story stands
+# where it was the whole time. whole-eyes and whole-original are the same way in the other two views.
+room 1 176 step 1014
+yard new
+hide new
+her lacks a4c
+wait 0.3
+# the poster, its corner, and three wrong drawers: a button, a ribbon
+her at -200 -136 facing -300 -136
+wait 0.3
+press CROSS 3
+wait 0.5
+expect yard.shows is poster
+press CROSS 3
+wait 0.3
+door to 177
+free
+her at -90 -410 facing -133 -478
+wait 0.3
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.3
+expect yard.has is poster corner
+her at -180 -355 facing -264 -355
+wait 0.3
+press CROSS 3
+wait 0.8
+expect yard.drawer is 1 1
+press RIGHT 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-button
+press CROSS 3
+wait 0.4
+press RIGHT 2
+wait 0.2
+press DOWN 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-ribbon
+press CROSS 3
+wait 0.4
+expect lost.button is hers
+expect lost.ribbon is hers
+# the right one
+press DOWN 2
+wait 0.2
+press DOWN 2
+wait 0.2
+expect yard.drawer is 3 4
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-dress
+press CROSS 3
+wait 0.4
+press CIRCLE 3
+wait 0.8
+door to 176
+free
+door to 175
+free
+door to 178
+free
+her at 225 -95 facing 296 -152
+wait 0.3
+press CROSS 3
+wait 0.5
+expect yard.shows is seen-face1
+press CROSS 3
+wait 0.4
+# she goes upstairs before the hunt is over: he knocks, and lets her in
+door to 175
+free
+door to 171
+free
+# (by the hall's upper door: he only peeps at whoever comes from there)
+door to 191
+free
+door to 171
+free
+until ajar.is is ajar within 8
+go to -200 -230 walk
+until ajar.is is shut within 6
+go to -150 -530
+until ajar.is is knocks within 12
+until ajar.is is shut within 6
+press CROSS 3
+until ajar.is is open within 6
+free
+door to 194
+free
+expect cries isn't nobody
+hide blind on
+# the tooth under the pillow, the moth in the lamp's light, the shell on the rail
+door to 196
+free
+her at -528 -70 facing -585 -150
+wait 0.4
+press CROSS 3
+wait 0.5
+expect lost.tooth is hers
+press CROSS 3
+wait 0.4
+until hide.rehearsed is yes within 6
+door to 194
+free
+door to 195
+free
+her at -755 520 facing -860 549
+wait 0.4
+press CROSS 3
+wait 0.5
+expect lost.moth is hers
+press CROSS 3
+wait 0.4
+door to 194
+free
+door to 197
+free
+her at 300 -45 facing 352 -82
+wait 0.4
+press CROSS 3
+wait 0.5
+expect lost.shell is hers
+press CROSS 3
+wait 0.4
+reload
+free
+expect room is 197
+expect lost.shell is hers
+expect hide.door is open
+# down again: the other two drawers and the key between the sacks
+door to 194
+free
+door to 171
+free
+door to 175
+free
+door to 176
+free
+door to 177
+free
+her at -180 -355 facing -264 -355
+wait 0.3
+press CROSS 3
+wait 0.8
+press RIGHT 2
+wait 0.15
+press DOWN 2
+wait 0.15
+expect yard.drawer is 2 2
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-owl
+press CROSS 3
+wait 0.4
+press CIRCLE 3
+wait 0.8
+door to 176
+free
+door to 172
+free
+her at -750 -520 facing -770 -597
+wait 0.3
+press CROSS 3
+wait 0.5
+expect yard.shows is seen-face2
+press CROSS 3
+wait 0.4
+door to 176
+free
+door to 177
+free
+her at -180 -355 facing -264 -355
+wait 0.3
+press CROSS 3
+wait 0.8
+press LEFT 2
+wait 0.15
+press UP 2
+wait 0.15
+expect yard.drawer is 1 1
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-stall
+press CROSS 3
+wait 0.4
+press CIRCLE 3
+wait 0.8
+door to 176
+free
+door to 175
+free
+door to 171
+free
+door to 173
+free
+door to 174
+free
+her at 186 275 facing 200 352
+wait 0.4
+hold CROSS
+wait 3
+expect seize.is is held
+let go
+wait 0.3
+press CROSS 2
+wait 0.2
+press CIRCLE 2
+wait 0.2
+press CROSS 2
+wait 0.2
+press CIRCLE 2
+wait 0.2
+press CROSS 2
+wait 1.8
+expect yard.has has key
+free
+# out into the yard: the rabbit, the three on their plank, the tin, the bolt
+door to 173
+free
+door to 171
+free
+door to 175
+free
+her at 0 -1000 facing 0 -1100
+wait 0.3
+press CROSS 3
+wait 0.5
+door to 170
+free
+her at -240 -1960 facing -262 -2020
+wait 0.4
+expect yard.near is toy
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.4
+expect yard.has has rabbit
+her at -270 -1960 facing -330 -2082
+wait 0.3
+yard lost tooth hand
+press CROSS 3
+wait 1.2
+yard lost moth hand
+press CROSS 3
+wait 1.2
+yard lost shell hand
+press CROSS 3
+wait 1.2
+expect lost.tooth is kennel
+expect lost.moth is kennel
+expect lost.shell is kennel
+her at 620 -1840 facing 680 -1885
+wait 0.3
+press CROSS 3
+wait 0.5
+expect yard.shows is tin-key
+press CROSS 3
+wait 0.3
+expect yard.has has washkey
+mark
+her at 940 -1720 facing 1040 -1700
+wait 0.4
+press CROSS 3
+wait 0.5
+expect yard.wooden is open
+# she dies in the yard: nothing is lost
+die
+wait 3
+free
+expect yard.has has washkey
+expect yard.has has rabbit
+expect yard.wooden is open
+expect lost.button is hers
+door to 175
+free
+expect yard.has has brought
+door to 170
+free
+her at -270 -1960 facing -301 -2011
+wait 0.4
+expect yard.near is sweet
+press CROSS 3
+wait 0.6
+press CROSS 3
+wait 0.4
+expect begs.sweets > 1
+# the washhouse, the cloth under the linen, and home over the bolt
+door to 169
+free
+her at 1880 -650 facing 1800 -650
+wait 0.4
+expect yard.near is washlock
+press CROSS 3
+wait 0.6
+door to 185
+free
+her at 1080 -890 facing 1010 -980
+wait 0.4
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.5
+expect yard.has has cloth
+door to 183
+free
+her at -190 50 facing -300 60
+wait 0.4
+press CROSS 3
+wait 0.6
+expect yard.home is open
+door to 171
+free
+expect step is 1014
+# upstairs he has her, and she has something for him
+door to 194
+free
+hide blind off
+her at -300 200 facing -300 -300
+hide at 194 -300 40 facing -300 400
+hide stop 2
+until begs.near is yes within 18
+mark
+press CROSS 3
+until begs is no within 6
+expect begs.sweets < marked
+expect kept.times is 0
+expect kept is no
+# four rooms, ten seconds in each, and he never hunts her: he hides now
+hide blind on
+wait 11
+door to 196
+free
+wait 11
+door to 195
+free
+wait 11
+door to 194
+free
+door to 197
+free
+until lastly is hides within 60
+reload
+free
+expect lastly is hides
+hide turns curtain
+wait 0.2
+door to 194
+free
+door to 196
+free
+go to -520 30
+until lastly.does is she turns within 9
+until yard.shows is flat-key-sewing within 12
+wait 0.7
+press CROSS 3
+until lastly.does is no within 12
+expect yard.has has sewkey
+door to 194
+free
+expect lastly is gone
+expect hide.mood is nobody
+# the Sewing Room: her own dress, and the rabbit
+door to 171
+free
+door to 199
+free
+go to 800 100
+her at 800 100 facing 872 100
+wait 0.3
+expect yard.near is sewlock
+press CROSS 3
+wait 1
+door to 200
+free
+until sew.machine is stands within 12
+her at 1138 269 facing 1224 188
+go to 1165 228
+wait 0.3
+press CROSS 3
+wait 1
+expect yard.has has draped
+her at 990 196 facing 927 196
+wait 0.4
+press CROSS 3
+wait 0.5
+yard sew right
+press CROSS 3
+until sew.next is sleeve within 6
+her at 1027 124 facing 1090 50
+go to 1090 50
+wait 0.4
+press CROSS 3
+wait 0.5
+yard sew right
+press CROSS 3
+until sew.next is front within 6
+# the machine: she has all three for the rabbit, so that comes first, and then the front
+her at 1138 300 facing 1240 301
+wait 0.4
+expect yard.near is rabbit
+press CROSS 3
+wait 0.6
+expect yard.shows is rabbit-sewn
+press CIRCLE 3
+wait 0.5
+expect sew.breath is 1.10
+her at 1138 300 facing 1228 301
+wait 0.4
+press CROSS 3
+wait 0.5
+yard sew right
+press CROSS 3
+until sew.next is hem within 6
+her at 1142 330 facing 1149 400
+wait 0.4
+press CROSS 3
+wait 0.5
+yard sew right
+press CROSS 3
+until sew.next is done within 6
+until sew.machine is stands within 6
+her at 1138 269 facing 1224 188
+go to 1165 228
+wait 0.3
+press CROSS 3
+until sew.shows is nothing within 4
+expect sew.wears is wool
+door to 199
+free
+reload
+free
+expect sew.wears is wool
+expect yard.has has mended
+# (the way to the Sewing Room is the story's own: the step after)
+expect step is 1015
+expect her.lacks is 0
+expect moves is 1

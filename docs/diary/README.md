@@ -19,7 +19,7 @@ Every day of work gets a page, written like a scientific paper and handed in to 
 </td>
 <td valign="top">
 <h3><a href="2026-12-26.md">On Hiding</a></h3>
-<sub>26 December 2026 · <a href="../new/doors-and-rooms.md">Doors and rooms</a></sub>
+<sub>26 December 2026 · <a href="../new/doors-and-rooms.md">Doors and rooms</a> · <a href="../new/puzzles.md">Puzzles</a></sub>
 <br><br>In 2006 some rooms above the front hall were finished, furnished and locked. We put a child in them and asked whether it finds Jennifer. It does, unless she makes herself small.
 </td>
 </tr>

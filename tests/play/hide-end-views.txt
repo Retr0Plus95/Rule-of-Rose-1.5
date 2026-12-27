@@ -1,0 +1,63 @@
+# Hide and seek upstairs, the end, in the other two views: she finds him behind the bed's end, and the picture is hers again afterwards. Nothing of it touches her life, and the switch leaves it out.
+room 1 196 step 1014
+hide open
+hide new
+set view = eyes
+hide turns bedend
+wait 0.5
+expect lastly.den is bedend
+go to -830 -80
+wait 0.3
+expect lastly.near is yes
+press CROSS 3
+until lastly.does is he rises within 3
+picture end-eyes
+wait 1.5
+picture end-eyes-up
+until yard.shows is flat-key-sewing within 9
+wait 0.7
+press CROSS 3
+until lastly.does is he looks within 9
+until lastly.does is no within 4
+expect lastly is found
+expect her.life is 3000
+door to 194
+free
+expect lastly is gone
+hide new
+hide blind on
+expect lastly is no
+set view = original
+hide turns cot
+her holds iron pipe
+her at -285 440
+door to 195
+free
+go to -700 700
+wait 0.3
+expect lastly.near is yes
+press CROSS 3
+until lastly.does is he rises within 3
+picture end-original
+wait 1.5
+picture end-original-up
+until yard.shows is flat-key-sewing within 9
+wait 0.7
+press CROSS 3
+until lastly.does is no within 12
+expect lastly is found
+expect her.hidden is no
+# her brooch and what she holds are there again as well
+expect her.lacks is 0
+picture end-her of her
+door to 194
+free
+expect lastly is gone
+hide new
+hide blind on
+set hide_end = 0
+hide lost 3
+her at 245 544 facing -300 500
+wait 12
+expect lastly is no
+expect hide.mood is calm

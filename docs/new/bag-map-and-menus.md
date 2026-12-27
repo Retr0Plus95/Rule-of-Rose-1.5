@@ -11,6 +11,10 @@
 
 What she carries, where she finds her way, and the menus.
 
+## 27 December 2026
+
+- A thing that can be thrown says so in the bag, with the button you have put it on.
+
 ## 26 December 2026
 
 - No signs with buttons lie over the picture any more. Things flicker as in 2006, and she turns her head to what she can use.
@@ -25,11 +29,11 @@ What she carries, where she finds her way, and the menus.
 - Bag, chest and map that are easy to use
 - Menus in the game's style, with help for everyone
 
-From the [roadmap](../../ROADMAP.md#7-bag-map-and-menus).
+From the [roadmap](../../ROADMAP.md#8-bag-map-and-menus).
 <!-- next: end -->
 
 ---
 
 <!-- way: begin -->
-[All that's new](../../CHANGELOG.md) · [Chapters](chapters.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · [Models, light and sound](models-light-and-sound.md) · **Bag, map and menus** · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
+[All that's new](../../CHANGELOG.md) · [Chapters](chapters.md) · [Combat](combat.md) · [Movement](movement.md) · [Enemies](enemies.md) · [Doors and rooms](doors-and-rooms.md) · [Puzzles](puzzles.md) · [Models, light and sound](models-light-and-sound.md) · **Bag, map and menus** · [Tools](tools.md) · [RosePan and the release](rosepan-and-the-release.md)
 <!-- way: end -->

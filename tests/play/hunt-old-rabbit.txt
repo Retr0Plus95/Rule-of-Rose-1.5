@@ -1,0 +1,58 @@
+# A save from when all five were wanted and the rabbit mended itself: it still sits there mended with its sweet, and now she can take it. One where things lie at the kennel and she hasn't been
+# away yet goes on as today: three of them bring the sweet, button and ribbon are hers again.
+room 1 170 step 1014
+yard new
+yard has glass mended
+yard lost button given
+yard lost shell given
+yard lost tooth given
+yard lost moth given
+yard lost ribbon given
+her at -270 -1960 facing -292 -2022
+wait 0.4
+expect yard.near is mended
+press CROSS 3
+wait 0.5
+expect yard.shows is rabbit-mended
+expect yard.has has sweet
+expect yard.has has rabbit
+expect bag isn't nothing
+press CROSS 3
+wait 0.4
+expect yard.near isn't mended
+door to 175
+free
+expect yard.has hasn't brought
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+expect yard.shows is flat-rabbit-mended
+press CIRCLE 3
+wait 0.3
+press START 4
+wait 1
+room 1 170 step 1014
+yard new
+yard has glass
+yard lost button kennel
+yard lost shell kennel
+yard lost tooth kennel
+yard lost moth kennel
+yard lost ribbon kennel
+wait 0.3
+door to 175
+free
+expect yard.has has brought
+expect yard.has hasn't mended
+expect lost.button is kennel
+door to 170
+free
+her at -270 -1960 facing -308 -2016
+until yard.near is sweet within 1
+press CROSS 3
+wait 0.5
+until yard.near is button within 1
+press CROSS 3
+wait 0.4
+expect lost.button is hers

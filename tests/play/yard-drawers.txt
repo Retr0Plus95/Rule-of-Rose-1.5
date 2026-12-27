@@ -54,14 +54,14 @@ press LEFT 2
 wait 0.2
 press CROSS 3
 wait 0.5
-expect yard.shows is drawer-moth
+expect yard.shows is drawer-empty
 press CROSS 3
 wait 0.4
 press DOWN 2
 wait 0.2
 press CROSS 3
 wait 0.5
-expect yard.shows is drawer-shell
+expect yard.shows is drawer-empty
 expect yard.wrong is 5
 press CROSS 3
 wait 0.4

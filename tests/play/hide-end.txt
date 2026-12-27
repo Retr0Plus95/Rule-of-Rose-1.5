@@ -1,0 +1,91 @@
+# Hide and seek upstairs, the end. He has given up twice: none of them is there any more, somebody knocks three times, and now he hides where she has hidden. He giggles, through the door too. She finds him, he gets up
+# and gives back what he has in his pocket, and the key to the Sewing Room. Then it is silent, all three look at her, and one door later they are gone for good.
+room 1 194 step 1014
+hide open
+hide new
+yard lost button his
+yard lost ribbon hers
+hide lost 1
+hide blind on
+wait 0.3
+expect lastly is no
+hide lost 2
+her at 245 544 facing -300 500
+hide at 196 -655 170
+hide stop 3
+hide tells at 195 -640 520
+until lastly is hides within 12
+expect lastly.den is screen
+wait 0.2
+expect hide.mood is calm
+expect tells is nobody
+expect hide.room is 195.00
+until ears.name is ev11_knock_wall within 3
+# his giggle comes through the door
+until ears.name is ev1_xavier_laught within 12
+expect hide.prints > 5
+# from the balcony, two rooms off, it is still heard
+door to 197
+free
+expect ears.name isn't ev1_xavier_laught
+until ears.name is ev1_xavier_laught within 12
+door to 194
+free
+door to 195
+free
+expect hide.does is cries
+expect hide.prints.fresh > 3
+expect den.name is none
+until ears.name is ev1_xavier_laught within 12
+picture end-sick-bay
+go to -540 720
+wait 0.4
+expect notices is place
+expect lastly.near is yes
+press CROSS 3
+wait 0.4
+expect lastly.does is she turns
+until lastly.does is he rises within 2
+wait 0.5
+picture end-rises
+until yard.shows is flat-button within 6
+expect lost.button is hers
+expect lost.ribbon is hers
+expect lastly is found
+expect yard.has has sewkey
+wait 0.7
+press CROSS 3
+until yard.shows is flat-key-sewing within 2
+picture end-key
+wait 0.7
+press CROSS 3
+until lastly.silent is yes within 4
+picture end-looks
+until lastly.does is no within 4
+wait 1
+expect lastly.volume is 0
+expect tells.does is stands
+expect cries.does is stands
+expect hide.does is stands
+expect hide.gaze < 25
+expect her.life is 3000
+picture end-stare
+# one door later
+door to 194
+free
+expect lastly is gone
+expect hide.mood is nobody
+expect tells is nobody
+expect cries is nobody
+wait 1.5
+expect lastly.volume is 128
+expect lastly.silent is no
+wait 12
+expect hide.mood is nobody
+door to 195
+free
+expect hide.mood is nobody
+reload
+free
+expect lastly is gone
+expect hide.mood is nobody

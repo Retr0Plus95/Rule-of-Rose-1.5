@@ -1,0 +1,109 @@
+# Walking, running and sprinting are one movement: her feet stand still on the ground, each one that comes down is heard once, and she stops within a step or two.
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+wait 0.5
+mark
+hold LSUP*0.6
+wait 2
+expect her.moved > 170
+expect her.moved < 240
+expect her.skates < 12
+expect her.falls > 3
+expect her.falls < 7
+expect her.sounds > 3
+expect her.sounds < 7
+# faster: longer strides, not twice as many
+mark
+hold LSUP
+wait 1
+expect her.falls > 1
+expect her.falls < 5
+mark
+hold L3+LSUP
+wait 1
+expect her.falls > 1
+expect her.falls < 5
+expect her.sounds > 1
+expect her.sounds < 5
+expect her.leans > 14
+let go
+wait 0.6
+mark
+wait 0.5
+expect her.foot < 1.5
+expect her.moved < 1
+# round a corner the foot she stands on stays where it is
+her at 300 1500 facing 1600 1500
+wait 0.4
+hold LSUP*0.6
+wait 1
+mark
+hold LSRIGHT*0.6
+wait 1
+expect her.turned > 70
+expect her.skates < 20
+let go
+# through her own eyes, also sideways and back
+set view = eyes
+her at 300 1500 facing 1600 1500
+wait 0.5
+mark
+hold LSUP*0.6
+wait 1
+expect her.moved > 60
+expect her.skates < 24
+expect her.sounds > 0
+let go
+wait 0.5
+mark
+hold LSRIGHT
+wait 1
+expect her.moved > 60
+expect her.skates < 24
+expect her.sounds > 0
+let go
+wait 0.5
+mark
+hold LSDOWN
+wait 1
+expect her.moved > 60
+expect her.skates < 24
+expect her.sounds > 0
+let go
+wait 0.5
+# turning right round out of a stand and out of a walk: she ends facing back, on feet that stand
+set view = behind
+her at 300 1500 facing 1600 1500
+wait 0.5
+hold LSDOWN*0.6
+wait 0.55
+mark
+wait 0.8
+expect her.skates < 9
+expect her.turn < -60
+let go
+wait 0.5
+expect her.foot < 1.5
+# the foot she sets off with is heard once, with bare hands and with a weapon up
+her at 300 1500 facing 1600 1500
+wait 0.5
+mark
+hold LSUP
+wait 0.27
+expect her.sounds > 0
+expect her.sounds < 2
+let go
+wait 0.8
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+hold R1
+wait 0.8
+mark
+hold R1+LSUP
+wait 0.34
+expect her.sounds > 0
+expect her.sounds < 2
+let go

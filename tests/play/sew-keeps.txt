@@ -1,0 +1,69 @@
+# The Sewing Room: leaving in the middle, a save and a load, dying; two mistakes at one stop and she looks at herself; and all of it switched off with her in there.
+room 1 200 step 1014
+yard new
+yard has sewkey cloth sewing draped cut
+wait 1
+her at 1027 124 facing 1090 50
+go to 1090 50
+wait 0.4
+press CROSS 3
+wait 0.5
+expect sew.shows is chooses
+press CIRCLE 3
+wait 0.3
+expect sew.shows is nothing
+# she was left out of the picture, and so was what hangs on her: the brooch is an answer
+expect her.lacks is 0
+press CROSS 3
+wait 0.5
+yard sew wrong
+press CROSS 3
+until sew.shows is nothing within 6
+press CROSS 3
+wait 0.5
+yard sew wrong
+press CROSS 3
+until sew.shows is herself within 6
+wait 0.5
+picture sew-herself
+until sew.shows is nothing within 6
+expect sew.next is sleeve
+# she loads with the picture open: it is gone, and she can begin again
+press CROSS 3
+wait 0.5
+expect sew.shows is chooses
+reload
+free
+wait 1
+expect sew.shows is nothing
+expect sew.next is sleeve
+her at 1027 124 facing 1090 50
+go to 1090 50
+wait 0.4
+press CROSS 3
+wait 0.5
+yard sew right
+press CROSS 3
+until sew.next is front within 6
+door to 199
+free
+reload
+free
+expect yard.sewroom is open
+die
+free
+expect sew.next is front
+room 1 200 step 1014
+free
+# switched off with her in there: she still gets out, and then the door is as in 2006
+yard has sewkey sewing draped cut pinned
+wait 0.5
+set sewing_room = 0
+wait 0.5
+door to 199
+free
+wait 0.5
+expect yard.sewroom is locked
+set sewing_room = 1
+wait 0.5
+expect yard.sewroom is open
