@@ -30,7 +30,11 @@ def state() -> str:
     forms = {tuple(s) for s in seen.values()}
     if len(forms) != 1 or len(next(iter(forms))) != 1:
         sys.exit(f"The pages disagree: {seen}")
-    return next(iter(forms))[0]
+    form = next(iter(forms))[0]
+    links = [name for name in SENTENCES if LINK in (ROOT / name).read_text(encoding="utf-8")]
+    if form == "soon" and links:
+        sys.exit(f"Not out yet, but the download is linked in {links}")
+    return form
 
 
 def turn(to: str) -> None:
