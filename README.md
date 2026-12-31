@@ -5,6 +5,12 @@
   <img alt="Rule of Rose 1.5, a fan mod of the game from 2006. An open picture book. Left: a girl with a lantern and her dog walk up to an old house. Right: the title, and a rose that grows out of the page." src="pictures/title-light.svg" width="830">
 </picture>
 
+**Rule of Rose, running on your PC. No emulator, no console: you only need your own American disc.**
+
+And the house has changed since 2006. This is possible because of [RosePan](https://github.com/wagrenier/RosePan) by [wagrenier](https://github.com/wagrenier), who rebuilt the whole game as a real PC program. **Thank you, wagrenier.**
+
+<img alt="A short film without sound. Jennifer goes through a door and the next room is already there. She runs through the night. Somebody small steps out behind her. She swings a weapon in a big hall. She stands before Hoffman, the first boss." src="pictures/shots/film.webp" width="830">
+
 <div class="countdown">
 
 <picture>
@@ -20,14 +26,16 @@ For Linux, the Steam Deck and Windows, as an early version. You need your own or
 
 </div>
 
-**Rule of Rose 1.5** is a free, open source fan mod for *Rule of Rose*, the PlayStation 2 game from 2006. The story, the music and the mood stay as they are. This is new:
+**Rule of Rose 1.5** is a free, open source fan mod. The story, the music and the mood stay as they are. This is new:
 
-- **She does what you want.** Jennifer walks, turns, dodges and fights faster, and you can look over her shoulder or through her eyes.
+- **She does what you want.** Jennifer walks, turns, sprints, dodges, blocks and fights back, and you can look over her shoulder or through her eyes.
 - **No black screen at the doors.** The room behind is already there, and dying takes her back to the last door.
 - **Chapter 1 has more to find.** Rooms that stood locked are open, with four new puzzles in them.
+- **A start page of its own.** Your saves are photos in an album, and the chapters are storybooks.
+- **A Workshop inside the game.** Press F3 at any time and change how she moves, what you see, the buttons and the picture.
 - **Everything can be switched off.** The game of 2006 is still there.
 
-> **Built on [RosePan](https://github.com/wagrenier/RosePan) by [wagrenier](https://github.com/wagrenier).** RosePan is *Rule of Rose* rebuilt as a real PC program. 1.5 is a mod on top of it, made with wagrenier's permission. Without RosePan there would be no 1.5. If you want to thank somebody, [thank wagrenier](https://github.com/sponsors/wagrenier).
+> **Built on [RosePan](https://github.com/wagrenier/RosePan) by [wagrenier](https://github.com/wagrenier).** 1.5 is a mod on top of it, made with wagrenier's permission. Without RosePan there would be no 1.5. If you want to thank somebody, [thank wagrenier](https://github.com/sponsors/wagrenier).
 
 Chapters 1 to 5 are the ones we work on. The later ones are there, but we haven't tested them from start to end. To hear of the next version, choose **Watch**, **Custom**, **Releases** at the top of [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5). Without an account there: what is new also comes as a [feed](https://retr0plus95.github.io/Rule-of-Rose-1.5/feed.xml).
 
