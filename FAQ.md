@@ -9,7 +9,7 @@
 
 ## When can I play it?
 
-Now, as an early version: [download it here](https://github.com/Retr0Plus95/Rule-of-Rose-1.5/releases/latest). Chapters 1 to 5 are the ones we work on. The later ones are there too, but we haven't tested them from start to end.
+Now, as an early version. [How to play it](docs/play.md), and [the download](https://github.com/Retr0Plus95/Rule-of-Rose-1.5/releases/latest). Chapters 1 to 5 are the ones we work on. The later ones are there too, but we haven't tested them from start to end.
 
 To hear of the next version, go to [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5) and choose **Watch**, **Custom**, **Releases**. Without an account there, a feed reader and [this address](https://retr0plus95.github.io/Rule-of-Rose-1.5/feed.xml) bring you what is new. The start page of the game says it too.
 

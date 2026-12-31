@@ -350,6 +350,80 @@ def changed(c, wide, high):
     return picture(wide, high, framed(h, x, y, w, hh, c, "".join(inside), "frame", 70), "The same house twice, dark and with light in it", defs(c))
 
 
+def playing(c, wide, high):
+    """The first version: the door of the old house stands open at last, light falls out on the way, and the two go in."""
+    h = Hand(41)
+    x, y, w, hh = 14, 14, wide - 28, high - 28
+    big = wide > 600
+    X, Y = lambda v: x + v * w, lambda v: y + hh - v
+    inside = [f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" fill="url(#sky)"/>']
+    inside += [f'<circle cx="{n(X(.15))}" cy="{n(Y(190 if big else 216))}" r="{r}" fill="{c["sun"]}" opacity="{o}"/>' for r, o in ((56, .13), (37, .95))]
+    inside.append(fill(f"M{x} {Y(84)}C{n(X(.2))} {Y(110)} {n(X(.4))} {Y(70)} {n(X(.62))} {Y(92)}L{x + w} {Y(96)}L{x + w} {y + hh}L{x} {y + hh}Z", c["far"]))
+    for at, foot, tall, lean in ((.05, 46, 200, .06), (.33, 50, 150, -.04)) if big else ((.06, 46, 170, .03),):
+        inside.append(fill(h.tree(X(at), Y(foot), tall, lean, 6), c["mid"]))
+    ground = Y(46)
+    inside.append(fill(f"M{x} {Y(46)}C{n(X(.2))} {Y(56)} {n(X(.4))} {Y(44)} {n(X(.5))} {ground}L{x + w} {ground}L{x + w} {y + hh}L{x} {y + hh}Z", c["near"]))
+    dx, dw, dh = X(.68 if big else .66), 78 if big else 70, 142 if big else 134                    # the front of the house, and its door
+    wall = X(.5 if big else .38)
+    inside.append(fill(f"M{n(wall)} {ground}L{n(wall)} {y - 4}L{x + w} {y - 4}L{x + w} {ground}Z", c["mid"]))
+    top = ground - dh
+    door = lambda a, b, up: f"M{n(a)} {n(ground)}L{n(a)} {n(up + 26)}Q{n((a + b) / 2)} {n(up - 12)} {n(b)} {n(up + 26)}L{n(b)} {n(ground)}Z"
+    inside.append(fill(door(dx - dw / 2 - 9, dx + dw / 2 + 9, top - 9), c["near"]) + fill(door(dx - dw / 2, dx + dw / 2, top), c["window"]))
+    inside.append(f'<circle cx="{n(dx)}" cy="{n(ground - dh * .5)}" r="{n(dh * .85)}" fill="{c["lamp"]}" opacity=".10"/>')
+    inside.append(fill(f"M{n(dx + dw / 2)} {n(ground)}L{n(dx + dw / 2)} {n(top + 26)}L{n(dx + dw / 2 + 34)} {n(top + 12)}L{n(dx + dw / 2 + 34)} {n(ground + 12)}Z", c["near"]))
+    inside.append(f'<circle cx="{n(dx + dw / 2 + 27)}" cy="{n(ground - dh * .42)}" r="3" fill="{c["lamp"]}"/>')
+    inside.append(f'<path d="M{n(dx - dw / 2)} {n(ground)}L{n(dx + dw / 2)} {n(ground)}L{n(dx - dw * .3)} {y + hh}L{n(dx - dw * 2.5)} {y + hh}Z" fill="{c["lamp"]}" opacity=".30"/>')
+    for i, wx in enumerate((X(.555), X(.86), X(.94)) if big else (X(.95),)):                       # windows, one of them lit
+        lit = i != 1
+        inside.append(f'<rect x="{n(wx - 11)}" y="{n(top + 14)}" width="22" height="36" rx="3" fill="{c["window"] if lit else c["near"]}"/>'
+                      + stroke(f"M{n(wx)} {n(top + 14)}L{n(wx)} {n(top + 50)}M{n(wx - 11)} {n(top + 31)}L{n(wx + 11)} {n(top + 31)}", c["near"], 2.4))
+    inside.append(fill(place(GIRL, dx - 4, ground + 3, 1.5 if big else 1.4), c["near"]))         # in the middle of the light
+    a, b, ds = dx - dw * (1.35 if big else 1.3), ground + 6, 1.4 if big else 1.2
+    inside.append(fill(place(DOG, a, b, ds), c["near"]) + fill(place(EAR, a, b, ds), c["mid"]))
+    for i in range(3 if big else 2):                                # roses beside the door
+        inside.append(rose(h, dx + dw * (1.35 + i * .5) if big else dx + dw * (.95 + i * .3), ground - 8 + (i % 2) * 7, 12, c, 1))
+    return picture(wide, high, framed(h, x, y, w, hh, c, "".join(inside), "frame", 70), "The door of the old house stands open", defs(c))
+
+
+# Four dresses, hung up at 0,0: each part is a shape of its own, and the name of its colour.
+CUT = "M-11 6 L11 6 L25 24 L17 31 L12 25 L25 78 L-25 78 L-12 25 L-17 31 L-25 24 Z"
+DRESSES = (
+    ((CUT, "soft"), ("M-3 6 L3 6 L2 12 L-2 12 Z", "red")),
+    ((CUT, "near"), ("M-18 52 L18 52 L19 56 L-19 56 Z", "white"), ("M-21 64 L21 64 L22 68 L-22 68 Z", "white")),
+    ((CUT, "red2"), ("M-14 36 L14 36 L25 78 L-25 78 Z", "green")),
+    ((CUT, "white"), ("M-2 34 L2 34 L2 38 L6 38 L6 42 L2 42 L2 46 L-2 46 L-2 42 L-6 42 L-6 38 L-2 38 Z", "red")),
+)
+
+
+def outfits(c, wide, high):
+    """What she can wear, on a line between two trees. She looks up at it, and he has got hold of a sleeve."""
+    h = Hand(43)
+    x, y, w, hh = 14, 14, wide - 28, high - 28
+    big = wide > 600
+    X, Y = lambda v: x + v * w, lambda v: y + hh - v
+    inside = [f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" fill="url(#sky)"/>']
+    inside += [f'<circle cx="{n(X(.86))}" cy="{n(Y(196 if big else 222))}" r="{r}" fill="{c["sun"]}" opacity="{o}"/>' for r, o in ((52, .13), (34, .95))]
+    inside.append(fill(f"M{x} {Y(80)}C{n(X(.2))} {Y(104)} {n(X(.4))} {Y(68)} {n(X(.62))} {Y(90)}C{n(X(.78))} {Y(104)} {n(X(.9))} {Y(82)} {x + w} {Y(94)}L{x + w} {y + hh}L{x} {y + hh}Z", c["far"]))
+    inside.append(house(X(.90 if big else .86), Y(88), .5, c | dict(near=c["mid"]), (1, 4, 6)))
+    for at, tall, lean in ((.035, 215, .04), (.73 if big else .97, 205, -.04)):
+        inside.append(fill(h.tree(X(at), Y(44), tall, lean, 6), c["mid"]))
+    inside.append(fill(f"M{x} {Y(46)}C{n(X(.25))} {Y(58)} {n(X(.45))} {Y(40)} {n(X(.62))} {Y(46)}C{n(X(.78))} {Y(52)} {n(X(.9))} {Y(42)} {x + w} {Y(52)}L{x + w} {y + hh}L{x} {y + hh}Z", c["near"]))
+    a, b = (X(.045), Y(196)), (X(.72 if big else .96), Y(200))
+    sag = lambda t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + 60 * t * (1 - t))
+    inside.append(stroke("M" + "L".join(f"{n(px)} {n(py)}" for px, py in (sag(i / 20) for i in range(21))), c["near"], 1.8))
+    size = 1.22 if big else 1.02
+    for i, t in enumerate((.13, .32, .51, .70) if big else (.13, .37, .62, .86)):
+        px, py = sag(t)
+        inside.append(stroke(f"M{n(px - 13 * size)} {n(py + 8 * size)}L{n(px)} {n(py + 1)}L{n(px + 13 * size)} {n(py + 8 * size)}", c["near"], 2))
+        for d, colour in DRESSES[i]:
+            inside.append(f'<path d="{place(d, px, py + 2, size)}" fill="{(c["ink"] if c["dark"] else c["page"]) if colour == "white" else c[colour]}" stroke="{c["near"]}" stroke-width="1.6" stroke-linejoin="round"/>')
+    gx = X(.62 if big else .74)
+    inside.append(fill(place(GIRL, gx, Y(44), 1.35 if big else 1.0, True), c["near"]))
+    dx = X(.82) if big else X(.30)
+    inside.append("".join(fill(place(d, dx, Y(45), 1.2 if big else 1.0, True), c["near"]) for d in (SITS, SITS_EAR)))
+    return picture(wide, high, framed(h, x, y, w, hh, c, "".join(inside), "frame", 70), "What she can wear, on a line", defs(c))
+
+
 SHELVES = [["Combat", "Movement", "Enemies", "Doors", "Models", "Tools"], [""] * 6]
 HEADS = {
     "questions": lambda c: questions(c, 830, 290), "questions-phone": lambda c: questions(c, 390, 300),
@@ -359,6 +433,8 @@ HEADS = {
     "testing": lambda c: testing(c, 830, 290), "testing-phone": lambda c: testing(c, 390, 300),
     "changed": lambda c: changed(c, 830, 290), "changed-phone": lambda c: changed(c, 390, 300),
     "writing": lambda c: writing(c, 830, 290), "writing-phone": lambda c: writing(c, 390, 300),
+    "playing": lambda c: playing(c, 830, 290), "playing-phone": lambda c: playing(c, 390, 300),
+    "outfits": lambda c: outfits(c, 830, 290), "outfits-phone": lambda c: outfits(c, 390, 300),
     "yard": yard,
 }
 

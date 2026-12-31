@@ -14,7 +14,7 @@
 
 > **Built on [RosePan](https://github.com/wagrenier/RosePan) by [wagrenier](https://github.com/wagrenier).** RosePan is *Rule of Rose* rebuilt as a real PC program. 1.5 is a mod on top of it, made with wagrenier's permission. Without RosePan there would be no 1.5. If you want to thank somebody, [thank wagrenier](https://github.com/sponsors/wagrenier).
 
-**[Download the early version](https://github.com/Retr0Plus95/Rule-of-Rose-1.5/releases/latest)** for Linux, the Steam Deck or Windows. You need your own original American disc (SLUS-21448). Unpack it, start it, show it your disc: [how that goes](FAQ.md#how-do-i-start-it).
+**[Download the early version](https://github.com/Retr0Plus95/Rule-of-Rose-1.5/releases/latest)** for Linux, the Steam Deck or Windows. You need your own original American disc (SLUS-21448). Unpack it, start it, show it your disc: [how that goes](docs/play.md).
 
 Chapters 1 to 5 are the ones we work on. The later ones are there, but we haven't tested them from start to end. To hear of the next version, choose **Watch**, **Custom**, **Releases** at the top of [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5). Without an account there: what is new also comes as a [feed](https://retr0plus95.github.io/Rule-of-Rose-1.5/feed.xml).
 
