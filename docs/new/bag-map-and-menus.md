@@ -53,6 +53,9 @@ What she carries, where she finds her way, and the menus.
 ## Still to come
 
 <!-- next: begin -->
+- Settings on the start page: how sharp the picture is, up to 8 times the size of 2006
+- Settings on the start page: the shape of the screen, up to ultrawide
+- Settings on the start page: smooth edges, light, shadows and HDR
 - Bag, chest and map that are easy to use
 - Menus in the game's style, with help for everyone
 

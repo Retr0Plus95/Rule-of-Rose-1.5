@@ -24,6 +24,7 @@ What we give back to RosePan, and the way to a first download.
 <!-- next: begin -->
 - What helps RosePan goes back to it, as a pull request
 - The best pictures and a short film, before and now
+- The European disc (SLES-54218) works too
 - It installs in one step from your own disc
 
 From the [roadmap](../../ROADMAP.md#11-rosepan-and-the-release).
