@@ -44,10 +44,10 @@ With a controller or a keyboard, and always with your own original disc.
 |---|---|---|
 | Run | left stick | WASD |
 | Sprint | hold L3 | hold Shift |
-| Change the view | R3 | V |
-| Strike | hold R1, Cross | hold F, Space |
-| Step aside | L1 + stick | R + WASD |
-| Push somebody away | Triangle | E |
+| Change the view | Select + R3 | V |
+| Strike | hold L2, R2 | hold F, Space |
+| Step aside | Circle + stick | R + WASD |
+| Push somebody away | Square | E |
 
 The three views, and what else is new when she moves, stand under [Movement](docs/new/movement.md).
 

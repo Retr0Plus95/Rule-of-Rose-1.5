@@ -11,6 +11,12 @@
 
 How she defends herself, with a weapon and with bare hands.
 
+## 31 December 2026
+
+- In a crowd she strikes at the one beside her, not at the one she looked at first.
+- What you press just after she is hit counts now. It was lost for half a second.
+- One button for each thing: one raises the weapon, one strikes, one blocks and one kicks. The buttons of 2006 are still there, as a choice.
+
 ## 30 December 2026
 
 - When the last one near her is dead, she breathes out and lets her weapon sink.

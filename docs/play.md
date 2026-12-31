@@ -37,15 +37,23 @@ Jennifer waits for you in the Salon, with Brown and the gramophone.
 | Look round | mouse | right stick |
 | Open, take, look | Space | Cross |
 | Turn round | X | R2 |
-| Step aside | R and a direction | L1 and the left stick |
-| Leap over whoever is low, out of a sprint | E | Triangle |
+| Step aside, leap | R and a direction | Circle and the left stick |
+| Leap over whoever is low, out of a sprint | E | Square |
+| Push somebody away | E | Square |
 | Crouch | Ctrl | R3 |
-| Raise the weapon | F, held | R1 |
-| Strike | F and Space | R1 and Cross |
-| Block | F and C | R1 and Circle |
-| Brown: search, come, stay | E, C, Q | Triangle, Circle, Square |
+| Raise the weapon | F, held, or the right mouse button | L2, held |
+| Strike. Held: harder | Space, or the left mouse button | R2 |
+| Strike all round | C, or the middle mouse button | R1 |
+| Block | Q | L1 |
+| Kick | E | Square |
+| Next weapon | Z, or the mouse wheel | right on the cross pad |
+| Brown: search, come, stay | 1, 2, 3 | up, down, left on the cross pad |
 | Her bag, the map | Esc, Tab | Start, Select |
 | Another view | V | Select and R3 |
+
+Strike, block and kick are for when the weapon is up. The names are those of a PlayStation controller. With one for Xbox, Switch or the Steam Deck the game shows the names that stand on yours, and it shows the letters of your own keyboard.
+
+You know the buttons of 2006 by heart? **Workshop**, **Feel**: switch off **One button for each thing**, and they are back.
 
 **F9** shows all of them in the game, at the moment they are good for something. You can change them under **Settings**, **Buttons**. To skip a scene, hold Esc or Start.
 

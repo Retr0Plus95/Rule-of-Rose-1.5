@@ -82,11 +82,11 @@ Chapters 1 to 5 are the ones we work on. The later ones are there, but we haven'
 
 ## Movement
 
-Out of a sprint she leaps over whoever is low, and runs on. The throw to the ground is gone.
+Turning round at a run is one even curve, also with somebody close behind her.
 
-A short push turns her as far as in 2006, so she looks at what she stands before. Coming away from a place to save, her legs stay under her.
+With the weapon up she always goes at the same pace, whether she walked or ran before. Hold Ctrl for careful steps.
 
-New on this day: [Movement](docs/new/movement.md) · [Bag, map and menus](docs/new/bag-map-and-menus.md) · [Models, light and sound](docs/new/models-light-and-sound.md) · [Doors and rooms](docs/new/doors-and-rooms.md) · [Tools](docs/new/tools.md) · [RosePan and the release](docs/new/rosepan-and-the-release.md)
+New on this day: [Movement](docs/new/movement.md) · [Bag, map and menus](docs/new/bag-map-and-menus.md) · [Combat](docs/new/combat.md) · [Models, light and sound](docs/new/models-light-and-sound.md) · [Doors and rooms](docs/new/doors-and-rooms.md) · [Tools](docs/new/tools.md) · [RosePan and the release](docs/new/rosepan-and-the-release.md)
 
 [Everything that is new](CHANGELOG.md)
 

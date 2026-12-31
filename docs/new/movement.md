@@ -13,6 +13,8 @@ How she walks, runs and dodges, and how you look at her.
 
 ## 31 December 2026
 
+- Turning round at a run is one even curve, also with somebody close behind her.
+- With the weapon up she always goes at the same pace, whether she walked or ran before. Hold Ctrl for careful steps.
 - Out of a sprint she leaps over whoever is low, and runs on. The throw to the ground is gone.
 - A short push turns her as far as in 2006, so she looks at what she stands before. Coming away from a place to save, her legs stay under her.
 - Her turns are calmer. Sprinting she takes a wider curve, and thrown back she turns over her feet in two quick steps.
