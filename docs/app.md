@@ -7,7 +7,9 @@
   <img alt="A girl stands before a picture on an easel and rings the moon in it, because the real one is full. A dog watches. Behind them three pictures hang on a line, two of them with a tick." src="../pictures/testing-light.svg" width="830">
 </picture>
 
-We build 1.5 with an app of our own. It is called ROR. The game runs in the middle of it, and everything we need lies in a drawer beside it.
+We build 1.5 with an app of our own. Since 31 December 2026 the app and the game are one program. You start in the Salon, where Jennifer waits, and play from there. **F3**, or Select held, opens the Workshop beside the running game.
+
+Much of what this page shows is in the download too. The films of a fault, the hidden games and the television need our tools, and stay with us.
 
 ## Everything in one window
 
@@ -16,6 +18,8 @@ We build 1.5 with an app of our own. It is called ROR. The game runs in the midd
 <img alt="Three pictures of the app. Above: a room to furnish, with a strip of small pictures: a garden gate, a sewing machine, a cage. Below: the map of a chapter with a number for each room, and the game at half speed with green lines where the walls are." src="../pictures/shots/app-build.jpg" width="830">
 
 ## One key, when something feels wrong
+
+In the download F12 keeps the moment beside your saves. In the Workshop, under Saves, "Something wrong?" fills in a form for GitHub, and you look it through and send it yourself. This is what happens when we press it:
 
 You play, and something isn't right. Press **F12**. The game stands still at that very moment.
 
@@ -28,7 +32,7 @@ You play, and something isn't right. Press **F12**. The game stands still at tha
 
 ## The games nobody sees
 
-- **More than 150 small tests** play the game by themselves, in hidden windows and without a sound: a door, a blow, a boss. The longest ones play chapters 1 to 3 from start to end.
+- **More than 350 small tests** play the game by themselves, in hidden windows and without a sound: a door, a blow, a boss. The longest ones play chapters 1 to 3 from start to end.
 - **An old television** in the app shows them while they run.
 - **What causes it?** For a reported moment a hidden game switches off what we have added, first everything, then half of it, and so on. That often shows which part changes the spot. Whether it is the fault, a person decides.
 - **Never again.** What you have called good is played again with every full round of tests. If it can be measured and it is back, we hear about it.
@@ -41,6 +45,6 @@ A replay isn't magic. With enemies in the room it never goes exactly the same wa
 
 <img alt="The window of ROR, our tool. A page called Thanks says: Built on RosePan, by wagrenier. A chart shows 237,196 lines of RosePan and 63,801 lines of 1.5." src="../pictures/shots/app.jpg" width="830">
 
-*The app isn't something to download yet. Parts of its code already lie in [src/ror15/ui](../src/ror15/ui).*
+*The code of the app lies in [src/ror15/ui](../src/ror15/ui). How to play: [the early version](play.md).*
 
 *What you see in these pictures, the girl, the dog and the house, was made by Punchline. See [LEGAL.md](../LEGAL.md).*

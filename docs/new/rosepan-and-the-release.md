@@ -11,6 +11,10 @@
 
 What we give back to RosePan, and the way to a first download.
 
+## 31 December 2026
+
+- A form to tell us of a fault. The game fills in where it was and what was on; you look it through and send it yourself.
+
 ## 25 December 2026
 
 - wagrenier, who made RosePan, has seen 1.5 and said yes to it.

@@ -11,6 +11,21 @@
 
 How she defends herself, with a weapon and with bare hands.
 
+## 30 December 2026
+
+- When the last one near her is dead, she breathes out and lets her weapon sink.
+- Her blows are those of a frightened girl: never twice the same pause, and she stumbles after a big one.
+
+## 28 December 2026
+
+- With a weapon in her hands she can kick somebody back.
+- A wall stops her weapon, with the sound of wood or stone.
+
+## 27 December 2026
+
+- She holds what is long in both hands, in front of her body, also when she walks and runs.
+- Knocked down, she rolls the way the stick points. The blow that strikes her down tears her out of the hands of whoever holds her.
+
 ## 26 December 2026
 
 - Her blows with bare hands go together in five short rows: a punch leads to the next one, to a kick or to a push.

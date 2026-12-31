@@ -11,6 +11,24 @@
 
 How she walks, runs and dodges, and how you look at her.
 
+## 31 December 2026
+
+- Her turns are calmer. Sprinting she takes a wider curve, and thrown back she turns over her feet in two quick steps.
+- A button to walk: Caps Lock. A stick that is only pushed a little is heard in all three views.
+
+## 30 December 2026
+
+- Out of a sprint she throws herself to the ground and gets up again over her hands and knees.
+
+## 28 December 2026
+
+- Her legs turn with her: on the spot, in a curve and at a run.
+- She crouches and goes on quietly. Low furniture hides her then.
+
+## 27 December 2026
+
+- She goes along walls and furniture and round corners instead of getting caught on them.
+
 ## 26 December 2026
 
 - Walking, running and sprinting flow into each other, and when she turns round her feet stay on the floor.

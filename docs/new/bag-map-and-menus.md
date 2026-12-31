@@ -11,6 +11,14 @@
 
 What she carries, where she finds her way, and the menus.
 
+## 31 December 2026
+
+- A start page: she waits in the Salon with Brown. Load Game is an album with photos, and the chapters stand in a storybook.
+
+## 28 December 2026
+
+- The bag, the map and the lessons show your own keys instead of the controller's signs.
+
 ## 27 December 2026
 
 - A thing that can be thrown says so in the bag, with the button you have put it on.

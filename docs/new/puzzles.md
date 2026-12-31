@@ -120,6 +120,8 @@ A wrong piece snaps the thread, and somebody giggles. After two mistakes she loo
 
 ## 27 December 2026
 
+- Every new game lies a little differently, and help with the puzzles comes early, late or never, as you set it.
+- The lamp in the Sick Bay can be put out, and the boy comes to light it again.
 <!-- front: Four new puzzles in chapter 1 | puzzles -->
 
 - The Sewing Room is open. A doll waits half dressed, a red thread shows the way through the room, and the right pieces are to be found somewhere nobody looks.

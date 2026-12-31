@@ -11,6 +11,14 @@
 
 Doors to walk through, places to find, and where she wakes after dying.
 
+## 31 December 2026
+
+- Whoever follows her is seen in the room behind the door before he comes through it.
+
+## 28 December 2026
+
+- A door that stands open gives way when she walks against it.
+
 ## 26 December 2026
 
 - The backyard of chapter 1 is open. Its key is at the end of a treasure hunt.

@@ -11,6 +11,11 @@
 
 What you see and hear: the picture, the sky, the light.
 
+## 31 December 2026
+
+- Outfits: before a new game you choose what Jennifer and Brown wear, piece by piece.
+- The three yards of chapter 1 run a good deal smoother.
+
 ## 27 December 2026
 
 - Three sounds are new: something pulls at the chain in the kennel, the grass gives way when she digs, and somewhere a dog whines.

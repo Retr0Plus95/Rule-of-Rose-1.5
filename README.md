@@ -22,19 +22,19 @@ Chapters 1 to 5 are the ones we work on. The later ones are there, but we haven'
 <div class="newest">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/puzzles-dark.svg">
-  <img alt="A poster drawn by children, with a key on it, and a knitted rabbit that has lost an eye" src="pictures/new/puzzles-light.svg" align="left" width="38%">
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/movement-dark.svg">
+  <img alt="A girl runs, and leaves fly round her" src="pictures/new/movement-light.svg" align="left" width="38%">
 </picture>
 
-**27 December 2026**
+**31 December 2026**
 
-## Four new puzzles in chapter 1
+## Movement
 
-The Sewing Room is open. A doll waits half dressed, a red thread shows the way through the room, and the right pieces are to be found somewhere nobody looks.
+Her turns are calmer. Sprinting she takes a wider curve, and thrown back she turns over her feet in two quick steps.
 
-Hide and seek has an end: when the boy has had enough, they change places. He hides, and she looks for him.
+A button to walk: Caps Lock. A stick that is only pushed a little is heard in all three views.
 
-New on this day: [Puzzles](docs/new/puzzles.md) · [Models, light and sound](docs/new/models-light-and-sound.md) · [Bag, map and menus](docs/new/bag-map-and-menus.md)
+New on this day: [Movement](docs/new/movement.md) · [Models, light and sound](docs/new/models-light-and-sound.md) · [Doors and rooms](docs/new/doors-and-rooms.md) · [Bag, map and menus](docs/new/bag-map-and-menus.md) · [Tools](docs/new/tools.md) · [RosePan and the release](docs/new/rosepan-and-the-release.md)
 
 [Everything that is new](CHANGELOG.md)
 

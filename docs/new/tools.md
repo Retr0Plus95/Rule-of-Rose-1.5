@@ -11,6 +11,10 @@
 
 The app we build and test 1.5 with.
 
+## 31 December 2026
+
+- The app and the game are one program now, with the Workshop behind F3.
+
 ## 26 December 2026
 
 - One key stops the game when something feels wrong. It keeps the moment, films it at full, half and quarter speed, and later shows before and after.
