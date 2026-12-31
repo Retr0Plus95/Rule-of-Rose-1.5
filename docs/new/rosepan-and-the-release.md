@@ -23,7 +23,6 @@ What we give back to RosePan, and the way to a first download.
 
 <!-- next: begin -->
 - What helps RosePan goes back to it, as a pull request
-- A page in the game that says who made RosePan
 - The best pictures and a short film, before and now
 - It installs in one step from your own disc
 
