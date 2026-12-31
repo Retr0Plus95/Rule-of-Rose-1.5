@@ -16,7 +16,7 @@ Written for players. How it came about is in the [diary](docs/diary/README.md). 
 
 **31 December 2026**
 
-- **[Movement](docs/new/movement.md)** A short push turns her as far as in 2006, so she looks at what she stands before. Coming away from a place to save, her legs stay under her.
+- **[Movement](docs/new/movement.md)** Out of a sprint she leaps over whoever is low, and runs on. The throw to the ground is gone.
 - **[Doors and rooms](docs/new/doors-and-rooms.md)** Whoever follows her is seen in the room behind the door before he comes through it.
 - **[Models, light and sound](docs/new/models-light-and-sound.md)** Outfits: before a new game you choose what Jennifer and Brown wear, piece by piece.
 - **[Bag, map and menus](docs/new/bag-map-and-menus.md)** What is new, in the game: a card with a drawing for each thing. By day it is new, by night as in 2006.
@@ -43,7 +43,7 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 </picture>
 <br><b>Movement</b></a>
 <br>How she walks, runs and dodges, and how you look at her.
-<br><sub>New · 15 changes · 31 December</sub>
+<br><sub>New · 16 changes · 31 December</sub>
 </td>
 </tr>
 <tr>

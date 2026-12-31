@@ -27,6 +27,28 @@ Jennifer waits for you in the Salon, with Brown and the gramophone.
 - **What is new** shows each new thing, and switches it on or off.
 - **Workshop** (F3, or Select held) is there at any time, also in the middle of the game: how she moves, how you see her, buttons and picture.
 
+## Keys and buttons
+
+| | Keyboard | Controller |
+|---|---|---|
+| Run | W A S D | left stick |
+| Walk, or run again | Caps Lock | push the stick a little |
+| Sprint | Shift, held | L3 |
+| Look round | mouse | right stick |
+| Open, take, look | Space | Cross |
+| Turn round | X | R2 |
+| Step aside | R and a direction | L1 and the left stick |
+| Leap over whoever is low, out of a sprint | E | Triangle |
+| Crouch | Ctrl | R3 |
+| Raise the weapon | F, held | R1 |
+| Strike | F and Space | R1 and Cross |
+| Block | F and C | R1 and Circle |
+| Brown: search, come, stay | E, C, Q | Triangle, Circle, Square |
+| Her bag, the map | Esc, Tab | Start, Select |
+| Another view | V | Select and R3 |
+
+**F9** shows all of them in the game, at the moment they are good for something. You can change them under **Settings**, **Buttons**. To skip a scene, hold Esc or Start.
+
 ## What they wear
 
 <picture>
