@@ -1,0 +1,36 @@
+name: A fault in the game
+description: Something in the game with 1.5 looked, felt or worked wrong. The game can fill this in for you.
+title: "Fault: "
+labels: ["fault"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. A few words are enough.
+        **The game can fill this in:** press F12 when it happens (Select with R1 on a controller), then F3, "Saves", "Something wrong?".
+        **Please attach no files, pictures or music of the game.** Your own words are fine.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where was it?
+      placeholder: "Chapter 1, the Sewing Room"
+    validations:
+      required: true
+  - type: input
+    id: with
+    attributes:
+      label: Which version, and on what?
+      description: The version stands at the bottom right of the start page.
+      placeholder: "0.1, Steam Deck"
+    validations:
+      required: true
+  - type: textarea
+    id: again
+    attributes:
+      label: Does it happen again? What did you do just before?

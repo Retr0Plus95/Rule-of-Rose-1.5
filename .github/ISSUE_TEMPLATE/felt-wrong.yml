@@ -15,7 +15,6 @@ body:
       options:
         - This page, the roadmap, the diary or the site
         - Our code or our tools
-        - The game with 1.5 (once there is a download)
     validations:
       required: true
   - type: input

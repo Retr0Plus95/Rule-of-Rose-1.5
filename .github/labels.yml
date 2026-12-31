@@ -1,4 +1,7 @@
 # The labels of this repository. The workflow "labels" makes them so; what isn't here is left alone.
+- name: "fault"
+  color: "a03a34"
+  description: "Something in the game is wrong"
 - name: "felt wrong"
   color: "b3543f"
   description: "Something looked, read or felt wrong"

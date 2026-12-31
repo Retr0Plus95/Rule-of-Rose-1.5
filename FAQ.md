@@ -9,9 +9,15 @@
 
 ## When can I play it?
 
-There is no date yet, and nothing to download. How far it is stands on the [roadmap](ROADMAP.md), and what happens from day to day in the [diary](docs/diary/README.md).
+Now, as an early version: [download it here](https://github.com/Retr0Plus95/Rule-of-Rose-1.5/releases/latest). Chapters 1 to 5 are the ones we work on. The later ones are there too, but we haven't tested them from start to end.
 
-To hear when there is something to play, go to [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5) and choose **Watch**, **Custom**, **Releases**. You need a GitHub account for that. Without one, a feed reader and [this address](https://retr0plus95.github.io/Rule-of-Rose-1.5/feed.xml) bring you what is new.
+To hear of the next version, go to [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5) and choose **Watch**, **Custom**, **Releases**. Without an account there, a feed reader and [this address](https://retr0plus95.github.io/Rule-of-Rose-1.5/feed.xml) bring you what is new. The start page of the game says it too.
+
+## How do I start it?
+
+1. Download the file for your system and unpack it into a folder of its own.
+2. Start **RosePan** in it (on Windows **RosePan.exe**).
+3. It asks for your disc: an image of it (.iso), or a folder with everything that is on it. Your disc stays where it is, and nothing on it is changed.
 
 ## Which disc do I need?
 
@@ -19,7 +25,7 @@ Your own original disc of *Rule of Rose*. The American one (SLUS-21448) is the o
 
 ## What does it run on?
 
-RosePan is there for Windows and for Linux, the Steam Deck too. 1.5 itself has only been built and played on Linux so far.
+Linux, the Steam Deck and Windows. We build and play it on Linux. The Windows version is the one we have tested least: tell us how it goes.
 
 ## Do I need a PlayStation 2 or an emulator?
 
@@ -51,7 +57,7 @@ The three views, and what else is new when she moves, stand under [Movement](doc
 
 ## Can I still play it as it was in 2006?
 
-Yes. Every change can be switched off.
+Yes. **What is new** on the start page switches each thing on or off, or all of them at once.
 
 ## Does it change the story?
 
@@ -59,7 +65,19 @@ No. What happens, what is said and how scenes are staged stays as it is. What we
 
 ## Which chapters work?
 
-Our test program gets through chapters 1 to 3 without help. No person has played them with 1.5 from start to end yet. Chapters 4 and 5 come next, and the rest later.
+Chapters 1 to 5 are the ones we work on, and most of what is new is in chapter 1. You can start any chapter you have reached from the start page. If you get stuck, [tell us](https://github.com/Retr0Plus95/Rule-of-Rose-1.5/issues/new?template=fault.yml).
+
+## Something is wrong. How do I tell you?
+
+Press **F12** at that moment, or Select with R1 on a controller, and say in a few words what it was. Then open the Workshop (**F3**), **Saves**, **Something wrong?**. There you read exactly what we would get, and can change it. The button opens a form on GitHub with those words in it. Nothing is sent before you send it there.
+
+## Does it send anything by itself?
+
+At the start it asks GitHub one thing: the name of the newest version. Nothing about you or your PC is told. You can switch that off in the Workshop, under **Feel**.
+
+## Where are my saves?
+
+On Linux and the Steam Deck in `~/.local/share/Rule of Rose 1.5`, on Windows in `%APPDATA%\Rule of Rose 1.5`. In the Workshop, **Settings**, **Sound** has a button that opens the folder. A new version finds them again.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/divider-dark.svg">
