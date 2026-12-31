@@ -1,6 +1,7 @@
 /* A good picture by itself (goodpicture.h).
  *
- * The steps, from the finest to the lightest: edges 4x, 2x, none, then a picture of twice the PS2's size, then 30 pictures a second. It measures ten seconds of play at a time; more than one picture
+ * The steps, from the finest to the lightest: edges 4x, 2x, none, then a picture of twice the PS2's size, then 30 pictures a second. In the first three, floors and walls that run away from her
+ * are drawn sharp as well (anisotropic filtering). It measures ten seconds of play at a time; more than one picture
  * in ten late is a step down. Two good stretches in a row, or the last step, and it is settled for good: a line in the player's folder says so. */
 #include "ror15/goodpicture.h"
 
@@ -20,14 +21,14 @@ namespace ror15::goodpicture
 {
 namespace
 {
-constexpr int    LAST = 4;
+constexpr int    LAST = 4, SHARP = 8;           /* SHARP: samples along a floor seen from the side; the renderer takes less where the card can't */
 constexpr double STRETCH = 10000.0;             /* ms of play */
 
 enum Is { ASKS, FIRST, MEASURES, SETTLED } s_is;
 int    s_step, s_good, s_pictures, s_late;
 double s_time;
 bool   s_down, s_ends;
-int    s_msaa, s_mode, s_extra;                 /* as it left them: something else means that somebody chose */
+int    s_msaa, s_sharp, s_mode, s_extra;                /* as it left them: something else means that somebody chose */
 float  s_scale;
 
 std::string noteFile()
@@ -48,6 +49,7 @@ double beat()                                   /* ms between two pictures on th
 void remembers()
 {
     s_msaa = RosePan_RendererGetMsaaSamples();
+    s_sharp = RosePan_RendererGetAnisotropy();
     s_extra = RosePan_RendererGetExtraPresents();
     RosePan_RendererGetRenderResolution(&s_mode, &s_scale);
 }
@@ -57,7 +59,7 @@ bool somebodyChose()
     int   mode = 0;
     float scale = 0.0f;
     RosePan_RendererGetRenderResolution(&mode, &scale);
-    return s_msaa != RosePan_RendererGetMsaaSamples() || s_extra != RosePan_RendererGetExtraPresents() || mode != s_mode || scale != s_scale;
+    return s_msaa != RosePan_RendererGetMsaaSamples() || s_sharp != RosePan_RendererGetAnisotropy() || s_extra != RosePan_RendererGetExtraPresents() || mode != s_mode || scale != s_scale;
 }
 
 void settles(const char *why)
@@ -70,6 +72,7 @@ void settles(const char *why)
 void sets()
 {
     const int most = std::max(1, RosePan_RendererGetMsaaMaxSamples());
+    RosePan_RendererSetAnisotropy(s_step <= 2 ? SHARP : 1);
     if (s_step <= 2)
         RosePan_RendererSetMsaaSamples(std::min(most, 4 >> s_step));
     else if (s_step == 3)
