@@ -51,6 +51,10 @@ How she defends herself, with a weapon and with bare hands.
 
 <img alt="An imp bites. 2006: it gets her leg. 1.5: she has stepped aside and it bites the air, or she holds the iron pipe up against it." src="../../pictures/shots/step-aside.jpg" width="830">
 
+**A row of blows on a narrow bridge.** The weapon stays in both hands and comes down where he stands.
+
+<img alt="Two pictures of a fight with an imp that wears the head of a rabbit. Left: she bends forward, an iron pipe in both hands. Right: seen from behind her, the pipe over her shoulder, he comes at her." src="../../pictures/shots/fight.jpg" width="830">
+
 *What you see in these pictures, the girl, the dog and the house, was made by Punchline. See [LEGAL.md](../../LEGAL.md).*
 
 ## Still to come

@@ -18,6 +18,8 @@
 
 Chapters 1 to 5 are the ones we work on. The later ones are there, but we haven't tested them from start to end. To hear of the next version, choose **Watch**, **Custom**, **Releases** at the top of [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5). Without an account there: what is new also comes as a [feed](https://retr0plus95.github.io/Rule-of-Rose-1.5/feed.xml).
 
+<img alt="Jennifer from close by, in chapter 3. She stands before a stack of crates, her hands at the red brooch on her collar, and looks at something beside us." src="pictures/shots/face.jpg" width="830">
+
 <!-- newest: begin -->
 <div class="newest">
 

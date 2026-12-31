@@ -63,6 +63,10 @@ How she walks, runs and dodges, and how you look at her.
 
 <img alt="She runs across a yard. 2006: nothing shows her breath. 1.5: a chalk rose with a line at the edge of the picture, and below it four stages, from full to nearly empty." src="../../pictures/shots/breath.jpg" width="830">
 
+**She runs, in three places.** The front hall of chapter 1, a saloon in the airship, and the hold in chapter 3.
+
+<img alt="Four pictures of Jennifer at a run. Above, twice in a dark hall by blue light. Below, in a room with wooden walls and a statue, and in a hold between crates." src="../../pictures/shots/runs.jpg" width="830">
+
 *What you see in these pictures, the girl, the dog and the house, was made by Punchline. See [LEGAL.md](../../LEGAL.md).*
 
 ## Still to come

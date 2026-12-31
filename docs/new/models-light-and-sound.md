@@ -30,6 +30,14 @@ What you see and hear: the picture, the sky, the light.
 - 60 pictures a second instead of 30, without making the game faster.
 - The films fill a wide screen.
 
+## The outfits
+
+Four of those that lie on the disc. They can be mixed, piece by piece.
+
+<img alt="Four times the same place before a stack of crates. She wears a dark dress with lace, a white coat, her own grey coat, and last the ragged clothes of a scarecrow with a broom across its chest." src="../../pictures/shots/outfits.jpg" width="830">
+
+*What you see in this picture, the girl and the place, was made by Punchline. See [LEGAL.md](../../LEGAL.md).*
+
 ## Still to come
 
 <!-- next: begin -->
