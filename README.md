@@ -26,6 +26,35 @@ For Linux, the Steam Deck and Windows, as an early version. You need your own or
 
 </div>
 
+## What was hard to love in 2006, and now
+
+<table class="then">
+<tr>
+<td align="center" valign="top" width="50%">
+<img alt="2006 and 1.5 side by side. Then the picture went black at each door, now she walks straight through." src="pictures/then-doors.webp" width="400">
+<br><b>Every door went black</b>
+<br>Now the next room is already there.
+</td>
+<td align="center" valign="top" width="50%">
+<img alt="2006 above, 1.5 below. Both start at the same place, and in 1.5 she is far ahead." src="pictures/then-run.webp" width="400">
+<br><b>She was slow</b>
+<br>Now she sprints, as long as her breath lasts.
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%">
+<img alt="One walk three times: from the wall as in 2006, from behind her, and through her eyes." src="pictures/then-camera.webp" width="400">
+<br><b>The camera hung on the wall</b>
+<br>Now you choose: the wall, behind her, or her own eyes.
+</td>
+<td align="center" valign="top" width="50%">
+<img alt="2006 and 1.5 side by side. Then the blow hit her, now she steps aside and strikes back." src="pictures/then-fight.webp" width="400">
+<br><b>She couldn't get out of the way</b>
+<br>Now she dodges, blocks and strikes back.
+</td>
+</tr>
+</table>
+
 **Rule of Rose 1.5** is a free, open source fan mod. The story, the music and the mood stay as they are. This is new:
 
 - **She does what you want.** Jennifer walks, turns, sprints, dodges, blocks and fights back, and you can look over her shoulder or through her eyes.

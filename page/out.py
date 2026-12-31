@@ -19,9 +19,12 @@ WHEN = "2027-01-02" + "T" + ":".join(("00", "00", "00+01", "00"))          # mid
 DAY = "2 January 2027, at midnight in Sweden"
 LINK = "https://github.com/Retr0Plus95/Rule-of-Rose-1.5/releases/latest"
 PICTURE = pic("midnight", WORDS, True)
+DOOR = pic("playing", "The door of an old house stands open. A girl stands in its light, her dog comes after her, and roses grow beside the door.", True)
+COUNTER = "https://img.shields.io/github/downloads/Retr0Plus95/Rule-of-Rose-1.5/total?label=downloads&color=8b1e2d&style=for-the-badge"
 SENTENCES = {
     "README.md": (f'<div class="countdown">\n\n{PICTURE}\n\n**Out on {DAY}**\n\nFor Linux, the Steam Deck and Windows, as an early version. You need your own original American disc (SLUS-21448): [how to play it](docs/play.md)\n\n</div>',
-                  f"**[Download the early version]({LINK})** for Linux, the Steam Deck or Windows. You need your own original American disc (SLUS-21448). Unpack it, start it, show it your disc: [how that goes](docs/play.md)."),
+                  f'<div class="countdown out">\n\n<a href="{LINK}">\n{DOOR}\n</a>\n\n**[Download the early version]({LINK})**\n\n![How often it has been downloaded]({COUNTER})\n\n'
+                  f"For Linux, the Steam Deck and Windows. You need your own original American disc (SLUS-21448). Unpack it, start it, show it your disc: [how that goes](docs/play.md)\n\n</div>"),
     "FAQ.md": (f"On {DAY}, as an early version. [How to play it](docs/play.md) is there already.", f"Now, as an early version. [How to play it](docs/play.md), and [the download]({LINK})."),
     "docs/play.md": (f"**The download will be here on {DAY}**,", f"**[Download it]({LINK})**"),
     "CHANGELOG.md": (f"It can be downloaded from {DAY}.", f"[The download]({LINK})."),
