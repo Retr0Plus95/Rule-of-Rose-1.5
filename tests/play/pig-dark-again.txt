@@ -1,0 +1,26 @@
+# Chapter 4 in the dark: the turbine room has a scene of its own when she comes in. A save from the middle of the pig's fight took it for the pig's entrance,
+# and nobody came, with all doors shut and no saving for a minute.
+room 4 3 step 4015
+flag 8465 on
+flag 6407 on
+door to 10
+on skip
+door to 16
+on skip
+expect enemies is 1
+wait 1
+moment keep pig
+wait 1
+moment go pig
+expect enemies is 1
+enemy life 1
+her holds iron pipe
+lead fight
+until enemies is 0 within 40
+lead off
+until enemies.dying is 0 within 9
+wait 7
+on skip
+door to 16
+on skip
+expect room is 16

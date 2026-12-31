@@ -23,6 +23,7 @@ struct Kept
     std::shared_ptr<const void> save;
     std::string                 pad;                    /* as in tests/plays.tsv */
     Lines                       more;
+    std::vector<long>           reads;                  /* their numbers since the game was started: what was drawn then goes by them (truth.h) */
 };
 int  lasts();                                           /* how many seconds would be kept now; 0: nothing */
 bool kept(Kept *out, bool toNow = false);                /* toNow: also the standing after the last press, as far as it is known */

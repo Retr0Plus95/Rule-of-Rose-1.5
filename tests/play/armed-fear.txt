@@ -7,8 +7,9 @@ her holds iron pipe
 hold R1
 wait 1
 mark
+# she trembles in bouts, nearly five seconds from one to the next: the two seconds that were looked at before could lie between two of them
 wait 2
-expect her.trembles > 0.05
+until her.trembles > 0.05 within 3
 expect her.trembles < 1
 expect her.stood > 50
 # the look, and back again

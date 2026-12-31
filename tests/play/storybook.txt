@@ -1,0 +1,24 @@
+# A skipped scene is told by a storybook: its pages fly with crayon drawings of what is skipped, and the red thread pulls the last one open.
+room 1 168
+free
+scene 1 168 ev1new04
+wait 1
+whole on
+fast off
+hold START
+until turning is 1 within 3
+let go
+until pages > 0 within 20
+picture storybook-1
+picture storybook-2
+picture storybook-3
+picture storybook-4
+picture storybook-5
+picture storybook-6
+picture storybook-7
+picture storybook-8
+until turning is 0 within 60
+expect pages > 1
+picture storybook-9
+whole off
+fast on

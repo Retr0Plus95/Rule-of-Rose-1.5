@@ -1,0 +1,27 @@
+# The film "No weapon": a step to his side, the elbow, the kick, and the stomp when he lies there.
+room 1 189
+set stealth = 0
+set view = behind
+her holds a00
+her at 104 -90 facing 104 -250
+her life 3000
+enemy 1 imp at 104 -265
+enemy life 700
+hold R1
+until enemy.move has bite_in within 15
+wait 0.35
+press R1+L1+LSLEFT 2
+hold R1
+wait 0.2
+press R1+CROSS 1
+hold R1
+until enemy.life < 700 within 0.8
+mark
+press R1+SQUARE 1
+hold R1
+wait 0.9
+press R1+SQUARE 1
+hold R1
+until enemy.life < marked within 1.5
+expect her.life is 3000
+let go

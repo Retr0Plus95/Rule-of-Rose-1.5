@@ -1,0 +1,57 @@
+# What is chosen in Option on the title screen holds in the game that begins there; and a jump away from the title leaves the picture its grain and its
+# brightness: the grain was off in every game that didn't begin with New Game (720).
+title
+room 1 168
+expect options has now light 152 noise on
+title
+wait 1
+press START 3
+wait 1
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press CROSS 3
+wait 6
+press DOWN 3
+wait 0.3
+press DOWN 3
+wait 0.3
+press DOWN 3
+wait 0.3
+press LEFT 3
+wait 0.3
+expect options has light 4
+press CIRCLE 3
+wait 3
+press UP 3
+wait 0.5
+press UP 3
+wait 0.5
+press CROSS 3
+until chapter is 1 within 10
+on skip
+expect options has light 4
+expect options has now light 128 noise on
+# as it was, for the tests after this one
+title
+wait 1
+press START 3
+wait 1
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press CROSS 3
+wait 6
+press DOWN 3
+wait 0.3
+press DOWN 3
+wait 0.3
+press DOWN 3
+wait 0.3
+press RIGHT 3
+wait 0.3
+expect options has light 5
+press CIRCLE 3
+wait 3

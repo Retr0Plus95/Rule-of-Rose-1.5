@@ -1,0 +1,17 @@
+# The watcher sees a pipe that goes through her, and says nothing when she carries it as she should.
+room 1 168
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+wait 0.8
+hold LSUP*0.6
+wait 1.6
+expect watch.deep is 0
+let go
+set both_hands = 0
+her at 300 1500 facing 1600 1500
+wait 0.5
+hold LSUP*0.6
+until watch.deep > 2 within 3
+let go

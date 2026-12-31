@@ -17,8 +17,10 @@
  * At the end it is the other way round: he hides and she seeks him (lastly.h). Then only his giggle is his mind.
  *
  * What is open is kept in the flags of the game, as in yard.cpp: 6656 to 6687 are ours. */
+#include "ror15/home.h"
 #include "ror15/hide.h"
 
+#include "ror15/aid.h"
 #include "ror15/ajar.h"
 #include "ror15/begs.h"
 #include "ror15/child.h"
@@ -27,7 +29,9 @@
 #include "ror15/ears.h"
 #include "ror15/feel.h"
 #include "ror15/kept.h"
+#include "ror15/lamp.h"
 #include "ror15/lost.h"
+#include "ror15/luck.h"
 #include "ror15/fights.h"
 #include "ror15/moves.h"
 #include "ror15/ror15.h"
@@ -131,7 +135,7 @@ struct All : ajar::Numbers                                      /* and those of 
     float cry_loud = 66.0f, cry_every = 5.6f, cry_stares = 3.4f;       /* she cries so loud, and again after so many seconds; heard, she turns round and looks for so long */
     float breath_loud = 46.0f, breath_every = 2.6f, laugh_loud = 104.0f, tells_again = 16.0f;       /* the other one breathes; laughs at her; and leaves her alone then for so many seconds */
     float pocket_loud = 16.0f;                                  /* what he has picked up rattles with every second step, a little louder with each thing */
-    float eased = 0.7f;                                         /* caught twice: they see and hear so much of it, and look for so much of the time */
+    float eased = 0.7f;                                         /* caught twice (or once, or never: aid.h): they see and hear so much of it, and look for so much of the time */
     float door = 0.7f, far = 200.0f;                            /* seconds until a door is open; cm: never nearer to her than that when she comes in */
 } s_all;
 const struct { const char *name; float All::*what; } NUMBERS[] = {
@@ -229,7 +233,7 @@ bool among(int room) { return std::find(std::begin(ROOMS), std::end(ROOMS), room
 /* ---- the file ---- */
 std::string file()
 {
-    const char *project = std::getenv("ROR15_PROJECT");
+    const char *project = home::setting("ROR15_PROJECT");
     return std::string(project != nullptr ? project : ".") + "/mods/ror15/hide.txt";
 }
 
@@ -250,6 +254,7 @@ void reads()
     begs::clears();
     kept::clears();
     sick::clears();
+    lamp::clears();
     tricks::clears();
     lastly::clears();
     s_wrong.clear();
@@ -299,6 +304,8 @@ void reads()
             good = tricks::reads(kind, words);
         else if (kind.compare(0, 3, "he_") == 0 || kind == "stare" || kind == "gives_key")
             good = lastly::reads(kind, words);
+        else if (kind.compare(0, 4, "lamp") == 0)
+            good = lamp::reads(kind, words);
         else if (kind == "den")
             good = dens::reads(words);
         else if (kind == "search")
@@ -597,7 +604,7 @@ void turnTo(Moods mood)
 }
 
 /* Caught twice, it is made a little easier for her, and nobody says a word about it. */
-float eased() { return kept::times() >= 2 ? s_all.eased : 1.0f; }
+float eased() { return kept::times() >= aid::after(1, 2) ? s_all.eased : 1.0f; }
 
 float comesThrough(float at[4]);
 
@@ -638,7 +645,7 @@ void senses()
     {
         const float *me = k->body.at(), dist = flat(me[0], me[2], she[0], she[2]);
         const float  angle = std::fabs(std::remainder(std::atan2(she[0] - me[0], she[2] - me[2]) - k->body.heading(), 2.0f * PI)) * 180.0f / PI;
-        const float  sees = s_all.sees * eased(), close = std::clamp(1.0f - dist / sees, 0.0f, 1.0f);
+        const float  sees = s_all.sees * eased() * lamp::sight(k->is.room), close = std::clamp(1.0f - dist / sees, 0.0f, 1.0f);
         float        rate = k->role == CRIES ? 0.0f : angle < s_all.front ? 0.4f + 2.6f * close * close : angle < s_all.corner && dist < sees * 0.4f ? 0.5f : 0.0f;
         if (k->mood == HUNTING && dist < 250.0f)
             rate = std::max(rate, 1.0f);
@@ -706,6 +713,8 @@ void calm()
     if (stops().empty())
         return;
     const Stop &stop = stops()[k->stop % stops().size()];
+    if (k->role == SEEKS && k->part < 10 && k->phase == WALKS && k->is.room == lamp::ROOM && lamp::out())
+        k->part = 20;                                           /* somebody has put out the lamp: there he goes first */
     switch (k->part)
     {
     case 0:
@@ -753,6 +762,34 @@ void calm()
             says("wo_lock_the_door", 115.0f, 0.95f);
             tricks::bolts(true);
         }
+        k->part = 0;
+        break;
+    case 20:
+        goesTo({ lamp::ROOM, lamp::from()[0], lamp::from()[1] }, false);
+        k->part = 21;
+        break;
+    case 21:
+        if (!travels())
+            break;
+        turnsTo(lamp::at()[0], lamp::at()[2]);
+        k->wait = 0;
+        k->part = 22;
+        break;
+    case 22:
+        if (k->wait == 0 && !ready())
+            break;
+        if (++k->wait == 8 && here())
+            k->body.plays(child::ASKS);                         /* his hand comes out: a piece of what he does while he talks in the scenes of 2006 */
+        if (k->wait == 20 && lamp::out())
+        {
+            lamp::puts(false, "he");
+            if (k->is.room != s_room)
+                says("elevator_switch", 90.0f, 1.12f);          /* and next door it is heard */
+        }
+        if (k->wait < 34)
+            break;
+        if (here())
+            k->body.stands();
         k->part = 0;
         break;
     }
@@ -1659,6 +1696,7 @@ void sounds()
     }
     if (const int board = tricks::board(k->is.room, k->is.x, k->is.z); board != std::exchange(k->ear.board, board) && board >= 0)      /* under his feet as well: so she knows how far he is */
     {
+        tricks::trod(board);
         float       at[4];
         const float left = comesThrough(at) * tricks::creaks()[0] * (dens::hidden() >= 0 || kept::puzzle() ? 1.4f : 1.0f);
         ears::How   how;
@@ -1683,6 +1721,7 @@ void step()
         lost::toGirl(false);
     if (!playing())
     {
+        lamp::step(false);
         if (anybody())
             ends();
         ajar::ends();
@@ -1697,10 +1736,12 @@ void step()
         each([] { k->times = k->met = 0; });
         g_sequence.m_bits[FLAGS >> 5] = 0;
         soothes::word(0);
+        luck::begins();
         sick::ends();
         ends();
     }
     reads();
+    lamp::step(on());
     doors();
     const int now = g_sequence.m_global[STEP];
     ajar::step(s_all, s_all.who[SEEKS].name, on() && now >= s_all.from && now < s_all.until, s_still);
@@ -1817,7 +1858,7 @@ void leads()
 /* It is a child, and a game. The figure can't be hit anyway; but she isn't even to look as if she would. No message: she just keeps her hands down. */
 void pad(unsigned char *six)
 {
-    if (begs::pad(six) || soothes::pad(six) || lastly::pad(six) || kept::pad(six) || dens::pad(six) || tricks::pad(six))
+    if (begs::pad(six) || soothes::pad(six) || lamp::pad(six) || lastly::pad(six) || kept::pad(six) || dens::pad(six) || tricks::pad(six))
         return;
     constexpr unsigned char R1 = 0x08;                          /* a button that is down is a bit that is 0 */
     if (playing() && std::any_of(std::begin(s_kids), std::end(s_kids), [](const Kid &one) { return one.on && one.is.room == s_room && one.body.there(); }))
@@ -1850,6 +1891,16 @@ void dies()
 {
     if (playing())
         s_before = g_sequence.m_bits[FLAGS >> 5], s_more = soothes::word(), s_moreToo = true;
+}
+
+bool nears(float *at)
+{
+    int side = 0;
+    if (!playing() || !on() || !whereHe(at))
+        return false;
+    const int       to = s_kids[SEEKS].is.room;
+    const Passage *p = to != s_room ? next(s_room, to, &side) : nullptr;
+    return to == s_room || (p != nullptr && (p->rooms[0] == to || p->rooms[1] == to));
 }
 
 bool heard(int *room, float *at)
@@ -1902,8 +1953,13 @@ bool order(const std::string &line, std::string *more)
         in >> word;
         for (std::size_t i = 0; i < dens::all().size(); i++)
             if (dens::all()[i].name == word)
-                flag(dens::USED + (int)i, true);
+                dens::worked((int)i);
     }
+    else if (verb == "comforted")                               /* the crying girl has got something of hers */
+        soothes::flag(soothes::COMFORTED, true);
+    else if (verb == "over")                                    /* she has found him, and one door later: they are gone for good */
+        for (const int i : { lastly::TURNED, lastly::FOUND, lastly::GONE })
+            flag(i, true);
     else if (verb == "turns")                                   /* turns [DEN]: he hides now, there where she has hidden */
     {
         if (in >> word)
@@ -1913,6 +1969,8 @@ bool order(const std::string &line, std::string *more)
         lastly::turns();
         s_knocks = 1;
     }
+    else if (verb == "lamp")                                    /* lamp out | lit | read | unread */
+        return lamp::order(in, more);
     else if (verb == "bolt")                                    /* bolt shut | drawn */
         in >> word, tricks::bolts(word == "shut");
     else if (verb == "still")                                   /* still on | off: it stands where it is, and thinks nothing */
@@ -1980,20 +2038,15 @@ bool order(const std::string &line, std::string *more)
         k->part = 0;
     }
     else
-        return *more = "hide open | shut | new | rehearsal | lost N | caught N | turns [DEN] | used DEN | bolt shut|drawn | tells ORDER | cries ORDER | still on|off | blind on|off | at ROOM X Z [facing X Z] | seeks ROOM X Z | stop N | sick ...", false;
+        return *more = "hide open | shut | new | rehearsal | lost N | caught N | turns [DEN] | over | comforted | lamp out|lit|read|unread | used DEN | bolt shut|drawn | tells ORDER | cries ORDER | still on|off | blind on|off | at ROOM X Z [facing X Z] | seeks ROOM X Z | stop N | sick ...", false;
     return true;
 }
 
 /* In the Sick Bay a lamp burns over a paper, in chapter 1 only, and there the room was always shut: its two lines were left in Japanese. */
 const char *words(const char *text)
 {
-    if (g_gamMan.m_chapter != 1 || g_gamMan.getWrdNo() != 195 || text == nullptr || std::strncmp(text, "#R", 2) != 0)
-        return text;
-    if (std::strncmp(text + 2, "\x96\xbe\x82\xa9\x82\xe8", 6) == 0)
-        return "#RThe light is on.#K003##";
-    if (std::strncmp(text + 2, "\x81\x64\x81\x64", 4) == 0 || std::strncmp(text + 2, "\x81\x63\x81\x63", 4) == 0)
-        return "#RIt shines on a document, but#nthe letters are too faded#nto read.#K003##";
-    return text;
+    const char *lamps = lamp::reads(text);
+    return lamps != nullptr ? lamps : text;
 }
 
 void facts(std::map<std::string, std::string> *f)
@@ -2003,9 +2056,12 @@ void facts(std::map<std::string, std::string> *f)
         std::snprintf(out, sizeof(out), "%.2f", v);
         (*f)[std::string("hide.") + name] = out;
     };
+    const bool she = g_magSystem.m_scene.m_pc.m_actor != nullptr;       /* between two rooms there is nobody to measure from */
     static const char *const DOES[] = { "stands", "walks", "runs", "turns", "looks", "startled", "peeks", "closes", "laughs", "cries", "sits", "rises", "asks", "takes" };
     begs::facts(f);
     soothes::facts(f);
+    lamp::facts(f);
+    luck::facts(f);
     ajar::facts(f);
     dens::facts(f);
     kept::facts(f);
@@ -2021,7 +2077,7 @@ void facts(std::map<std::string, std::string> *f)
         (*f)[who + ".z"] = std::to_string((int)one.is.z);
         (*f)[who + ".times"] = std::to_string(one.times);
         (*f)[who + ".alert"] = std::to_string(one.alert).substr(0, 4);
-        (*f)[who + ".far"] = one.on && one.is.room == s_room ? std::to_string((int)flat(one.is.x, one.is.z, her()[0], her()[2])) : "-1";
+        (*f)[who + ".far"] = she && one.on && one.is.room == s_room ? std::to_string((int)flat(one.is.x, one.is.z, her()[0], her()[2])) : "-1";
         (*f)[who + ".stop"] = std::to_string(one.stop);
         (*f)[who + ".aside"] = one.aside > 0 ? "yes" : one.aside < 0 ? "waits" : "no";
         (*f)[who + ".does"] = one.on && one.is.room == s_room && one.body.there() ? DOES[one.body.does()] : "unseen";
@@ -2033,7 +2089,8 @@ void facts(std::map<std::string, std::string> *f)
     (*f)["hide.mood"] = k->on ? NAMES[k->mood] : "nobody";
     (*f)["hide.does"] = here() ? DOES[k->body.does()] : "unseen";
     number("stop", (double)k->stop);
-    if (here())                                                 /* how far its face points past her, in degrees */
+    number("sees", (double)(s_all.sees * eased() * lamp::sight(k->is.room)));        /* cm, where he is now */
+    if (she && here())                                          /* how far its face points past her, in degrees */
         number("gaze", std::fabs(std::remainder((double)(k->body.faces() - std::atan2(her()[0] - k->is.x, her()[2] - k->is.z)), 6.2831853)) * 57.29578);
     number("room", k->on ? k->is.room : -1);
     number("steps", k->ear.steps);
@@ -2052,8 +2109,8 @@ void facts(std::map<std::string, std::string> *f)
     number("slip", k->body.slip());
     number("speed", k->body.speed());
     number("ms", s_cost);
-    number("clear", here() && !wallBetween(k->body.at(), her()));             /* nothing stands between */
-    number("far", here() ? flat(k->is.x, k->is.z, her()[0], her()[2]) : -1.0);
+    number("clear", she && here() && !wallBetween(k->body.at(), her()));             /* nothing stands between */
+    number("far", she && here() ? flat(k->is.x, k->is.z, her()[0], her()[2]) : -1.0);
     if (const GamObjRec *rec = playing() ? entry(3009) : nullptr; rec != nullptr)
         (*f)["hide.door"] = (rec->m_flags & LOCKED) != 0 ? "locked" : "open";
     if (const GamObjRec *rec = playing() ? entry(3037) : nullptr; rec != nullptr)

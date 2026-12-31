@@ -1,0 +1,33 @@
+# The second example: Cross at the door is a knock while a scene waits for one, and no try at the door. "if", "when" and "wait until" go the way she does.
+room 2 64 step 2021
+tale ask example-knock
+her at 100 -330 facing 100 -400
+wait 0.3
+expect tale.knock is yes
+press CROSS 3
+wait 0.3
+expect tale is example-knock
+expect tale.hands is taken
+expect scene is 0
+tale goes when 11
+expect tale.ended is it is over
+expect tale.left is nothing
+expect tale.touched is 0
+# with the pipe in her hand it is another answer
+room 2 64 step 2021
+her holds iron pipe
+tale ask example-knock
+tale begins
+tale goes 3
+until tale.said is text: Put that away. within 2
+expect tale.said is text: Put that away.
+tale goes
+expect tale.left is nothing
+# an enemy: her hands stay hers
+room 2 64 step 2021
+tale ask example-knock
+tale begins
+expect tale.hands is taken
+enemy 1 any
+wait 0.5
+expect tale.hands is free

@@ -43,14 +43,15 @@ on skip
 walk to 2250 -1950
 walk to 1950 -1950
 walk to 1695 -1920
-# the boarding pass at the back gate, out of the bag
+# the boarding pass at the back gate, out of the bag, wherever it lies in it
 touch 97a8
 on
 wait 1
 press START 4
-wait 2
-press RIGHT 3
+until menu is 10000 within 10
 wait 1
+choose passport
+wait 0.5
 press CROSS 3
 wait 1
 press DOWN 3
@@ -59,6 +60,9 @@ press CROSS 3
 wait 2
 on skip
 expect step is 1007
+# round the post of the gate: straight before it she stands
+walk to 1605 -1890
+walk to 1605 -1700
 walk to 1695 -1700
 door to 168
 on skip

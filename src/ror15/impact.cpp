@@ -28,6 +28,7 @@ bool  s_stands;                 /* this step */
 int   s_stop, s_stops;          /* steps the world still stands; how many it has stood in all */
 float s_shake;                  /* 0..1, sinks with every step */
 int   s_side = 1;
+const Forgets s_forgets([] { s_shake = 0.0f, s_side = 1; });
 const bool s_log = std::getenv("ROR15_LOG") != nullptr;
 
 void feels(float hard, bool hers, int stands, float jolts, int buzzes)
@@ -63,6 +64,12 @@ void blowHurts(int damage, int full)
 void doorBangs()
 {
     feels(0.6f, false, 0, 1.0f, 8);
+}
+
+/* Her weapon against a wall. */
+void wallJolts(float jolts, int buzzes)
+{
+    feels(1.0f, false, 0, jolts, buzzes);
 }
 
 /* The game doesn't read the pad while the world stands still. A quick tap would be over before it goes on, and nothing would come of it. */

@@ -1,0 +1,11 @@
+# Every weapon one can try has a name one can read. The imps' own things and what stands about for cleaning have only Japanese ones on the disc,
+# because she could never carry them in 2006: the bag showed them (the user, 27 December: "There was Japanese text stuck in the middle").
+room 1 199 step 1001
+wait 0.5
+expect names.without is 0
+her has a2f
+press START 4
+wait 1.5
+choose sickle
+wait 0.5
+picture scythe

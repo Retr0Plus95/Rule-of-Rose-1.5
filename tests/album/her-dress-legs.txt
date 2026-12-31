@@ -1,0 +1,252 @@
+title Her dress on her legs
+about Our own moves put her legs somewhere else than in 2006, up stairs, in a step back, setting off, and the cloth stayed where it was: her thigh came out through it. Now the cloth lies on the leg.
+about Each move twice, in the same step of the game: before, and now.
+size 1320x740
+ask let go
+ask close off
+ask room 1 180 step 1014
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 0
+ask her unhurt on
+ask yard new
+ask her at 80 -200 facing 80 -700
+ask her holds a00
+ask wait 0.8
+ask close hip 65 25 270
+ask hold toward 80 -700 sprint
+ask wait 0.57
+show Sprinting up the stairs, before
+ask let go
+ask close off
+ask room 1 180 step 1014
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 0
+ask her unhurt on
+ask yard new
+ask her at 80 -200 facing 80 -700
+ask her holds a00
+ask wait 0.8
+ask close hip 65 25 270
+ask hold toward 80 -700 sprint
+ask wait 0.77
+show Sprinting up the stairs, before
+ask let go
+ask close off
+ask room 1 180 step 1014
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 0
+ask her unhurt on
+ask yard new
+ask her at 80 -200 facing 80 -700
+ask her holds iron pipe
+ask wait 0.8
+ask close hip 65 25 270
+ask hold toward 80 -700 walk
+ask wait 1.3
+show Walking up the stairs with a pipe, before
+ask let go
+ask close off
+ask room 1 180 step 1014
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 0
+ask her unhurt on
+ask yard new
+ask her at 80 -200 facing 80 -700
+ask her holds iron pipe
+ask wait 0.8
+ask close hip 65 25 270
+ask hold toward 80 -700 walk
+ask wait 1.4
+show Walking up the stairs with a pipe, before
+ask let go
+ask close off
+ask room 1 168
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 0
+ask her unhurt on
+ask yard new
+ask her at 300 1500 facing 1600 1500
+ask her holds a00
+ask wait 0.8
+ask close hip 65 25 270
+ask press L1+LSDOWN 1
+ask wait 0.17
+show A step back, before
+ask let go
+ask close off
+ask room 1 168
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 0
+ask her unhurt on
+ask yard new
+ask her at 300 1500 facing 1600 1500
+ask her holds a00
+ask wait 0.8
+ask close hip 65 25 270
+ask press L1+LSDOWN 1
+ask wait 0.3
+show A step back, before
+ask let go
+ask close off
+ask room 1 180 step 1014
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 1
+ask her unhurt on
+ask yard new
+ask her at 80 -200 facing 80 -700
+ask her holds a00
+ask wait 0.8
+ask close hip 65 25 270
+ask hold toward 80 -700 sprint
+ask wait 0.57
+show Sprinting up the stairs, now
+ask let go
+ask close off
+ask room 1 180 step 1014
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 1
+ask her unhurt on
+ask yard new
+ask her at 80 -200 facing 80 -700
+ask her holds a00
+ask wait 0.8
+ask close hip 65 25 270
+ask hold toward 80 -700 sprint
+ask wait 0.77
+show Sprinting up the stairs, now
+ask let go
+ask close off
+ask room 1 180 step 1014
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 1
+ask her unhurt on
+ask yard new
+ask her at 80 -200 facing 80 -700
+ask her holds iron pipe
+ask wait 0.8
+ask close hip 65 25 270
+ask hold toward 80 -700 walk
+ask wait 1.3
+show Walking up the stairs with a pipe, now
+ask let go
+ask close off
+ask room 1 180 step 1014
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 1
+ask her unhurt on
+ask yard new
+ask her at 80 -200 facing 80 -700
+ask her holds iron pipe
+ask wait 0.8
+ask close hip 65 25 270
+ask hold toward 80 -700 walk
+ask wait 1.4
+show Walking up the stairs with a pipe, now
+ask let go
+ask close off
+ask room 1 168
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 1
+ask her unhurt on
+ask yard new
+ask her at 300 1500 facing 1600 1500
+ask her holds a00
+ask wait 0.8
+ask close hip 65 25 270
+ask press L1+LSDOWN 1
+ask wait 0.17
+show A step back, now
+ask let go
+ask close off
+ask room 1 168
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 1
+ask her unhurt on
+ask yard new
+ask her at 300 1500 facing 1600 1500
+ask her holds a00
+ask wait 0.8
+ask close hip 65 25 270
+ask press L1+LSDOWN 1
+ask wait 0.3
+show A step back, now
+ask let go
+ask close off
+ask room 1 180 step 1014
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 0
+ask her unhurt on
+ask yard new
+ask yard has worn
+ask her at 80 -200 facing 80 -700
+ask her holds a00
+ask wait 0.8
+ask close hip 65 25 270
+ask hold toward 80 -700 sprint
+ask wait 0.57
+show Sprinting up the stairs, in her own dress, before
+ask let go
+ask close off
+ask room 1 180 step 1014
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 0
+ask her unhurt on
+ask yard new
+ask yard has worn
+ask her at 80 -200 facing 80 -700
+ask her holds a00
+ask wait 0.8
+ask close hip 65 25 270
+ask hold toward 80 -700 sprint
+ask wait 0.77
+show Sprinting up the stairs, in her own dress, before
+ask let go
+ask close off
+ask room 1 180 step 1014
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 1
+ask her unhurt on
+ask yard new
+ask yard has worn
+ask her at 80 -200 facing 80 -700
+ask her holds a00
+ask wait 0.8
+ask close hip 65 25 270
+ask hold toward 80 -700 sprint
+ask wait 0.57
+show Sprinting up the stairs, in her own dress, now
+ask let go
+ask close off
+ask room 1 180 step 1014
+ask set stealth = 0
+ask set view = behind
+ask set skirt_lies = 1
+ask her unhurt on
+ask yard new
+ask yard has worn
+ask her at 80 -200 facing 80 -700
+ask her holds a00
+ask wait 0.8
+ask close hip 65 25 270
+ask hold toward 80 -700 sprint
+ask wait 0.77
+show Sprinting up the stairs, in her own dress, now
+ask set skirt_lies = 1
+ask yard new
+ask close off
+ask let go

@@ -600,6 +600,17 @@ bool oldGone(float x, float y, float z)
     return false;
 }
 
+void oldNear(const float *low, const float *high, std::vector<std::array<float, 9>> *out)
+{
+    opens();
+    for (std::size_t i = 0; i < s_room.at.size(); i++)
+        if (const int of = s_room.of[i]; of != Apart::SHADOW && (of < 0 || s_hidden.count(of) == 0) && inBox(s_room.at[i].data(), low, high))
+        {
+            out->emplace_back();
+            std::copy_n(s_room.at[i].data(), 9, out->back().data());
+        }
+}
+
 bool oldLook(const float *eye, const float *way, Hit *hit, int without)
 {
     opens();

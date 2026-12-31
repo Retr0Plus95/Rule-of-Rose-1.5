@@ -36,5 +36,6 @@ void                   storyHolds(std::vector<Piece> *pieces);         /* which 
 int                    oldHidesNext(DogModel &next, const BedPfh &files, const std::set<int> &hidden);         /* the same in the room behind a door, before it is drawn: how many pieces went */
 void                   oldNextGoes();                                 /* its model is gone */
 u_char                *packStart(std::vector<long long> &file);
+bool inBox(const float *t, const float *low, const float *high);        /* does the box round this triangle touch that one */
 void meets(const float *a, const float *b, const float *c, const float *eye, const float *way, Hit::Kind kind, int number, Hit *hit);
 } // namespace ror15::furnish

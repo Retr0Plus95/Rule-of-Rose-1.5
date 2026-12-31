@@ -1,0 +1,20 @@
+# R3 crouches, Select with R3 is the next view; Select alone is still the map. With the switch off R3 is the next view as before. Item 689.
+room 1 171
+set view = behind
+her at -200 0 facing 0 0
+wait 1
+press R3 3
+wait 0.2
+expect her.crouches is yes
+expect view is behind
+press SELECT+R3 4
+wait 0.5
+expect view is eyes
+expect her.crouches is yes
+expect menu is none
+set crouch = 0
+set view = behind
+press R3 3
+wait 0.3
+expect view is eyes
+expect her.crouches is no

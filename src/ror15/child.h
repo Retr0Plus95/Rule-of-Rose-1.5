@@ -11,8 +11,8 @@ struct DogActor;
 namespace ror15::child
 {
 /* PEEKS, CLOSES: behind a door that stands ajar, and shutting it. LAUGHS: at her. SITS, CRIES, RISES: down on its heels, its face in its hands on and on, and up again; only Olivia has those.
- * ASKS: its hand is out, and stays so; TAKES, after that: it looks at what lies in it now. Both are Nicholas' */
-enum Does { STANDS, WALKS, RUNS, TURNS, LOOKS, STARTLED, PEEKS, CLOSES, LAUGHS, CRIES, SITS, RISES, ASKS, TAKES };
+ * ACTS: any other move of its own, by its name (acts). ASKS: its hand is out, and stays so; TAKES, after that: it looks at what lies in it now. Both are Nicholas' */
+enum Does { STANDS, WALKS, RUNS, TURNS, LOOKS, STARTLED, PEEKS, CLOSES, LAUGHS, CRIES, SITS, RISES, ASKS, TAKES, ACTS };
 
 class Body
 {
@@ -27,6 +27,8 @@ public:
     void      stands();
     void      turns(float heading);                         /* on the spot, with its feet */
     void      plays(Does what);                             /* LOOKS or STARTLED: once, then it stands. SITS: then it cries */
+    bool      can(const std::string &move) const;           /* it has this move of its own: "look" is nic02_look for nic02 */
+    bool      acts(const std::string &move, bool loops);    /* once, then it stands; or on and on. false: it has none */
     void      pace(float walk, float run, float quick) { m_walk = walk, m_run = run, m_quick = quick; }        /* times the speed of its moves on the disc; quick: of turning round */
     float     faces();                                      /* where its face points, as it was drawn last; its heading without a figure: for tests */
     void      learns(const Body *from) { m_teacher = from; }        /* a move it doesn't have it does as this one does (SITS, CRIES, RISES), as long as that one is there too, seen or not */
@@ -60,7 +62,7 @@ private:
     Does      m_does = STANDS;
     std::vector<std::array<float, 3>> m_way;
     std::size_t m_next = 0;
-    bool      m_runs = false, m_ends = false;
+    bool      m_runs = false, m_ends = false, m_onAndOn = false;
     float     m_look[3] = {}, m_posed = 0.0f;
     int       m_held = -1;                                  /* so long its look has rested on her; -1: it doesn't */
     bool      m_looks = false;
@@ -74,4 +76,5 @@ private:
 void bend(DogActor *who, unsigned char *poses, int count);      /* its neck, before its pose of this step becomes matrices */
 /* The same neck for a figure that isn't a child of ours: how far to the side and up it looks, from where it faces. */
 void gaze(const DogActor *who, float yaw, float pitch, float heading);
+std::vector<std::array<float, 3>> around();                    /* where every child of ours stands that can be seen in this room */
 } // namespace ror15::child

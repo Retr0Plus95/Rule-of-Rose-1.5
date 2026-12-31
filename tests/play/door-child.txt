@@ -1,25 +1,11 @@
-# Behind some doors a child looks out at her and shuts the door again. Its move, the leaf's and hers go together, or the leaf goes through it (498).
-room 1 175 step 1001
+# In the night of chapter 5 a child waves from the doorway behind her, and that door is moved by the story, which waits until it has shut. It is the door she has
+# just come through, and our open leaf took hold of it: the scene never ended, and nobody got any further in the kitchen
+room 13 183 step 5503
+her unhurt on
+door to 181
+until scene is 0 within 40
 free
-door to 180
-free
-# a jump leaves this out: she is on the ground floor
-flag 192 on
-set view = behind
-her at 68 -13 facing 150 0
-wait 0.4
-expect door.child is none
-press CROSS 3
-wait 5
-free
-expect room is 180
-expect door.child < 0.02
-# once more, and with doors as fast as they get
-set door_speed = 5
-her at 68 -13 facing 150 0
-wait 0.4
-press CROSS 3
-wait 5
-free
-expect room is 180
-expect door.child < 0.02
+expect room is 181
+expect her.life > 0
+door to 183
+on skip

@@ -1,0 +1,76 @@
+# The big scissors are the goats', a metre long. In her hands they are as long as an ax, in all three views (mark 747), and as large where she
+# leaves them on the floor. The goats keep theirs.
+room 1 185
+set stealth = 0
+her unhurt on
+set view = original
+her holds scissors
+wait 0.5
+expect weapon.long > 45
+expect weapon.long < 65
+set view = behind
+wait 0.5
+expect weapon.long < 65
+set view = eyes
+wait 0.5
+expect weapon.long < 65
+set view = behind
+# with the weapon up and in a blow
+hold R1
+wait 0.6
+press R1+SQUARE 2
+wait 0.3
+expect weapon.long < 65
+let go
+# another weapon, and back; and where the mark was made
+her holds ax
+wait 0.5
+her holds scissors
+wait 0.5
+expect weapon.long < 65
+room 1 169
+set view = behind
+her holds scissors
+wait 0.5
+expect weapon.long > 45
+expect weapon.long < 65
+# a goat's own
+room 1 168
+set view = behind
+her unhurt on
+her at 300 1500 facing 300 1300
+her holds scissors
+enemy 1 goat at 300 1300 calm
+wait 0.5
+enemy holds a2e
+wait 0.5
+expect enemy.long > 90
+expect weapon.long > 45
+expect weapon.long < 65
+picture goat-and-her
+# left on the floor
+room 3 5 step 3021
+wait 1
+her has a69
+her has a6a
+her has a6b
+her has a6c
+her has a6d
+her has a6e
+her has a6f
+her has a70
+her has a71
+her has a72
+her has a74
+her holds scissors
+wait 0.5
+her at -330 -728 facing -366 -705
+hold toward -366 -705
+wait 0.1
+press CROSS 3
+let go
+wait 0.5
+press CROSS 3
+wait 1
+expect left.long > 45
+expect left.long < 65

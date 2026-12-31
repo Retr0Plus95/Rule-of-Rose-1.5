@@ -8,6 +8,7 @@
 #include "ror15/feel.h"
 #include "ror15/hide.h"
 #include "ror15/kept.h"
+#include "ror15/luck.h"
 #include "ror15/ror15.h"
 #include "ror15/sick.h"
 
@@ -41,7 +42,15 @@ struct Print
 } s_prints[MOST];
 int s_next, s_wet;                                              /* the one that comes next; so many he will still leave */
 
-struct Board { int room = 0; float x = 0, z = 0, turn = 0; };
+struct Place { float x = 0, z = 0, turn = 0; };
+struct Board                                                    /* a loose one; which of its places it has is this game's luck */
+{
+    int                room = 0;
+    std::vector<Place> places;
+    int                which = 0;
+    bool               trod = false;
+    const Place       &at() const { return places[(std::size_t)luck::of((int)places.size(), which)]; }
+};
 std::vector<Board> s_boards;
 float              s_creak[2] = { 92.0f, 330.0f };
 int                s_on = -1, s_creaks;                         /* the one she stands on; for tests: how often one has creaked under her */
@@ -209,17 +218,26 @@ bool reads(const std::string &kind, std::istringstream &in)
     if (kind != "creak")
         return (bool)(in >> s_creak[kind == "creak_heard"]);
     Board b;
-    const bool good = (bool)(in >> b.room >> b.x >> b.z >> b.turn);
-    if (good)
-        s_boards.push_back(b), s_state++;
-    return good;
+    Place p;
+    if (!(in >> b.room >> p.x >> p.z >> p.turn))
+        return false;
+    b.places.push_back(p);
+    for (std::string word; in >> word;)
+    {
+        if (word != "or" || !(in >> p.x >> p.z >> p.turn))
+            return false;
+        b.places.push_back(p);
+    }
+    b.which = (int)s_boards.size();
+    s_boards.push_back(b), s_state++;
+    return true;
 }
 
 int board(int room, float x, float z)
 {
     if (traces())
         for (std::size_t i = 0; i < s_boards.size(); i++)
-            if (const Board &b = s_boards[i]; b.room == room)
+            if (const Place &b = s_boards[i].at(); s_boards[i].room == room)
             {
                 const float a = b.turn * 3.14159265f / 180.0f, dx = x - b.x, dz = z - b.z;
                 if (std::fabs(dx * std::cos(a) - dz * std::sin(a)) < 16.0f && std::fabs(dx * std::sin(a) + dz * std::cos(a)) < 60.0f)
@@ -229,6 +247,7 @@ int board(int room, float x, float z)
 }
 
 const float *creaks() { return s_creak; }
+void trod(int board) { s_boards[(std::size_t)board].trod = true; }
 
 /* Under her own feet. Everybody who listens hears it, and creeping helps only a little: better to step over it. */
 void step()
@@ -265,7 +284,7 @@ std::vector<furnish::Thing> things(int room)
             all.push_back(t);
         }
         for (std::size_t i = 0; i < s_boards.size(); i++)
-            if (const Board &b = s_boards[i]; b.room == room)
+            if (const Place &b = s_boards[i].at(); s_boards[i].room == room)
             {
                 furnish::Thing board = t;
                 board.id = FIRST_BOARD + (int)i;
@@ -298,7 +317,7 @@ std::vector<furnish::Thing> things(int room)
 /* Being locked in changes what the bolt looks like as well. */
 unsigned state()
 {
-    return s_state * 8 + (traces() ? 4u : 0u) + (bolted() ? 2u : 0u) + (on() ? 1u : 0u);
+    return s_state * 128 + (unsigned)luck::number() * 8 + (traces() ? 4u : 0u) + (bolted() ? 2u : 0u) + (on() ? 1u : 0u);
 }
 
 void forgets()
@@ -306,6 +325,8 @@ void forgets()
     lost(0);
     bolts(false);
     s_creaks = 0;
+    for (Board &b : s_boards)
+        b.trod = false;
     dries();
 }
 
@@ -322,6 +343,10 @@ void facts(std::map<std::string, std::string> *f)
     (*f)["hide.prints"] = std::to_string(seen);
     (*f)["hide.prints.fresh"] = std::to_string(fresh);
     (*f)["hide.creaks"] = std::to_string(s_creaks);
+    std::string trod;
+    for (const Board &b : s_boards)
+        trod += b.trod ? '1' : '0';
+    (*f)["hide.trod"] = trod;                                   /* in the order of the file: the boys have walked over this one */
     (*f)["hide.wet"] = std::to_string(s_wet);
     float at[3];
     (*f)["hide.bolt.near"] = sees(at) && std::hypot(her()->m_trans[0] - BOLT[0], her()->m_trans[2] - BOLT[1]) <= NEAR ? "yes" : "no";

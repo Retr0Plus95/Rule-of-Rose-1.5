@@ -1,0 +1,30 @@
+# The same fight two times, and the second time her weapon and the others come a few steps later, as when the disc is slow: it goes the same way, step by step. Her hands were 2 mm elsewhere, and half a minute later it was another fight (696)
+room 1 168
+her unhurt on
+her holds iron pipe
+enemy 5 imp at 900 1900
+lead people errs 20 blocks 25
+twice first
+wait 20
+twice off
+room 1 168
+her unhurt on
+disc late 7
+her holds iron pipe
+enemy 5 imp at 900 1900
+lead people errs 20 blocks 25
+twice second
+wait 20
+twice off
+expect twice.parts is -1
+# and at the place where she stood last, with the view and her weapon as the fight has left them
+wait 1.3
+room 1 168
+her unhurt on
+her holds iron pipe
+enemy 5 imp at 900 1900
+lead people errs 20 blocks 25
+twice second
+wait 20
+twice off
+expect twice.parts is -1

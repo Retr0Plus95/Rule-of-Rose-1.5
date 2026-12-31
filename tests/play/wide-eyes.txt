@@ -1,0 +1,65 @@
+# Through her own eyes the wide blow (Square) shows the weapon and not her left arm (480): of what she holds nearly all is in the picture while it
+# comes round and strikes, her left arm is never over the middle for more than a step or two, her left palm is on the handle, no sleeve stands open.
+# Before (eyes.WIDE = 0) the pipe was half outside, and her left arm lay over the middle. The quick blow is as it was
+room 1 168
+set stealth = 0
+set view = eyes
+her unhurt on
+her at 300 1500 facing 1600 1500
+let go
+her holds iron pipe
+wait 0.8
+hold R1
+wait 1.6
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.9
+expect eyes.weapon > 90
+expect eyes.left < 4
+expect eyes.handle < 5
+expect eyes.open is 0
+wait 1.2
+let go
+her holds a29
+wait 0.8
+hold R1
+wait 1.6
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.9
+expect eyes.weapon > 90
+expect eyes.left < 4
+expect eyes.handle < 5
+expect eyes.open is 0
+wait 1.2
+let go
+her holds shovel
+wait 0.8
+hold R1
+wait 1.6
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.9
+expect eyes.weapon > 90
+expect eyes.left < 4
+expect eyes.handle < 5
+expect eyes.open is 0
+wait 1.2
+let go
+her holds knife
+wait 0.8
+hold R1
+wait 1.6
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.9
+expect eyes.weapon > 90
+expect eyes.left < 4
+expect eyes.handle < 5
+expect eyes.open is 0
+wait 1.2
+let go

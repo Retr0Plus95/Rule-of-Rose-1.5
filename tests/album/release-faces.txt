@@ -1,0 +1,45 @@
+title Release, close to her
+about Poses for the pictures of the first version. To choose from.
+size 1920x1080
+set hints 0
+ask stage off
+ask stage off
+ask let go
+ask room 3 36 step 3022
+ask on skip
+ask set view = behind
+ask wait 0.5
+ask close head 25 5 95
+ask wait 0.3
+show Her face, chapter 3
+ask stage off
+ask let go
+ask room 1 171 step 1014
+ask on skip
+ask set view = behind
+ask wait 0.5
+ask close head 30 0 100
+ask wait 0.3
+show Her face, at night
+ask stage off
+ask let go
+ask room 4 10 step 4015
+ask on skip
+ask set view = behind
+ask wait 0.5
+ask close chest 30 10 170
+ask wait 0.3
+show On the bridge, chapter 4
+ask stage off
+ask let go
+ask room 2 64 step 2021
+ask on skip
+ask set view = behind
+ask brown here
+ask hold LSUP
+ask wait 0.9
+ask let go
+ask wait 0.6
+ask stage 30 300 70 20 20
+ask wait 0.3
+show She and Brown

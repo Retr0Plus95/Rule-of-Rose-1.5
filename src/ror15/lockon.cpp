@@ -51,6 +51,8 @@ int      s_pushRests;
 float    s_ring;                        /* how far away he is while she goes round him; 0: she doesn't */
 int      s_ringAt = -1000;
 
+const Forgets s_forgets([] { s_last = 0, s_lastAt = -1000; });          /* the one she fought before */
+
 float wrap(float a)
 {
     return std::remainder(a, 2.0f * PI);
@@ -138,7 +140,7 @@ unsigned next(MagLifePC *pc, int right, int up)
     if (now == here.end())
         return 0;
     const bool       round = moves::viewTurns();
-    const DogCamera &cam = g_magSystem.m_scene.m_camera_entity;
+    DogCamera       &cam = g_magSystem.m_scene.m_camera_entity;
     const float      yaw = cam.getRotY();
     const auto       place = [&](const One &one, float *x, float *y) {           /* in the classic picture; y down */
         const float dx = one.at[0] - cam.m_trans[0], dz = one.at[2] - cam.m_trans[2];

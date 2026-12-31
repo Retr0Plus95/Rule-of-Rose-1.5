@@ -110,6 +110,11 @@ def game_folder() -> Path:
     return own if own.is_dir() else main
 
 
+def folders() -> list[Path]:
+    """This folder and the game's code. Only this one where nobody has said yet where RosePan is, as on GitHub."""
+    return [Path(__file__).resolve().parent.parent, *([game_folder()] if PATHS.is_file() else [])]
+
+
 def find_paths(args: argparse.Namespace) -> tuple[Path, Path]:
     """The game program and the disc folder, from the command line or from last time."""
     known = json.loads(PATHS.read_text(encoding="utf-8")) if PATHS.is_file() else {}
@@ -250,6 +255,7 @@ def main() -> int:
             text = re.sub(rf"(?m)^{name} = \d+$", f"{name} = {value}", text, count=1)
         settings.write_text(text, encoding="utf-8")
 
+    disc = Path(os.environ.get("ROR15_DISC") or disc)       # an image (.iso) instead of the folder, to test that
     env = {**os.environ, "XDG_DATA_HOME": str(home), "ROSEPAN_DATA_DIR": str(disc), "ROSEPAN_SKIP_INTRO": "1"}
     if not args.sound or args.hidden:
         env["SDL_AUDIODRIVER"] = "dummy"
@@ -267,6 +273,7 @@ def main() -> int:
     env["ROR15_OUTSIDE"] = json.dumps(dict(os.environ))     # what programs it starts get back: this one's own settings
     if not args.hidden:
         env.setdefault("ROR15_STATION", "1")
+        env.setdefault("ROR15_LAUNCHER", "1")            # one program: the start page first, the Workshop behind F3
         env.setdefault("ROR15_SCARE", str(HOME / "scare"))       # viewers of the stream may scare her, when that is switched on (tools/onair.py)
         env.setdefault("ROR15_FEED", str(feed_of("mine")))      # the stream page's channel 6, while it is switched on; else nothing is copied
         env["ROR15_LAST"] = str(HOME / "last-room.txt")     # where you are, for the next time
@@ -300,6 +307,7 @@ def main() -> int:
         env.setdefault("ROR15_FEED", str(FEED))         # the test window shows it
         env.update(ROSEPAN_SHOT_DIR=str(shots), ROSEPAN_EVENT_TEST_LOG="1", SDL_VIDEODRIVER="wayland")
     if args.hidden:
+        env["KDESYCOCA"] = str(home / "ksycoca")        # KDE's list of programs, 0.6 MB for each test: 12,500 of them had stayed in ~/.cache
         env.pop("DISPLAY", None)
         env.pop("WAYLAND_DISPLAY", None)
         # it gives way to whatever the player does at the same time: kwin would take a realtime place on the processor, before the

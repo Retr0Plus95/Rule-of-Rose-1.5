@@ -1,0 +1,54 @@
+# One moment after another, across the chapters and both ways. A thing that stays through every room once kept the piece of the old room's floor
+# it stood on; the new room's floor came to lie in the same place of the memory, and the game ended (809).
+room 3 0 step 3003
+wait 1
+moment keep hall
+room 1 168
+wait 1
+moment keep first
+room 4 0
+wait 1
+moment keep fourth
+room 5 171
+wait 1
+moment keep fifth
+room 2 64 step 2025
+wait 1
+moment keep pit
+moment go hall
+expect room is 0
+wait 1
+moment go pit
+expect room is 64
+wait 1
+moment go hall
+expect room is 0
+wait 1
+moment go first
+expect room is 168
+wait 1
+moment go pit
+expect room is 64
+wait 1
+moment go first
+expect room is 168
+wait 1
+moment go fifth
+expect room is 171
+wait 1
+moment go pit
+expect room is 64
+wait 1
+moment go fifth
+expect room is 171
+wait 1
+moment go fourth
+expect room is 0
+wait 1
+moment go pit
+expect room is 64
+wait 1
+moment go fourth
+expect room is 0
+wait 1
+expect her.life > 0

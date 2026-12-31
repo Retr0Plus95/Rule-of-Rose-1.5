@@ -1,0 +1,52 @@
+/* A blow of hers against a wall. One line each: change a number, build, try.
+ *
+ *     CLASH(item, "name", made of, moment, back, loud, pitch, jolts, buzzes)
+ *         made of  METAL or WOOD: which sound of the disc it is (what falls out of an imp's hand on a floor)
+ *         moment   steps (1/30 of a second) from the wall until she can do anything again
+ *         back     how fast it swings back from the wall, 1 as fast as it came
+ *         loud     of 127
+ *         pitch    1 as on the disc; light things higher, heavy ones deeper
+ *         jolts    how much the camera feels it
+ *         buzzes   how long the controller shakes
+ *     The last line is for everything that isn't in the list.
+ *
+ *     PART(name, number, "what it means") */
+
+CLASH(0xa41, "fork",           METAL,  4, 0.25f, 34.0f, 1.45f, 0.10f, 1)
+CLASH(0xa40, "ice pick",       METAL,  4, 0.25f, 34.0f, 1.45f, 0.10f, 1)
+CLASH(0xa2d, "rusty scissors", METAL,  4, 0.25f, 36.0f, 1.35f, 0.10f, 1)
+CLASH(0xa2e, "scissors",       METAL,  4, 0.25f, 36.0f, 1.40f, 0.10f, 1)
+CLASH(0xa36, "knife",          METAL,  4, 0.25f, 38.0f, 1.30f, 0.10f, 1)
+CLASH(0xa37, "small knife",    METAL,  4, 0.25f, 34.0f, 1.40f, 0.10f, 1)
+CLASH(0xa38, "knife",          METAL,  5, 0.25f, 40.0f, 1.25f, 0.12f, 1)
+CLASH(0xa2f, "sickle",         METAL,  7, 0.30f, 48.0f, 1.20f, 0.20f, 2)
+CLASH(0xa34, "sickle",         METAL,  7, 0.30f, 48.0f, 1.20f, 0.20f, 2)
+CLASH(0xa3b, "rapier",         METAL,  7, 0.35f, 46.0f, 1.30f, 0.15f, 2)
+CLASH(0xa27, "brush",          WOOD,   8, 0.35f, 60.0f, 1.15f, 0.20f, 2)
+CLASH(0xa26, "broom",          WOOD,   9, 0.35f, 64.0f, 1.05f, 0.20f, 2)
+CLASH(0xa25, "mop",            WOOD,   9, 0.35f, 64.0f, 1.00f, 0.20f, 2)
+CLASH(0xa3d, "stick",          WOOD,   9, 0.40f, 70.0f, 1.00f, 0.25f, 3)
+CLASH(0xa39, "iron pipe",      METAL, 11, 0.45f, 76.0f, 1.00f, 0.35f, 4)
+CLASH(0xa2a, "saw",            METAL, 10, 0.35f, 60.0f, 1.10f, 0.25f, 3)
+CLASH(0xa28, "hammer",         METAL, 12, 0.45f, 80.0f, 0.90f, 0.40f, 5)
+CLASH(0xa3a, "shovel",         METAL, 14, 0.45f, 84.0f, 0.88f, 0.45f, 5)
+CLASH(0xa29, "ax",             METAL, 14, 0.40f, 84.0f, 0.86f, 0.45f, 5)
+CLASH(0xa3c, "ax",             METAL, 15, 0.40f, 88.0f, 0.82f, 0.50f, 6)
+CLASH(0xa44, "big hammer",     METAL, 17, 0.45f, 96.0f, 0.75f, 0.60f, 7)
+CLASH(0,     "anything else",  WOOD,   9, 0.40f, 64.0f, 1.00f, 0.25f, 3)
+
+PART(SPARE,       2.0f, "cm that stay between the weapon and the wall")
+PART(HIGHEST,   165.0f, "cm over the floor: the walls that stop her end above that, so what is higher is looked for at this height")
+PART(FROM,        3.0f, "frames (60 a second) before a blow can touch anybody it can meet a wall")
+PART(UNTIL,       6.0f, "and so many after it")
+PART(STANDS_BEFORE, 95.0f, "cm from the wall: who stands nearer to it than that stands before it, and is hit first")
+PART(REACHES,   190.0f, "cm from her: further away nobody counts as standing there")
+PART(COMES_IN,    3.0f, "steps in which the weapon is turned away from a wall when a blow begins")
+PART(GOES_OUT,   10.0f, "and in which it goes back after it")
+PART(AHEAD,      66.0f, "cm from her middle that her hands need before her")
+PART(STABS,      76.0f, "the same with a knife: her arm is stretched further")
+PART(LUNGES,     94.0f, "and with the wide cut of a knife")
+PART(ASIDE,      52.0f, "and beside her")
+PART(QUICK,       5.0f, "cm in a step: how fast she makes room for them")
+PART(LEAF,       62.0f, "cm from the middle of a door: that is its leaf")
+PART(AT_HER_BACK, 0.45f, "a wall is behind her when it looks the way she looks: 1 exactly so, 0 it is at her side")

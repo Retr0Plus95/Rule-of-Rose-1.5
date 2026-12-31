@@ -281,7 +281,9 @@ void debugKeys()
         if (ImGui::IsKeyPressed(ImGuiKey_F8, false) && !starting())
             start();
         if (ImGui::IsKeyPressed(ImGuiKey_F9, false))
-            controls::next();
+            controls::shows();
+        if (controls::size() != 0 && ImGui::IsKeyPressed(ImGuiKey_H, false))
+            controls::helps();
         if (ImGui::IsKeyPressed(ImGuiKey_F10, false))
         {
             counterShown() = !counterShown();

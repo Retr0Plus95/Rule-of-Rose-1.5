@@ -13,6 +13,7 @@
 #include "ror15/hide.h"
 #include "ror15/kept.h"
 #include "ror15/lost.h"
+#include "ror15/luck.h"
 #include "ror15/notice.h"
 #include "ror15/papers.h"
 #include "ror15/ror15.h"
@@ -174,10 +175,13 @@ void turns()
 
 int den()
 {
-    for (std::size_t i = 0; i < dens::all().size(); i++)
-        if (dens::used((int)i))
-            return (int)i;
-    return 0;
+    std::vector<int> may;
+    for (int i = 0; i < (int)dens::all().size(); i++)
+        if (dens::used(i))
+            may.push_back(i);
+    if (may.empty())                                            /* she has never hidden: any of them, the first one in the first game */
+        return luck::of((int)dens::all().size());
+    return may[(std::size_t)luck::of((int)may.size())];
 }
 
 void step(child::Body *him)

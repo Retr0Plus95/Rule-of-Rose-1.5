@@ -38,6 +38,7 @@ struct Own                                      /* a layer as the disc has it */
 };
 Own                                 s_own[4];
 bool                                s_ours;
+int                                 s_old;          /* steps since the start of the game, see old() */
 std::vector<int>                    s_from[4];      /* each cell of ours: which one of the disc's it was cut from */
 std::deque<std::vector<long long>>  s_kept;         /* somebody may still be on his way over the map before */
 
@@ -411,6 +412,28 @@ bool extent(float *box)
         box[0] = std::min(box[0], c.m_x0), box[1] = std::min(box[1], c.m_z0), box[2] = std::max(box[2], c.m_x1), box[3] = std::max(box[3], c.m_z1);
     }
     return true;
+}
+
+/* No room is there, and still a floor map: that of a room whose memory has been given back. Whoever looks for his place on it reads what isn't his. */
+bool old()
+{
+    for (const MagSceneTenkyu &t : g_magSystem.m_scene.m_tenkyu)
+        if (t.m_id >= 0)
+            return false;
+    for (int i = 0; i < 4; i++)
+        if (layer(i).m_head != nullptr)
+            return true;
+    return false;
+}
+
+void watches()
+{
+    s_old += old();
+}
+
+int oldSteps()
+{
+    return s_old;
 }
 
 int cells()

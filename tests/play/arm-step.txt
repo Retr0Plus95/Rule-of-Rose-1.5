@@ -1,0 +1,19 @@
+# A step aside with the ax up: her left elbow goes round her in time. For four steps her upper arm was 5 cm in her (725).
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds ax
+her measured on
+wait 0.8
+hold R1
+wait 0.8
+mark
+press R1+L1+LSLEFT 1
+hold R1
+wait 0.8
+expect arm.in < 2
+her measured off
+let go

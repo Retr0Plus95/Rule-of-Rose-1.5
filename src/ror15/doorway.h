@@ -1,8 +1,10 @@
 /* One world at a door: she goes over the doorstep on her own feet, and the rooms change around her (doorway.cpp). */
 #pragma once
 
-class DogActor;
-class MagLifePC;
+#include <string>
+
+struct DogActor;
+struct MagLifePC;
 
 namespace ror15::doorway
 {
@@ -22,6 +24,11 @@ void  placed();                                     /* every step, after the scr
 void  goesOn(MagLifePC *pc);                        /* the first step in which she can be moved again */
 bool  leafStands(const DogActor *who);              /* the door she came through: it is open, she sees it shut behind her */
 bool  leafStands();                                 /* and it is still open */
+void  shape(DogActor *who);                         /* its figure, once it has its pose: she has pushed it further open */
+bool  pushes(float hinge[2], float along[2]);       /* she does it right now: where the leaf is, from its hinge along it */
+bool  leafWall(float a[2], float b[2]);             /* it can't be pushed any further: from its hinge to its edge it is a wall for her (edges.cpp) */
+void  leafSlams(int steps);                         /* she pushes it shut, though she stands in its way */
+float leafOpen();                                   /* how far it stands open now, degrees; 0: there is none */
 bool  hides();                                      /* no black picture now */
 
 /* for the tests: what the picture showed on the way through */
@@ -39,6 +46,8 @@ struct Shown
 };
 const Shown &shown();
 const char  *told();                                /* how the last door went: one place, or why not */
+bool  standsOpen(unsigned oid);                     /* this door of the room stands open now, as if she had just come through it, and she behind it */
+std::string leafWays();                             /* which ways from there lead across its leaf, to the other doors and the roomy places */
 void  melted();
 void  roomGone();                                   /* the room she was in is not there any more */
 void  mark();

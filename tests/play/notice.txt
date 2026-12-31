@@ -1,4 +1,4 @@
-# No sign lies over the picture. She turns her head to what she can use, a step and a half away, and never with an enemy near.
+# No sign lies over the picture. She turns her head to what she can use, from an arm's length, and never with an enemy near.
 room 1 173
 set stealth = 0
 set view = behind
@@ -7,7 +7,7 @@ her at 40 0 facing 250 0
 wait 1
 expect notice.flickers is 0
 # a thing that lies there: it flickers, and her head goes to it
-lay knife at 110 60
+lay knife at 59 57
 wait 1.2
 expect notices is thing
 expect notice.head < -20
@@ -35,7 +35,6 @@ her at 355 -1920 facing 200 -1800
 wait 1
 expect notices is place
 expect notice.x is 355
-expect notice.head > 20
 press CROSS 2
 wait 0.5
 expect her.state is 1

@@ -2,8 +2,10 @@
  *
  * ROR15_ENEMIES="3" or "2 pig" or "3 any", also "1 imp guard": as soon as she can move in a room that has none. Their rules (which sign leads from
  * which state to which) are our own; only the models and the numbers of their kind come from the player's disc. */
+#include "ror15/tumble.h"
 #include "ror15/boss.h"
 #include "ror15/ask.h"
+#include "ror15/furnish.h"
 #include "ror15/ror15.h"
 
 #include "dog/dogactor.h"
@@ -17,6 +19,7 @@
 #include "mag/magscene.h"
 #include "mag/magsystem.h"
 #include "rosepan/rosepan_eventtest.h"
+#include "sct/sctlayer.h"
 #include "sequence/sequence.h"
 #include "utl/utlrand.h"
 
@@ -100,6 +103,16 @@ std::vector<Kind> kinds()
     return all;
 }
 
+/* A number of its own for whoever we bring. By itself the game gives them 6f, 70, 71 ... and two scripts of the disc bring their own people by the same ones (chapter 2, room 10; chapter 4, room 36):
+ * the second one of a number took the first one's place, and the first stood there for good, dead or alive, and nothing could move it. No script uses 75 to 7f. */
+u_int freeNumber()
+{
+    for (u_int slot = 0x7f; slot >= 0x40; slot--)
+        if (g_gamMan.m_achr[slot] == nullptr)
+            return 0x91000000 | slot;
+    return 0;
+}
+
 u_int spawn(const Kind &kind, const float *at, float facing)
 {
     static char                s_table[STATES * SIGNS];
@@ -120,25 +133,41 @@ u_int spawn(const Kind &kind, const float *at, float facing)
     prm.m_item_kind = 0xa00;            /* empty hands */
     prm.m_name = (u_short)kind.id;
     float     pos[4] = { at[0], at[1], at[2], 1.0f };
-    const int actor = g_gamMan.createObjByModel(kind.model, 0, kind.id, pos, -1, 0);
+    const u_int number = freeNumber();
+    const int   actor = number == 0 ? -1 : g_gamMan.createObjByModel(kind.model, 0, kind.id, pos, -1, 0);
     if (actor < 0)
         return 0;
-    ACHRstat *chr = new ACHRstat(0, actor, (short)kind.id);
+    ACHRstat *chr = new ACHRstat(number, actor, (short)kind.id);
     chr->init((short)kind.id);
     chr->initParamFuncs();
     chr->setPos(pos);
     chr->clearSecta(1);                 /* found on her layer of the floor; as an enemy it is on the other, and a cell of hers leads nowhere there */
-    const u_int oid = g_emyManager.addEmy(kind.type, (short)kind.id, chr, &prm, &s_moves, pos, 0, 0);
+    g_gamMan.set_achr(number, chr);
+    const u_int oid = g_emyManager.addEmy(kind.type, (short)kind.id, chr, &prm, &s_moves, pos, number, 0);
     if (oid == 0)
+    {
+        g_gamMan.m_achr[number & 0x1ff] = nullptr;
         return 0;
+    }
     g_gamMan.setObjPos(oid, pos);
     g_gamMan.m_achrList.add(chr);
     return oid;
 }
 
-/* Places on the floor she could walk to, each as far as it can be from her and from the ones before. */
+/* Has he a floor of his own there? As an enemy he is on the other layer of the floor map, where a room has one. */
+bool hisFloor(const float *at)
+{
+    const SctLayer &his = g_magSystem.m_scene.m_8542c.m_list[1];
+    return his.m_head == nullptr || his.m_cells == nullptr || g_gamMan.findSectaCell(at, nullptr, 1) != nullptr;
+}
+
+/* Places she can walk to, each as far as it can be from her and from the ones before. The floor map alone doesn't know that: it goes on behind walls, and emyCanReach
+ * says yes as soon as two parts of it hang together somewhere (hallway 173 of chapter 1: nobody ever stood where she could get to him). */
 std::vector<std::vector<float>> places(const float *her, int count)
 {
+    constexpr float APART = 90.0f;              /* cm: nearer to each other or to her nobody begins */
+    const std::vector<std::array<float, 3>> feet = furnish::everywhere();
+    const auto good = [&](const float *at) { return furnish::among(feet, at) && hisFloor(at); };
     std::vector<std::vector<float>> could, chosen;
     for (int i = 0; i < 1500; i++)
     {
@@ -147,11 +176,11 @@ std::vector<std::vector<float>> places(const float *her, int count)
         if (g_gamMan.pickSectaCell(to, 0) != NULL && emyCanReach(from, to))
         {
             to[1] = g_gamMan.getFloorY(to);
-            if (std::fabs(to[1] - her[1]) < 150.0f)
+            if (std::fabs(to[1] - her[1]) < 150.0f && good(to))
                 could.push_back({ to[0], to[1], to[2] });
         }
     }
-    while ((int)chosen.size() < count && !could.empty())
+    for (int looked = 0; (int)chosen.size() < count;)
     {
         float best = -1.0f;
         size_t which = 0;
@@ -165,6 +194,16 @@ std::vector<std::vector<float>> places(const float *her, int count)
                 best = d;
                 which = i;
             }
+        }
+        if (best < APART)
+        {
+            if (++looked > (chosen.empty() ? 2 : 1))                /* no room for more: fewer come */
+                break;
+            could.clear();                      /* a small room has nothing two metres from her: then wherever she could stand, and when she is alone on a gallery, below it */
+            for (const auto &p : feet)
+                if (const float at[4] = { p[0], p[1], p[2], 1.0f }; (looked == 2 || std::fabs(p[1] - her[1]) < 150.0f) && g_gamMan.pickSectaCell(at, 0) != NULL && hisFloor(at))
+                    could.push_back({ p[0], p[1], p[2] });
+            continue;
         }
         chosen.push_back(could[which]);
         could.erase(could.begin() + (long)which);
@@ -188,10 +227,11 @@ unsigned bringOne(int kind, const float *at, float facing)
 }
 
 static std::vector<std::pair<Kind, std::vector<float>>> s_same;     /* who came last time, and where: after loading the same ones */
+static int s_apart;                             /* so many of them stand where she can't walk to */
 static bool                                            s_again;
 static bool s_grab;                     /* they want to hold her: the mark the story's scripts give some of them */
 
-int bringEnemies(int count, const std::string &who, bool guard, const float *at)
+int bringEnemies(int count, const std::string &who, bool guard, const float *at, const float *facing)
 {
     const DogActor *she = g_magSystem.m_scene.m_pc.m_actor;
     if (she == nullptr)
@@ -207,12 +247,24 @@ int bringEnemies(int count, const std::string &who, bool guard, const float *at)
     {
         s_same.clear();
         std::vector<std::vector<float>> spots;
-        for (int i = 0; at != nullptr && i < 24 && (int)spots.size() < count; i++)      /* round it, a metre apart */
+        const std::vector<std::array<float, 3>> feet = at != nullptr ? furnish::everywhere() : std::vector<std::array<float, 3>>();
+        s_apart = 0;
+        bool                                    hers = true;            /* the place that was asked for is one she can walk to: then the others beside it are too */
+        for (int i = 0; at != nullptr && i < 19 && (int)spots.size() < count; i++)      /* round it, a metre apart, then another ring */
         {
-            const float ring = i == 0 ? 0.0f : 100.0f, turn = (float)i * 1.05f;
+            const float ring = i == 0 ? 0.0f : i < 7 ? 100.0f : 200.0f, turn = i < 7 ? (float)i * 1.05f : (float)i * 0.5236f;
             float       to[4] = { at[0] + std::sin(turn) * ring, she->m_trans[1], at[1] + std::cos(turn) * ring, 1.0f };
-            if (i < 7 && g_gamMan.pickSectaCell(to, 0) != NULL)
-                spots.push_back({ to[0], g_gamMan.getFloorY(to), to[2] });
+            if (g_gamMan.pickSectaCell(to, 0) == NULL)
+                continue;
+            to[1] = g_gamMan.getFloorY(to);
+            const bool there = furnish::among(feet, to) && hisFloor(to);
+            if (i == 0)
+                hers = there;
+            if (there || !hers)
+            {
+                spots.push_back({ to[0], to[1], to[2] });
+                s_apart += !there;              /* counted before they come: who stands there is in her way himself */
+            }
         }
         if (at == nullptr)
             spots = places(she->m_trans, count);
@@ -222,13 +274,61 @@ int bringEnemies(int count, const std::string &who, bool guard, const float *at)
     }
     for (const auto &[k, spot] : s_same)
     {
-        const u_int oid = spawn(k, spot.data(), guard ? std::atan2(spot[0] - she->m_trans[0], spot[2] - she->m_trans[2]) : utlRandRangeF(-3.1f, 3.1f));
+        const u_int oid = spawn(k, spot.data(), facing != nullptr ? *facing : guard ? std::atan2(spot[0] - she->m_trans[0], spot[2] - she->m_trans[2]) : utlRandRangeF(-3.1f, 3.1f));
         if (s_grab && g_gamMan.getAchr(oid) != nullptr)
             g_gamMan.getAchr(oid)->m_attr[1] |= 1;
         here += oid != 0;
+        if (guard)
+            knowsOfHer(oid, false);
         std::fprintf(stderr, "ror15 enemy %x: kind %x type %d %s at %.0f %.0f %.0f\n", oid, (unsigned)k.id, k.type, k.name, spot[0], spot[1], spot[2]);
     }
     return here;
+}
+
+int apartNow()
+{
+    return s_apart;
+}
+
+/* For tools/spots.py: where a fight would put so many of them, so many times over. Nobody comes; it is only counted who would stand where nobody gets to him. */
+std::string wouldStand(int count, int times, std::string *more, int *here, int *bad)
+{
+    const DogActor *she = g_magSystem.m_scene.m_pc.m_actor;
+    if (she == nullptr)
+        return "she isn't here";
+    const std::vector<std::array<float, 3>> feet = furnish::everywhere();
+    const uint32_t luck = g_utl_rand_seed;
+    int            asked = 0, came = 0, apart = 0, tight = 0, floorless = 0;
+    float          nearest = 1.0e9f;
+    for (int i = 0; i < times; i++)
+    {
+        utlRandSeed(0x15151515u + (uint32_t)i * 7919u);
+        const std::vector<std::vector<float>> all = places(she->m_trans, count);
+        asked += count;
+        came += (int)all.size();
+        for (const auto &p : all)
+        {
+            const float at[4] = { p[0], p[1], p[2], 1.0f };
+            const bool  hers = furnish::among(feet, at), his = hisFloor(at);
+            const bool  beside = !hers && furnish::among(feet, at, 40.0f);
+            nearest = std::min(nearest, std::hypot(p[0] - she->m_trans[0], p[2] - she->m_trans[2]));
+            apart += !hers && !beside;
+            tight += beside;
+            floorless += !his;
+            if (!hers || !his)
+            {
+                char line[120];
+                std::snprintf(line, sizeof(line), "  %.0f %.0f height %.0f: %s\n", p[0], p[2], p[1], hers ? "no floor of his own" : beside ? "no room for a body" : "she can't get there");
+                *more += line;
+            }
+        }
+    }
+    utlRandSeed(luck);
+    *here = came;
+    *bad = apart + tight + floorless;
+    char line[200];
+    std::snprintf(line, sizeof(line), "%d asked, %d came, %d apart, %d tight, %d without floor, nearest %.0f, %zu places on foot", asked, came, apart, tight, floorless, came > 0 ? nearest : 0.0f, feet.size());
+    return line;
 }
 
 void testRoomTick()
@@ -325,15 +425,34 @@ bool puppet(unsigned char *stick_x, unsigned char *stick_y, unsigned *buttons)
     MagLifePC        &pc = g_magSystem.m_scene.m_pc;
     if (pc.m_actor == nullptr)
         return true;
-    if (how == "struggle" || how == "fight" || how == "fists" || how == "boss")                /* held: five or six tugs a second */
+    const bool     caught = how.rfind("caught", 0) == 0;
+    const unsigned pulls = caught && how.size() > 7 ? (unsigned)std::clamp(std::atoi(how.c_str() + 7), 3, 90) : 5;
+    if ((caught || how == "fight" || how == "fists") && tumble::lies())       /* on the floor: the stick away from the nearest of them */
+    {
+        float near = 1.0e9f, x = 0.0f, z = 0.0f;
+        for (EmyMain *emy : g_emyManager.m_emy)
+            if (float at[4] = {}; emy != nullptr)
+            {
+                emy->getBasePos(at);
+                if (const float d = std::hypot(at[0] - pc.m_actor->m_trans[0], at[2] - pc.m_actor->m_trans[2]); d < near)
+                    near = d, x = pc.m_actor->m_trans[0] - at[0], z = pc.m_actor->m_trans[2] - at[2];
+            }
+        float heading = pc.m_scene->m_camera_entity.getRotY();
+        viewRotY(&heading);
+        const float way = std::atan2(x, z) - heading;
+        *stick_x = (unsigned char)std::clamp(127.5f + std::sin(way) * 127.5f, 0.0f, 255.0f);
+        *stick_y = (unsigned char)std::clamp(127.5f - std::cos(way) * 127.5f, 0.0f, 255.0f);
+        return true;
+    }
+    if (how == "struggle" || caught || how == "fight" || how == "fists" || how == "boss")                /* held: five or six tugs a second */
     {
         if (pc.m_state == 8)
         {
-            *buttons |= ++s_tug % 5 < 2 ? 1u << 5 : 0u;
+            *buttons |= ++s_tug % pulls < 2 ? 1u << 5 : 0u;
             return true;
         }
     }
-    if (how == "still")
+    if (how == "still" || caught)
         return true;
     if (how == "brown")             /* "Go" after two calm seconds, then she stands: where does he go? */
     {

@@ -21,6 +21,8 @@ bool hasKeys();                                 /* it stands, or did until just 
 bool stands();                                  /* once a frame, before anything of a step (debug.cpp): is there none now? */
 void pad(unsigned char *six);                   /* what the game is about to read: what was pressed while it stood is taken out */
 bool takes(const SDL_Event *e);                 /* while it stands: keys that would do something else, and what is still typed by a key held since before */
+bool r3IsPad();                                 /* R3 is down, and on the controller: not the key that does the same */
+bool nextView();                                /* Select and R3 were pressed together: told once */
 void draw();                                    /* over the game, once a picture: the keys, the slate */
 void closes();                                  /* the program ends: what was marked just now is told */
 

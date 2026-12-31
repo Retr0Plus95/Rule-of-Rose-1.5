@@ -1,0 +1,95 @@
+title An open door gives way
+about The door she came through stands between her and where she goes. Before, she hung on it for as long as the stick was held. Now it turns on as she walks, one hand on it, and falls shut when she is gone.
+about Switch door_gives under Feel. 278 doors of chapters 1 to 5 open into a room; from 70 of them a way led across the open leaf.
+size 1320x740
+ask let go
+ask close off
+ask room 7 185
+ask set stealth = 0
+ask set view = original
+ask set door_gives = 0
+ask her at 1100 -926 facing 900 -900
+ask wait 0.5
+ask hold toward 900 -900 walk
+ask until her.x < 985 within 5
+ask press CROSS 1
+ask until room is 183 within 4
+ask until moves is 1 within 2
+ask hold toward 800 -1012 walk
+ask wait 0.95
+show Before: the cameras of 2006, after a second. She walks against it and gets nowhere
+ask let go
+ask close off
+ask room 7 185
+ask set stealth = 0
+ask set view = original
+ask set door_gives = 1
+ask her at 1100 -926 facing 900 -900
+ask wait 0.5
+ask hold toward 900 -900 walk
+ask until her.x < 985 within 5
+ask press CROSS 1
+ask until room is 183 within 4
+ask until moves is 1 within 2
+ask hold toward 800 -1012 walk
+ask wait 0.3
+show Now: it begins to turn on with her
+ask wait 0.65
+show After the same second: the way to the next door is free
+ask let go
+ask close off
+ask room 7 185
+ask set stealth = 0
+ask set view = behind
+ask set door_gives = 1
+ask her holds iron pipe
+ask her at 1100 -900 facing 900 -900
+ask wait 0.5
+ask hold toward 900 -900 walk
+ask until her.x < 985 within 5
+ask press CROSS 1
+ask until room is 183 within 4
+ask until moves is 1 within 2
+ask hold toward 800 -1012 walk
+ask wait 0.35
+show The camera behind her: her free hand lies on the leaf, the other one has the pipe
+ask wait 0.2
+show It turns on as far as there is room
+ask let go
+ask close off
+ask room 7 185
+ask set stealth = 0
+ask set view = behind
+ask set door_gives = 1
+ask her at 1100 -900 facing 900 -900
+ask wait 0.5
+ask hold toward 900 -900 walk
+ask until her.x < 985 within 5
+ask press CROSS 1
+ask until room is 183 within 4
+ask until moves is 1 within 2
+ask close chest 95 95 150
+ask hold toward 800 -1012 walk
+ask wait 0.35
+show From the side: the hand that is nearer to it
+ask wait 0.15
+show And a moment later
+ask close off
+ask let go
+ask close off
+ask room 7 185
+ask set stealth = 0
+ask set view = eyes
+ask set door_gives = 1
+ask her at 1100 -900 facing 900 -900
+ask wait 0.5
+ask hold toward 900 -900 walk
+ask until her.x < 985 within 5
+ask press CROSS 1
+ask until room is 183 within 4
+ask until moves is 1 within 2
+ask hold toward 800 -1012 walk
+ask look -75
+ask wait 0.3
+show Through her own eyes: the leaf before her, and it turns away
+ask let go

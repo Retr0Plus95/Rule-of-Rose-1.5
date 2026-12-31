@@ -1,0 +1,18 @@
+# The loose boards of every luck lie on the boys' way: each has creaked under one of them after some rounds. She stands in the corner of the hallway and is noticed by nobody.
+room 1 194 step 1014
+hide open
+hide new
+hide caught 1
+yard luck 1
+hide blind on
+her at 245 544 facing -300 500
+until hide.trod is 11111 within 200
+hide new
+hide caught 1
+yard luck 2
+hide blind on
+until hide.trod is 11111 within 200
+hide new
+hide caught 1
+hide blind on
+until hide.trod is 11111 within 200

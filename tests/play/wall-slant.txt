@@ -1,0 +1,14 @@
+# Along a plain wall, the stick half into it: she goes on without trembling, at the pace the angle leaves her, and her feet go where she goes.
+room 1 171
+set stealth = 0
+set view = behind
+her at -200 -390 facing -300 -290
+wait 0.4
+hold LSUP
+wait 0.4
+mark
+wait 0.8
+expect her.moved > 110
+expect her.moved < 170
+expect her.skates < 30
+expect her.slips < 6

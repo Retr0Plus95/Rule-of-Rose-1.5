@@ -11,6 +11,8 @@
 #include "rx/rxsnd.h"
 #include "snd/sndman.h"
 
+#include <SDL3/SDL_timer.h>
+
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -24,11 +26,13 @@ namespace
 {
 constexpr int FIRST = 40, LAST = 47;                            /* packs the game has no use for: its own are 0, 10 to 12, 31, 32 and 64 */
 constexpr int LARGEST = 0x80000, TONE = 36, BLOCK = 16;
+constexpr Uint64 RINGS = 3000;                                  /* ms */
 
 struct Cut
 {
     std::vector<unsigned char> pack;                            /* empty: it can't be had */
     int                        prog = 0, note = 0, slot = -1;
+    Uint64                     played = 0;                      /* when, in ms */
 };
 std::map<std::string, Cut> s_cuts;
 bool                       s_over;                              /* nobody needs them any more */
@@ -92,6 +96,19 @@ std::vector<unsigned char> cut(const std::vector<unsigned char> &all, int prog, 
     }
     return {};
 }
+
+/* A pack is given back when none of its voices sounds any more, and never right after it was played: the sound's own thread doesn't know of a new voice at once, and would read from what is gone. SndMan::freeBank waits for that, and it never comes true while the game stands and waits. */
+bool gives(Cut *c)
+{
+    if (c->slot < 0)
+        return true;
+    int &bank = g_sndMan.m_bank[c->slot];
+    if (bank >= 0 && (SDL_GetTicks() < c->played + RINGS || rxSndXvabFree(bank, 0) != 0))
+        return false;
+    bank = -1;
+    c->slot = -1;
+    return true;
+}
 } // namespace
 
 int plays(const char *name, int left, int right, float pitch)
@@ -117,6 +134,9 @@ int plays(const char *name, int left, int right, float pitch)
         return -1;
     if (c.slot < 0)
     {
+        if (std::count_if(s_cuts.begin(), s_cuts.end(), [](const auto &one) { return one.second.slot >= 0; }) > LAST - FIRST)
+            for (auto &[other, one] : s_cuts)              /* all places taken: the ones that have faded make room */
+                gives(&one);
         for (int slot = FIRST; slot <= LAST && c.slot < 0; slot++)
             if (std::none_of(s_cuts.begin(), s_cuts.end(), [&](const auto &other) { return other.second.slot == slot; }))
                 c.slot = slot;
@@ -125,6 +145,7 @@ int plays(const char *name, int left, int right, float pitch)
     }
     if (g_sndMan.m_bank[c.slot] < 0 && g_sndMan.loadBank(c.slot, c.pack.data(), 0) < 0)
         return -1;
+    c.played = SDL_GetTicks();
     const int plays = g_sndMan.playSeBank(c.slot, c.prog, c.note);
     if (plays >= 0)
         g_sndMan.setSe(plays, std::clamp(left, 0, 127), std::clamp(right, 0, 127), pitch, 0);
@@ -136,24 +157,13 @@ void forgets()
     s_over = true;
 }
 
-/* A pack is given back when none of its voices sounds any more. SndMan::freeBank waits for that, and it never comes true while the game stands and waits. */
 void step()
 {
     if (!s_over)
         return;
     bool all = true;
     for (auto &[name, c] : s_cuts)
-        if (c.slot >= 0)
-        {
-            int &bank = g_sndMan.m_bank[c.slot];
-            if (bank >= 0 && rxSndXvabFree(bank, 0) != 0)
-            {
-                all = false;
-                continue;
-            }
-            bank = -1;
-            c.slot = -1;
-        }
+        all = gives(&c) && all;
     s_over = !all;
 }
 } // namespace ror15::cuts

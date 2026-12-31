@@ -18,10 +18,12 @@
 #include "ror15/chain.h"
 #include "ror15/debug.h"
 #include "ror15/feel.h"
+#include "ror15/clash.h"
 #include "ror15/fists.h"
 #include "ror15/balance.h"
 #include "ror15/fights.h"
 #include "ror15/moves.h"
+#include "ror15/panic.h"
 #include "ror15/ror15.h"
 #include "ror15/swing.h"
 #include "sdk/libpad.h"
@@ -139,6 +141,7 @@ int first(MagLifePC *pc)
 
 int swings(MagLifePC *pc, int height, int combo)
 {
+    clash::begins();
     static constexpr int NARROW[3] = { 0, 1, 0 };
     s_melee = on() && pc->m_weapon_type != GUN && height != STAMP;
     s_row = combo;
@@ -149,12 +152,16 @@ int swings(MagLifePC *pc, int height, int combo)
     const int since = gameStep() - s_moveAt;
     s_from = s_melee && combo == 0 && since >= 0 && since <= counts(s_move) ? s_move : NOTHING;
     s_move = NOTHING;
+    if (!s_melee || shoves())
+        panic::stops();
+    else
+        panic::begins(pc, brawl::doing() ? brawl::ends() : combo == 2, s_from == DODGED);
     if (!s_melee)
         return combo;
     if (s_log)
         std::fprintf(stderr, "ror15blow %d %s, %d of the row, %s\n", gameStep(), s_wide ? "wide" : "narrow", s_row + 1, s_from == NOTHING ? "standing" : NAMES[s_from]);
     if (!brawl::doing() || s_from != NOTHING)
-        debug::tell(std::string("Jennifer: ") + (s_from != NOTHING ? NAMES[s_from] : s_wide ? "a wide swing" : "a narrow blow"));
+        debug::tell(std::string("Jennifer: ") + (s_from == PUSH && fists::kicksNext() ? "a kick" : s_from != NOTHING ? NAMES[s_from] : s_wide ? "a wide swing" : "a narrow blow"));
     if (pc->m_weapon_type == HAND)
         return combo;
     if (s_melee && pc->m_weapon_type != HAND && combo == 0 && !shoves() && balance::near())
@@ -296,7 +303,8 @@ int does(unsigned oid, int damage)
     if (s_hits < 8)
         s_hit[s_hits++] = oid;
     times *= s_from == PUSH ? 0.0f : shoves() ? 0.25f : s_from == STEP ? 1.3f : s_from == DODGED ? 2.0f : 1.0f;
-    times *= 1.0f + 0.9f * charged();
+    times *= (1.0f + 0.9f * charged()) * panic::strong();
+    panic::hits();
     if (s_log)
         std::fprintf(stderr, "ror15blow %d hits %x, times %.2f, weight %.2f\n", gameStep(), oid, (double)times, (double)weight());
     return (int)std::lround((float)damage * times);

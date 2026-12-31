@@ -1,5 +1,7 @@
 # Start in a scene: it waits, with her and everybody, and goes on. Held: its pages turn.
-scene 1 168 ev108
+room 1 168
+free
+scene 1 168 ev1new04
 wait 1
 expect scene is 1
 press START 6

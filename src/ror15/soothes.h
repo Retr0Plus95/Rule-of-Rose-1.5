@@ -12,7 +12,7 @@
 
 namespace ror15::soothes
 {
-constexpr int WORD = 6688, COMFORTED = 0, LAMP_OUT = 1;         /* bits of it. 6688 to 6719: no script of any chapter has a number between 6433 and 6913 */
+constexpr int WORD = 6688, COMFORTED = 0, LAMP_OUT = 1, THREAD_FOLLOWED = 2, HID_FIRST = 3, LUCK = 6, LAMP_READ = 10;      /* bits of it; HID_FIRST: three, the hiding place that worked first, counted from 1 (dens.cpp); LUCK: four (luck.h); LAMP_OUT, LAMP_READ: lamp.h. 6688 to 6719: no script of any chapter has a number between 6433 and 6913 */
 constexpr int FIRST_THING = 108000;
 
 bool flag(int n);

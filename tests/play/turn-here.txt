@@ -1,0 +1,279 @@
+# The turn button turns her right round where she stands, out of a walk and a run too, as in the games of those years (724). Before, she went on for 59 cm out of a walk and 159 out of a run, and
+# standing she ran a round of 66. And in the classic view, with the stick let go in the same moment, she didn't turn at all
+# standing
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold R2
+wait 0.067
+mark
+let go
+wait 0.2
+expect body.turned < 150
+wait 0.2
+expect her.moved < 6
+expect body.turned > 165
+expect body.headfirst > 20
+expect body.chestfirst > 3
+expect her.slips < 1.5
+expect body.crosses < 8
+# out of a walk, and the stick stays where it is: only then she goes on
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold LSUP*0.6
+wait 0.7
+hold R2+LSUP*0.6
+wait 0.067
+mark
+hold LSUP*0.6
+wait 0.2
+expect body.turned < 150
+wait 0.2
+expect her.moved < 6
+expect body.turned > 165
+expect body.headfirst > 20
+expect body.chestfirst > 3
+expect her.slips < 1.5
+expect body.crosses < 8
+wait 0.5
+expect her.moved > 25
+# on the other foot
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 1
+hold LSUP*0.6
+wait 1.0
+hold R2+LSUP*0.6
+wait 0.067
+mark
+hold LSUP*0.6
+wait 0.2
+expect body.turned < 150
+wait 0.2
+expect her.moved < 6
+expect body.turned > 165
+expect body.headfirst > 20
+expect body.chestfirst > 3
+expect her.slips < 1.5
+expect body.crosses < 8
+wait 0.5
+expect her.moved > 25
+# out of a run
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 1
+hold LSUP
+wait 0.7
+hold R2+LSUP
+wait 0.067
+mark
+hold LSUP
+wait 0.2
+expect body.turned < 150
+wait 0.2
+expect her.moved < 6
+expect body.turned > 165
+expect body.headfirst > 20
+expect her.slips < 1.5
+expect body.crosses < 8
+wait 0.5
+expect her.moved > 25
+# through her own eyes
+let go
+room 1 168
+set stealth = 0
+set view = eyes
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold LSUP
+wait 0.8
+hold R2+LSUP
+wait 0.067
+mark
+hold LSUP
+wait 0.2
+expect body.turned < 150
+wait 0.2
+expect her.moved < 6
+expect body.turned > 165
+expect body.headfirst > 20
+expect her.slips < 1.5
+expect body.crosses < 8
+wait 0.5
+expect her.moved > 25
+# and the stick is let go with the button: she stands there and looks back
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold LSUP*0.6
+wait 0.8
+hold R2+LSUP*0.6
+wait 0.067
+mark
+let go
+wait 0.2
+expect body.turned < 150
+wait 0.2
+expect her.moved < 6
+expect body.turned > 165
+expect body.headfirst > 20
+expect her.slips < 1.5
+expect body.crosses < 8
+wait 0.5
+expect her.moved < 6
+expect her.turn > -10
+expect her.turn < 10
+# the same out of a sprint
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold L3+LSUP
+wait 0.8
+hold R2+L3+LSUP
+wait 0.067
+mark
+let go
+wait 0.2
+expect body.turned < 150
+wait 0.2
+expect her.moved < 6
+expect body.turned > 165
+expect body.headfirst > 20
+expect her.slips < 1.5
+expect body.crosses < 8
+wait 0.5
+expect her.moved < 6
+expect her.turn > -10
+expect her.turn < 10
+# with her weapon up
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold R1
+wait 0.8
+hold R1+LSUP
+wait 0.6
+mark
+press R1+R2+LSUP 2
+hold R1+LSUP
+wait 0.1
+expect body.turned < 150
+wait 0.2
+expect her.moved < 20
+expect body.turned > 165
+expect body.headfirst > 20
+expect her.slips < 1.5
+expect body.crosses < 8
+wait 0.5
+expect her.moved > 15
+let go
+# out of a sprint with one foot just past the other: that foot came down on the wrong side of the other one, 25 cm from her place, her legs crossed by 12 cm
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold L3+LSUP
+wait 1
+wait 0.2
+mark
+press R2 2
+let go
+wait 1
+expect body.crosses < 8
+expect her.turn > -10
+expect her.turn < 10
+# weapon up, walking: her legs crossed by 15 cm when the wrong foot was in front
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold R1
+wait 0.8
+hold R1+LSUP*0.69
+wait 1
+wait 0.4
+mark
+press R1+R2 2
+hold R1
+wait 1
+expect body.crosses < 8
+expect her.turn > -10
+expect her.turn < 10
+let go
+# a blow asked for while she still turns comes when she has turned
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold LSUP*0.6
+wait 0.8
+mark
+press R2+LSUP*0.6 2
+hold LSUP*0.6
+wait 0.1
+expect her.act is turn
+press R1+CROSS+LSUP*0.6 2
+hold R1
+until her.state is 10 within 0.6
+expect body.turned > 150
+let go
+# and what throws her down does so in the middle of it
+room 1 168
+set stealth = 0
+her at 113 1960 facing 113 0
+wait 1
+press R2 2
+wait 0.1
+expect her.act is turn
+her down back
+wait 0.1
+expect her.act isn't turn
+expect her.state isn't 1

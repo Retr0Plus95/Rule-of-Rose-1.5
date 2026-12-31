@@ -12,6 +12,7 @@ struct Ring                                     /* as numbers of the picture, 0 
 };
 
 void        write(const std::string &id);       /* everything that is known now, beside the save of that name */
+const std::string &version();                  /* "b925bc81, nothing changed since", or "unknown: ..." */
 void        ring(const std::string &id, const Ring &r);         /* added to it */
 
 struct Spot                                     /* what the page says about where and when the fault is to be seen: at the press, or so many seconds before it */

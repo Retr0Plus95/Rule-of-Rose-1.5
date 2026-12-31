@@ -1,0 +1,16 @@
+title Release, she and Brown
+about Poses for the pictures of the first version. To choose from.
+size 1920x1080
+set hints 0
+ask stage off
+ask stage off
+ask close off
+ask let go
+ask room 3 36 step 3022
+ask on skip
+ask set view = behind
+ask brown here
+ask wait 1.2
+ask close hip 25 0 200
+ask wait 0.3
+show She and Brown, chapter 3

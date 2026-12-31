@@ -1,0 +1,28 @@
+title Round corners
+about Along a wall with pillars, the stick at a slant into it. She goes past them at the pace the angle leaves her, and straight before a wall she stands.
+about In 2006 she hung at the first pillar, and straight before a wall she ran aside along it.
+ask room 1 202
+ask set slip = 0
+ask set view = original
+ask her at 500 480 facing 400 380
+ask wait 0.4
+ask hold toward 360 340 run
+ask wait 1.2
+show 2006: the first pillar holds her
+ask let go
+ask room 1 202
+ask set view = original
+ask her at 500 480 facing 400 380
+ask wait 0.4
+ask hold toward 360 340 run
+ask wait 1.2
+show She is past it, at the same moment
+ask let go
+ask room 1 202
+ask set view = behind
+ask her at 500 480 facing 400 380
+ask wait 0.4
+ask hold LSUP
+ask wait 0.7
+show Along the wall, the camera behind her
+ask let go

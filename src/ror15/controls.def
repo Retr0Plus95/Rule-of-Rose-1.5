@@ -2,13 +2,14 @@
  * (tools/controls.py) read it here. A move of chain.def without a line in this file doesn't build.
  *
  *     CONTROL(name, when, KEYS(buttons), move, switch, "What it does")
- *         when     the moment it belongs to: WALK, FIGHT (her weapon is up), HELD, SCENE, READS (a text), MENU
+ *         when     the moment it belongs to: WALK, FIGHT (her weapon is up), HELD, FLOOR (knocked down), SCENE, READS (a text), MENU
  *         KEYS     to be down together, by their names on the controller of 2006. LS, RS: a stick is pushed. HOLD: for longer than a moment.
- *                  ANY: one of the four. MARK: F12, or Select with R1 (markkey.cpp). Which key and which button that is stands in the settings, never here
+ *                  ANY: one of the four. MARK: F12, or Select with R1 (markkey.cpp). SINK: R3, or Ctrl (crouch.cpp). SEES: Select with R3, or V. CAPS: Caps Lock, only on the keyboard (look.cpp). Which key and which button that is stands in the settings, never here
  *         move     its name in chain.def, or NONE
  *         switch   when it does something at all; ALWAYS */
 
 CONTROL(RUN,      WALK,  KEYS(LS),               NONE,   ALWAYS,                                     "Run. A little: walk")
+CONTROL(PACE,     WALK,  KEYS(CAPS),             NONE,   feel().walk_key != 0.0f && !look::withPad(), "Walk from now on, or run again")
 CONTROL(SPRINT,   WALK,  KEYS(L3, LS),           SPRINT, feel().sprint_speed > 1.0f,                 "Sprint: hold it, out of a walk too")
 CONTROL(TURN,     WALK,  KEYS(L3),               TURN,   feel().quick_turn != 0.0f,                  "Standing: turn round")
 CONTROL(ROUND,    WALK,  KEYS(R2),               TURN,   feel().quick_turn != 0.0f && feel().turn_button != 0.0f, "Standing, a tap: turn round")
@@ -17,7 +18,7 @@ CONTROL(STEP,     WALK,  KEYS(L1, LS),           STEP,   feel().step_aside != 0.
 CONTROL(JUMP,     WALK,  KEYS(L1, LS),           JUMP,   feel().leap != 0.0f,                        "Running straight on: jump")
 CONTROL(HOP,      WALK,  KEYS(L1),               HOP,    feel().step_aside != 0.0f,                  "Standing: jump up, or step back")
 CONTROL(LEAP,     WALK,  KEYS(L3, L1),           LEAP,   feel().leap != 0.0f && feel().own_moves != 0.0f, "The far leap")
-CONTROL(DIVE,     WALK,  KEYS(L3, TRIANGLE),     DIVE,   feel().dive != 0.0f,                        "Sprinting: throw herself down")
+CONTROL(DIVE,     WALK,  KEYS(L3, TRIANGLE),     DIVE,   feel().dive != 0.0f,                        "Sprinting: a small leap over what is low")
 CONTROL(PUSH,     WALK,  KEYS(TRIANGLE),         NONE,   feel().hands != 0.0f,                       "Somebody right before her: push him away")
 CONTROL(USE,      WALK,  KEYS(CROSS),            NONE,   ALWAYS,                                     "Open, take, look")
 CONTROL(RAISE,    WALK,  KEYS(R1),               NONE,   ALWAYS,                                     "Raise the weapon: hold")
@@ -25,17 +26,22 @@ CONTROL(WEAPON,   WALK,  KEYS(L2),               NONE,   feel().weapon_button !=
 CONTROL(GO,       WALK,  KEYS(TRIANGLE),         NONE,   ALWAYS,                                     "Brown: go and search")
 CONTROL(COME,     WALK,  KEYS(CIRCLE),           NONE,   ALWAYS,                                     "Brown: come")
 CONTROL(STAY,     WALK,  KEYS(SQUARE),           NONE,   ALWAYS,                                     "Brown: stay")
-CONTROL(VIEW,     WALK,  KEYS(R3),               NONE,   ALWAYS,                                     "The next view")
+CONTROL(CROUCH,   WALK,  KEYS(SINK),             NONE,   feel().crouch != 0.0f,                      "A tap: crouch, and up again")
+CONTROL(VIEW,     WALK,  KEYS(R3),               NONE,   feel().crouch == 0.0f,                      "The next view")
+CONTROL(VIEWS,    WALK,  KEYS(SEES),             NONE,   feel().crouch != 0.0f,                      "The next view")
 CONTROL(CAMERA,   WALK,  KEYS(R2, HOLD),         NONE,   ALWAYS,                                     "Standing, held: another camera")
 CONTROL(LOOK,     WALK,  KEYS(RS),               NONE,   feel().view != VIEW_ORIGINAL,               "Look round")
 CONTROL(BAG,      WALK,  KEYS(START),            NONE,   ALWAYS,                                     "Her bag")
 CONTROL(MAP,      WALK,  KEYS(SELECT),           NONE,   ALWAYS,                                     "The map")
 CONTROL(KEEP,     WALK,  KEYS(MARK),             NONE,   ALWAYS,                                     "Something is wrong: keep it")
+CONTROL(LIST,     WALK,  KEYS(SHEET),            NONE,   launcher::on(),                             "This list: off, and on again")
+CONTROL(SHOP,     WALK,  KEYS(TOOLS),            NONE,   launcher::on(),                             "The Workshop, and back")
 
 CONTROL(BLOW,     FIGHT, KEYS(R1, CROSS),        BLOW,   ALWAYS,                                     "Strike at one")
 CONTROL(WIDE,     FIGHT, KEYS(R1, SQUARE),       BLOW,   feel().new_blows != 0.0f,                   "With a weapon: strike all round")
 CONTROL(CHARGE,   FIGHT, KEYS(R1, CROSS, HOLD),  CHARGE, feel().charge != 0.0f,                      "Held: draw back, strike harder")
 CONTROL(KICK,     FIGHT, KEYS(R1, SQUARE),       KICK,   feel().hands != 0.0f && feel().own_blows != 0.0f, "Bare hands: kick. He lies there, or she looks down: stomp")
+CONTROL(BOOT,     FIGHT, KEYS(R1, TRIANGLE),     KICK,   feel().armed_kick != 0.0f && feel().hands != 0.0f, "With a weapon: kick him back")
 CONTROL(THIRD,    FIGHT, KEYS(R1, CROSS),        KICK,   feel().hands != 0.0f && feel().own_blows == 0.0f, "Bare hands, the third time: kick")
 CONTROL(SHOVE,    FIGHT, KEYS(R1, CIRCLE, CROSS), NONE,  feel().block != 0.0f,                       "Out of the block: push him")
 CONTROL(BLOCK,    FIGHT, KEYS(R1, CIRCLE),       NONE,   feel().block != 0.0f,                       "Block")
@@ -48,6 +54,8 @@ CONTROL(NEXT,     FIGHT, KEYS(RS),               NONE,   feel().lock_on != 0.0f,
 CONTROL(RELOAD,   FIGHT, KEYS(L1),               NONE,   ALWAYS,                                     "A gun: load it")
 
 CONTROL(SHAKE,    HELD,  KEYS(ANY),              NONE,   ALWAYS,                                     "Any button, quickly: tear loose")
+
+CONTROL(ROLL,     FLOOR, KEYS(LS),               NONE,   feel().fall_frees != 0.0f,                  "Roll that way and up")
 
 CONTROL(HUSH,     HIDES, KEYS(L1),               NONE,   feel().holds_breath != 0.0f,                "Held: she holds her breath. Not too long")
 CONTROL(PEEP,     HIDES, KEYS(R1),               NONE,   feel().holds_breath != 0.0f,                "Held: she leans out and sees more. And can be seen")

@@ -1,0 +1,97 @@
+# A blow whose weapon meets a wall sounds, stops there and costs her a moment (673). In 2006 it went through. In a narrow hallway the narrow blow is the
+# right one, the wide one hits the wall; a knife hardly notices, and in the open nothing changes.
+let go
+room 1 183
+set stealth = 0
+set view = behind
+her unhurt on
+her at 25 50 facing 500 50
+her holds iron pipe
+hold R1
+wait 0.8
+mark
+press R1+CROSS 2
+hold R1
+wait 1.3
+expect wall.blows is 0
+expect wall.in < 1
+mark
+press R1+SQUARE 2
+hold R1
+wait 1.3
+expect wall.blows is 1
+expect wall.last has iron pipe
+expect wall.steps >= 10
+expect wall.in < 1
+# asked for while it swings back: the next blow comes after that moment, not sooner
+mark
+press R1+SQUARE 2
+hold R1
+until wall.blows is 1 within 1
+press R1+CROSS 2
+hold R1
+wait 0.1
+expect her.state is 10
+wait 1.5
+expect her.state is 5
+let go
+# straight at the wall: the narrow one as well, and nothing of it goes in
+her at 25 80 facing 25 500
+hold R1
+wait 0.8
+mark
+press R1+CROSS 2
+hold R1
+wait 1.3
+expect wall.blows is 1
+expect wall.in < 3
+let go
+# a knife hardly notices
+her holds knife
+her at 25 80 facing 25 500
+hold R1
+wait 0.8
+mark
+press R1+CROSS 2
+hold R1
+wait 1.3
+expect wall.blows is 1
+expect wall.steps < 5
+expect wall.in < 3
+let go
+# in the open
+room 1 168
+set view = behind
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+hold R1
+wait 0.8
+mark
+press R1+SQUARE 2
+hold R1
+wait 1.3
+expect wall.blows is 0
+let go
+# through her own eyes the picture stays quiet when a blow begins near a wall: it jumped by 26 cm
+room 1 183
+set stealth = 0
+set view = eyes
+her unhurt on
+her at 25 50 facing 500 50
+her holds iron pipe
+hold R1
+wait 1.5
+mark
+press R1+CROSS 2
+hold R1
+wait 1.2
+expect eyes.jolt < 8
+expect wall.blows is 0
+mark
+press R1+SQUARE 2
+hold R1
+wait 1.2
+expect eyes.jolt < 12
+expect wall.blows is 1
+expect wall.in < 1
+let go

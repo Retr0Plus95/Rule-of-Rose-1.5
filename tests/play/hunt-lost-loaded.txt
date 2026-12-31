@@ -1,0 +1,26 @@
+# All three lie on the plank at the kennel and she is still there: saved and loaded they lie there as before. Loading counted as going away: they were gone at once, and what comes for them stood there (832)
+room 1 170 step 1014
+yard new
+yard has glass
+yard lost tooth kennel
+yard lost moth kennel
+yard lost shell kennel
+her at -270 -1960 facing -330 -2082
+wait 0.3
+expect lost.shell is kennel
+moment keep plank
+moment go plank
+free
+expect lost.shell is kennel
+expect lost.tooth is kennel
+expect lost.moth is kennel
+expect yard.has hasn't brought
+reload
+free
+expect lost.shell is kennel
+expect yard.has hasn't brought
+# she goes away, and now somebody takes them
+door to 175
+free
+expect lost.shell is given
+expect yard.has has brought

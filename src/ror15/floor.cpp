@@ -16,13 +16,6 @@
 
 namespace ror15
 {
-namespace
-{
-int   s_blocked;                    /* when the game last let her not move at all, and how long that step was */
-float s_length;
-
-} // namespace
-
 int freeSteps(const float *at)
 {
     MagLifePC &pc = g_magSystem.m_scene.m_pc;
@@ -106,28 +99,6 @@ bool standOnFloor()
     return false;
 }
 
-bool slipPast(MagLifePC *pc, const float *from, const float *move, float *out)
-{
-    s_blocked = gameStep();
-    s_length = std::hypot(move[0], move[2]);
-    static float s_side = 1.0f;                     /* the side that worked last, so she doesn't tremble between two */
-    if (feel().slip == 0.0f)
-        return false;
-    for (const float turn : { 0.45f, 0.9f, 1.3f })
-        for (const float side : { s_side, -s_side })
-        {
-            const float a = turn * side, slow = std::cos(a) * 0.6f + 0.4f;
-            const float step[4] = { (move[0] * std::cos(a) + move[2] * std::sin(a)) * slow, move[1],
-                                    (move[2] * std::cos(a) - move[0] * std::sin(a)) * slow, 1.0f };
-            if (pc->sweepMove(pc->m_sweep_range, pc->m_sweep_radius, from, step, NULL) >= 0.0f)
-                continue;
-            s_side = side;
-            std::copy_n(step, 4, out);
-            return true;
-        }
-    return false;
-}
-
 void unstick(MagLifePC *pc)
 {
     static float s_at[2];
@@ -156,8 +127,8 @@ void unstick(MagLifePC *pc)
             else if (pc->sweepMove(pc->m_sweep_range, pc->m_sweep_radius, from, step, NULL) >= 0.0f)
                 ways[i] = '#';
         }
-        std::fprintf(stderr, "ror15stuck %d at %.0f %.0f ways %s blocked %d frames ago by %.1f, health %d motion %d %s frame %.1f speed %.4f mode %d level %d before %d\n", gameStep(), at[0], at[2], ways,
-                     gameStep() - s_blocked, s_length, pc->m_health,
+        std::fprintf(stderr, "ror15stuck %d at %.0f %.0f ways %s, health %d motion %d %s frame %.1f speed %.4f mode %d level %d before %d\n", gameStep(), at[0], at[2], ways,
+                     pc->m_health,
                      pc->m_actor->getMotionNo(), pc->m_actor->m_motion_data[std::max(pc->m_actor->getMotionNo(), 0)].m_name, pc->m_actor->getMotionFrame(),
                      pc->m_actor->getMotionSpeed(), pc->m_actor->getModeArg(), pc->m_move_level, pc->m_move_level_prev);
     }

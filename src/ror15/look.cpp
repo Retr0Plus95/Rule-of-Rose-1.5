@@ -1,5 +1,8 @@
 /* The mouse in the two new views: it looks around, its left button strikes and its right one raises the weapon. With the tools
  * around the picture it belongs to them until somebody clicks into the picture, and Alt gives it back. */
+#include "ror15/home.h"
+#include "ror15/controls.h"
+#include "ror15/crouch.h"
 #include "ror15/eyes.h"
 #include "ror15/feel.h"
 #include "ror15/markkey.h"
@@ -31,7 +34,7 @@ namespace
 SDL_Window *s_window;
 bool        s_ours, s_clicked;
 float       s_right, s_down;
-bool        s_walks, s_ctrl;                    /* Ctrl: tapped, it stays so */
+bool        s_walks, s_ctrl;                    /* Caps Lock (without crouching also Ctrl, tapped): it stays so. Ctrl, held: the other one of the two */
 Uint64      s_ctrlAt;
 unsigned    s_buttons;                          /* 1: left, 2: right */
 
@@ -84,7 +87,7 @@ static void somebody(const SDL_Event *e)
         s_playedAt = SDL_GetTicks();
         s_withPad = keys ? 0 : 1;
     }
-    static const char *const s_last = std::getenv("ROR15_LAST");
+    static const char *const s_last = home::setting("ROR15_LAST");
     static Uint64            s_told;
     const bool               does = e->type == SDL_EVENT_KEY_DOWN || e->type == SDL_EVENT_MOUSE_BUTTON_DOWN || e->type == SDL_EVENT_MOUSE_WHEEL || e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN ||
                                     (e->type == SDL_EVENT_GAMEPAD_AXIS_MOTION && std::abs((int)e->gaxis.value) > 12000);
@@ -136,7 +139,9 @@ bool event(const SDL_Event *e)
         if (e->key.scancode == SDL_SCANCODE_LCTRL)
         {
             s_ctrl = false;
-            if (SDL_GetTicks() - s_ctrlAt < 220 && !frozen)
+            if (SDL_GetTicks() - s_ctrlAt < 220 && !frozen && feel().crouch != 0.0f)
+                crouch::tap();
+            else if (SDL_GetTicks() - s_ctrlAt < 220 && !frozen)
             {
                 s_walks = !s_walks;
                 note(s_walks ? "walks from now on" : "runs from now on");
@@ -144,6 +149,12 @@ bool event(const SDL_Event *e)
         }
         return false;
     case SDL_EVENT_KEY_DOWN:
+        if (e->key.scancode == SDL_SCANCODE_CAPSLOCK && !e->key.repeat && !frozen && feel().walk_key != 0.0f && !ImGui::GetIO().WantTextInput)
+        {
+            s_walks = !s_walks;                 /* it stays so until it is pressed again, whatever the light on the keyboard says */
+            controls::did(controls::PACE_DOES);
+            note(s_walks ? "walks from now on" : "runs from now on");
+        }
         if (e->key.scancode == SDL_SCANCODE_LCTRL && !e->key.repeat && !frozen)
         {
             s_ctrl = true;
@@ -212,7 +223,7 @@ void waits(float *right, float *down)
 
 bool walks()
 {
-    return s_ctrl != s_walks;
+    return s_withPad != 1 && s_ctrl != s_walks;             /* the stick of a controller says itself how far it is pushed */
 }
 
 void walks(bool on)

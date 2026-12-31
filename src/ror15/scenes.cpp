@@ -5,6 +5,8 @@
 #include "ror15/tuned.h"
 #include "ror15/controls.h"
 #include "ror15/ror15.h"
+#include "ror15/storybook.h"
+#include "ror15/tale.h"
 #include "ror15/eyes.h"
 #include "ror15/feel.h"
 #include "ror15/ui/crayon.h"
@@ -83,6 +85,12 @@ Kind kind()
     return SCENE;
 }
 
+/* The same for START: with her hands taken, a scene of our own waits and is skipped as those of 2006 are (tale.cpp). */
+Kind forStart()
+{
+    return tale::handsTaken() && sceneOurs() ? SCENE : kind();
+}
+
 int  s_turnAt = -1000;                          /* the step in which a script last looked for left, right, up or down: it is the player's turn */
 double s_turnSince;                             /* since when nothing is pressed in it */
 
@@ -114,9 +122,13 @@ void hurry(bool on, const char *why)
         s_since = t;
         s_from = gameStep();
         s_steps = 0;
+        storybook::opens();
     }
     else
+    {
         s_over = t;
+        storybook::closes();
+    }
     std::fprintf(stderr, "ror15scene %d %s, room %d", gameStep(), why, g_gamMan.m_wrdNo);
     if (!on)
         std::fprintf(stderr, ", %d steps in %.1f s", s_steps, t - s_since);
@@ -193,6 +205,11 @@ void sceneFilePlays()
     s_fileAt = gameStep();
 }
 
+bool sceneFile()
+{
+    return std::abs(gameStep() - s_fileAt) <= 3;
+}
+
 bool sceneOfStory()
 {
     static int s_at = -1, s_long;
@@ -202,7 +219,7 @@ bool sceneOfStory()
         s_long = now != SCENE ? 0 : g_magSystem.m_scene.m_sub_mode.m_mode == 5 ? s_long : s_long + 1;       /* 5: a text stands there */
         s_at = gameStep();
     }
-    return now == FILM || std::abs(gameStep() - s_fileAt) <= 3 || s_long > 120;
+    return now == FILM || sceneFile() || s_long > 120;
 }
 
 static bool s_frozen;
@@ -219,6 +236,14 @@ void sceneFreezes(bool on)
 bool sceneStands()
 {
     return s_waits || s_frozen;
+}
+
+void sceneTurnPages()
+{
+    if (s_waits)
+        stand(false);
+    if (!s_hurries)
+        hurry(true, "the pages turn by themselves");
 }
 
 bool sceneHurries()
@@ -254,7 +279,8 @@ void unseenTick()
 {
     s_unseen = hurries();
     const double t = real();
-    if (!s_unseen || doorHurries() || t - s_shownAt < (sceneHurries() ? LOOK : 0.1))
+    /* A picture costs as much as eight steps of a test: ten a second only for somebody who watches it, else one, so the game never stands without any */
+    if (!s_unseen || doorHurries() || t - s_shownAt < (askHurries() && !feedWanted() ? 1.0 : sceneHurries() ? LOOK : 0.1))
         return;
     s_shownAt = t;
     s_unseen = false;
@@ -271,7 +297,7 @@ void scenePad(BedPad *pad)
 {
     static bool s_mine;
     s_down = (pad->m_hold & START) != 0;
-    s_mine = s_down && feel().scene_buttons != 0.0f && (s_mine || s_waits || s_hurries || kind() != NONE);
+    s_mine = s_down && feel().scene_buttons != 0.0f && (s_mine || s_waits || s_hurries || forStart() != NONE);
     if (!s_mine)
         return;
     pad->m_hold &= (unsigned short)~START;
@@ -330,7 +356,7 @@ bool sceneTick()
         scenePad(&g_magSystem.m_pad[0]);
     }
     const bool down = s_down;
-    const Kind runs = kind();
+    const Kind runs = forStart();
     static int s_runs;                              /* steps: a door is no scene to explain the buttons in */
     s_runs = runs != NONE ? s_runs + 1 : 0;
     if (!s_waits && s_runs == 0)
@@ -360,7 +386,10 @@ bool sceneTick()
             s_used = true;
             if (s_waits)
                 stand(false);
-            hurry(true, "the pages turn");
+            if (tale::handsTaken())
+                tale::skips();                                  /* its end is there at once: no pages */
+            else
+                hurry(true, "the pages turn");
         }
     }
     return s_waits;
@@ -377,12 +406,12 @@ void sceneButtons(unsigned *buttons)                /* a text in a scene waits f
 void drawScene()
 {
     const double t = now();
-    const float  gone = std::clamp((float)(t - s_over) / 0.5f, 0.0f, 1.0f), hold = s_held && !s_used ? std::clamp((float)((t - s_heldAt) / HOLD), 0.0f, 1.0f) : 0.0f;
+    const float  hold = s_held && !s_used ? std::clamp((float)((t - s_heldAt) / HOLD), 0.0f, 1.0f) : 0.0f;
     static float s_dim, s_tip;
     const float  dt = std::min(ImGui::GetIO().DeltaTime, 0.1f);
     s_dim = std::clamp(s_dim + (s_waits ? 5.0f : -5.0f) * dt, 0.0f, 1.0f);
     s_tip = std::clamp(s_tip + (t < s_tipUntil && !s_waits && !s_hurries ? 4.0f : -3.0f) * dt, 0.0f, 1.0f);
-    if (!s_hurries && gone >= 1.0f && s_dim <= 0.0f && s_tip <= 0.0f && hold <= 0.0f)
+    if (!s_hurries && !storybook::shows() && s_dim <= 0.0f && s_tip <= 0.0f && hold <= 0.0f)
         return;
     ImVec2 a, b;
     ui::picture(&a, &b);
@@ -397,26 +426,8 @@ void drawScene()
         crayon::popHand();
     };
     draw->PushClipRect(a, b, true);
-    if (s_hurries || gone < 1.0f)
-    {
-        /* a page of her picture book, turned again and again, with her running across it */
-        const float alpha = s_hurries ? 1.0f : 1.0f - gone;
-        draw->AddRectFilled(a, b, IM_COL32(12, 9, 8, (int)(255.0f * alpha)));
-        if (s_hurries)
-        {
-            const float  w = 300.0f * u, h = 340.0f * u, turn = (float)std::fmod(t - s_since, 0.8) / 0.8f, top = (a.y + b.y) * 0.5f - h * 0.55f;
-            const ImVec2 left(mid - w, top), right(mid + w, top + h);
-            draw->AddRectFilled(left, right, crayon::PAPER);
-            crayon::sheet(draw, left, right, left, right);
-            crayon::line(draw, ImVec2(mid, top + 4.0f * u), ImVec2(mid, top + h - 4.0f * u), crayon::FADED, 2.0f * u, 3);
-            ui::running(draw, ImVec2(mid + w * 0.5f - 105.0f * u, top + 60.0f * u), 210.0f * u, t);
-            const float x = std::cos(turn * 3.14159f) * w, lift = std::sin(turn * 3.14159f) * 26.0f * u;       /* the page in the air */
-            const ImVec2 leaf[4] = { ImVec2(mid, top), ImVec2(mid + x, top - lift), ImVec2(mid + x, top + h - lift), ImVec2(mid, top + h) };
-            draw->AddQuadFilled(leaf[0], leaf[1], leaf[2], leaf[3], IM_COL32(205, 191, 162, 255));
-            crayon::line(draw, leaf[1], leaf[2], crayon::FADED, 2.0f * u, 7);
-            text("The pages turn...", 30.0f, mid, top + h + 22.0f * u, 1.0f, 0.5f);
-        }
-    }
+    if (storybook::shows())
+        storybook::draws(draw, a, b);
     if (s_dim > 0.0f)
     {
         draw->AddRectFilled(a, b, IM_COL32(12, 9, 8, (int)(150.0f * s_dim)));

@@ -1,0 +1,18 @@
+# Running through a door from behind her: she is in every picture. For three pictures in the new room she was gone: the camera was still on its way
+# through the door, a metre and a half behind her, but it was thought to be in her head (915)
+room 1 173
+set view = behind
+set stealth = 0
+set door_known = 0
+her at 100 0 facing 250 0
+wait 0.5
+fast off
+hold toward 250 0 run
+until her.x > 172 within 5
+press CROSS 1
+wait 0.2
+mark
+until room is 171 within 1
+wait 0.6
+expect eye.gone is 0
+let go

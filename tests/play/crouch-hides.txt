@@ -1,0 +1,23 @@
+# Behind a barrel he sees her head and shoulders; crouched there he doesn't know of her. Item 689.
+room 1 189
+set stealth = 1
+set crouch = 1
+her unhurt on
+her lit 1
+her at -210 -340 facing 190 -340
+enemy 1 imp at 190 -340 calm facing -210 -340
+her lit 1
+until enemy.alert > 0.34 within 4
+room 1 189
+set stealth = 1
+set crouch = 1
+her unhurt on
+her lit 1
+her at -210 -340 facing 190 -340
+press R3
+wait 1
+enemy 1 imp at 190 -340 calm facing -210 -340
+her lit 1
+wait 4
+expect enemy.mood is calm
+expect enemy.alert < 0.1

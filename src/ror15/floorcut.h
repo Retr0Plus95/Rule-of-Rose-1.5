@@ -20,5 +20,8 @@ void leaves();                                  /* before the room goes: what is
 bool ours();                                    /* a map of ours is in use */
 bool path(SctLayer *layer, SctPathReq *req);    /* the way over our map; the game's own search counts on few cells. false: there is none */
 bool extent(float *box);                        /* x0 z0 x1 z1 of the disc's own map; false: this room has none */
+bool old();                                     /* the floor map belongs to a room that is gone already: never right */
+void watches();                                 /* once a frame: counts them */
+int  oldSteps();
 int  cells();                                   /* of the map that is in use, layer 0 */
 } // namespace ror15::floorcut

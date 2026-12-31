@@ -4,6 +4,7 @@
 namespace ror15::balance
 {
 void  comes(unsigned oid);                      /* somebody new, maybe with the number of one from before */
+void  dies(unsigned oid);                       /* he is killed: that is the end of it */
 bool  reels(int slot);                          /* once a step for each enemy; true: he is down and does nothing else */
 int   struck(unsigned oid, int damage);         /* her blow lands: what it does to him now, more when it is the finishing one */
 void  thrown(unsigned oid, float much);         /* he stumbles against something */

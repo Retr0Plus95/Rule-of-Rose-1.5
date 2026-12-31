@@ -350,6 +350,7 @@ bool clinked() { return std::exchange(s_clinked, false); }
 bool key() { return ajar::flag(KEY); }
 bool sleeps() { return s_bed == LIES && s_bedSteps > 4; }
 bool inBed() { return s_bed != UPRIGHT; }
+bool unseen() { return s_active && s_picture != NONE; }
 bool busy() { return s_picture != NONE || s_bed != UPRIGHT; }
 
 void leaves()

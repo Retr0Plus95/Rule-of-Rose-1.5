@@ -1,0 +1,93 @@
+# Out of the washhouse straight to the Kitchen the open door stands across her way: she hung on it, in every view. She pushes it on as she walks, and it falls
+# shut behind her. As it was: z -909 for as long as one liked.
+# the cameras of 2006
+room 7 185
+set view = original
+set stealth = 0
+her at 1100 -926 facing 900 -900
+wait 0.5
+hold toward 900 -900 walk
+until her.x < 985 within 5
+press CROSS 1
+until room is 183 within 4
+until moves is 1 within 2
+hold toward 800 -1012 walk
+mark
+until her.z < -970 within 1.5
+expect door.wide > 115
+expect door.in < 3
+let go
+# she turns away from it, and it falls shut
+hold toward 760 -700 walk
+until door.open is no within 4
+let go
+expect door.in < 3
+# the camera behind her
+room 7 185
+set view = behind
+set stealth = 0
+her at 1100 -900 facing 900 -900
+wait 0.5
+hold toward 900 -900 walk
+until her.x < 985 within 5
+press CROSS 1
+until room is 183 within 4
+until moves is 1 within 2
+hold toward 800 -1012 walk
+mark
+until her.z < -970 within 1.5
+expect door.wide > 115
+expect door.in < 3
+let go
+# through her eyes, and running: her other hand holds a weapon
+room 7 185
+set view = eyes
+set stealth = 0
+her holds iron pipe
+her at 1100 -900 facing 900 -900
+wait 0.5
+hold toward 900 -900 run
+until her.x < 985 within 5
+press CROSS 1
+until room is 183 within 4
+until moves is 1 within 2
+hold toward 830 -1012 run
+mark
+until her.z < -970 within 1
+expect door.in < 3
+let go
+# she goes on into the Kitchen, with the washhouse's door still open
+expect door.open is yes
+door to 181
+free
+expect room is 181
+# Brown stands behind the leaf: it stops before him, and she goes round its edge
+room 7 183
+set view = eyes
+set stealth = 0
+brown here
+brown stay
+wait 0.5
+leaf open a4800023
+brown at 850 -1000
+wait 0.2
+hold toward 820 -1012 walk
+mark
+wait 1
+expect door.wide < 130
+until her.z < -960 within 4
+expect door.in < 5
+let go
+let go
+# a roll at it opens it just the same, and ends where it always did
+room 7 183
+set view = original
+her at 850 -870 facing 830 -1012
+wait 0.4
+leaf open a4800023
+wait 0.1
+press L1+LSUP 2
+wait 1.2
+expect door.in < 7
+expect her.z < -985
+let go

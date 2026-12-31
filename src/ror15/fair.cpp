@@ -6,6 +6,8 @@
  *
  * A waiting one is taken out of its own behaviour the way stealth.cpp does it: its state becomes the stroll, and the sign that
  * would have made it attack is kept and given back when it is its turn. */
+#include "ror15/tumble.h"
+#include "ror15/grip.h"
 #include "ror15/controls.h"
 #include "ror15/fights.h"
 #include "ror15/tuned.h"
@@ -13,6 +15,7 @@
 #include "ror15/feel.h"
 #include "ror15/boss.h"
 #include "ror15/roams.h"
+#include "ror15/strays.h"
 
 #include "bed/bedpad.h"
 #include "dog/dogactor.h"
@@ -23,6 +26,7 @@
 #include "mag/maglifepc.h"
 #include "mag/magscene.h"
 #include "mag/magsystem.h"
+#include "sct/sctlayer.h"
 #include "task/tsk_enemy.h"
 #include "utl/utlrand.h"
 #include "utl/utlgame.h"
@@ -66,7 +70,10 @@ Turn s_turns[EMY_MAX];
 int  s_lastEnd = -1000, s_lastThreat = -1000;
 int  s_safe, s_safeAll;             /* frames left once she is free to move; frames so far */
 bool s_held;
+int  s_gripped;
 int  s_row, s_rowLeft;              /* hits in a row; frames on her feet until the next one is a first again */
+
+const Forgets s_forgets([] { s_row = s_rowLeft = 0, s_lastEnd = s_lastThreat = -1000; });       /* whose blow was the last, and who threatened her */
 
 const bool s_log = std::getenv("ROR15_LOG") != nullptr;
 
@@ -337,7 +344,7 @@ void circle(int slot, EmyMain *emy, Turn &t, bool near)
         const float way = around + (feint ? 0.0f : aside), far = feint && i < 4 ? FEINT_TO : ring + utlRandRangeF(-12.0f, 18.0f) - (float)(i / 4) * (near ? 15.0f : 60.0f);
         float       to[4] = { she[0] + std::sin(way) * far, me[1], she[2] + std::cos(way) * far, 1.0f };
         to[1] = g_gamMan.getFloorY(to);
-        if (flat(me, to) < 25.0f || g_gamMan.pickSectaCell(to, 0) == NULL || !emyCanReach(me, to))
+        if (flat(me, to) < 25.0f || g_gamMan.pickSectaCell(to, 0) == NULL || !emyCanReach(me, to) || !strays::mayGo(me, to))
             continue;
         std::copy_n(to, 4, t.to);
         emyStartMove(15.0f, out, to);
@@ -481,7 +488,7 @@ static void getUp(MagLifePC &pc)
     }
     const BedPad &pad = g_magSystem.m_pad[0];
     const bool    wants = std::hypot(pad.getLeftX(), pad.getLeftY()) > 0.5f || (pad.m_hold & 0xf0f0) != 0;
-    pc.m_actor->setMotionSpeed(s_speed * (wants ? 2.1f : 1.25f));
+    pc.m_actor->setMotionSpeed(s_speed * (wants ? 2.1f : feel().fall_frees != 0.0f ? 1.0f : 1.25f));      /* she can roll away: whoever doesn't gets up as slowly as in 2006 */
 }
 
 int safeLeft()
@@ -558,7 +565,8 @@ static void setBack(const float *she)
         {
             const float turn = (float)((i % 15 + 1) / 2) * (i % 2 != 0 ? 0.2f : -0.2f), far = BEHIND + 20.0f + 40.0f * (float)(i / 15);
             float       to[4] = { she[0] + std::sin(way + turn) * far, was[1], she[2] + std::cos(way + turn) * far, 1.0f };
-            if (g_gamMan.pickSectaCell(to, 0) == nullptr || !emyCanReach(from, to))
+            const GamSecta *cell = g_gamMan.pickSectaCell(to, 0);
+            if (cell == nullptr || (cell->m_flags & SCT_CELL_BLOCKED) != 0 || !emyCanReach(from, to) || !strays::on(to) || (strays::on(she) && !strays::way(to, from)))       /* shut for her, or no way back for him: the fight could never end */
                 continue;
             to[1] = g_gamMan.getFloorY(to);
             if (std::fabs(to[1] - was[1]) > 60.0f)
@@ -617,6 +625,11 @@ static void arrives(const MagLifePC &pc)
     s_safeAll = 0;
 }
 
+int grippedFor()
+{
+    return s_gripped;
+}
+
 void fairTick()
 {
     static int s_frame = -1;
@@ -625,7 +638,10 @@ void fairTick()
     s_frame = gameStep();
     const MagLifePC &pc = g_magSystem.m_scene.m_pc;
     const bool       held = pc.m_state == 8;
-    getUp(g_magSystem.m_scene.m_pc);
+    s_gripped = pc.m_mode_hold.m_04 > 0 ? s_gripped + 1 : 0;
+    tumble::tick();
+    if (const char *does = tumble::does(); does[0] == 'n' || does[0] == 'f')
+        getUp(g_magSystem.m_scene.m_pc);
     if (s_rowLeft > 0 && pc.m_state != 14)
         s_rowLeft--;
     if (s_log && s_frame % 30 == 0 && her() != nullptr)

@@ -1,0 +1,16 @@
+# Chapter 4, the long hall: the light goes out, somebody runs past, and only then the script opens both doors again. A save from these seconds shut her in for good.
+room 4 44 step 4014
+touch 9f50
+wait 1
+expect step is 4015
+moment keep dark
+wait 1
+moment go dark
+expect step is 4015
+expect room is 44
+wait 15
+door to 36
+on skip
+expect room is 36
+flag 8465
+expect flag is 1

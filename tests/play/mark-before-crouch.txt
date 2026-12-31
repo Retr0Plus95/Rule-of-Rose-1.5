@@ -1,0 +1,45 @@
+# A mark from before she could crouch: there R3 was the next view. Played again it still is, and she stays up. Before (801): she went down, walked slowly and came
+# 24 cm beside her place, so a mended mark looked like another picture for days. One that was made since then crouches as it was pressed.
+room 1 171
+set stealth = 0
+set crouch = 1
+set view = behind
+her at -200 0 facing 0 0
+wait 1
+moment forget
+wait 3
+press R3 3
+wait 1
+expect her.crouches is yes
+moment wrong new
+# up again first: what is loaded while she is down leaves her down (in the list)
+press R3 3
+wait 1.5
+expect her.crouches is no
+moment upto new
+expect view is behind
+expect her.crouches is yes
+moment done
+room 1 171
+set stealth = 0
+set crouch = 0
+set view = behind
+her at -200 0 facing 0 0
+wait 1
+moment forget
+wait 3
+press R3 3
+wait 0.5
+expect view is eyes
+hold LSUP
+wait 0.7
+let go
+wait 1
+moment wrong old
+moment without crouch old
+moment upto old
+expect view is eyes
+expect her.crouches is no
+expect her.deep < 0.02
+expect again.last < 10
+moment done

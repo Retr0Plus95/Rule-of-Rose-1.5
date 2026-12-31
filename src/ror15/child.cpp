@@ -2,6 +2,8 @@
  * goes is ours. The game does the same with the people of its scenes (TskMtnMove2). */
 #include "ror15/child.h"
 
+#include "ror15/notice.h"
+#include "ror15/poseorder.h"
 #include "ror15/ror15.h"
 
 #include "dog/dogactor.h"
@@ -35,6 +37,7 @@ struct Gaze
     float yaw = 0.0f, pitch = 0.0f, heading = 0.0f;
 };
 std::map<const DogActor *, Gaze> s_gazes;
+std::map<int, int> s_all;                                   /* every figure of ours that is there: its number, and what it is */
 
 /* A move of somebody else's: only Olivia can go down on her heels. The turns of the bones are taken, never their lengths, so whoever does it keeps his own size; and his hips go down as far as his legs are long. */
 struct Lent
@@ -71,6 +74,15 @@ DogActor *Body::actor() const
 
 bool Body::there() const { return actor() != nullptr; }
 
+std::vector<std::array<float, 3>> around()
+{
+    std::vector<std::array<float, 3>> all;
+    for (const auto &[no, id] : s_all)
+        if (DogActor &a = scene().m_actors[no]; a.isAlive() && (int)a.getId() == id && !a.isHide())
+            all.push_back({ a.m_trans[0], a.m_trans[1], a.m_trans[2] });
+    return all;
+}
+
 bool Body::comes(const std::string &name, const float *at, float facing)
 {
     goes();
@@ -83,6 +95,7 @@ bool Body::comes(const std::string &name, const float *at, float facing)
         return false;
     m_name = name;
     m_at[3] = 1.0f;
+    s_all[m_no] = (int)m_id;
     g_magSystem.setActorLightID(m_no, 1);                               /* lit as people are, not as furniture */
     scene().m_actors[m_no].setHide(0);
     unsigned &flags = scene().m_actor_flags[m_no];
@@ -112,6 +125,7 @@ void Body::goes()
     if (m_no >= 0)
         s_gazes.erase(&scene().m_actors[m_no]), s_lent.erase(&scene().m_actors[m_no]);
     m_lent = false;
+    s_all.erase(m_no);
     if (there())
         scene().releaseActor((u_int)m_no);
     m_no = -1;
@@ -151,7 +165,7 @@ void Body::moves(Does what, const char *name, float speed)
     if (const auto it = s_lent.find(a); it != s_lent.end())
         it->second.goes = true;
     if (no >= 0)
-        a->changeMotion(speed * FRAME, no, what <= RUNS || what == PEEKS || what == CRIES ? 1 : 0, -1, what == RISES ? 0 : -1);      /* backwards there is nothing to melt from: the game would take the height of its other end */
+        a->changeMotion(speed * FRAME, no, what <= RUNS || what == PEEKS || what == CRIES || (what == ACTS && m_onAndOn) ? 1 : 0, -1, what == RISES ? 0 : -1);      /* backwards there is nothing to melt from: the game would take the height of its other end */
 }
 
 void Body::stands()
@@ -201,6 +215,22 @@ void Body::plays(Does what)
     if (what == RISES)                                                  /* the disc has only the way down: the same from its end */
         return moves(what, "wait_cry_in__x", -1.7f);
     moves(what, what == LOOKS ? "look" : what == PEEKS ? "halfdoorwait" : what == CLOSES ? "halfdoorclose" : what == LAUGHS || what == ASKS ? "talk2" : what == CRIES ? "sit_cry" : what == SITS ? "wait_cry_in__x" : "shock", 1.0f);
+}
+
+bool Body::can(const std::string &move) const
+{
+    DogActor *a = actor();
+    return a != nullptr && a->findMotionByName((m_name + "_" + move).c_str()) >= 0;
+}
+
+bool Body::acts(const std::string &move, bool loops)
+{
+    if (!can(move))
+        return false;
+    m_way.clear();
+    m_onAndOn = loops;
+    moves(ACTS, move.c_str(), 1.0f);
+    return true;
 }
 
 void Body::looksAt(const float *place)
@@ -391,6 +421,10 @@ void Body::step()
         if (!a->isModeSet() || m_since > 90)
             stands();
         break;
+    case ACTS:
+        if (!m_onAndOn && (!a->isModeSet() || m_since > 900))
+            stands();
+        break;
     case SITS:
         if (m_lent ? m_lentOver : !a->isModeSet() || m_since > 90)
             plays(CRIES);
@@ -474,18 +508,15 @@ void bend(DogActor *who, unsigned char *poses, int count)
     if (s_gazes.empty())
         return;
     const auto it = s_gazes.find(who);
-    if (it == s_gazes.end() || std::fabs(it->second.yaw) + std::fabs(it->second.pitch) < 0.01f || who->getNodeMatrixPtr(0) == nullptr)
+    if (it == s_gazes.end() || std::fabs(it->second.yaw) + std::fabs(it->second.pitch) < 0.01f || who->getNodeMatrixPtr(0) == nullptr || notice::taken(who))
         return;
     const Gaze &g = it->second;
     const float way = g.heading + g.yaw;
     const float axes[2][3] = { { 0.0f, 1.0f, 0.0f }, { std::cos(way), 0.0f, -std::sin(way) } };      /* round, and up: straight ahead times up. Down is plus */
     for (const auto &b : BONES)
     {
-        const int node = who->getNodeIndexByName(b.bone);
-        int       pose = 0;                                             /* a move counts its bones in its own order */
-        while (pose < count && who->m_assign_tbl[1 + pose] != node)
-            pose++;
-        if (node < 0 || pose >= count)
+        const int node = who->getNodeIndexByName(b.bone), pose = placeInPose(who, node, count);
+        if (pose < 0)
             continue;
         sceVu0FMATRIX m;
         who->getNodeWorldMatrix(m, node);

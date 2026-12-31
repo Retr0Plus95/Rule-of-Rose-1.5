@@ -1,0 +1,98 @@
+title Release, first look
+about Places and views for the pictures of the first version. To choose from.
+size 1920x1080
+set hints 0
+ask stage off
+ask let go
+ask room 1 171 step 1014
+ask set view = behind
+ask on skip
+ask wait 1
+show Over her shoulder, in the hall of the orphanage
+ask let go
+ask room 1 171 step 1014
+ask set view = original
+ask on skip
+ask wait 1
+show The same hall with the cameras of 2006
+ask let go
+ask room 1 171 step 1014
+ask set view = eyes
+ask on skip
+ask wait 1
+show The same hall through her own eyes
+ask let go
+ask room 1 168 step 1014
+ask set view = behind
+ask on skip
+ask her holds iron pipe
+ask enemy 2 imp
+ask hold R1
+ask wait 1.5
+show A fight: they come one after the other
+ask let go
+ask room 1 199 step 1014
+ask set view = behind
+ask on skip
+ask wait 1.5
+show The Sewing Room, open in 1.5
+ask let go
+ask room 1 170 step 1014
+ask set view = behind
+ask on skip
+ask wait 1.5
+show The backyard at night, new in 1.5
+ask let go
+ask room 1 173 step 1013
+ask set view = behind
+ask on skip
+ask wait 1
+show A room upstairs
+ask let go
+ask room 2 64 step 2021
+ask set view = behind
+ask on skip
+ask wait 1.5
+show Chapter 2, in the airship
+ask let go
+ask room 2 3 step 2009
+ask set view = behind
+ask on skip
+ask wait 1.5
+show Chapter 2, a room of the airship
+ask let go
+ask room 3 36 step 3022
+ask set view = behind
+ask on skip
+ask wait 1.5
+show Chapter 3
+ask let go
+ask room 3 7 step 3016
+ask set view = behind
+ask on skip
+ask wait 1.5
+show Chapter 3, another place
+ask let go
+ask room 4 10 step 4015
+ask set view = behind
+ask on skip
+ask wait 1.5
+show Chapter 4
+ask let go
+ask room 4 103 step 4022
+ask set view = behind
+ask on skip
+ask wait 4
+show Chapter 4, a fight
+ask let go
+ask room 4 100 step 4021
+ask set view = original
+ask on skip
+ask wait 1.5
+show Chapter 4, with the cameras of 2006
+ask let go
+ask room 12 101 step 12005
+ask set view = behind
+ask on skip
+ask wait 1.5
+show Late in the game

@@ -1,5 +1,7 @@
 # A door she has never been through needs Cross. Once she has, she walks into it and it opens, from both sides, without a stop.
 room 1 173
+# in the view of 2006 the door cuts, and there she learns none: Cross at every door (beyond.cpp, walks)
+set view = behind
 set door_known = 0
 wait 0.2
 set door_known = 1

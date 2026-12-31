@@ -1,0 +1,73 @@
+# The throw to the ground is slower up with something heavy in her hands, slower still right after another one, shorter and slower when she is badly hurt; and what she holds stays out of her (838)
+room 1 168
+set dive_roll = 1
+set stealth = 0
+set view = behind
+her unhurt on
+her measured on
+her holds iron pipe
+her at -700 1500 facing 1600 1500
+wait 0.3
+hold L3+LSUP
+wait 0.6
+mark
+press L3+LSUP+TRIANGLE 1
+let go
+wait 0.1
+expect her.throws is flies
+until her.throws is no within 1.7
+expect throw.lasted > 41
+expect throw.lasted < 52
+expect weapon.in < 6
+expect weapon.steps < 12
+expect body.wrong is 0
+# again right away
+her at -700 1500 facing 1600 1500
+hold L3+LSUP
+wait 0.6
+mark
+press L3+LSUP+TRIANGLE 1
+let go
+wait 0.1
+until her.throws is no within 2
+expect throw.lasted > 47
+expect weapon.in < 6
+expect body.wrong is 0
+wait 4
+her holds ax
+her at -700 1500 facing 1600 1500
+wait 0.3
+hold L3+LSUP
+wait 0.6
+mark
+press L3+LSUP+TRIANGLE 1
+let go
+wait 0.1
+until her.throws is no within 2
+expect throw.lasted > 44
+expect weapon.in < 6
+expect her.floor is yes
+wait 0.6
+expect her.move has wait
+# badly hurt
+room 1 168
+set dive_roll = 1
+set stealth = 0
+set view = behind
+set fear = 1
+her holds a00
+her life 8
+her at -700 1500 facing 1600 1500
+wait 0.3
+enemy 1 imp at -900 1500
+hold L3+LSUP
+wait 0.6
+mark
+press L3+LSUP+TRIANGLE 1
+let go
+wait 0.1
+expect her.throws is flies
+until her.throws is no within 2
+expect throw.lasted > 41
+expect her.moved < 150
+expect her.floor is yes

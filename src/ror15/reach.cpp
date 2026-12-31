@@ -1,6 +1,7 @@
 /* Can she still get everywhere? (furnish.h; no ROM counterpart) From where she stands every place she can walk to is found, by the game's own test for
  * her steps, once with the room as it was in 2006 and once with our things in it. A door, a thing that lies there or a place of the story that she got to
  * before and doesn't now: then the change is not kept. */
+#include "ror15/home.h"
 #include "ror15/furnish.h"
 
 #include "ror15/ask.h"
@@ -96,7 +97,7 @@ std::vector<Need> needs(bool *known)
     }
     s_chapter = chapter, s_number = number;
     s_needs.clear();
-    const char   *folder = std::getenv("ROR15_THINGS");
+    const char   *folder = home::setting("ROR15_THINGS");
     std::ifstream in(std::string(folder != nullptr ? folder : "") + "/needs/" + std::to_string(chapter) + "-" + std::to_string(number) + ".tsv");
     *known = s_known = (bool)in;
     for (std::string line; std::getline(in, line);)
@@ -136,6 +137,27 @@ int inside(const Way &way, const Need &n)
     return count;
 }
 } // namespace
+
+std::vector<std::array<float, 3>> everywhere()
+{
+    std::vector<std::array<float, 3>> out;
+    const DogActor                   *she = g_magSystem.m_scene.m_pc.m_actor;
+    if (she == nullptr)
+        return out;
+    const Way way = walk(she->m_trans);
+    for (const auto &[k, y] : way.there)
+        out.push_back({ way.from[0] + (float)((int)(k >> 40) - 100000) * WIDE, y, way.from[2] + (float)((int)(k >> 16 & 0xffffff) - 100000) * WIDE });
+    std::sort(out.begin(), out.end());
+    return out;
+}
+
+bool among(const std::vector<std::array<float, 3>> &feet, const float *at, float near)
+{
+    for (auto it = std::lower_bound(feet.begin(), feet.end(), std::array<float, 3>{ at[0] - near, -1.0e9f, 0.0f }); it != feet.end() && (*it)[0] <= at[0] + near; ++it)
+        if (std::hypot((*it)[0] - at[0], (*it)[2] - at[2]) <= near && std::fabs((*it)[1] - at[1]) < 60.0f)
+            return true;
+    return false;
+}
 
 void reachComes()
 {

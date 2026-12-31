@@ -11,3 +11,52 @@ press CROSS
 wait 0.6
 let go
 until enemies is 0 within 5
+# One that stands right before her is nearer than the muzzle: it is hit as well.
+room 1 168
+set stealth = 0
+her holds a3e
+her at 900 1700 facing 900 2300
+her unhurt on
+enemy 1 imp at 977 2027
+hold R1
+wait 1.67
+press CROSS
+wait 0.6
+let go
+until enemies is 0 within 5
+room 1 168
+set stealth = 0
+her holds a3e
+her at 900 1700 facing 900 2300
+her unhurt on
+enemy 1 imp at 769 2048
+hold R1
+wait 3.0
+press CROSS
+wait 0.6
+let go
+until enemies is 0 within 5
+room 1 168
+set stealth = 0
+her holds a3e
+her at 900 1700 facing 900 2300
+her unhurt on
+enemy 1 imp at 1049 1965
+hold R1
+wait 3.37
+press CROSS
+wait 0.6
+let go
+until enemies is 0 within 5
+room 1 168
+set stealth = 0
+her holds a3e
+her at 900 1700 facing 900 2300
+her unhurt on
+enemy 1 imp at 842 2185
+hold R1
+wait 3.63
+press CROSS
+wait 0.6
+let go
+until enemies is 0 within 5

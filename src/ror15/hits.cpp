@@ -11,10 +11,14 @@
 #include "ror15/feel.h"
 #include "ror15/balance.h"
 #include "ror15/heavy.h"
+#include "ror15/panic.h"
 #include "ror15/ror15.h"
 #include "ror15/block.h"
 #include "ror15/blows.h"
 #include "ror15/brawl.h"
+#include "ror15/carry.h"
+#include "ror15/clash.h"
+#include "ror15/strays.h"
 #include "ror15/swing.h"
 
 #include "dog/dogactor.h"
@@ -416,8 +420,12 @@ std::vector<Bone> bodyOf(unsigned oid)
 
 /* In 2006 she shoots at the place where the enemy was when she raised the gun, and up to 10 degrees beside it. Here she shoots at its
  * trunk as it is now, or straight ahead when nobody is there. Only fear or no breath makes her hand shake. */
+static const bool s_logShot = std::getenv("ROR15_LOG") != nullptr;
+static float s_shotFrom[3];                              /* where the bullet of this shot begins */
+
 void aimShot(MagLifePC *pc, const float *from, float *dir, float *shake)
 {
+    std::copy_n(from, 3, s_shotFrom);
     if (!on())
         return;
     if (!afraid() && pc->getStamina() >= OUT_OF_BREATH)
@@ -435,9 +443,18 @@ void aimShot(MagLifePC *pc, const float *from, float *dir, float *shake)
             trunk = &bone;
     if (trunk == nullptr)
         return;
-    float to[3];
+    /* One right before her is nearer than the muzzle: the bullet began behind it and never met it. It begins at her body then. */
+    const float *she = pc->m_actor->m_trans;
+    float        to[3], middle[3];
     for (int i = 0; i < 3; i++)
-        to[i] = (trunk->a[i] + trunk->b[i]) * 0.5f - from[i];
+        middle[i] = (trunk->a[i] + trunk->b[i]) * 0.5f;
+    if (std::hypot(middle[0] - she[0], middle[2] - she[2]) < std::hypot(from[0] - she[0], from[2] - she[2]) + trunk->radius)
+        s_shotFrom[0] = she[0], s_shotFrom[2] = she[2];
+    for (int i = 0; i < 3; i++)
+        to[i] = middle[i] - s_shotFrom[i];
+    if (s_logShot)
+        std::fprintf(stderr, "ror15aim %d %.0f before her, the muzzle %.0f, turned %.2f from it\n", gameStep(), std::hypot(middle[0] - she[0], middle[2] - she[2]),
+                     std::hypot(from[0] - she[0], from[2] - she[2]), std::remainder(std::atan2(to[0], to[2]) - turn, 6.2831853f));
     if (std::fabs(std::remainder(std::atan2(to[0], to[2]) - turn, 6.2831853f)) < 1.2f)
         std::copy_n(to, 3, dir);
 }
@@ -445,6 +462,7 @@ void aimShot(MagLifePC *pc, const float *from, float *dir, float *shake)
 /* Does a bullet go through this body? -1: as in 2006. */
 int shot(const float *from, const float *dir, float reach, const UtlEnemyInfo &e)
 {
+    from = s_shotFrom;                                  /* of the same shot, aimShot */
     const std::vector<Bone> all = on() ? bodyOf(e.m_obj_id) : std::vector<Bone>{};
     const float             len = std::sqrt(dot(dir, dir));
     if (all.empty() || len < 1e-4f)
@@ -455,8 +473,7 @@ int shot(const float *from, const float *dir, float reach, const UtlEnemyInfo &e
     for (const Bone &bone : all)
         gap = std::min(gap, between(from, to, bone.a, bone.b) - bone.radius);
     const bool wall = wallBetween(g_magSystem.m_scene.m_pc.m_actor->m_trans, e.m_trans);
-    static const bool s_log = std::getenv("ROR15_LOG") != nullptr;
-    if (s_log)
+    if (s_logShot)
         std::fprintf(stderr, "ror15shot %d %x gap %.0f away %.0f%s\n", gameStep(), e.m_obj_id, gap, e.m_dist, wall ? " behind a wall" : "");
     return gap < 0.0f && !wall ? 1 : 0;
 }
@@ -473,7 +490,7 @@ static float goNearer(DogActor &actor, unsigned oid, const DogActor &her, float 
     if (feel().step_in == 0.0f || go <= 0.0f || std::fabs(std::remainder(std::atan2(x, z) - actor.getRotY(), 6.2831853f)) > 0.9f)
         return 0.0f;
     const float to[4] = { actor.m_trans[0] + x / away * go, actor.m_trans[1], actor.m_trans[2] + z / away * go, 1.0f };
-    if (emyCanReach(actor.m_trans, to) == 0 || wallBetween(actor.m_trans, her.m_trans))
+    if (emyCanReach(actor.m_trans, to) == 0 || !strays::mayGo(actor.m_trans, to) || wallBetween(actor.m_trans, her.m_trans))
         return 0.0f;
     g_gamMan.setObjPos(oid, to);
     return go;
@@ -560,6 +577,10 @@ void herWay(MagLifePC *pc, float *move)
 {
     block::slides(pc);
     heavy::pulls(pc, move);
+    if (clash::going())
+        panic::hits();                          /* a wall has stopped it: that is no blow into the air */
+    panic::goes(pc, pc->m_state == 10 && swing::spent(pc), move);
+    clash::room(pc, move);
     static int   s_last = -9;
     static float s_gone, s_frame;
     if (!on() || feel().step_in == 0.0f || pc->m_state != 10 || pc->m_atk_weapon == 0 || (pc->m_atk_weapon == 1 && pc->m_atk_height != 4))
@@ -698,7 +719,13 @@ void herStep()
             take(*pc.m_actor, shape.strikes, "hand", "b_fg", 0.0f);
     }
     else
-        take(g_magSystem.m_scene.m_actors[weapon], shapeOf(g_magSystem.m_scene.m_actors[weapon]).limbs, nullptr, nullptr, 0.0f);
+    {
+        DogActor   &its = g_magSystem.m_scene.m_actors[weapon];
+        const bool  hung = carry::countsAsHung(&its, true);
+        take(its, shapeOf(its).limbs, nullptr, nullptr, 0.0f);
+        if (hung)
+            carry::countsAsHung(&its, false);
+    }
     follow(s_hers, at, radius, found);
     s_hers.slow = leg || pc.m_atk_weapon == 0 ? FAST : 1.0f;                    /* a blade cuts at any speed, the hand at rest does nothing */
     static const bool s_truth = std::getenv("ROR15_TRUTH") != nullptr;
@@ -869,7 +896,7 @@ void leaps(unsigned oid, int step, float reach)
     {
         const float go = std::min(left / (float)(CATCHES - step + 1), QUICK), there = std::hypot(tx, tz);
         const float to[4] = { actor.m_trans[0] + tx / there * go, actor.m_trans[1], actor.m_trans[2] + tz / there * go, 1.0f };
-        if (emyCanReach(actor.m_trans, to) != 0 && !wallBetween(actor.m_trans, to))
+        if (emyCanReach(actor.m_trans, to) != 0 && strays::mayGo(actor.m_trans, to) && !wallBetween(actor.m_trans, to))
             g_gamMan.setObjPos(oid, to);
     }
     if (s_log && (step == 1 || step == CATCHES || step == OVER))

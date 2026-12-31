@@ -1,0 +1,37 @@
+# Mark 728, what must stay: walking, running and standing at a wall nothing of her gives way, she keeps her pace along it and doesn't tremble. With the switch and without it she goes the same way.
+room 1 171
+set stealth = 0
+set view = behind
+twice first
+her at -200 -100 facing -300 -100
+wait 0.3
+mark
+hold LSUP
+wait 1.5
+expect head.gives < 1
+expect head.in < 1.5
+let go
+wait 0.5
+hold toward -900 -900 run
+wait 0.8
+let go
+wait 0.5
+twice off
+room 1 171
+set stealth = 0
+set head_room = 0
+set view = behind
+twice second
+her at -200 -100 facing -300 -100
+wait 0.3
+mark
+hold LSUP
+wait 1.5
+let go
+wait 0.5
+hold toward -900 -900 run
+wait 0.8
+let go
+wait 0.5
+twice off
+expect twice.parts is -1

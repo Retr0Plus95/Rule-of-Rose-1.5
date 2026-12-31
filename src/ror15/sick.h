@@ -28,6 +28,7 @@ bool busy();                                                    /* a picture of 
 void leaves();                                                  /* no picture of its own any more */
 bool sees(float *at);                                           /* the nearest place that can be used (notice.cpp) */
 bool pad(unsigned char *six);                                   /* true: the buttons are for this */
+bool unseen();                                                  /* the bottles, the drawer or the drawing fill the picture: she isn't in it */
 bool view(float *eye, float *at, float *lens);
 std::vector<furnish::Thing> things(int room);
 void moves(int id, float *matrix);

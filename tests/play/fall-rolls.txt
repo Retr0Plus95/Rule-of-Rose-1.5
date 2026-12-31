@@ -1,0 +1,111 @@
+# On the floor the stick rolls her, on her back and on her face, every way, and onto her feet in a second and a half.
+room 1 168
+her at 900 1500 facing 900 2500
+wait 1
+her down back
+mark
+hold toward 900 500 run
+until her.tumbles is rolls within 0.9
+until her.tumbles is rises within 0.8
+expect her.z < 1330
+expect fall.rolled > 80
+let go
+until her.state < 7 within 0.9
+expect her.floor is yes
+expect body.wrong < 1
+her at 900 1500 facing 900 2500
+wait 1
+# over her side, both ways: no elbow bends the wrong way in it (658)
+her down back
+mark
+hold toward 1900 1500 run
+until her.tumbles is rises within 1.6
+expect her.x > 970
+let go
+until her.state < 7 within 0.9
+expect body.wrong is 0
+her at 900 1500 facing 900 2500
+wait 1
+her down back
+mark
+hold toward -100 1500 run
+until her.tumbles is rises within 1.6
+expect her.x < 830
+let go
+until her.state < 7 within 0.9
+expect body.wrong is 0
+her at 900 1500 facing 900 2500
+wait 1
+her down back
+hold toward 900 2500 run
+until her.tumbles is rises within 1.6
+expect her.z > 1440
+expect fall.rolled > 80
+let go
+until her.state < 7 within 0.9
+# on her face: over her head, over her side, and back
+her at 900 1500 facing 900 2500
+wait 1
+her down face
+hold toward 900 2500 run
+until her.tumbles is rises within 1.6
+expect her.z > 1590
+let go
+until her.state < 7 within 0.9
+her at 900 1500 facing 900 2500
+wait 1
+her down face
+mark
+hold toward -100 1500 run
+until her.tumbles is rises within 1.6
+expect her.x < 830
+let go
+until her.state < 7 within 0.9
+expect body.wrong is 0
+her at 900 1500 facing 900 2500
+wait 1
+her down face
+hold toward 900 500 run
+until her.tumbles is rises within 1.6
+let go
+until her.state < 7 within 0.9
+expect her.floor is yes
+# the weapon she held up is up again
+her holds iron pipe
+hold R1
+wait 1
+her down back
+wait 0.5
+hold R1+LSLEFT
+until her.tumbles is rolls within 0.6
+until her.state is 5 within 1.6
+let go
+wait 1
+# a button without the stick: up where she is, quicker than without
+her down back
+mark
+hold CROSS
+until her.state isn't 14 within 4
+expect fall.rolled is 0
+let go
+# through her eyes
+room 1 168
+set view = eyes
+her at 900 1500 facing 900 2500
+wait 1
+her down back
+wait 0.5
+hold LSRIGHT
+until her.tumbles is rolls within 0.6
+until her.state < 7 within 1.6
+expect her.floor is yes
+# the list of controls (F9) knows it
+room 1 168
+set controls = 1
+her at 900 1500 facing 900 2500
+wait 1
+her down back
+wait 0.5
+hold LSRIGHT
+until her.tumbles is rolls within 0.6
+expect controls.done has ROLL

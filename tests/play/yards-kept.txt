@@ -1,0 +1,14 @@
+# Three yards are drawn for one, and nothing of them moves: what they look like is kept, and not worked out for every picture (921)
+room 1 168 step 1006
+wait 0.5
+# at the pace of play: as quick as it can it draws hardly a picture
+fast off
+wait 1.5
+expect yards is 2
+expect yards.kept > 80
+# the next room: other lines, other light, and kept again
+door to 169 walk
+free
+wait 2
+expect yards.kept > 80
+fast on

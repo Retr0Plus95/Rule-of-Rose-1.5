@@ -13,12 +13,15 @@
  *
  * What she has done is kept in the flags of the game (g_sequence.m_bits), which every save has in it, on the memory card as well. No script of any chapter uses the
  * numbers 6464 to 6911; ours begin at 6720. A chapter that begins anew forgets them. */
+#include "ror15/home.h"
 #include "ror15/yard.h"
 
 #include "ror15/about.h"
+#include "ror15/aid.h"
 #include "ror15/acts.h"
 #include "ror15/ask.h"
 #include "ror15/begs.h"
+#include "ror15/dens.h"
 #include "ror15/ears.h"
 #include "ror15/feel.h"
 #include "ror15/fists.h"
@@ -26,7 +29,9 @@
 #include "ror15/hunt.h"
 #include "ror15/kept.h"
 #include "ror15/lastly.h"
+#include "ror15/lamp.h"
 #include "ror15/lost.h"
+#include "ror15/luck.h"
 #include "ror15/moves.h"
 #include "ror15/notice.h"
 #include "ror15/papers.h"
@@ -35,7 +40,9 @@
 #include "ror15/sewing.h"
 #include "ror15/sick.h"
 #include "ror15/soothes.h"
+#include "ror15/tale.h"
 #include "ror15/tricks.h"
+#include "ror15/watches.h"
 #include "ror15/ui/crayon.h"
 #include "ror15/ui/slate.h"
 #include "ror15/ui/ui.h"
@@ -70,7 +77,7 @@ constexpr int CHAPTER = 1, FIRST = 6720, STAMP = 31;            /* the first of 
 constexpr int LOCKED = 1, SHUT = 2;                             /* the first marks of a door: locked, and shut by the story */
 constexpr int WRONGS = 64, OPENED = 18, MORE = WRONGS + 8;      /* where the number of wrong drawers stands, eight bits; twelve bits: that drawer was opened; the words after that */
 constexpr int KENNEL_ROOM = 170, SHUT_FROM = 1018, STEP = 0x27;              /* the step of the story from which the hallway is shut for good */
-constexpr int LAUGHS = 3, CLEARER = 5;                          /* so many wrong drawers: somebody laughs next door; the drawing grows clearer */
+constexpr int LAUGHS = 3, CLEARER = 5, CLEARER_EARLY = 2;                          /* so many wrong drawers: somebody laughs next door; the drawing grows clearer */
 /* Each word is a bit of the save, and the number of that bit: what an older save has written keeps its place. */
 enum Word { POSTER, CORNER, PAGE1, PAGE2, PAGE3, KEY, GLASSOPEN, BOLT, TOY, DUG, WASHKEY, WASHOPEN, CLOTH, HOMEBOLT, GRABBED, FACE1, FACE2,
     STOPPED = MORE, LAUGHED, MENDED, SWEET, WHINED, RABBIT, BROUGHT, SEWKEY, SEWING, DRAPED, CUT, PINNED, SEWN, IRONED, WORN, RANOUT, FACED };
@@ -81,7 +88,7 @@ constexpr std::pair<const char *, int> NAMES[] = { { "poster", POSTER }, { "corn
 using papers::UP, papers::LEFT, papers::RIGHT, papers::CROSS, papers::CIRCLE, papers::SQUARE, papers::TRIANGLE, papers::SELECT;
 constexpr unsigned DOWN_ = papers::DOWN;
 
-constexpr int CLEAR = -2, NEVER = -3, ALWAYS = -4, LIT = -5, UPSTAIRS = -6, KEPT = -7, SEWROOM = -8, KEYLEFT = -9, KEYHERE = -10, DRAWN = -11, STROKE = -14, ITEM = -10000;      /* instead of a word: enough wrong drawers; there is no such word; something has her wrist; the rooms of hide and seek are there; she is locked in up there, or lies in the bed; the Sewing Room is there; he was found before he had its key, or nobody hides at the end, so that it lies in the hallway up there or before the door; the children draw her; less its number: that thing is in her bag */
+constexpr int CLEAR = -2, NEVER = -3, ALWAYS = -4, LIT = -5, UPSTAIRS = -6, KEPT = -7, SEWROOM = -8, KEYLEFT = -9, KEYHERE = -10, DRAWN = -11, STROKE = -14, LEADS = -15, HAD = -16, FOUND = -17, COMFORTED = -18, LAMPOUT = -26, HID = -20, ITEM = -10000;      /* instead of a word: enough wrong drawers; there is no such word; something has her wrist; the rooms of hide and seek are there; she is locked in up there, or lies in the bed; the Sewing Room is there; he was found before he had its key, or nobody hides at the end, so that it lies in the hallway up there or before the door; the children draw her; less its number: that thing is in her bag */
 
 struct Ours                                                     /* a door that is another one than in 2006 */
 {
@@ -146,6 +153,7 @@ struct
     std::vector<Spot>   spots;
     std::vector<std::pair<std::pair<int, int>, When>> gone;     /* room and piece */
     std::vector<Drawer> drawers;
+    std::vector<std::pair<int, int>> mixes;                     /* the wrong ones whose things lie in another of them in a later game */
     Front               front;
     std::vector<std::string> laughs;
 } s_all;
@@ -212,6 +220,11 @@ void wrongs(int n)
 
 } // namespace
 
+bool later()
+{
+    return g_gamMan.m_chapter > CHAPTER && g_gamMan.m_pcPtr != nullptr && feel().sewing_room != 0.0f;
+}
+
 int opened(int across, int down)
 {
     if (!flag(OPENED + across - 1 + (down - 1) * ACROSS))
@@ -222,10 +235,16 @@ int opened(int across, int down)
     return 1;
 }
 
+/* What has happened to her upstairs, for the back of the poster. */
+bool happened(int word)
+{
+    return hide::on() && (word == HAD ? kept::times() > 0 : word == FOUND ? lastly::found() || lastly::gone() : word == COMFORTED ? soothes::done() : dens::first() == HID - word);
+}
+
 bool holds(const When &when)
 {
     return std::all_of(when.all.begin(), when.all.end(), [](const std::pair<int, bool> &w) {
-        return w.first == NEVER ? false : (w.first <= ITEM ? g_gamMan.hasItem((short)(ITEM - w.first), 0) != 0 : w.first <= lost::HERS ? lost::holds(w.first) : w.first == CLEAR ? wrongs() >= CLEARER : w.first == LIT ? seize::lit() : w.first == UPSTAIRS ? hide::on() : w.first == SEWROOM ? sewing::on() : w.first == KEYLEFT ? lastly::leavesKey() : w.first == KEYHERE ? sewing::on() && !lastly::on() : w.first >= STROKE && w.first < DRAWN ? hide::on() && feel().strokes != 0.0f && kept::times() >= DRAWN - w.first : w.first == DRAWN ? hide::on() && sewing::on() && feel().drawn_upstairs != 0.0f : w.first == KEPT ? kept::way() == 1 || kept::way() == 2 || kept::busy() || sick::busy() : flag(w.first)) == w.second;
+        return w.first == NEVER ? false : (w.first <= ITEM ? g_gamMan.hasItem((short)(ITEM - w.first), 0) != 0 : w.first <= lost::HERS ? lost::holds(w.first) : w.first == CLEAR ? wrongs() >= aid::after(CLEARER_EARLY, CLEARER) : w.first == LIT ? seize::lit() : w.first == LAMPOUT ? lamp::out() : w.first == UPSTAIRS ? hide::on() : w.first == SEWROOM ? sewing::on() : w.first == LEADS ? sewing::leads() : w.first == KEYLEFT ? lastly::leavesKey() : w.first == KEYHERE ? sewing::on() && !lastly::on() : w.first >= STROKE && w.first < DRAWN ? hide::on() && feel().strokes != 0.0f && kept::times() >= DRAWN - w.first : w.first == DRAWN ? hide::on() && sewing::on() && feel().drawn_upstairs != 0.0f : w.first <= HAD ? happened(w.first) : w.first == KEPT ? kept::way() == 1 || kept::way() == 2 || kept::busy() || sick::busy() : flag(w.first)) == w.second;
     });
 }
 
@@ -233,7 +252,7 @@ bool holds(const When &when)
 
 std::string folder()
 {
-    const char *project = std::getenv("ROR15_PROJECT");
+    const char *project = home::setting("ROR15_PROJECT");
     return std::string(project != nullptr ? project : ".") + "/mods/ror15/yard/";
 }
 
@@ -273,7 +292,7 @@ int wordOf(const std::string &name)
         const int item = itemCalled(name.substr(4));
         return item > 0 ? ITEM - item : NEVER;
     }
-    return name == "clearer" ? CLEAR : name == "lit" ? LIT : name == "upstairs" ? UPSTAIRS : name == "sewroom" ? SEWROOM : name == "keyleft" ? KEYLEFT : name == "keyhere" ? KEYHERE : name == "drawn" ? DRAWN : name == "caught1" ? DRAWN - 1 : name == "caught2" ? DRAWN - 2 : name == "caught3" ? DRAWN - 3 : name == "kept" ? KEPT : NEVER;
+    return name == "clearer" ? CLEAR : name == "lit" ? LIT : name == "lampout" ? LAMPOUT : name == "upstairs" ? UPSTAIRS : name == "sewroom" ? SEWROOM : name == "leads" ? LEADS : name == "keyleft" ? KEYLEFT : name == "keyhere" ? KEYHERE : name == "drawn" ? DRAWN : name == "caught1" ? DRAWN - 1 : name == "caught2" ? DRAWN - 2 : name == "caught3" ? DRAWN - 3 : name == "kept" ? KEPT : name == "had" ? HAD : name == "found" ? FOUND : name == "comforted" ? COMFORTED : name.size() == 4 && name.compare(0, 3, "hid") == 0 && name[3] >= '1' && name[3] < '1' + dens::MOST ? HID - (name[3] - '1') : NEVER;
 }
 
 /* The words that every kind of line may end with. false: one isn't known. */
@@ -404,6 +423,12 @@ void reads()
             good = (bool)(in >> d.across >> d.down) && rest(in, &d.when, &d.shows, &d.sounds, &d.gives, nullptr, nullptr, &d.wrong, nullptr, &d.sticks);
             s_all.drawers.push_back(d);
         }
+        else if (kind == "mixes")
+        {
+            for (int across = 0, down = 0; in >> across >> down;)
+                s_all.mixes.emplace_back(across, down);
+            good = in.eof() && s_all.mixes.size() > 1;
+        }
         else if (kind == "paper" || kind == "fields")
             good = kind == "paper" ? papers::reads(in) : papers::fields(in);
         else if (kind == "laugh")
@@ -519,10 +544,14 @@ void does(const Spot &spot)
     }
 }
 
+/* In a later game what lies in the wrong drawers has moved on: "mixes" names them. Everything else about a drawer, its place and its mark, stays with it. */
 const Drawer *drawerNow()
 {
+    std::pair<int, int> is(s_drawers.across, s_drawers.down);
+    if (const auto in = std::find(s_all.mixes.begin(), s_all.mixes.end(), is); in != s_all.mixes.end())
+        is = s_all.mixes[(std::size_t)((in - s_all.mixes.begin()) + luck::of((int)s_all.mixes.size())) % s_all.mixes.size()];
     for (const Drawer &d : s_all.drawers)
-        if (d.across == s_drawers.across && d.down == s_drawers.down && holds(d.when))
+        if (d.across == is.first && d.down == is.second && holds(d.when))
             return &d;
     return nullptr;
 }
@@ -560,10 +589,10 @@ void opens()
         return;
     }
     show(now.shows);
-    if (const int bit = OPENED + now.across - 1 + (now.down - 1) * ACROSS; !flag(bit))
+    if (const int bit = OPENED + s_drawers.across - 1 + (s_drawers.down - 1) * ACROSS; !flag(bit))
     {
         flag(bit, true);
-        papers::marks(now.across, now.down);
+        papers::marks(s_drawers.across, s_drawers.down);
     }
     if (now.wrong)
     {
@@ -628,7 +657,7 @@ bool free_()                                                    /* she listens t
 
 bool bagOpen()
 {
-    return playing() && (int)g_magSystem.m_scene.m_menu_id == 0x10000;
+    return (playing() || later()) && (int)g_magSystem.m_scene.m_menu_id == 0x10000;
 }
 
 GamObjRec *entry(int door)
@@ -719,6 +748,8 @@ void things()
         lost::inHand(s_takesOut), s_takesOut = -1;
     if (flag(MENDED))
         lost::sewn();
+    if (g_gamMan.getWrdNo() < 0)                                /* a save is being loaded: she is nowhere yet, and hasn't gone away from there */
+        return;
     if (!flag(BROUGHT) && g_gamMan.getWrdNo() != KENNEL_ROOM && lost::allGiven())      /* she has gone away from there: when she comes back, somebody has taken it and left something for it */
     {
         flag(BROUGHT, true);
@@ -762,7 +793,7 @@ bool when(std::istringstream &in, When *out)
 
 std::vector<furnish::Thing> things(int chapter, int room, bool beyond)
 {
-    std::vector<furnish::Thing> all;
+    std::vector<furnish::Thing> all = tale::things(chapter, room, beyond);      /* our own scenes, in any chapter */
     if (chapter != CHAPTER || g_gamMan.m_chapter != CHAPTER)
         return all;
     reads();
@@ -824,6 +855,8 @@ void withLeaf(const float *door, float *m)
 
 void moves(int id, float *m)
 {
+    if (id >= tale::FIRST_THING)
+        return tale::moves(id, m);
     if (id >= soothes::FIRST_THING)
         return soothes::moves(id, m);
     if (id >= begs::FIRST_THING)
@@ -859,9 +892,10 @@ void moves(int id, float *m)
 
 unsigned state()
 {
+    const unsigned tales = tale::state() * 7919u;
     if (g_gamMan.m_chapter != CHAPTER)
-        return 0;
-    return (on() ? (s_state + lost::state() + sewing::state()) * 2 + 1 : 0) + (sick::state() << 16) + (tricks::state() << 24) + (begs::state() << 23) + (soothes::state() << 21) + (feel().drawn_upstairs != 0.0f ? 1u << 22 : 0u) + ((unsigned)kept::times() + (feel().strokes != 0.0f ? 4u : 0u)) * 0x1010101u;
+        return tales;
+    return tales + (on() ? (s_state + lost::state() + sewing::state()) * 2 + 1 : 0) + (sick::state() << 16) + (unsigned)luck::number() * 40961u + (tricks::state() << 24) + (begs::state() << 23) + (soothes::state() << 21) + (lamp::out() ? 1u << 20 : 0u) + (feel().drawn_upstairs != 0.0f ? 1u << 22 : 0u) + ((unsigned)kept::times() + (feel().strokes != 0.0f ? 4u : 0u)) * 0x1010101u;
 }
 
 bool paid(int item)
@@ -909,11 +943,21 @@ void dies()
 void step()
 {
     sewing::anywhere();
+    watches::step();
+    luck::step();
     if (!playing())
     {
-        if (papers::open() || s_drawers.on)
-            closes();
-        s_near = nullptr;
+        const unsigned pressed = std::exchange(s_pressed, 0u);
+        s_near = nullptr, s_took = false;
+        if (!later() || !on() || !bagOpen() || s_drawers.on)
+        {
+            if (papers::open() || s_drawers.on)
+                closes();
+        }
+        else if (papers::open())
+            leafs(pressed);
+        else if ((pressed & SELECT) != 0)
+            papers::opens();
         return;
     }
     if (s_fresh)                                                /* the chapter from its beginning, not out of a save */
@@ -1002,9 +1046,9 @@ void leads()
 
 void pad(unsigned char *six)
 {
-    if (!playing() || !on())
+    if ((!playing() && !(later() && (bagOpen() || s_swallow))) || !on())
         return;
-    if (seize::busy())
+    if (playing() && seize::busy())
     {
         s_swallow = true;                                       /* what is still down when it is over isn't for the game either */
         return seize::pad(six);
@@ -1016,8 +1060,8 @@ void pad(unsigned char *six)
     const unsigned fresh = now & ~s_held;
     s_held = now;
     s_pressed |= fresh;
-    const bool ours = papers::open() || s_drawers.on || sewing::busy(), throws = !ours && lost::pad(fresh, now);
-    if (s_takesOut >= 0 && !ours && bagOpen())                  /* and the bag closes by itself */
+    const bool ours = papers::open() || s_drawers.on || (playing() && sewing::busy()), throws = !ours && playing() && lost::pad(fresh, now);
+    if (s_takesOut >= 0 && !ours && playing() && bagOpen())                  /* and the bag closes by itself */
     {
         static int s_calls;
         six[0] = 0xff, six[1] = (unsigned char)(++s_calls % 8 < 3 ? 0xdf : 0xff);
@@ -1032,7 +1076,7 @@ void pad(unsigned char *six)
                 six[i] = i < 2 ? 0xff : 0x7f;
         return;
     }
-    if (ours || ((fresh & CROSS) != 0 && (s_near != nullptr || sewing::near())))
+    if (ours || (playing() && (fresh & CROSS) != 0 && (s_near != nullptr || sewing::near())))
         s_swallow = true, s_took = !ours;
     if (ours)                                                   /* she stands and looks: nothing of it is for the game */
     {
@@ -1084,6 +1128,9 @@ bool view(float *eye, float *at, float *lens)
     return s_drawers.on;
 }
 
+/* As long as view() has the picture, not a step longer: she stands nearer to the cabinet than the camera does, and her head was before the drawers (749). */
+bool unseen() { return (playing() && s_drawers.on && s_drawers.part > 0.0f) || sewing::unseen(); }
+
 /* ---- the picture ---- */
 
 namespace
@@ -1128,7 +1175,7 @@ void ring(ImDrawList *draw, float u)
 
 void draw()
 {
-    if (!playing() || !on())
+    if ((!playing() && !later()) || !on())
         return;
     ImVec2 a, b;
     ui::picture(&a, &b);
@@ -1143,7 +1190,7 @@ void draw()
     if (bagOpen() && !papers::open())
         papers::fan(draw, a, b);
     papers::draw(draw, a, b);
-    if (!papers::open() && !s_drawers.on)
+    if (playing() && !papers::open() && !s_drawers.on)
         lost::draw(draw, a, b);
 }
 
@@ -1176,13 +1223,16 @@ void facts(std::map<std::string, std::string> *f)
     (*f)["yard.marks"] = marks;                                 /* row by row: not opened, crossed out, ringed */
     (*f)["yard.moved"] = std::to_string(gone(CHAPTER, g_gamMan.getWrdNo()).size());
     (*f)["yard.rattles"] = std::to_string(s_rattles);
+    (*f)["yard.help"] = aid::name();
     (*f)["yard.laughs"] = std::to_string(s_laughed);
     (*f)["yard.sound"] = s_heard;
     (*f)["yard.file"] = s_wrong.empty() ? "good" : "wrong in line " + s_wrong;
     hunt::facts(f);
     seize::facts(f);
     sewing::facts(f);
+    watches::facts(f);
     ears::facts(f);
+    tale::facts(f);
     lost::facts(f);
     (*f)["yard.papers"] = std::to_string(papers::hers().size());
     for (const Ours &d : DOORS)
@@ -1201,6 +1251,8 @@ bool order(const std::string &line, std::string *more)
         return hunt::order(in, more);
     else if (verb == "lost")
         return lost::order(in, more);
+    else if (verb == "luck")
+        return luck::order(in, more);
     else if (verb == "sew")
         return sewing::order(in, more);
     else if (verb == "has" || verb == "hasn't")
@@ -1218,7 +1270,7 @@ bool order(const std::string &line, std::string *more)
         }
     else
     {
-        *more = "yard new | has WORD ... | hasn't WORD ... | hunt ... | lost ... | sew ...";
+        *more = "yard new | has WORD ... | hasn't WORD ... | hunt ... | lost ... | luck N | sew ...";
         return false;
     }
     return true;

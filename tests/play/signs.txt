@@ -1,0 +1,111 @@
+# The button signs that 2006 paints itself: the player's keys with the keyboard, the controller's signs with a controller, over and back while a page is open.
+# A sign counts when it was painted a moment ago, so a picture comes before each check.
+room 1 199 step 1001
+wait 1
+device keys
+expect signs is none
+expect signs.words has the F key
+expect signs.words has nSpace key, the Space key or the E
+expect signs.words has the WASD keys
+press START 4
+wait 1.5
+picture bag-keys
+expect signs is C
+device pad
+picture bag-pad
+expect signs is CIRCLE
+expect signs.words has R1 button
+device keys
+picture bag-keys-again
+expect signs is C
+# a key the player has put elsewhere
+key CIRCLE Backspace
+picture bag-other-key
+expect signs is Back
+key CIRCLE C
+press START 4
+wait 1.5
+picture closed
+expect signs is none
+# the map: 2006 paints five signs there (on this PC none of them was seen until 28 December)
+menu 10001
+until signs has C within 200
+wait 0.5
+picture map-keys
+expect signs is E Q C R F
+device pad
+picture map-pad
+expect signs is TRIANGLE SQUARE CIRCLE L1 R1
+press CIRCLE 4
+wait 1.5
+# the save pages. "room" tears the menu before away: its signs don't stay behind
+room 1 199 step 1001
+wait 1
+device pad
+picture torn-away
+expect signs is none
+# a page comes from the disc: how many steps of the game that takes depends on how busy the PC is, so no fixed wait
+menu 10003
+until signs has CROSS within 200
+wait 0.5
+picture save-pad
+expect signs is CROSS CIRCLE
+device keys
+picture save-keys
+expect signs is Space C
+room 1 199 step 1001
+wait 1
+device keys
+menu 10002
+until signs has Space within 200
+wait 0.5
+picture chest-keys
+expect signs is Space C
+device pad
+picture chest-pad
+expect signs is CROSS CIRCLE
+room 1 199 step 1001
+wait 1
+menu 10006
+until signs has C within 200
+wait 0.5
+device keys
+device pad
+picture options-pad
+expect signs is CIRCLE
+device keys
+picture options-keys
+expect signs is C
+# a picture book: 2006 shows how to leave it only on its last page
+room 1 199 step 1001
+wait 1
+menu 200001
+until menu.seen is yes within 200
+press RIGHT 3
+wait 1.5
+press RIGHT 3
+wait 1.5
+press RIGHT 3
+wait 1.5
+press RIGHT 3
+wait 1.5
+press RIGHT 3
+wait 1.5
+press RIGHT 3
+wait 1.5
+press RIGHT 3
+wait 1.5
+press RIGHT 3
+wait 1.5
+press RIGHT 3
+wait 1.5
+press RIGHT 3
+wait 1.5
+press RIGHT 3
+wait 1.5
+device pad
+picture book-pad
+expect signs is CIRCLE
+device keys
+picture book-keys
+expect signs is C

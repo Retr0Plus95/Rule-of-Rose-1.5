@@ -2,6 +2,7 @@
  * L2 thinks of something else to leave, walking away forgets it. What she leaves lies there from then on, also after a save;
  * only the next chapter clears it away. Things the story needs are never offered. */
 #include "ror15/ror15.h"
+#include "ror15/carry.h"
 #include "ror15/tuned.h"
 #include "ror15/feel.h"
 
@@ -151,6 +152,8 @@ void lay(Thing &t)
         return;
     const float at[4] = { t.at[0], t.at[1] - 3.0f, t.at[2], 1.0f }, turn[4] = { 0.0f, (float)(t.id % 7) * 0.9f, 0.0f, 0.0f };
     t.object = chrCreateItemObj((short)t.id, at, turn);
+    if (const float size = carry::fits(t.id); size != 1.0f)
+        g_gamMan.setObjScale(t.object, size);           /* as large as it was in her hand */
 }
 
 void put(int id, int number, const float *at)
@@ -300,6 +303,14 @@ std::vector<std::array<float, 3>> leftLying()
         if (t.object != 0)
             all.push_back({ t.at[0], t.at[1], t.at[2] });
     return all;
+}
+
+float leftLong()
+{
+    for (const Thing &t : s_left)
+        if (t.object != 0)
+            return carry::longest(g_gamMan.getActorNo(t.object));
+    return 0.0f;
 }
 
 void leftPut(int item, const float *at)

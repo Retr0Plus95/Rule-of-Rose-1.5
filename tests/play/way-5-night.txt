@@ -1,0 +1,185 @@
+# long
+# Walk through the night of chapter 5 (13 on the disc) on foot, from her waking in the hall to chapter 6: past the imps, the six fights with the
+# children in their masks (each behind a door that a child holds open: those doors were stuck for good once), Wendy, the picture book, up the stairs
+# to the attic. She is given an iron pipe and her life back before each fight: this is about the way, not about how hard it is
+chapter 13
+on skip
+her unhurt on
+door to 175
+on skip
+door to 180
+on skip
+expect step is 5503
+door to 183
+on skip
+door to 183
+on skip
+door to 181
+on skip
+her life 3000
+her holds iron pipe
+lead fight
+until enemies is 0 within 240
+lead off
+until enemies.dying is 0 within 9
+wait 6
+on skip
+flag 13066
+expect flag is 1
+door to 183
+on skip
+door to 171
+on skip
+her life 3000
+her holds iron pipe
+lead fight
+until enemies is 0 within 240
+lead off
+until enemies.dying is 0 within 9
+wait 6
+on skip
+flag 13058
+expect flag is 1
+flag 13059
+expect flag is 1
+door to 183
+on skip
+door to 180
+on skip
+go to 75 -230
+walk to 75 -480
+walk to 75 -640
+walk to 60 -700
+walk to -40 -700
+walk to -78 -500
+walk to -78 -230
+on skip
+go to 90 0
+press CROSS 3
+wait 3
+on skip
+door to 200
+on skip
+her life 3000
+her holds iron pipe
+lead fight
+until enemies is 0 within 240
+lead off
+until enemies.dying is 0 within 9
+wait 6
+on skip
+flag 13062
+expect flag is 1
+door to 199
+on skip
+her life 3000
+her holds iron pipe
+lead fight
+until enemies is 0 within 240
+lead off
+until enemies.dying is 0 within 9
+wait 6
+on skip
+door to 201
+on skip
+her life 3000
+her holds iron pipe
+lead fight
+until enemies is 0 within 240
+lead off
+until enemies.dying is 0 within 9
+wait 6
+on skip
+flag 13064
+expect flag is 1
+door to 199
+on skip
+her life 3000
+her holds iron pipe
+lead fight
+until enemies is 0 within 240
+lead off
+until enemies.dying is 0 within 9
+wait 6
+on skip
+door to 190
+on skip
+her life 3000
+her holds iron pipe
+lead fight
+until enemies is 0 within 240
+lead off
+until enemies.dying is 0 within 9
+wait 6
+on skip
+flag 13061
+expect flag is 1
+door to 199
+on skip
+her life 3000
+her holds iron pipe
+lead fight
+until enemies is 0 within 240
+lead off
+until enemies.dying is 0 within 9
+wait 6
+on skip
+door to 180
+on skip
+go to -78 -230
+walk to -78 -500
+walk to -40 -700
+walk to 60 -700
+walk to 75 -480
+walk to 75 -230
+on skip
+expect step is 5504
+door to 189
+on skip
+touch 8a08
+on skip
+touch 8a08
+on skip
+take 2591
+on skip
+press START 4
+wait 2
+press LEFT 3
+wait 1
+press CROSS 3
+wait 1
+press DOWN 3
+wait 1
+press CROSS 3
+wait 2
+on skip
+expect step is 5505
+door to 180
+on skip
+expect step is 5506
+go to 75 -230
+walk to 75 -480
+walk to 75 -640
+walk to 60 -700
+walk to -40 -700
+walk to -78 -500
+walk to -78 -230
+on skip
+go to 75 -230
+walk to 75 -480
+walk to 75 -640
+walk to 60 -700
+walk to -40 -700
+walk to -78 -500
+walk to -78 -230
+on skip
+expect step is 5508
+go to -90 0
+door to 206
+on skip
+expect step is 5509
+door to 204
+on skip
+until chapter is 6 within 60
+on skip
+expect her.life > 0

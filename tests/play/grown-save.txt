@@ -1,0 +1,32 @@
+# The same with a save: made in chapter 1, loaded while she plays chapter 7 as a child (795). She falls as a grown Jennifer, and the save of chapter 7 has the child again.
+room 1 171
+wait 0.5
+moment keep grown
+room 7 183
+wait 0.5
+expect her.move is jnfc_wait
+moment keep child
+moment go grown
+free
+expect room is 171
+set stealth = 0
+her down face
+wait 0.4
+expect her.fallen is yes
+until her.state is 1 within 9
+set view = behind
+set dive_roll = 0
+her at -30 -100 facing -330 -100
+wait 0.5
+hold toward -1230 -100 sprint
+wait 0.35
+press L3+LSUP+TRIANGLE 1
+wait 0.2
+let go
+expect her.move is pc_dmgb_in__x
+wait 3
+moment go child
+free
+wait 0.5
+expect room is 183
+expect her.move is jnfc_wait

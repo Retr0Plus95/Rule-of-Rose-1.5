@@ -1,6 +1,7 @@
 # Her limbs keep their lengths and no elbow or knee bends the wrong way: in every move, in all three views.
 # Look: body.worst says where it was worst.
 room 1 168
+set dive_roll = 1
 set view = original
 set stealth = 0
 her unhurt on
@@ -50,6 +51,7 @@ wait 2.5
 expect body.off < 3
 expect body.wrong is 0
 room 1 168
+set dive_roll = 1
 set view = original
 set stealth = 0
 her unhurt on
@@ -99,6 +101,7 @@ wait 2.5
 expect body.off < 3
 expect body.wrong is 0
 room 1 168
+set dive_roll = 1
 set view = behind
 set stealth = 0
 her unhurt on
@@ -151,6 +154,7 @@ wait 2.5
 expect body.off < 3
 expect body.wrong is 0
 room 1 168
+set dive_roll = 1
 set view = behind
 set stealth = 0
 her unhurt on
@@ -203,6 +207,7 @@ wait 2.5
 expect body.off < 3
 expect body.wrong is 0
 room 1 168
+set dive_roll = 1
 set view = eyes
 set stealth = 0
 her unhurt on
@@ -255,6 +260,7 @@ wait 2.5
 expect body.off < 3
 expect body.wrong is 0
 room 1 168
+set dive_roll = 1
 set view = eyes
 set stealth = 0
 her unhurt on
@@ -307,6 +313,7 @@ wait 2.5
 expect body.off < 3
 expect body.wrong is 0
 room 1 168
+set dive_roll = 1
 set view = eyes
 set stealth = 0
 her unhurt on
@@ -359,6 +366,7 @@ wait 2.5
 expect body.off < 3
 expect body.wrong is 0
 room 1 168
+set dive_roll = 1
 set view = eyes
 set stealth = 0
 her unhurt on

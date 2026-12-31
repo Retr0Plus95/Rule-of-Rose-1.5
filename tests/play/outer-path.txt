@@ -1,0 +1,18 @@
+# Outside the garden wall the side path goes on past the fence, as far as the outer corner: its ground is in the picture there, not that of the path before the house (922)
+room 1 165 step 1006
+door to 168 run
+free
+hold toward 100 2340 run
+until her.x > 40 within 10
+hold toward 2150 2340 run
+until her.x > 2100 within 14
+expect yards.under is 168
+hold toward 2185 2050 run
+until room is 169 within 6
+let go
+free
+expect yards.under is 169
+hold toward 2218 1200 run
+until her.z < 1260 within 6
+let go
+expect yards.under is 169

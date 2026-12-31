@@ -1,5 +1,6 @@
 /* Our own models: mods/ror15/models/NAME.mdl takes the place of the game's NAME, picture and shape. The moves stay the disc's own.
  * tools/models.py writes such a file from one that Blender saved. */
+#include "ror15/home.h"
 #include "ror15/ror15.h"
 
 #include "bed/bedpfh.h"
@@ -8,6 +9,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -18,9 +20,9 @@ namespace
 /* In the project; without one, beside the file with the numbers. */
 std::string folder()
 {
-    if (const char *project = std::getenv("ROR15_PROJECT"); project != nullptr && *project != '\0')
+    if (const char *project = home::setting("ROR15_PROJECT"); project != nullptr && *project != '\0')
         return std::string(project) + "/mods/ror15/models/";
-    const char *feelFile = std::getenv("ROR15_FEEL");
+    const char *feelFile = home::setting("ROR15_FEEL");
     if (feelFile == nullptr)
         return "";
     const std::string path = feelFile;
@@ -64,10 +66,18 @@ bool sound(const std::vector<unsigned char> &data)
             return false;
     return std::memcmp(data.data() + pack.m_offset[0], "RTPK", 4) == 0 && std::memcmp(data.data() + pack.m_offset[1], "I3D_BIN", 8) == 0;
 }
+std::set<std::string> s_taken;
 } // namespace
+
+bool ownModelTaken(const char *name)
+{
+    return s_taken.count(name) != 0;
+}
 
 void *ownModel(const char *name, void *disc)
 {
+    if (name != nullptr)
+        s_taken.erase(name);
     static const std::string s_folder = folder();
     if (s_folder.empty() || name == nullptr || disc == nullptr)
         return disc;
@@ -104,6 +114,7 @@ void *ownModel(const char *name, void *disc)
     if (moves)
         std::memcpy(to + head + middle, old, (size_t)rest);
     g_utlMemory.free(disc);
+    s_taken.insert(name);
     std::fprintf(stderr, "ror15model %s: our own, %d kB%s\n", name, (int)own.size() >> 10, moves ? "" : ", without moves");
     return to;
 }

@@ -6,6 +6,8 @@
  *
  * Loading does what the title's load screen does: readSaveData, then the chapter from the start. Its script finds the
  * saved room by itself. */
+#include "ror15/salon.h"
+#include "ror15/ask.h"
 #include "ror15/moments.h"
 #include "ror15/nextroom.h"
 #include "ror15/debug.h"
@@ -13,8 +15,11 @@
 #include "ror15/controls.h"
 #include "ror15/notice.h"
 #include "ror15/ror15.h"
+#include "ror15/fightagain.h"
+#include "ror15/midway.h"
 #include "ror15/feel.h"
 #include "ror15/hide.h"
+#include "ror15/tale.h"
 #include "ror15/hunt.h"
 #include "ror15/yard.h"
 
@@ -38,6 +43,7 @@
 #include <memory>
 #include <mutex>
 #include <thread>
+#include <utility>
 
 namespace ror15
 {
@@ -62,6 +68,7 @@ bool s_haveDoor, s_arriving = true;
 int  s_chapter = -1, s_room = -1, s_calm, s_seen = -1;
 std::unique_ptr<File> s_wanted;                 /* to be loaded as soon as the game can */
 bool s_wantedByDeath;
+bool s_byUs, s_anew;                            /* a save of ours is loaded; a game was begun or loaded on the title screen itself */
 unsigned s_loads;
 
 uint32_t sum(const unsigned char *bytes)
@@ -123,6 +130,8 @@ bool playing()                                  /* a chapter, not the title */
 
 void take(bool write = true)
 {
+    if (salon::waits())                         /* nobody's game */
+        return;
     static const bool s_check = std::getenv("ROR15_RELOAD") != nullptr;
     const auto before = s_check && s_haveDoor ? std::make_unique<File>(s_door) : nullptr;
     std::memset(&s_door, 0, sizeof(s_door));
@@ -132,6 +141,8 @@ void take(bool write = true)
     s_door.room = g_gamMan.m_wrdNo;
     s_door.minutes = g_gamMan.getPlayMinutes();
     g_gamMan.writeSaveData(s_door.image);
+    if (int chapter = 0, room = 0; moments::beforeIt(s_door.image, &chapter, &room))
+        s_door.chapter = chapter, s_door.room = room;
     s_door.sum = sum(s_door.image);
     s_haveDoor = true;
     std::fprintf(stderr, "ror15save %d %d\n", s_door.chapter, s_door.room);
@@ -151,6 +162,7 @@ void take(bool write = true)
 void load(const File &from, bool death)
 {
     GamMan &gam = g_gamMan;
+    s_byUs = true;
     costLeaves();
     g_taskMan.killKinds(SCENE_TASKS);           /* a scene and its thread would go on over the new room */
     g_sequence.endThread((1u << 30) | EVENT_THREAD, 0);
@@ -160,8 +172,11 @@ void load(const File &from, bool death)
     {
         yard::dies();                           /* what she has opened stays open */
         hide::dies();
+        tale::dies();
     }
     gam.readSaveData(from.image);
+    fights::setBack(from.chapter, from.room);
+    midway::loaded(from.chapter, from.room);
     if (death)                                  /* at least half her health: a door is no second chance if she can't pass it */
     {
         ObjStatSave *she = (ObjStatSave *)gam.m_pcSave;
@@ -171,10 +186,27 @@ void load(const File &from, bool death)
         she->m_lp = std::max(she->m_lp, half);
     }
     gam.resume(0x100000);
+    stepRests();                                /* loaded in the middle of a leap, she flew on in the other room */
+    gam.m_pcJnfc = 0;                           /* a child only in chapter 7, whose script says so each time: out of there into an older save she looked for the child's moves, and had none to fall or to open a door */
+    if ((gam.m_flags & 0x8000) != 0)            /* a script that a place has begun still goes on, as in the fights of 4:102 and 4:103: it holds every change of room back until it is over, and here the room is left with it */
+        gam.pause(0x8000);
     gam.requestStage(1, -1, -1, from.chapter, 0xccccccccu);
     std::fprintf(stderr, "ror15load %d %d%s\n", from.chapter, from.room, death ? " after dying" : "");
+    if (!moments::arriving())
+        midway::calm(nullptr);                  /* the last one is from another time now */
     s_arriving = true;
     s_loads++;
+}
+
+/* The title. Another game may begin there, and nothing of the one before goes along: dying at once took her back to a door of that one. */
+void forgetGame()
+{
+    costForget();
+    doorsForget();
+    meltForget();
+    nextroom::forgets();
+    moments::elsewhere();
+    s_haveDoor = false;
 }
 } // namespace
 
@@ -192,13 +224,23 @@ void saveTick()
     yard::step();
     hunt::step();
     hide::step();
+    tale::step();
+    fights::step();
     moments::tick();
     if ((gam.m_flags2 & 3) != 0 || gam.m_chapter != s_chapter || gam.m_wrdNo != s_room)
     {
         s_arriving = true;                      /* a room is being changed; the same one again counts too */
         costLeaves();
         if (gam.m_chapter == 99 && s_chapter != 99)
-            costForget();                       /* the title */
+            forgetGame();
+        if (gam.m_chapter != s_chapter && s_chapter == 99)
+        {
+            RosePanEventStatus jump;
+            RosePanEventTest_GetStatus(&jump);
+            s_anew = !s_byUs && !jump.busy;     /* New Game or Load Game */
+        }
+        if (gam.m_chapter != s_chapter)
+            s_byUs = false;
         s_calm = 0;
         s_chapter = gam.m_chapter;
         s_room = gam.m_wrdNo;
@@ -231,9 +273,13 @@ void saveTick()
     if (s_calm >= 3)
     {
         s_arriving = false;
+        if (std::exchange(s_anew, false) && feel().autosave != 0.0f)
+            moments::anotherGame();             /* before anything of the last one is written over */
         costAtTheDoor();
         take(!moments::arriving());
+        moments::enters();
         costInTheRoom();
+        fights::arrived();
         moments::arrived();
     }
 }
@@ -252,6 +298,22 @@ void saveAndLoad()
 {
     take();
     loadAutosave(0);
+}
+
+bool atTitle()
+{
+    return g_gamMan.m_chapter == 99;
+}
+
+void toTitle()
+{
+    debug::pause(false);
+    debug::slow(1);
+    sceneCutOff();
+    RosePanEventJump jump;
+    jump.stage = 99;
+    jump.label = "the title screen";
+    RosePanEventTest_Request(jump);
 }
 
 void dieNow()

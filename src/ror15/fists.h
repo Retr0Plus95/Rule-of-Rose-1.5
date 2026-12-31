@@ -1,7 +1,7 @@
 /* Her bare hands in her own picture, and the push in every view (fists.cpp; the numbers in fists.def). */
 #pragma once
 
-class MagLifePC;
+struct MagLifePC;
 struct DogActor;
 
 namespace ror15::fists
@@ -10,10 +10,14 @@ namespace ror15::fists
 float away(unsigned oid, const float *base);    /* cm from her to him: to his middle or his chest, whichever is nearer */
 bool  reaches(unsigned oid, const float *base); /* her hands get as far as him */
 unsigned before(bool alsoBig = false);          /* who stands right in front of her and would go back from a push now; 0: nobody. The drawn button shows on him */
+bool  isAnOrder();                              /* Triangle, Circle or Square: is it meant for Brown? A script asks. false: she fights with it */
 bool  asks(MagLifePC *pc, unsigned short *trig, bool ready);    /* Triangle, and somebody is there: she pushes. It is taken off the buttons then */
 void  begins(MagLifePC *pc);                    /* a blow begins, and it is a push */
 bool  pushing();
+bool  kicks();                                  /* the same, but a weapon is up: her foot does it, and both hands stay where they are */
+bool  kicksNext();                              /* asked while it begins */
 bool  touches();                                /* in this step her hands are on him */
+float flies();                                  /* cm he slides back from it, on top of his own steps */
 bool  free();                                   /* she can do the next thing */
 bool  over();
 void  carries(MagLifePC *pc, float *move);      /* one step of it: her step in */

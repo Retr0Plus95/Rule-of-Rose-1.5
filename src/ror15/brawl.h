@@ -2,7 +2,7 @@
  * Switch fist_rows: they grow out of each other, and out of a step and a sprint. Switch own_blows; off: punch, swipe and kick as they were before, or as in 2006. */
 #pragma once
 
-class MagLifePC;
+struct MagLifePC;
 struct DogActor;
 struct UtlEnemyInfo;
 
@@ -26,6 +26,7 @@ float times();                                  /* what this place in the row do
 
 bool runsIn();                                  /* the blow that begins now is a kick out of a sprint */
 float heavy();                                  /* how hard it looks on him, 0 to 1: the kick bends him double, the end of a row sends him stumbling. Not what it costs him */
+void flies(unsigned oid, float cm);              /* he slides so far away from her */
 void lands(unsigned oid);                       /* it has just hurt him */
 
 /* its beats */
@@ -37,6 +38,7 @@ void asked(bool more);                          /* the next one is asked for alr
 bool next();                                    /* the next one may begin */
 bool drawing();                                 /* it hasn't swung forward yet */
 bool spent();                                   /* it has counted: block and step may begin */
+bool ends();                                    /* the one under way is the last of a row */
 bool walks();                                   /* with the stick she may walk out of it */
 bool over();
 bool touches(const UtlEnemyInfo &e);

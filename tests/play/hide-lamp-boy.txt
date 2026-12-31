@@ -1,0 +1,69 @@
+# With the lamp in the Sick Bay out the boy sees little more than half as far in there. When his round brings him there he goes to it, holds out his hand, and it burns again; also when she isn't there.
+room 1 195 step 1014
+yard new
+yard lost moth hers
+hide new
+hide open
+hide lamp read
+her at -800 430 facing -500 500
+hide at 195 -480 520 facing -800 480
+hide stop 4
+expect hide.sees is 800.00
+wait 0.8
+expect hide.alert > 0.6
+# out, and everything else as before: he is far less sure
+hide new
+hide open
+hide lamp out
+her at -800 430 facing -500 500
+hide at 195 -480 520 facing -800 480
+hide stop 4
+expect hide.sees is 440.00
+wait 0.8
+expect hide.alert < 0.5
+# he comes on his round and lights it, on the way to another place
+hide new
+hide open
+hide lamp out
+hide blind on
+her at -440 440 facing -800 540
+hide at 195 -480 520 facing -800 480
+hide stop 5
+until hide.does is asks within 6
+expect lamp is out
+until lamp is burns within 1
+until lamp.light is 1.00 within 0.4
+expect hide.sees is 800.00
+expect lamp.times is 1
+until hide.room is 194.00 within 15
+# she is next door: he does it there as well, and stops nowhere longer than he has to
+hide new
+hide open
+hide lamp out
+hide blind on
+door to 194
+free
+hide at 196 -655 170 facing -800 380
+hide stop 4
+expect lamp is out
+until hide.room is 195.00 within 12
+expect lamp is out
+until lamp is burns within 12
+expect hide.room is 195.00
+until hide.room is 194.00 within 20
+# the other boy leaves it as it is
+hide new
+hide open
+hide lost 1
+hide lamp out
+hide still on
+hide at 197 200 -30
+hide still off
+hide blind on
+door to 195
+free
+hide at 197 200 -30
+hide tells at 195 -487 674 facing -640 520
+hide tells stop 1
+wait 6
+expect lamp is out

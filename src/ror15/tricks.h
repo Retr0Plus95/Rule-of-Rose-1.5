@@ -36,8 +36,9 @@ void treads(int room, float x, float z, float heading, bool left);        /* one
 void trail(int room, const std::vector<std::array<float, 3>> &way, int dry);     /* he has gone along there a while ago: all of it at once. dry: 0 to 2 */
 /* Loose boards. The game knows its floors by kind, for the sound of her steps (ways::ground), but the rooms of hide and seek are all of one kind, wood, without a carpet. */
 void clears();
-bool reads(const std::string &kind, std::istringstream &in);    /* creak ROOM X Z TURN; creak_loud; creak_heard */
+bool reads(const std::string &kind, std::istringstream &in);    /* creak ROOM X Z TURN [or X Z TURN] ...; creak_loud; creak_heard */
 int  board(int room, float x, float z);                         /* the loose board somebody stands on there; -1: none */
+void trod(int board);                                           /* one of the boys has: for the tests */
 const float *creaks();                                          /* how loud, and how far one hears it, cm */
 void step();                                                    /* hers: every step of the game */
 std::vector<furnish::Thing> things(int room);

@@ -7,6 +7,8 @@
  * What is wrong. She stands where there is no floor, the camera doesn't show her, it jumps to and fro, or the picture is empty.
  * tools/tester.py notes them with the presses that led there. While it walks by itself she is put back on the floor, so the
  * rest of the room is tested as well. */
+#include "ror15/goodpicture.h"
+#include "ror15/home.h"
 #include "ror15/ask.h"
 #include "ror15/tuned.h"
 #include "ror15/ror15.h"
@@ -37,6 +39,9 @@ namespace ror15
 namespace
 {
 TUNED double BEAT = 1000.0 / 60.0, LATE = BEAT * 1.5, LONG = 50.0;      /* ms: 60 a second; one was missed; everybody sees it */
+/* faults on purpose, for tools/watcher.py planted; -1: none. HOLE: no floor anywhere. BLIND: she is never in the picture. SHAKES: the camera cuts in every step */
+TUNED float  HOLE = -1.0f, BLIND = -1.0f, SHAKES = -1.0f;
+TUNED float  OFF = 45.0f;                                   /* cm over or under the floor, and she has sunk into it or hangs in the air */
 constexpr int    BINS = 400, SETTLES = 60, SECOND = 30;                     /* half a ms each; pictures after a door; steps */
 
 /* ---- speed ---- */
@@ -71,7 +76,7 @@ double worked()
 /* The script has her, or a film plays; not a question that waits for an answer, and not a door. */
 bool scene()
 {
-    const GamMan &gam = g_gamMan;
+    GamMan &gam = g_gamMan;
     if (g_taskMan.getTask(gam.m_movieTaskId) != 0)
         return true;
     return g_taskMan.getTask(gam.m_selectTaskId) == 0 && (gam.m_flags & 0x10000) != 0 && gam.canOpenItemMenu() == 0 && (gam.m_flags2 & 3) == 0;
@@ -114,6 +119,7 @@ const float *her()
 bool  s_tester = std::getenv("ROR15_TESTER") != nullptr;
 float s_good[3];                                        /* where she last stood right */
 int   s_goodRoom = -1, s_goodChapter = -1;
+Watched s_watched;
 int   s_out, s_sunk, s_unseen, s_cuts, s_cutsSince, s_told[8];
 std::atomic<int> s_empty;                               /* looks in a row at a picture with nothing on it */
 
@@ -207,7 +213,7 @@ void watchCut()
 /* The game in the window says every five seconds how it ran, in one line: tools/beats.py reads it, so nobody has to ask the player. */
 void tellOutside(double gap, double work)
 {
-    static const char *const last = std::getenv("ROR15_LAST");
+    static const char *const last = home::setting("ROR15_LAST");
     static double            s_time, s_work, s_worst;
     static int               s_pictures, s_late;
     s_time += gap;
@@ -217,7 +223,7 @@ void tellOutside(double gap, double work)
     s_late += gap > LATE;
     if (last == nullptr || s_time < 5000.0)
         return;
-    if (std::FILE *out = std::fopen(std::filesystem::path(last).replace_filename("runs.txt").c_str(), "w"); out != nullptr)
+    if (std::FILE *out = std::fopen(std::filesystem::path(last).replace_filename("runs.txt").string().c_str(), "w"); out != nullptr)
     {
         std::fprintf(out, "%.1f pictures a second, %d of %d late, longest wait %.0f ms, own work %.1f ms a picture, room %d:%d\n", s_pictures * 1000.0 / s_time, s_late, s_pictures, s_worst,
                      s_work / s_pictures, g_gamMan.m_chapter, g_gamMan.m_wrdNo);
@@ -251,7 +257,9 @@ void watchPicture(double gap)
     }
     if (opens)
         s_settle = SETTLES;
-    if (opens || debug::stands() || debug::slowness() > 1 || s_settle > 0)
+    const bool counts = !opens && !debug::stands() && debug::slowness() <= 1 && s_settle <= 0;
+    goodpicture::takes(gap, counts);
+    if (!counts)
     {
         s_settle = std::max(0, s_settle - 1);
         s_file.clear();
@@ -302,6 +310,7 @@ void watchStep()
     if (p == nullptr || frame - s_since < SECOND || frame - controlFrame() > 2 || (g_gamMan.m_flags2 & 3) != 0 || scene())
     {
         s_out = s_sunk = s_unseen = s_cuts = 0;
+        s_watched = Watched();
         s_cutsSince = frame;
         return;
     }
@@ -309,8 +318,9 @@ void watchStep()
         return;                                         /* "she is nowhere" has its own check */
 
     const float at[4] = { p[0], p[1], p[2], 1.0f };
-    const bool  floor = g_gamMan.pickSectaCell(at, 0) != nullptr;
-    if (!floor && !floorNear(at) && !places().empty())      /* a room without a floor map: only scenes play there */
+    const bool  floor = g_gamMan.pickSectaCell(at, 0) != nullptr && HOLE < 0.0f;
+    s_cuts += SHAKES > 0.0f;
+    if (!floor && (HOLE > 0.0f || !floorNear(at)) && !places().empty())      /* a room without a floor map: only scenes play there */
     {
         s_sunk = 0;
         if (++s_out == SECOND / 2)
@@ -329,7 +339,7 @@ void watchStep()
     {
         s_out = 0;
         const float off = floor ? p[1] - g_gamMan.getFloorY(at) : 0.0f;
-        s_sunk = std::fabs(off) > 45.0f ? s_sunk + 1 : 0;
+        s_sunk = std::fabs(off) > OFF ? s_sunk + 1 : 0;
         if (s_sunk == SECOND * 2)
             wrong(SUNK, off > 0.0f ? "she has sunk into the floor" : "she stands in the air");
         if (floor && s_sunk == 0)
@@ -346,7 +356,7 @@ void watchStep()
         float       c[4];
         toClip(chest, c);
         const bool known = c[0] != 0.0f || c[1] != 0.0f || c[3] != 0.0f;
-        const bool gone = known && (c[3] <= 1.0f || std::fabs(c[0]) > c[3] * 1.1f || std::fabs(c[1]) > c[3] * 1.25f);
+        const bool gone = known && (BLIND > 0.0f || c[3] <= 1.0f || std::fabs(c[0]) > c[3] * 1.1f || std::fabs(c[1]) > c[3] * 1.25f);
         s_unseen = gone ? s_unseen + 1 : 0;
         if (s_unseen == SECOND * 3)
             wrong(UNSEEN, "the camera doesn't show her");
@@ -354,13 +364,21 @@ void watchStep()
 
     if (frame - s_cutsSince >= SECOND)
     {
+        s_watched.cuts = s_cuts;
         if (s_cuts >= 6)
             wrong(FLICKER, "the camera jumps to and fro");
         s_cuts = 0;
         s_cutsSince = frame;
     }
+    s_watched.out = s_out, s_watched.sunk = s_sunk, s_watched.unseen = s_unseen;
     if (s_empty >= 10)
         wrong(EMPTY, "the picture is empty");
+}
+
+const Watched &watched()
+{
+    s_watched.sure = HOLE > 0.0f || BLIND > 0.0f;
+    return s_watched;
 }
 
 /* Now and then a look at the picture itself, 1280 x 720, four bytes a dot: is there anything on it? */

@@ -1,0 +1,39 @@
+# A blow in the middle of her throw to the ground knocks her down. Nothing of that is left in the trip after it, nor in the leap (791).
+room 1 168
+set dive_roll = 1
+set stealth = 0
+set view = behind
+her holds a00
+her at -700 1500 facing 1600 1500
+wait 0.5
+hold L3+LSUP
+wait 0.6
+press L3+LSUP+TRIANGLE 1
+hold L3+LSUP
+wait 0.1
+expect her.throws isn't no
+her down back
+let go
+wait 0.1
+expect her.throws is no
+until her.state is 1 within 9
+wait 1
+press L1+LSDOWN 1
+wait 0.45
+press L1+LSDOWN 1
+wait 0.45
+press L1+LSDOWN 1
+until her.fallen is yes within 1
+expect her.throws is no
+until her.move has dmgb_wait within 1
+expect her.throws is no
+until her.state is 1 within 4
+wait 1
+hold L3+LSUP
+wait 0.6
+press L1+L3+LSUP 1
+until her.act is leap within 0.3
+expect her.throws is no
+let go
+wait 1.5
+expect her.floor is yes

@@ -4,12 +4,15 @@
  * Her body is drawn without the head, and its open neck stays behind the lower edge of the picture however far down she looks. With
  * the weapon up her arms are lifted into the picture; they leave the body then, and the upper arm is drawn out to a shoulder behind
  * the eye. So no open end of anything is ever to be seen. */
+#include "ror15/acts.h"
 #include "ror15/brawl.h"
 #include "ror15/eyes.h"
 #include "ror15/tuned.h"
 #include "ror15/bones.h"
 #include "ror15/feel.h"
 #include "ror15/fists.h"
+#include "ror15/blows.h"
+#include "ror15/carry.h"
 #include "ror15/moves.h"
 #include "ror15/ror15.h"
 
@@ -38,8 +41,8 @@ namespace
 {
 constexpr float PI = 3.14159265f;
 TUNED float HIGHEST = 1.25f;
-constexpr int   AX = 0xa29;
-constexpr int   KNIFE = 2, GUN = 1;
+constexpr int   AX = 0xa29, HAMMER = 0xa28;
+constexpr int   KNIFE = 2, GUN = 1, LONG = 3;
 TUNED float GUN_LOW = 11.0f, GUN_AHEAD = 36.0f, GUN_ELBOW = 31.0f, GUN_NEAR = 34.0f;       /* a gun is held straight out: seen along her arms, the sleeves hide it. Its hand rests so far below the eye and so far ahead, and her elbows stay so far below. A shot throws it back: not nearer than that */
 TUNED float LOW = 0.34f, HIGH = 0.02f, AHEAD = 34.0f;       /* how far below the middle of the picture her hand stays, radians; how far before the eye it rests, cm: the same for all weapons */
 
@@ -47,9 +50,11 @@ Step  s_was, s_now;
 bool  s_on;
 int   s_frame = -10;                            /* the last one that was seen from there */
 float s_arms[16], s_body[16], s_weapon[16];
+int   s_placed = -1;                             /* the step they were made for */
 float s_handWas[3], s_handNow[3];               /* her right wrist */
 int   s_handAt = -10;
 float s_wristWas[3], s_wristNow[3];             /* how her right hand and what it holds are turned around that wrist, so that it goes on from the arm as it is drawn: axis times radians */
+float s_moveWas[3], s_moveNow[3];               /* and so far that wrist is elsewhere in a wide blow, cm */
 float s_wall;                                   /* the nearest wall ahead, cm; 0: none that her arms or a weapon could reach */
 float s_cuff;                                   /* how far her right hand stands over the edge of its sleeve, degrees; below 0 the sleeve hides it */
 float s_dropWas, s_dropNow;                     /* with a gun: so much lower than her stance has it, cm */
@@ -238,13 +243,17 @@ void picture(float t, float geometry, float *view)
     times(more, view, view);
     eyeOf(view, to);
     places(t, geometry, late, to, s_arms, s_body);
+    s_placed = gameStep();
     float held[3], wrist[16];
     for (int i = 0; i < 3; i++)
         held[i] = between(s_handWas[i], s_handNow[i], geometry);
     around(held, { between(s_wristWas[0], s_wristNow[0], geometry), between(s_wristWas[1], s_wristNow[1], geometry), between(s_wristWas[2], s_wristNow[2], geometry) }, wrist);
+    for (int i = 0; i < 3; i++)
+        wrist[12 + i] += between(s_moveWas[i], s_moveNow[i], geometry);
     times(wrist, s_arms, s_weapon);
-    if (const float low = 1.0f - between(s_was.guard, s_now.guard, t); low > 0.0f && g_gamMan.m_equipItem == AX)
-    {   /* she carries it upright, and its blade would stand beside her eye like a wall: it leans back over her shoulder */
+    if (const float low = std::max(1.0f - between(s_was.guard, s_now.guard, t) * (feel().both_hands != 0.0f ? 3.0f : 1.0f), 0.0f); low > 0.0f && (g_gamMan.m_equipItem == AX || (g_gamMan.m_equipItem == HAMMER && feel().both_hands != 0.0f)))
+    {   /* she carries it upright, and its blade would stand beside her eye like a wall: it leans back over her shoulder. In both
+         * hands it is upright again before one sees them */
         float leans[16];
         tilt(held, turned(s_was.body, s_now.body, geometry), -0.55f * low, leans);
         times(leans, wrist, leans);
@@ -265,6 +274,8 @@ float before(int kind)
     return s_on && (kind == ARMS || kind == WEAPON) ? s_wall : 0.0f;
 }
 
+bool placed() { return s_on && s_placed == gameStep(); }
+
 const float *body(int kind)
 {
     return !s_on || kind == NOT_HERS ? nullptr : kind == ARMS ? s_arms : kind == WEAPON ? s_weapon : s_body;
@@ -276,6 +287,7 @@ static std::vector<char> s_parts;
 static const float      *s_nodes;
 static int               s_neck = -1, s_shoulder[2], s_elbow[2], s_wrist[2], s_leg[4], s_other[4];         /* her right leg: thigh, calf, foot, toes; and her left one */
 static std::vector<int>  s_parent;
+static int               s_holds = -1;          /* what she holds hangs on it */
 
 static void learn(DogActor *her, int count)
 {
@@ -286,6 +298,7 @@ static void learn(DogActor *her, int count)
     s_root = her->m_i3r_root;
     s_parts.assign((std::size_t)count, BODY);
     s_neck = her->getNodeIndexByName("Bip01 Neck");
+    s_holds = her->getNodeIndexByName("p_hn_r");
     s_parent.clear();
     for (int i = 0; i < 4; i++)
         s_leg[i] = her->getNodeIndexByName(std::array{ "Bip01 R Thigh", "Bip01 R Calf", "Bip01 R Foot", "Bip01 R Toe0" }[(std::size_t)i]),
@@ -466,6 +479,147 @@ static void handTo(DogActor *her, int side, const fists::Place &hand, float much
     }
 }
 
+/* ---- the wide blow ---- */
+
+struct
+{
+    bool     has = false;                       /* she holds something whose handle is known */
+    bones::V tip, palm;                         /* in the world: which way its tip is, and its handle in her right palm */
+    float    out = 0.0f, butt = 0.0f;           /* cm of it before that palm, and behind it */
+} s_held;
+
+static void swinging(DogActor *her, const float *nodes, const float *world)
+{
+    constexpr bones::V PALM = { 7.2f, 1.8f, 0.0f }, PALM_UP = { 0.07f, 0.15f, 0.985f };         /* see acts.cpp */
+    s_held.has = false;
+    if (s_holds < 0)
+        return;
+    float hand[16], holds[16];
+    times(nodes + s_wrist[0] * 16, world, hand);
+    times(nodes + s_holds * 16, world, holds);
+    const auto     at = [](const float *m) { return bones::V{ m[12], m[13], m[14] }; };
+    const auto     turn = [](const float *m) { return bones::upright(bones::R{ { m[0], m[1], m[2] }, { m[4], m[5], m[6] }, { m[8], m[9], m[10] } }); };
+    const bones::R right = turn(hand), hangs = turn(holds);
+    const bones::V palm = bones::back(at(hand) + bones::by(PALM, right) - at(holds), hangs), up = bones::back(bones::by(PALM_UP, right), hangs);
+    const carry::Thing *thing = carry::thing(her, &palm.x, &up.x);
+    if (thing == nullptr)
+        return;
+    const bones::V axis = { thing->axis[0], thing->axis[1], thing->axis[2] }, middle = { thing->middle[0], thing->middle[1], thing->middle[2] };
+    s_held.out = 0.0f;
+    for (const auto &p : thing->points)
+        s_held.out = std::max(s_held.out, bones::dot(bones::V{ p[0], p[1], p[2] } - middle, axis));
+    s_held.tip = bones::by(axis, hangs), s_held.palm = bones::by(middle, hangs) + at(holds), s_held.butt = thing->butt, s_held.has = true;
+}
+
+/* Her wide blow goes round her: drawn back it is behind her, gone through it is on her other side, and in the picture stood the arm that comes round in front of it.
+ * So here all of it is closer together: the same blow in the same steps, straight ahead when it is straight ahead, but her hand and the tip stay within so many
+ * degrees of the middle, the tip a little up. Her other hand is on the handle where there is room for it, and below the picture where there is none. Only what is
+ * drawn in this view: what is hit has been asked before. */
+TUNED float WIDE = 1.0f, WIDE_HAND = 25.0f, WIDE_TIP = 58.0f, WIDE_UP = 10.0f, WIDE_ENDS = 26.0f, WIDE_NEAR = 38.0f, WIDE_FAR = 54.0f, WIDE_SHORT = 30.0f, WIDE_LOW = 0.34f, WIDE_HIGH = 0.10f, WIDE_BENDS = 55.0f, WIDE_COMES = 0.2f;      /* how much of that; degrees; degrees the tip is up, and so many more at both ends; cm at least and at most; degrees up for what is short and would lie behind her sleeve; the hand below the middle, in shares of how far away it is; degrees a wrist bends at most; per step */
+struct
+{
+    float    much = 0.0f;                       /* 0..1 */
+    int      frame = -10;
+    bool     both = false;
+    V        wrist[2];                          /* as she sees them */
+    V        out[2];                            /* which way her forearms go there */
+    bones::R turn[2];                           /* of her hands around their wrists, in the world */
+} s_wide;
+
+static void wides(const float *nodes, const float *world, const float *undone, float up)
+{
+    constexpr bones::V GRIP = { 6.5f, 1.7f, 0.0f }, GRIP_UP = { 0.10f, 0.05f, -0.99f };         /* see acts.cpp */
+    constexpr float    APART = 7.5f, END = 3.0f;
+    const MagLifePC   &pc = g_magSystem.m_scene.m_pc;
+    const bool         on_ = WIDE > 0.0f && s_held.has && !s_noBody && pc.m_state == 10 && pc.m_atk_combo == 2 && (pc.m_weapon_type == LONG || pc.m_weapon_type == KNIFE) && !blows::shoves() && !fists::kicks();
+    if (s_wide.frame != gameStep())
+        s_wide.much = std::clamp((s_wide.frame == gameStep() - 1 ? s_wide.much : 0.0f) + (on_ ? WIDE_COMES : -WIDE_COMES), 0.0f, 1.0f);
+    s_wide.frame = gameStep();
+    if (!s_held.has || s_noBody)
+        s_wide.much = 0.0f;
+    if (s_wide.much <= 0.0f)
+        return;
+    const auto point = [](bones::V p) { float q[3]; through(&p.x, s_armsNow, q); seen(q, q); return bones::V{ q[0], q[1], q[2] }; };
+    const auto way = [&](bones::V a) { return bones::whole(point(a) - point({ 0.0f, 0.0f, 0.0f })); };
+    const auto real = [&](bones::V a) { const V o = outward({ a.x, a.y, a.z }); float p[3], q[3]; const float none[3] = {}; through(&o.x, undone, p); through(none, undone, q); return bones::whole({ p[0] - q[0], p[1] - q[1], p[2] - q[2] }); };
+    const auto soft = [](float a, float most) { most *= PI / 180.0f; return most * std::tanh(a / most); };
+    const bones::V palm = point(s_held.palm), tip = way(s_held.tip), hand = { s_handNow[0], s_handNow[1], s_handNow[2] };
+
+    const float round = soft(std::atan2(palm.x, palm.z), WIDE_HAND), far = std::clamp(std::hypot(palm.x, palm.z), WIDE_NEAR, WIDE_FAR), ahead = far * std::cos(round);
+    const bones::V to = { far * std::sin(round), std::clamp(palm.y, WIDE_HIGH * ahead, WIDE_LOW * ahead), ahead };
+    const float side = soft(std::atan2(tip.x, tip.z), WIDE_TIP), rises = (WIDE_UP + (WIDE_SHORT - WIDE_UP) * std::clamp((62.0f - s_held.out) / 24.0f, 0.0f, 1.0f) + WIDE_ENDS * std::fabs(side) / (WIDE_TIP * PI / 180.0f)) * PI / 180.0f + soft(std::asin(std::clamp(-tip.y, -1.0f, 1.0f)), 12.0f);
+    const bones::V points = { std::sin(side) * std::cos(rises), -std::sin(rises), std::cos(side) * std::cos(rises) };
+    s_wide.out[0] = whole({ -0.75f, -0.50f, 0.50f });
+    s_wide.out[1] = whole({ 0.65f, -0.70f, 0.30f });
+    float right_[16];
+    times(nodes + s_wrist[0] * 16, world, right_);
+    /* No wrist bends further than it can: her hand turns round the handle, as little as it takes. */
+    const bones::V tip_ = real(points);
+    const auto     rolled = [&](const bones::R &turned_, bones::V fingers, int side) {
+        const bones::V f = bones::by(bones::whole(fingers), turned_), arm = real({ s_wide.out[side].x, s_wide.out[side].y, s_wide.out[side].z });
+        const bones::V a = bones::beside(f, tip_), b = bones::beside(arm, tip_);
+        const float    all = std::atan2(bones::dot(bones::cross(a, b), tip_), bones::dot(a, b)), can = std::cos(WIDE_BENDS * PI / 180.0f);
+        float          from = 0.0f, to_ = 1.0f;
+        if (bones::dot(f, arm) >= can)
+            return turned_;
+        for (int i = 0; i < 12; i++)
+            (bones::dot(bones::by(f, bones::around(tip_, all * (from + to_) * 0.5f)), arm) < can ? from : to_) = (from + to_) * 0.5f;
+        return bones::then(turned_, bones::around(tip_, all * to_));
+    };
+    const bones::R turn = rolled(bones::arc(s_held.tip, tip_), bones::V{ right_[0], right_[1], right_[2] }, 0);
+    const auto     goes = [&](bones::V from) { const bones::V a = bones::by(from, turn); return way(a) * bones::length(a); };       /* the view neither stretches nor shrinks */
+    const bones::V wrist = to - goes(s_held.palm - hand);
+    s_wide.turn[0] = turn, s_wide.wrist[0] = { wrist.x, wrist.y, wrist.z };
+    s_wide.both = pc.m_weapon_type == LONG;
+    if (!s_wide.both)
+    {
+        s_wide.wrist[1] = { -26.0f, 40.0f, 14.0f }, s_wide.turn[1] = bones::NONE;
+        return;
+    }
+    float left[16];
+    times(nodes + s_wrist[1] * 16, world, left);
+    const bones::R had = bones::upright(bones::R{ { left[0], left[1], left[2] }, { left[4], left[5], left[6] }, { left[8], left[9], left[10] } }), lies = bones::arc(bones::by(GRIP_UP, had), s_held.tip);
+    const float    t = std::clamp(bones::dot(bones::V{ left[12], left[13], left[14] } + bones::by(GRIP, had) - s_held.palm, s_held.tip), -std::max(s_held.butt - END, APART), -APART);
+    const bones::R left_ = rolled(bones::then(lies, bones::arc(s_held.tip, tip_)), had.x, 1);
+    const auto     long_ = [&](bones::V a) { return way(a) * bones::length(a); };
+    const bones::V there = to + points * t - long_(bones::by(GRIP, bones::then(had, left_)));
+    s_wide.wrist[1] = { there.x, there.y, there.z }, s_wide.turn[1] = left_;
+}
+
+/* For tests: how much of what she holds is in the picture in a blow, whether her left arm lies over its middle, and how far her left palm is from the handle. */
+static V     s_line[2][2];                      /* elbow and wrist, as she sees them */
+static float s_shown, s_offHandle;
+static int   s_steps, s_over;
+
+static void watches(const float *nodes, const float *world)
+{
+    const bones::V hand = { s_handNow[0], s_handNow[1], s_handNow[2] }, turn = { s_wristNow[0], s_wristNow[1], s_wristNow[2] }, move = { s_moveNow[0], s_moveNow[1], s_moveNow[2] };
+    const float    much = bones::length(turn);
+    const auto     drawn = [&](bones::V p) { return hand + move + (much > 1.0e-4f ? bones::by(p - hand, bones::around(bones::whole(turn), much)) : p - hand); };
+    const auto     sees = [](bones::V p) { float q[3]; through(&p.x, s_armsNow, q); seen(q, q); return V{ q[0], q[1], q[2] }; };
+    constexpr int  PARTS = 20;
+    int            in = 0, over = 0;
+    for (int i = 0; i < PARTS; i++)
+    {
+        const V q = sees(drawn(s_held.palm + s_held.tip * (s_held.out * ((float)i + 0.5f) / (float)PARTS)));
+        in += q.z > 4.0f && std::fabs(q.x) < q.z * 1.15f && std::fabs(q.y) < q.z * 0.65f;
+        const V a = s_line[1][0] + (s_line[1][1] - s_line[1][0]) * ((s_wide.both && s_wide.much > 0.5f ? 1.0f : 1.4f) * (float)i / (float)PARTS);         /* and on to her knuckles, when they don't hold the handle */
+        over += a.z > 4.0f && std::fabs(a.x) < a.z * 0.40f && std::fabs(a.y) < a.z * 0.30f;
+    }
+    s_shown += (float)in / (float)PARTS, s_over += over > 0, s_steps++;
+    if (g_magSystem.m_scene.m_pc.m_weapon_type != LONG)
+        return;
+    float left[16];
+    times(nodes + s_wrist[1] * 16, world, left);
+    const bones::R had = bones::upright(bones::R{ { left[0], left[1], left[2] }, { left[4], left[5], left[6] }, { left[8], left[9], left[10] } });
+    const bones::V grip = bones::V{ left[12], left[13], left[14] } + bones::by({ 6.5f, 1.7f, 0.0f }, had), from = drawn(s_held.palm), tip = bones::whole(drawn(s_held.palm + s_held.tip) - from);
+    s_offHandle = std::max(s_offHandle, bones::length(grip - from - tip * bones::dot(grip - from, tip)));
+}
+
+float weaponSeen() { return s_steps > 0 ? 100.0f * s_shown / (float)s_steps : -1.0f; }
+int   leftOver() { return s_over; }
+float offHandle() { return s_offHandle; }
+
 void hasBones(DogActor *her, float *nodes)
 {
     const int count = (int)her->m_i3r_root->m_item.getChildren()[3].getNumChild();
@@ -479,12 +633,15 @@ void hasBones(DogActor *her, float *nodes)
 
     std::copy_n(s_handNow, 3, s_handWas);
     std::copy_n(s_wristNow, 3, s_wristWas);
+    std::copy_n(s_moveNow, 3, s_moveWas);
     std::fill_n(s_wristNow, 3, 0.0f);
+    std::fill_n(s_moveNow, 3, 0.0f);
     through(nodes + s_wrist[0] * 16 + 12, world, s_handNow);
-    if (s_frame - 1 != s_handAt)
+    if (s_frame - 1 != s_handAt && s_frame != s_handAt)         /* asked once more in the same step, for a picture while the game stands, all of it stands */
     {
         std::copy_n(s_handNow, 3, s_handWas);
         std::fill_n(s_wristWas, 3, 0.0f);
+        std::fill_n(s_moveWas, 3, 0.0f);
     }
     s_handAt = s_frame;
 
@@ -523,6 +680,7 @@ void hasBones(DogActor *her, float *nodes)
         return;
     }
 
+    swinging(her, nodes, world);
     s_wall = wallAhead();
     /* the shoulders: down behind the corners of the picture */
     float nowhere[2] = {}, bodyNow[16], undone[16], unworld[16];
@@ -590,6 +748,7 @@ void hasBones(DogActor *her, float *nodes)
     }
     back(s_armsNow, undone);
     back(world, unworld);
+    wides(nodes, world, undone, own_);
     const float much = s_noBody ? 1.0f : std::min(s_now.guard * 5.0f, 1.0f);
     bool        open = false;
     /* A knife's stance has her left hand at her mouth. Lifted into the picture like the other one it would lie before the knife: it stays low on the left, as with every other weapon */
@@ -606,13 +765,31 @@ void hasBones(DogActor *her, float *nodes)
         times(fore, world, low);
         through(nodes + s_wrist[side] * 16 + 12, world, at);
         const V real[3] = { of(arm + 12), of(low + 12), of(at) };
+        /* The view turns her right hand and what it holds around that wrist. On a short handle her left hand lies close under it, and goes round with it */
+        const float   grips = side == 1 && !mine[1] && !s_noBody ? acts::grips() : 0.0f;
+        const bones::V turned_ = bones::V{ s_wristNow[0], s_wristNow[1], s_wristNow[2] };
+        const bones::R rounds = grips > 0.0f && bones::length(turned_) > 1.0e-4f ? bones::around(bones::whole(turned_), bones::length(turned_) * grips) : bones::NONE;
+        V             held = {};
+        if (grips > 0.0f)
+        {
+            const bones::V from_ = bones::by({ at[0] - s_handNow[0], at[1] - s_handNow[1], at[2] - s_handNow[2] }, rounds);
+            const float    p[3] = { s_handNow[0] + from_.x, s_handNow[1] + from_.y, s_handNow[2] + from_.z };
+            float          there[3];
+            through(p, s_armsNow, there);
+            seen(there, there);
+            held = of(there);
+        }
         for (int k = 0; k < 3; k++)
         {
             const float p[3] = { real[k].x, real[k].y, real[k].z };
             through(p, s_armsNow, q[k]);
             seen(q[k], q[k]);
         }
-        const V     was[3] = { of(q[0]), of(q[1]), of(q[2]) }, wrist = mine[side] ? was[2] + (of(fist[side].at) - was[2]) * own_ : side == 1 ? was[2] + aside : was[2];
+        const V     was[3] = { of(q[0]), of(q[1]), of(q[2]) };
+        V           wrist = mine[side] ? was[2] + (of(fist[side].at) - was[2]) * own_ : side == 1 ? (grips > 0.0f ? held : was[2] + aside) : was[2];
+        const float wide = mine[side] ? 0.0f : bones::ease(s_wide.much) * own_;
+        if (wide > 0.0f)
+            wrist = wrist + (s_wide.wrist[side] - wrist) * wide;
         {
             const float p[3] = { wrist.x, wrist.y, wrist.z };
             float       there[3];
@@ -639,7 +816,7 @@ void hasBones(DogActor *her, float *nodes)
         if (const float near = std::sqrt(dot(to - wrist, to - wrist)); near < 15.0f && near > 1.0f)         /* no arm folds up entirely */
             to = wrist + (to - wrist) * (15.0f / near);
         V           shoulder = was[0] + (to - was[0]) * much, elbow;
-        const V     own = whole(was[2] - was[1]);
+        const V     own = whole(whole(was[2] - was[1]) * (1.0f - wide) + s_wide.out[side] * wide);
         if (mine[side])
         {   /* her elbow: down and a little outwards */
             const V     all = wrist - shoulder, way = whole(all), hung = beside(was[1] - was[0], whole(wrist - was[0])), down = beside({ out * 0.55f, 1.0f, -0.1f }, way);
@@ -710,13 +887,19 @@ void hasBones(DogActor *her, float *nodes)
             const float    far = apart(from, onto);
             const bones::R first_ = bones::arc(from, onto, side == 1 && g_magSystem.m_scene.m_pc.m_weapon_type != GUN ? 1.0f : std::max(far - CAN, 0.0f) / std::max(far, 0.001f));
             const float    bends_ = apart(bones::by(hand, first_), onto);
-            const bones::R turns_ = bones::then(first_, bones::arc(bones::by(hand, first_), onto, much * std::max(bends_ - MOST, 0.0f) / std::max(bends_, 0.001f)));
+            bones::R       turns_ = bones::then(first_, bones::arc(bones::by(hand, first_), onto, much * std::max(bends_ - MOST, 0.0f) / std::max(bends_, 0.001f)));
+            if (grips > 0.0f)
+                turns_ = bones::mix(turns_, rounds, grips);
+            if (wide > 0.0f && (side == 0 || s_wide.both))
+                turns_ = bones::mix(turns_, s_wide.turn[side], wide);
             /* the same turn as axis times radians */
             const bones::V axis = { turns_.y.z - turns_.z.y, turns_.z.x - turns_.x.z, turns_.x.y - turns_.y.x };
             const float    much_ = std::atan2(bones::length(axis), turns_.x.x + turns_.y.y + turns_.z.z - 1.0f);
             const bones::V turn_ = bones::whole(axis) * much_;
             if (side == 0)
                 s_wristNow[0] = turn_.x, s_wristNow[1] = turn_.y, s_wristNow[2] = turn_.z;
+            if (side == 0 && wide > 0.0f)
+                s_moveNow[0] = now[2].x - s_handNow[0], s_moveNow[1] = now[2].y - s_handNow[1], s_moveNow[2] = now[2].z - s_handNow[2];
             const bones::V at = all[s_wrist[side]].at(), zero = inside({ 0.0f, 0.0f, 0.0f });
             tree.moves(all, s_wrist[side], at, much_ < 1.0e-4f ? bones::NONE : bones::around(bones::whole(inside(turn_) - zero), much_), inside({ now[2].x, now[2].y, now[2].z }) - at);
         }
@@ -726,6 +909,7 @@ void hasBones(DogActor *her, float *nodes)
             const V         edge = wrist + whole(elbow - wrist) * CUFF;
             s_cuff = (std::atan2(edge.y - THICK, std::max(edge.z, 1.0f)) - std::atan2(wrist.y, std::max(wrist.z, 1.0f))) * 180.0f / PI;
         }
+        s_line[side][0] = elbow, s_line[side][1] = wrist;
         const float rim[3] = { shoulder.x, shoulder.y, shoulder.z };
         if (rim[2] > -2.0f && std::fabs(rim[0]) < rim[2] * 1.15f + 12.0f && std::fabs(rim[1]) < rim[2] * 0.7f + 10.0f)         /* the picture itself, wide window and rim of the sleeve included */
         {
@@ -737,6 +921,8 @@ void hasBones(DogActor *her, float *nodes)
                          elbow.x, elbow.y, elbow.z, wrist.x, wrist.y, wrist.z, first, second, std::sqrt(dot(elbow - shoulder, elbow - shoulder)), std::sqrt(dot(wrist - elbow, wrist - elbow)));
     }
     s_open += open;
+    if (g_magSystem.m_scene.m_pc.m_state == 10 && s_held.has && !mine[0])
+        watches(nodes, world);
     float foot[3];
     if (const float much_ = fists::foot(foot); much_ > 0.0f && !s_noBody && std::min(*std::min_element(s_leg, s_leg + 4), *std::min_element(s_other, s_other + 4)) >= 0)
         lifts(nodes, world, unworld, bodyNow, foot, much_);
@@ -765,6 +951,7 @@ bool noBody()
 void mark()
 {
     s_open = 0;
+    s_shown = s_offHandle = 0.0f, s_steps = s_over = 0;
     s_jolt = 0.0f;
 }
 

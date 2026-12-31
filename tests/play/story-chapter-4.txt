@@ -1,0 +1,67 @@
+# Three fights of chapter 4 that the story waits for, each ended with her bare hands. (The one in room 103 is in story-brown-gone.)
+# Room 10: the pig comes in, all doors are shut, and a kick is the last blow
+room 4 10 step 4015
+her unhurt on
+flag 8472
+expect flag is 0
+touch 9090
+on skip
+expect enemies is 1
+flag 8472
+expect flag is 1
+enemy life 1
+hold R1
+until enemy.away < 95 within 40
+press SQUARE 1
+until enemies is 0 within 2
+let go
+until enemies.dying is 0 within 9
+wait 7
+on skip
+door to 15
+on skip
+expect room is 15
+# Room 102: the bear, then three of them drop down round her and her way is shut. When they lie there she can go on, by the door in the corner
+room 4 100 step 4021
+her unhurt on
+door to 102
+on skip
+go to 2300 0
+on skip
+expect step is 4022
+go to 2500 0
+on skip
+expect enemies is 3
+wait 3
+enemy life 200
+lead fists
+until enemies is 0 within 90
+lead off
+until enemies.dying is 0 within 9
+expect enemies.nowhere is 0
+wait 8
+on skip
+go to -3121 3330
+hold toward -3121 3500 walk
+wait 1
+press CROSS 2
+wait 2
+let go
+on skip
+expect room is 103
+# Room 104: five of them round the hole. When the last one lies there the ropes are gone, and the way on is free
+room 4 104 step 4023
+her unhurt on
+wait 4
+expect enemies is 5
+enemy life 200
+lead fists
+until enemies is 0 within 90
+lead off
+until enemies.dying is 0 within 9
+expect enemies.nowhere is 0
+wait 8
+on skip
+go to 800 0
+on skip
+expect step is 4024

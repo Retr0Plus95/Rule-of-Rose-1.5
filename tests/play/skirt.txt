@@ -1,0 +1,120 @@
+# Her legs stay under her dress wherever a part of ours puts them: up and down stairs, sprinting, setting off and stopping, a step aside, back on a slant with
+# the weapon up. Measured on the points of her model as they are drawn, in every step. Before: her knee came 25 cm out of the closed cloth on the stairs
+# (marks of 27 December, tools/skirt.py). skirt.jerks: the cloth doesn't tremble or jump either
+room 1 180 step 1014
+set stealth = 0
+set view = behind
+her unhurt on
+her holds iron pipe
+her measured on
+her at 80 -200 facing 80 -700
+wait 1.2
+# she stands: it hangs as the motion has it
+expect skirt.lift < 1
+mark
+hold toward 80 -700 sprint
+wait 1.8
+expect skirt.seen > 40
+expect skirt.through < 1.2
+expect skirt.steps < 3
+expect skirt.jerks < 12
+let go
+wait 0.6
+mark
+hold toward 80 -200 sprint
+wait 1.6
+expect skirt.through < 1.2
+expect skirt.jerks < 12
+let go
+wait 0.5
+# the measure sees it: with the cloth as in 2006 it is wrong
+set skirt_lies = 0
+her at 80 -200 facing 80 -700
+wait 0.5
+mark
+hold toward 80 -700 sprint
+wait 1.8
+expect skirt.through > 8
+expect skirt.steps > 15
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1.2
+let go
+wait 0.8
+hold L3+LSUP
+wait 1.4
+let go
+wait 0.8
+expect skirt.through < 1.2
+expect skirt.steps < 3
+expect skirt.jerks < 12
+# aside and back, and at rest again it hangs by itself
+her at 300 1500 facing 1600 1500
+wait 0.5
+mark
+press L1+LSLEFT 1
+wait 0.9
+press L1+LSDOWN 1
+wait 1.2
+expect skirt.through < 1.2
+expect skirt.steps < 3
+expect skirt.lift < 1
+her at 300 1500 facing 1600 1500
+hold R1
+wait 3.2
+mark
+hold R1+LSDOWN+LSRIGHT
+wait 1.2
+hold R1+LSRIGHT
+wait 0.8
+hold R1
+wait 0.6
+expect skirt.through < 1.2
+expect skirt.steps < 4
+let go
+# up from the floor: she squats, bent forward, and her knee is higher than level beside her hips. Before (658): 18 cm of the thigh out in 6 steps, and the cloth jerked by 21
+her at 300 1500 facing 1600 1500
+wait 1
+her down back
+wait 0.8
+mark
+hold toward 300 2500 run
+until her.tumbles is rises within 1.6
+let go
+until her.state < 7 within 0.9
+expect skirt.seen > 25
+expect skirt.through < 1.2
+expect skirt.steps < 3
+expect skirt.jerks < 12
+# over her head, from her face
+her at 300 1500 facing 1600 1500
+wait 1
+her down face
+wait 0.8
+mark
+hold toward 1300 1500 run
+until her.tumbles is rises within 1.6
+let go
+until her.state < 7 within 0.9
+expect skirt.through < 1.2
+expect skirt.steps < 3
+expect skirt.jerks < 12
+# and slowly, without a roll: there her thigh comes 9 cm out of the cloth of 2006 itself, and before 658 it was 15 with ours
+her at 300 1500 facing 1600 1500
+wait 1
+her down face
+wait 0.8
+mark
+hold CROSS
+until her.state < 7 within 4
+let go
+expect skirt.through < 7
+expect skirt.steps < 4
+expect skirt.jerks < 12

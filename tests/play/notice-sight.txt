@@ -1,0 +1,35 @@
+# An imp has to see her first: behind his back she can stand still, before him he notices her, in the dark only from nearer. Then he comes after her, and calls the others.
+room 1 168
+her unhurt on
+her at 900 1500 facing 1500 1500
+enemy 1 imp at 1500 1500 calm facing 1900 1500
+wait 3
+expect enemy.mood is calm
+expect enemy.alert < 0.1
+# he looks her way, six metres off in the light
+room 1 168
+her unhurt on
+her at 1000 1500 facing 1500 1500
+enemy 1 imp at 1500 1500 calm facing 300 1500
+her lit 1
+until enemy.mood is hunting within 4
+until enemy.away < 200 within 6
+# in the dark not from there
+room 1 168
+her unhurt on
+her at 1000 1500 facing 1500 1500
+her lit 0.6
+enemy 1 imp at 1500 1500 calm facing 300 1500
+her lit 0.6
+wait 3
+expect enemy.mood is calm
+# from the side his head goes to her before his body does
+room 1 168
+her unhurt on
+her at 1320 1500 facing 1500 1500
+enemy 1 imp at 1500 1500 calm facing 1500 1900
+her lit 1
+until enemy.alert > 0.2 within 3
+wait 0.2
+expect enemy.head < -20
+until enemy.mood is hunting within 5

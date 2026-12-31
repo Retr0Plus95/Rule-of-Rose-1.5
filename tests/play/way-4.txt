@@ -1,0 +1,755 @@
+# long
+# The main way through chapter 4 on foot, from its first scene to the first step of chapter 5 that lets her walk: every door, thing and answer
+# by hand, the scenes skipped, three saves and loads. Chapter 4 begins with three picture books: each of them is a chapter of its own (10, 11
+# and 12), and the door behind them leads into the fourth (8). What each step needs comes from "python3 tools/story.py 4" (and 10, 11, 12, 8). It needs
+# a game that has played nothing yet.
+chapter 4
+on skip
+expect step is 4002
+wait 1
+moment keep Chapter 4
+# the first book: chapter 10
+go to -735 -5
+take 2588
+on skip
+expect chapter is 10
+expect step is 10002
+door to 54
+on skip
+touch b890
+on skip
+expect step is 10004
+door to 8
+on skip
+door to 3
+on skip
+touch 8fe4
+on skip
+expect step is 10005
+door to 10
+on skip
+door to 16
+on skip
+door to 32
+on skip
+expect step is 10006
+door to 64
+on skip
+door to 78
+on skip
+expect step is 10007
+door to 96
+on skip
+touch 8f18
+on skip
+expect step is 10008
+door to 78
+on skip
+touch aa7c
+on skip
+expect step is 10009
+door to 93
+on skip
+take 2771
+on skip
+# four locks with three figures each; Brown finds the papers that tell them
+touch 98f0
+wait 3
+press CROSS 3
+wait 3
+press UP 3
+wait 0.5
+press UP 3
+wait 0.5
+press RIGHT 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press RIGHT 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press CROSS 3
+wait 2
+on skip
+expect step is 10010
+take 2772
+on skip
+brown find 2772
+door to 78
+on skip
+door to 95
+on skip
+until brown.state is 5 within 40
+take 2773
+on skip
+door to 78
+on skip
+door to 93
+on skip
+touch 9a74
+wait 3
+press CROSS 3
+wait 3
+press DOWN 3
+wait 0.5
+press RIGHT 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press RIGHT 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press CROSS 3
+wait 2
+on skip
+expect step is 10011
+take 2774
+on skip
+brown find 2774
+door to 78
+on skip
+door to 82
+on skip
+until brown.state is 5 within 40
+take 2775
+on skip
+brown find 2775
+door to 78
+on skip
+door to 98
+on skip
+door to 103
+on skip
+# seven of them eat here. She runs past, and calls him to her before he looks for the third piece: beside them he only barks
+# (she takes no harm here: whether one of them gets hold of her is luck, and the fights have tests of their own)
+her unhurt on
+go to -2421 -700
+go to -2421 -1400
+brown come
+wait 4
+brown find 2775
+until brown.state is 5 within 20
+take 2776
+on skip
+door to 98
+on skip
+her unhurt off
+door to 78
+on skip
+door to 93
+on skip
+touch 976c
+wait 3
+press CROSS 3
+wait 3
+press DOWN 3
+wait 0.5
+press RIGHT 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press RIGHT 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press CROSS 3
+wait 2
+on skip
+expect step is 10012
+take 2778
+on skip
+brown find 2778
+door to 78
+on skip
+door to 65
+on skip
+door to 74
+on skip
+until brown.state is 5 within 40
+touch 84b8
+on skip
+door to 65
+on skip
+door to 78
+on skip
+door to 93
+on skip
+touch 95e8
+wait 3
+press CROSS 3
+wait 3
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press RIGHT 3
+wait 0.5
+press UP 3
+wait 0.5
+press UP 3
+wait 0.5
+press UP 3
+wait 0.5
+press RIGHT 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press CROSS 3
+wait 2
+on skip
+expect step is 10013
+touch 94a8
+on skip
+expect step is 10015
+touch 864c
+on skip
+expect chapter is 4
+expect step is 4003
+wait 1
+moment keep the second book
+# the second book: chapter 11. The iron pipe is what she carries since chapter 3
+go to -620 0
+take 2589
+on skip
+expect chapter is 11
+expect step is 11003
+her holds iron pipe
+# three torn pages, by the scent of the pencil
+take 2743
+on skip
+door to 26
+on skip
+brown find 2743
+until brown.state is 5 within 40
+take 2856
+on skip
+brown find 2743
+door to 25
+on skip
+until brown.state is 5 within 40
+take 2857
+on skip
+brown find 2743
+door to 21
+on skip
+door to 23
+on skip
+until brown.state is 5 within 40
+# the last page brings the goat, and the door is shut until he lies there. Loaded in the middle of it, he comes in again (goat-again)
+take 2858
+on skip
+expect step is 11004
+reload
+wait 1
+on skip
+until enemies is 1 within 30
+on skip
+lead fight
+until enemies is 0 within 90
+lead off
+wait 9
+on skip
+door to 21
+on skip
+door to 25
+on skip
+door to 26
+on skip
+# on the way to them she hears them talk
+touch 9480
+on skip
+touch 9480
+on skip
+expect step is 11005
+door to 25
+on skip
+door to 29
+on skip
+door to 32
+on skip
+door to 16
+on skip
+door to 10
+on skip
+door to 3
+on skip
+door to 8
+on skip
+# two goats wait in 9, and the clock only opens when both lie there. (No harm here either: now and then they were stronger than the player of the tests)
+her unhurt on
+door to 9
+on skip
+lead fight
+until enemies is 0 within 180
+lead off
+her unhurt off
+wait 12
+on skip
+touch 870c
+on skip
+expect step is 11007
+touch 9790
+on skip
+expect chapter is 4
+expect step is 4004
+wait 1
+moment keep the third book
+# the third book: chapter 12
+go to -500 -50
+take 2590
+on skip
+expect chapter is 12
+expect step is 12002
+door to 54
+on skip
+door to 8
+on skip
+touch 90f0
+on skip
+expect step is 12003
+go to 20 295
+touch 8d88
+on skip
+expect step is 12004
+take 2745
+on skip
+door to 3
+on skip
+brown find 2745
+door to 39
+on skip
+door to 36
+on skip
+# in 44 and in 49 something is told on the way
+door to 44
+on skip
+door to 47
+on skip
+door to 47
+on skip
+door to 48
+on skip
+take 2746
+on skip
+brown find 2746
+door to 47
+on skip
+door to 49
+on skip
+door to 101
+on skip
+door to 101
+on skip
+take 2747
+on skip
+touch fdb0
+on skip
+expect step is 12005
+# the mermaid. She takes four minutes, and the player of the tests can't get out of her way: she takes no harm here, so this doesn't prove that she can be beaten fairly
+her holds iron pipe
+her unhurt on
+door to 106
+on skip
+touch 8424
+on skip
+expect step is 12006
+lead fight
+until enemies is 0 within 500
+lead off
+her unhurt off
+wait 5
+on skip
+expect step is 12008
+touch 8834
+on skip
+expect chapter is 4
+expect step is 4005
+# the door behind the books: chapter 8, the house in the garden
+touch 8774
+on skip
+expect chapter is 8
+expect step is 8003
+touch 8f9c
+on skip
+go to 212 232
+go to 140 -50
+go to 60 -660
+go to 109 -1400
+door to 129
+on skip
+door to 132
+on skip
+expect step is 8004
+go to 150 500
+go to -100 460
+go to -190 250
+go to -190 -300
+go to 0 -350
+go to 330 -390
+go to 350 -600
+door to 138
+on skip
+door to 139
+on skip
+expect step is 8005
+# the wardrobe, until the bear falls down from it
+touch 9954
+on skip
+touch 9954
+on skip
+touch 9954
+on skip
+touch 9954
+on skip
+expect step is 8006
+take 2727
+on skip
+expect step is 8007
+# half a minute later the door is unlocked from outside (at once when this game has played it before)
+wait 40
+on skip
+door to 138
+on skip
+door to 132
+on skip
+touch 9ce8
+on skip
+expect step is 8008
+door to 134
+on skip
+touch 8844
+on skip
+expect step is 8009
+door to 132
+on skip
+expect step is 8010
+go to 330 -390
+go to 0 -350
+go to -190 -300
+go to -190 250
+go to -100 460
+door to 129
+on skip
+expect step is 8011
+door to 128
+on skip
+go to 109 -1300
+go to 60 -660
+go to 140 -50
+go to 212 232
+go to -64 444
+touch 8eb0
+on skip
+expect chapter is 4
+expect step is 4006
+wait 1
+moment keep the door
+# chapter 4 itself
+touch 865c
+on skip
+expect step is 4007
+door to 8
+on skip
+door to 3
+on skip
+expect step is 4008
+take 2587
+on skip
+door to 6
+on skip
+expect step is 4009
+touch 916c
+on skip
+expect step is 4010
+door to 3
+on skip
+expect step is 4011
+door to 8
+on skip
+door to 54
+on skip
+door to 58
+on skip
+touch 8744
+on skip
+expect step is 4012
+door to 54
+on skip
+door to 8
+on skip
+door to 3
+on skip
+door to 6
+on skip
+touch 8f9c
+on skip
+expect step is 4013
+# what lies in the box falls before her feet: a step back, then she sees it
+touch a524
+on skip
+go to 780 740
+take 2690
+on skip
+brown find 2690
+door to 3
+on skip
+door to 39
+on skip
+door to 36
+on skip
+expect step is 4014
+take 2663
+on skip
+door to 44
+on skip
+# the light goes out; until somebody has run past the doors are shut (dark-again)
+touch 9f50
+wait 12
+on skip
+expect step is 4015
+door to 36
+on skip
+door to 39
+on skip
+door to 3
+on skip
+# the pig in the turbine room, with bare hands: her bag is full. What belongs to the picture books goes away then, as into a chest
+door to 10
+on skip
+door to 16
+on skip
+lead fists
+until enemies is 0 within 200
+lead off
+until enemies.dying is 0 within 9
+wait 7
+on skip
+expect her.life > 0
+her lacks ad3
+her lacks ada
+her lacks ad5
+her lacks ad7
+her lacks ad8
+her lacks ab9
+her lacks aba
+her lacks abb
+her holds iron pipe
+door to 16
+on skip
+door to 17
+on skip
+door to 18
+on skip
+expect step is 4016
+touch d0b0
+on skip
+expect step is 4017
+door to 19
+on skip
+take 2687
+on skip
+brown find 2687
+reload
+wait 1
+on skip
+door to 18
+on skip
+door to 17
+on skip
+door to 35
+on skip
+door to 32
+on skip
+door to 29
+on skip
+door to 21
+on skip
+# room 24 is two halves; the thing lies in the one behind the west door
+go to -300 -760
+door to 24
+on skip
+take 2686
+on skip
+door to 21
+on skip
+door to 20
+on skip
+door to 17
+on skip
+door to 18
+on skip
+touch 9a28
+on skip
+expect step is 4018
+door to 17
+on skip
+door to 16
+on skip
+door to 10
+on skip
+door to 3
+on skip
+door to 39
+on skip
+door to 36
+on skip
+door to 44
+on skip
+# the lift: it goes down by itself
+door to 100
+on skip
+expect room is 110
+touch 87bc
+on skip
+expect step is 4020
+# down again: the lift has a list, and its second answer is the floor she wants
+# (where she stands now another thing answers to the same button: a step to the lever first)
+go to -40 -110
+touch 8ae8
+until asks is 1 within 40
+on skip 2
+expect room is 100
+door to 102
+on skip
+expect step is 4021
+go to 2300 0
+on skip
+expect step is 4022
+# from here three times they come down on ropes, three, four and five of them
+her life 3000
+go to 2560 0
+on skip
+lead fight
+until enemies is 0 within 200
+lead off
+until enemies.dying is 0 within 9
+wait 3
+on skip
+expect her.life > 0
+# the straight way is boarded up: round by the corner door
+go to -2365 2751
+door to 103
+on skip
+go to 0 800
+on skip
+expect step is 4023
+her life 3000
+go to 10 0
+on skip
+lead fight
+until enemies is 0 within 200
+lead off
+until enemies.dying is 0 within 9
+wait 7
+on skip
+expect her.life > 0
+door to 104
+on skip
+go to 800 0
+on skip
+expect step is 4024
+her life 3000
+go to 10 0
+on skip
+lead fight
+until enemies is 0 within 200
+lead off
+until enemies.dying is 0 within 9
+wait 7
+on skip
+expect her.life > 0
+door to 99
+on skip
+reload
+wait 1
+on skip
+touch 8e10
+until asks is 1 within 40
+on skip 3
+expect room is 25
+expect step is 4025
+door to 29
+on skip
+door to 32
+on skip
+door to 16
+on skip
+door to 10
+on skip
+door to 3
+on skip
+door to 8
+on skip
+door to 54
+on skip
+# the bear lies in the passage; only when she has it does the box take it
+take 2685
+on skip
+expect step is 4026
+touch b4d8
+until asks is 1 within 40
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press DOWN 3
+wait 0.5
+press CROSS 3
+wait 3
+choose bear
+wait 1
+press CROSS 3
+wait 2
+press CROSS 3
+wait 3
+on skip 5
+expect step is 4027
+touch b928
+on skip
+expect chapter is 5
+expect room is 193
+expect step is 5002
+# tied to the post: three times she calls Brown
+wait 3
+press CIRCLE 3
+wait 9
+press CIRCLE 3
+wait 9
+press CIRCLE 3
+wait 9
+on skip
+expect step is 5003
+# loose: her first steps in chapter 5, out of the room
+door to 191
+on skip
+expect room is 191

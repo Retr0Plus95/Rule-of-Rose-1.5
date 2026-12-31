@@ -24,7 +24,7 @@ void rooms(int room, bool hunted);                              /* she is in thi
 bool due();
 void turns();                                                   /* from now on */
 
-int  den();                                                     /* where he hides: the first place that has worked for her, else the first one there is */
+int  den();                                                     /* where he hides: the first place that has worked for her, else the first one there is; with another luck than the first game's (luck.h) one of all those */
 struct Giggle
 {
     std::string name = "ev1_xavier_laught";

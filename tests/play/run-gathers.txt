@@ -1,0 +1,47 @@
+# A run begins as a walk and grows (940), and takes a step or two to stop; walking she turns in a curve and doesn't spin on the spot (941)
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 1
+# the key is answered at once
+mark
+hold LSUP
+wait 0.1
+expect her.moved > 6
+expect her.pace < 6
+wait 0.5
+expect her.pace > 7
+# a step or two to stop
+mark
+let go
+wait 0.6
+expect her.moved > 14
+expect her.moved < 40
+expect her.pace < 0.5
+# walking, a corner
+keys walk
+hold LSUP
+wait 1
+mark
+hold LSRIGHT
+wait 0.17
+expect body.turned < 50
+wait 0.6
+expect body.turned > 75
+expect body.whirls < 12
+let go
+wait 0.8
+keys run
+# off, she is at full pace almost at once
+set run_gathers = 0
+her at 113 1960 facing 113 0
+wait 1
+mark
+hold LSUP
+wait 0.2
+expect her.pace > 6.4
+let go

@@ -1,0 +1,29 @@
+# Who loses her seeks where he saw her last, then he calms down. The one beside him heard his call and came to look as well.
+room 1 168
+her unhurt on
+her at 598 1500 facing 598 1900
+enemy 1 imp at 598 1900 calm facing 598 1500
+her lit 1
+until enemy.mood is hunting within 4
+# far off behind the house, where he can't see her. (Not at 598 2122: nothing but the edge of the floor is between them there, and he looks over that, 28 December)
+her at 1950 1150 facing 1950 1100
+until enemy.mood is searching within 9
+# he goes there to look, and before he arrives she is gone, back at the other end of the yard behind him
+until enemy.x > 1200 within 30
+expect enemy.mood is searching
+her at 598 1500 facing 598 1300
+until enemy.mood is calm within 40
+expect enemy.alert < 0.36
+# struck from behind he knows at once
+room 1 168
+her unhurt on
+her holds iron pipe
+her at 1435 1500 facing 1500 1500
+enemy 1 imp at 1500 1500 calm facing 1900 1500
+wait 0.3
+expect enemy.mood is calm
+hold R1
+wait 0.3
+press CROSS 2
+until enemy.mood is hunting within 1.5
+let go

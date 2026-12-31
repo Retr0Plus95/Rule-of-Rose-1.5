@@ -1,0 +1,62 @@
+# Dying while the story keeps her in a fight: she is back at the door, and it isn't dark. In 4:102 and 4:103 the picture stayed black for good,
+# because the script that waits for the end of the fight holds back every change of room (830).
+# Room 103: four of them
+room 4 103 step 4022
+wait 4
+expect enemies is 4
+die
+until loads is 1 within 20
+until room is 103 within 20
+free
+expect her.life > 0
+# and a second time
+wait 1
+die
+until loads is 2 within 20
+until room is 103 within 20
+free
+# the way goes on
+go to 0 1100
+on skip
+door to 104
+on skip
+expect room is 104
+# Room 102: three drop down round her when she is in the middle of the room
+room 4 100 step 4021
+door to 102
+on skip
+go to 2300 0
+on skip
+go to 2500 0
+on skip
+expect enemies is 3
+die
+until loads is 1 within 20
+until room is 102 within 20
+free
+expect her.life > 0
+expect enemies is 0
+# they come again, so the scripts still hold what they held
+go to 2300 0
+on skip
+go to 2500 0
+on skip
+expect enemies is 3
+# a moment in the middle: the three are there again, and their end still opens the way
+her unhurt on
+wait 1
+moment keep three
+moment go three
+expect enemies is 3
+her unhurt on
+enemy dies
+wait 9
+on skip
+go to -3121 3330
+hold toward -3121 3500 walk
+wait 1
+press CROSS 2
+wait 2
+let go
+on skip
+expect room is 103

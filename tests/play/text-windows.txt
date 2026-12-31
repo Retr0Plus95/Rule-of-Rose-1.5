@@ -78,3 +78,14 @@ room 1 169
 wait 2
 expect windows is 0
 expect modes is 0
+# 6. the name of a room she has just walked into goes with the room: a new chapter began with "Hallway" over its question (556)
+room 1 174
+door to 173
+expect place is Hallway
+chapter 3
+expect windows is 2
+room 1 174
+door to 173
+expect place is Hallway
+room 3 35
+expect windows is 0

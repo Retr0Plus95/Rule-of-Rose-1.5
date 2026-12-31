@@ -1,0 +1,71 @@
+# The red thread leads on: when the dress is done it runs out under the Sewing Room's door and along the hallway to the door behind which the story goes on. Gone when she has been there, in every
+# room and for good. At a step of the story at which it would lead wrong it isn't there, and with its switch off never.
+room 1 199 step 1014
+yard new
+yard has sewkey cloth sewing draped cut pinned sewn ranout
+door to 200
+free
+expect sew.thread is no
+yard has ironed
+expect sew.thread is leads
+her at 1138 269 facing 1000 250
+wait 1
+picture thread-room
+set view = behind
+wait 1
+picture thread-room-behind
+door to 199
+free
+picture thread-hall-behind
+set view = original
+her at 800 60 facing 800 -200
+wait 1
+picture thread-hall
+her at 800 -330 facing 760 -450
+wait 1
+picture thread-corner
+set view = eyes
+her at 755 -450 facing 500 -450
+wait 1
+picture thread-door-eyes
+set view = original
+# saved and loaded: it still lies there
+reload
+expect sew.thread is leads
+die
+free
+expect sew.thread is leads
+# at another step of the story it would lead wrong
+room 1 199 step 1018
+expect sew.thread is no
+room 1 199 step 1013
+expect sew.thread is no
+room 1 199 step 1014
+yard has sewkey cloth sewing draped cut pinned sewn ranout ironed
+set thread_leads = 0
+wait 0.3
+expect sew.thread is no
+set thread_leads = 1
+wait 0.3
+expect sew.thread is leads
+# she has been there: gone, here and in the Sewing Room, and also in a save
+yard sew followed
+wait 0.3
+expect sew.thread is followed
+her at 800 60 facing 800 -200
+wait 1
+picture thread-gone
+reload
+expect sew.thread is followed
+door to 200
+free
+expect sew.thread is followed
+# who has the dress only after the stairs is led there too, and there it ends by itself
+yard new
+room 1 199 step 1016
+yard has sewkey cloth sewing draped cut pinned sewn ranout ironed
+wait 0.3
+expect sew.thread is leads
+door to 180
+free
+until sew.thread is followed within 6

@@ -1,0 +1,114 @@
+# The lamp over the desk in the Sick Bay. Cross puts it out and lights it again; in the dark he sees little more than half as far in there, and on his round he comes and lights it. The moth in its light can be taken in both.
+room 1 195 step 1014
+yard new
+hide new
+hide open
+hide still on
+hide lamp lit
+hide at 197 200 -30
+yard lost moth hers
+her at -770 530 facing -871 553
+wait 0.4
+expect lamp is burns
+expect lamp.light is 1.00
+expect lamp.corners is 0
+expect lamp.near is yes
+# the first time she reads what lies under it, as in 2006. After that Cross is for the lamp
+expect lamp.read is no
+press CROSS 3
+until lamp.read is yes within 3
+on
+free
+expect lamp is burns
+press CROSS 3
+until lamp is out within 1
+# from one to the other in a few steps of the game
+until lamp.light is 0.00 within 0.4
+picture lamp-out
+expect lamp.corners > 1000
+expect lamp.on.people is 0.0
+expect lamp.times is 1
+free
+# and with the next press it burns again
+wait 0.6
+press CROSS 3
+until lamp is burns within 1
+until lamp.light is 1.00 within 0.4
+picture lamp-lit
+expect lamp.corners is 0
+expect lamp.on.people > 40
+wait 0.6
+press CROSS 3
+until lamp is out within 1
+# turned away from it, or at the other end of the room, it isn't meant
+wait 0.6
+her at -770 530 facing -500 600
+wait 0.3
+expect lamp.near is no
+her at -600 530 facing -871 553
+wait 0.3
+expect lamp.near is no
+# a save, a load and dying keep it
+reload
+free
+expect lamp is out
+expect lamp.light is 0.00
+die
+wait 1
+free
+expect lamp is out
+expect lamp.light is 0.00
+hide lamp lit
+wait 0.2
+reload
+free
+expect lamp is burns
+expect lamp.light is 1.00
+# through the door and back it is as she left it; with the switch off it burns as in 2006, and Cross reads the paper
+hide lamp out
+door to 194
+free
+# it is dark in there as well when she looks in from the hallway
+her at -290 500 facing -400 500
+wait 0.3
+press CROSS 2
+wait 1.6
+picture lamp-door
+expect lamp.corners > 1000
+free
+expect room is 195
+expect lamp is out
+set lamp_out = 0
+wait 0.2
+expect lamp is no
+expect lamp.light is 1.00
+set lamp_out = 1
+wait 0.2
+expect lamp is out
+set hide_and_seek = 0
+wait 0.2
+expect lamp is no
+expect lamp.light is 1.00
+set hide_and_seek = 1
+wait 0.2
+expect lamp is out
+# wherever 2006 would say "The light is on" the press is hers for the lamp: that text can't come in the dark
+her at -770 475 facing -900 475
+wait 0.4
+expect lamp.near is yes
+press CROSS 3
+until lamp is burns within 1
+expect scene is 0
+# another chapter knows nothing of it, nor does a new game
+room 5 195
+wait 0.3
+expect lamp is no
+picture lamp-later
+expect lamp.corners is 0
+room 1 195 step 1014
+hide open
+wait 0.2
+expect lamp is burns
+click 1 195
+wait 4
+expect lamp isn't out

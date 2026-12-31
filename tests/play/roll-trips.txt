@@ -1,0 +1,41 @@
+# Once she has thrown herself to the ground out of a sprint, the third step in a row still makes her fall and lie there for a moment (791). Before, she stood again at once.
+room 1 168
+set dive_roll = 1
+set stealth = 0
+set view = behind
+her holds a00
+her at -700 1500 facing 1600 1500
+wait 0.5
+hold L3+LSUP
+wait 0.6
+press L3+LSUP+TRIANGLE 1
+hold L3+LSUP
+wait 0.1
+expect her.throws isn't no
+until her.throws is no within 1.7
+let go
+wait 1.5
+press L1+LSDOWN 1
+wait 0.45
+press L1+LSDOWN 1
+wait 0.45
+expect her.fallen is no
+press L1+LSDOWN 1
+until her.move has dmgb_wait within 1
+expect her.throws is no
+expect her.dodges is no
+until her.state is 1 within 4
+# and in the next room
+room 1 171
+set dive_roll = 1
+set stealth = 0
+set view = behind
+her at -30 -100 facing 770 -100
+wait 1.2
+press L1+LSDOWN 1
+wait 0.45
+press L1+LSDOWN 1
+wait 0.45
+press L1+LSDOWN 1
+until her.move has dmgb_wait within 1
+until her.state is 1 within 4

@@ -12,13 +12,14 @@
 
 namespace ror15::sewing
 {
-constexpr int ROOM = 200, HALLWAY = 199, FIRST_THING = 106000;  /* the numbers of its things for furnish.cpp */
+constexpr int ROOM = 200, HALLWAY = 199, STAIRS = 180, FIRST_THING = 106000;  /* the numbers of its things for furnish.cpp */
 
 bool on();                                                      /* its switch, with the yard's */
 void clears();
 bool reads(const std::string &kind, std::istringstream &in);
 void step(bool free);                                           /* every step in chapter 1. free: she can be moved, and nothing else is near */
 void anywhere();                                                /* every step in every chapter: what she has on, and how long her breath is */
+bool leads();                                                   /* the dress is done, and the thread lies there up to the door behind which the story goes on */
 bool near();                                                    /* Cross would do something here */
 void cross();
 void presses(unsigned pressed);                                 /* a picture of its own is up: the buttons are for it */

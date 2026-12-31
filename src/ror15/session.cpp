@@ -6,6 +6,7 @@
  *
  * and beside it a start for every room she comes into: the game's own save image with her place, as moments.cpp makes them. A thread of its own writes,
  * every three seconds: when the game ends in the middle, no more than that is missing, and no step waits for the disk. */
+#include "ror15/home.h"
 #include "ror15/session.h"
 #include "ror15/ask.h"
 #include "ror15/feel.h"
@@ -51,7 +52,7 @@ public:
     {
         if (m_folder.empty())
         {
-            const char       *own = std::getenv("ROR15_SESSIONS"), *last = std::getenv("ROR15_LAST");
+            const char       *own = std::getenv("ROR15_SESSIONS"), *last = home::setting("ROR15_LAST");
             const std::time_t now = std::time(nullptr);
             char              name[40];
             std::strftime(name, sizeof(name), "%Y-%m-%d %H-%M-%S", std::localtime(&now));
@@ -120,7 +121,7 @@ void padLine()
 
 bool records()
 {
-    static const bool s_played = std::getenv("ROR15_SESSIONS") != nullptr || (std::getenv("ROR15_LAST") != nullptr && std::getenv("ROR15_TESTER") == nullptr && std::getenv("ROR15_ASK") == nullptr);
+    static const bool s_played = std::getenv("ROR15_SESSIONS") != nullptr || (home::setting("ROR15_LAST") != nullptr && std::getenv("ROR15_TESTER") == nullptr && std::getenv("ROR15_ASK") == nullptr);
     return s_played && feel().record_sessions != 0.0f;
 }
 
@@ -160,9 +161,13 @@ void pad(const unsigned char *report)
     {
         std::memcpy(s_pad, report, BYTES);
         s_from = s_reads;
+#if defined(__linux__)
         std::error_code ec;
         const auto      built = fs::last_write_time("/proc/self/exe", ec);
         event("begins", ec ? "" : std::to_string(std::chrono::duration_cast<std::chrono::seconds>(std::chrono::file_clock::to_sys(built).time_since_epoch()).count()));
+#else
+        event("begins", "");
+#endif
     }
     else if (std::memcmp(s_pad, report, BYTES) != 0 || ++s_flushed >= 90)        /* also when nothing changes: a game that ends has said how long it stood */
     {

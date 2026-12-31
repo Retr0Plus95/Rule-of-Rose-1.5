@@ -18,4 +18,8 @@ struct Hand                                             // one hand as it is rig
 int   step();                                           // of the game
 bool  own();                                            // switched on, and our file is there
 Hand &hand(int side, const float *wrist, const float *finger);   // side 0 right, 1 left; both matrices as the disc's own points use them
+const Hand *drawn(int side);                             // as it was drawn last; nothing: never yet
+int   fingerOf(int point);                              // 0 the hand itself, 1 her thumb, 2 to 5 her fingers
+float bent(int side);                                   // for tests: how far her middle finger is bent, its three joints together, degrees
+float disc(int side);                                   // and how far the motion bends the disc's one finger
 } // namespace ror15::fingers

@@ -1,0 +1,913 @@
+# What she holds is beside her and not in her, and what is long or heavy stays in both her hands: standing, walking, running, stopping, turning, a step aside,
+# weapon up, sunk, and set off with (669, marks 645 and 656). All eighteen there are, four of them by number: they have a namesake of another shape. The whole table: python3 tools/carry.py --beside "both_hands = 0"
+# knife
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds a36
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# iron pipe
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# stick
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds stick
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# ice pick
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds ice pick
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# shovel
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds shovel
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# ax
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds a29
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# hammer
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds hammer
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# sickle
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds a2f
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# saw
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds saw
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# scissors
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds a2e
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# mop
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds dustpan
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# broom
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds broom
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# brush
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds deck brush
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# long ax, another one with a long handle
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds a3c
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# small sickle
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds a34
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# rusty scissors
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds a2d
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# other knife
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds a38
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# small knife
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds small knife
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+let go

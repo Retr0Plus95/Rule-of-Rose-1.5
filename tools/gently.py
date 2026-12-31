@@ -24,13 +24,14 @@ import playtest
 
 GAMES = playtest.HOME / "games"                         # game.py's: NAME.json for each open game
 LINE = playtest.HOME / "waits"                         # one small file for each program that waits its turn
-MOST, MOST_PLAYING = 5, 4
+MOST, MOST_PLAYING = 5, 2
 AWAY = 60 * 60                                          # seconds without a key: nobody plays, the window is only open
 IDLE_PLAYING = 20                                       # the same while somebody plays
 IDLE = 120                                              # seconds without a question: it closes
 WAITS = 90                                              # seconds for a free place, then it goes on anyway
 OLD = 3 * 3600                                          # seconds until the folder of a hidden game goes
 MARK = "made-by-playtest"                               # only folders with this in them are ever removed
+FOR = "only-for"                                        # and this one only as long as the program lives whose number stands in it: it is full of pictures
 
 
 def played() -> bool:
@@ -157,11 +158,19 @@ def waiting() -> bool:
 
 
 def stands(note: Path) -> bool:
-    """Is it still there? A program that was stopped hard leaves its note behind, and days later its number may belong to a browser."""
+    """Is it still there? A program that was stopped hard leaves its note behind, and days later its number may belong to a browser, or to another
+    Python program: one that began after the note was written didn't write it. (Such a note held up every film for three days.)"""
     try:
-        return note.name.isdigit() and b"python" in Path("/proc", note.name, "cmdline").read_bytes()
-    except OSError:
+        return note.name.isdigit() and b"python" in Path("/proc", note.name, "cmdline").read_bytes() and began(int(note.name)) <= note.stat().st_mtime + 1
+    except (OSError, ValueError, IndexError):
         return False
+
+
+def began(pid: int) -> float:
+    """When a program was started, as the clock on the wall says it."""
+    ticks = int(Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace").rsplit(")", 1)[1].split()[19])
+    up = float(Path("/proc/uptime").read_text(encoding="ascii").split()[0])
+    return time.time() - up + ticks / os.sysconf("SC_CLK_TCK")
 
 
 def wait_for(game, seconds: float, sock: str) -> int:
@@ -199,10 +208,12 @@ def at_work(name: str):
         yield
 
 
-def is_game(pid: int) -> bool:
-    """Whether this process is a hidden game of ours. The card of a game that ended badly stays, and its number may belong to any other program by then."""
+def is_game(pid: int, name: str) -> bool:
+    """Whether this process is the hidden game of that name. The card of a game that ended badly stays, and this PC gives its number away again within
+    minutes: to any other program, or to another hidden game, which was closed in the middle of its test in place of the dead one."""
     try:
-        return b"playtest.py" in Path(f"/proc/{pid}/cmdline").read_bytes()
+        its = Path(f"/proc/{pid}")
+        return b"playtest.py" in (its / "cmdline").read_bytes() and f"ROR15_ASK={GAMES / name}.sock".encode() in (its / "environ").read_bytes().split(b"\0")
     except OSError:
         return False
 
@@ -213,7 +224,7 @@ def _open() -> list[tuple[float, str, int]]:
     for card in GAMES.glob("*.json"):
         with contextlib.suppress(OSError, ValueError, KeyError):
             pid = json.loads(card.read_text(encoding="utf-8"))["pid"]
-            if not is_game(pid):
+            if not is_game(pid, card.stem):
                 continue
             busy = GAMES / f"{card.stem}.busy"
             found.append((max(card.stat().st_mtime, busy.stat().st_mtime if busy.exists() else 0), card.stem, pid))
@@ -228,7 +239,7 @@ def _close(name: str, pid: int) -> bool:
         except OSError:
             return False
         with contextlib.suppress(OSError):
-            if is_game(pid):
+            if is_game(pid, name):
                 os.kill(pid, signal.SIGTERM)            # playtest.py closes its game
         for end in (".json", ".sock"):
             (GAMES / f"{name}{end}").unlink(missing_ok=True)
@@ -254,14 +265,43 @@ def make_room(name: str = "") -> None:
         time.sleep(1)
 
 
+def only_for_me(folder: str | Path) -> None:
+    """This hidden game is there for one film: its folder holds a picture of every step, and /tmp is memory. It goes with clears(), or, when this program is broken off
+    before that, as soon as the next hidden game begins."""
+    (Path(folder) / FOR).write_text(str(os.getpid()), encoding="utf-8")
+
+
+def clears(folder: str | Path) -> None:
+    """That film is done, and its game closed."""
+    folder = Path(folder)
+    if (folder / MARK).is_file() and (folder / FOR).is_file():
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def _left_alone(folder: Path) -> bool:
+    try:
+        return not Path(f"/proc/{int((folder / FOR).read_text(encoding='utf-8'))}").exists()
+    except (OSError, ValueError):
+        return False
+
+
 def tidy() -> None:
-    """Folders of hidden games that ended long ago: they lie in the memory."""
-    used = set()
+    """Folders of hidden games that ended long ago: they lie in the memory. Those of a film at once, when whoever made it was broken off."""
+    used, runs = set(), {}
     for card in GAMES.glob("*.json"):
         with contextlib.suppress(OSError, ValueError):          # another folder closes its game right now, or writes its card
-            used.add(Path(json.loads(card.read_text(encoding="utf-8")).get("folder", "")).name)
+            known = json.loads(card.read_text(encoding="utf-8"))
+            used.add(name := Path(known.get("folder", "")).name)
+            if is_game(pid := known.get("pid", 0), card.stem):
+                runs[name] = pid
     for folder in Path(tempfile.gettempdir()).glob("ror15-playtest-*"):
         with contextlib.suppress(OSError):
+            if (folder / MARK).is_file() and _left_alone(folder):
+                if folder.name in runs:
+                    os.kill(runs[folder.name], signal.SIGTERM)          # nobody waits for its film any more; the folder goes the next time
+                else:
+                    shutil.rmtree(folder)
+                continue
             log = folder / "game.log"
             if folder.name not in used and (folder / MARK).is_file() and time.time() - (log if log.exists() else folder).stat().st_mtime > OLD:
                 shutil.rmtree(folder)

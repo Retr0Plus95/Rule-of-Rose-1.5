@@ -1,5 +1,6 @@
 /* Bare hands: a scared girl, no fighter. Punch, swipe, and a kick that puts a weak one on the floor, so she can run or finish it.
  * And the grab: she tears herself loose with any button or the stick, as long as her breath lasts. All with her own moves. */
+#include "ror15/grip.h"
 #include "ror15/controls.h"
 #include "ror15/fights.h"
 #include "ror15/tuned.h"
@@ -10,6 +11,7 @@
 #include "ror15/block.h"
 #include "ror15/chain.h"
 #include "ror15/feel.h"
+#include "ror15/fists.h"
 #include "ror15/swing.h"
 #include "ror15/blows.h"
 
@@ -242,7 +244,11 @@ int handDamage(unsigned oid, int damage)
     if (s_hits < 8)
         s_hit[s_hits++] = oid;
     if (!bare(pc))
+    {
+        if (EmyMain *emy = g_emyManager.findEmy(oid); fists::flies() > 0.0f && emy != nullptr && emy->GetType() <= 2)       /* not a boss: he stands like a wall */
+            brawl::flies(oid, fists::flies());
         return damage;
+    }
     float times = feel().hand_damage;
     brawl::lands(oid);
     if (brawl::doing() && g_emyManager.testEmyHittable(oid) != 0)
@@ -254,21 +260,30 @@ int handDamage(unsigned oid, int damage)
     return (int)std::lround((float)damage * times);
 }
 
+static int   s_tugged = -100;               /* the last step in which somebody held her and she could pull */
+static float s_force;                       /* tugs that count so far */
+
+float gripPulled()
+{
+    const int since = gameStep() - s_tugged;
+    return since < 0 || since > std::max(5, grippedFor()) ? 0.0f : std::clamp(s_force / NEED, 0.0f, 1.0f);
+}
+
 bool struggle(MagLifePC *pc, BedPad *pad)
 {
-    static int   s_last = -100, s_flips, s_began;
-    static float s_force;
+    static int s_flips, s_began;
     if (feel().hands == 0.0f)
         return false;
     const int now = gameStep();
-    if (now - s_last > 5 || now < s_last)
+    /* Another one strikes her while she is held: what she has pulled so far still counts. It was lost each time, and with two of them striking in turn nobody got free: up to 18 s. */
+    if (now < s_tugged || now - s_tugged > std::max(5, grippedFor()))
     {
         s_force = 0.0f;
         s_flips = 0;
         s_began = now;
     }
-    s_last = now;
-    int tugs = __builtin_popcount(pad->m_trig & 0xfc00) > 0;            /* any of the face buttons, L1, R1: one tug, however many */
+    s_tugged = now;
+    int tugs = (pad->m_trig & 0xfc00) != 0;           /* any of the face buttons, L1, R1: one tug, however many */
     if (pad->m_quad_flips > s_flips)
         tugs++;
     s_flips = pad->m_quad_flips;

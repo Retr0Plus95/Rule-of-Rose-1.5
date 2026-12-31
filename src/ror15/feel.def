@@ -14,6 +14,10 @@
 #ifndef NEXT
 #define NEXT(what)
 #endif
+/* As in 2006 (0), deeper (1) or deepest (2): the user picks by ear, so 1.5 has no value of its own yet (deep.def) */
+#ifndef SOUND
+#define SOUND(name, label) SLIDER(name, 0.0f, TRIED, 0.0f, 2.0f, label, "0: as in 2006, 1: deeper, 2: deepest")
+#endif
 #ifndef SWITCH
 #define SWITCH(name, now, label, help) SLIDER(name, 0.0f, now, 0.0f, 1.0f, label, help)
 #endif
@@ -25,7 +29,7 @@ SLIDER(walk_speed, 1.0f, 1.15f, 0.5f, 2.0f, "Walk", "1 is the 2006 game")
 SLIDER(sprint_speed, 1.0f, 1.3f, 1.0f, 2.0f, "Sprint", "Times running, with L3 or Shift, while her breath lasts. 1: no sprint")
 SLIDER(turn_speed, 1.0f, 1.6f, 0.5f, 3.0f, "Turn", "1 is the 2006 game")
 SLIDER(turn_lean, 0.0f, 1.0f, 0.0f, 2.0f, "Leans into turns", "Running, a turn is a curve and costs some pace. 0: on the spot, as in 2006")
-SLIDER(turn_animation, 1.0f, 2.2f, 0.0f, 3.0f, "Turn-around", "How fast she plays the move for turning right around.\n1 is the 2006 game, 0: none, she just spins")
+SLIDER(turn_animation, 1.0f, 1.4f, 0.0f, 3.0f, "Turn-around", "How fast she plays the move for turning right around.\n1 is the 2006 game, 0: none, she just spins")
 SWITCH(turn_pace, 1.0f, "Turns round at her own pace", "Running: no dart ahead before she turns, and she runs on out of the turn.\nOff: her way gets faster with the turn-around above, and she starts anew after it")
 SWITCH(sprint_tap, 0.0f, "A tap keeps her sprinting", "A short tap on the sprint button and she sprints until she stops or her breath is gone. Off: only while it is held")
 SWITCH(quick_turn, 1.0f, "Tap sprint to turn around", "Shift or L3 while standing. In the two new views also: pull back and press sprint.")
@@ -43,13 +47,28 @@ SWITCH(weapon_low, 1.0f, "Alone she lets it sink", "With nobody near, what she h
 SWITCH(armed_walk, 1.0f, "Walks with her whole body", "Weapon up: she stands and walks upright, on the legs of the game's own walk, run and backward walk, and a foot that stands stays there. The stick a little:\nas slow as before. All the way: three quarters of her run, half of it backwards. Let go on the way, she turns into it as she goes. Off: small quick steps at one pace. Needs Light feet")
 SWITCH(armed_turns, 1.0f, "Alone she turns to where she goes", "Weapon up and nobody near: she turns to where she walks, but the stick pulled back makes her step backwards. With somebody near she keeps facing him and goes round him.\nOff: she always keeps facing the way she did when she raised it")
 SWITCH(armed_sprint, 1.0f, "Sprint lowers the weapon", "Weapon up, and the sprint button held while she goes: it sinks to her side and she runs. Let go, and it comes up again. Off: no sprint with it up")
+SWITCH(armed_kick, 1.0f, "Kicks with a weapon in her hands", "Weapon up and Triangle (E): a kick that sends whoever stands before her back and hardly hurts him. Both hands stay on the weapon.\nOff: she pushes with one hand")
+SWITCH(edge_first, 1.0f, "The edge goes first", "Axes, saw and sickles lie in her hand with the edge away from her, the way she strikes. A blow reaches as far as ever.\nOff: the edge towards her face, and she strikes with the back of it")
+SWITCH(both_hands, 1.0f, "Both hands on it, and it beside her", "What is long or heavy stays in both her hands when she stands, walks, runs, stops and turns, and nothing she holds goes through her body or her dress.\nHow far a blow reaches and how long it takes is as ever. Off: walking, she lets go of it with one hand, and it goes through her")
+SWITCH(skirt_lies, 1.0f, "Her dress lies on her legs", "Up stairs, in a step aside, setting off and stopping no leg comes through the cloth: it is lifted as far as the leg needs, and falls back.\nOff: it hangs as the motion of 2006 has it, wherever her legs are")
 SWITCH(armed_fear, 1.0f, "Her fear shows", "Weapon up: she breathes quicker, her hands tremble now and then, and with nobody near she looks over her shoulder.\nIt never slows her or a button down. Off: none of it")
 SWITCH(way_paces, 1.0f, "Backwards is slower", "Weapon up: forwards as quick as ever, sideways a tenth slower, backwards a fifth. Off: every way as quick, as in 2006")
 SWITCH(leap, 1.0f, "Leap", "L1 (R) with the sprint button: far, over and between them, at any time. Costs half of all her breath.\nWithout sprint, running straight on: a jump over low things and low blows")
 SWITCH(jump_spot, 1.0f, "Jump where she stands", "L1 (R) without a direction and with her hands down. Off: a step back")
-SWITCH(dive, 1.0f, "Dive", "Triangle (E) while she sprints. It goes far, costs two petals, and she lies on the floor for a moment")
+SWITCH(dive, 1.0f, "Small leap", "Triangle (E) while she sprints: a small leap over whoever is low, and on she runs. It costs two petals")
+SWITCH(head_room, 1.0f, "Her head stays out of the walls", "Falling or thrown down before a wall, a shut door or furniture she comes to lie that much further back,\nand a blow doesn't bend her into one. Off: she lies in it, as in 2006")
+SLIDER(dive_roll, 0.0f, 3.0f, 0.0f, 3.0f, "What the small leap is", "3: she leaps off one foot, lands on her feet and runs on   2: a roll over her shoulder\n1: she throws herself to the ground, arms first, and scrambles up   0: she lands on her face and lies there for a moment")
 SLIDER(sprint_button, 0.0f, 0.0f, 0.0f, 3.0f, "Sprint button", "0: L3 (Shift)   1: R2 (X)   2: L1 (R)   3: L2 (Z)\nWhat was on it moves to L3")
 SWITCH(turn_button, 1.0f, "Turn button", "R2 (X) while she runs or walks. A tap: right around. Held: tight corners at full pace.\nStanding, it changes the camera as in 2006")
+SWITCH(turn_here, 1.0f, "Turns where she stands", "The turn button, out of a walk or a run as well: she stops at once, looks round, and turns on the spot in two quick steps. Only then she goes on.\nOff: running, she goes on for a metre while she turns")
+SWITCH(crouch, 1.0f, "Crouch", "R3, on the keyboard a tap on Ctrl: down, and up again. She walks slowly and quietly, is seen from less far, and low furniture hides her.\nA sprint, a blow, a step aside or a hit bring her up. The next view is Select with R3 then (V as ever). Off: R3 is the next view, a tap on Ctrl keeps her walking")
+SWITCH(turn_legs, 1.0f, "Legs that turn with her", "In a curve and round a corner she takes shorter and quicker steps, and sets each foot down where she is going to stand. Her legs don't cross.\nOff: she turns over the foot she stands on")
+SWITCH(walk_key, 1.0f, "Caps Lock: walk or run", "On the keyboard: she walks until it is pressed again. Shift sprints out of a walk too, and Ctrl held is the other one of the two.\nOff: only Ctrl held makes her walk")
+SWITCH(stick_round, 1.0f, "The stick is heard all round", "On a controller: a small push makes her walk slowly, and she goes exactly where the stick points.\nOff: as in 2006 the first quarter does nothing, and near straight on, back and the sides every way is pulled to it")
+SWITCH(finds_way, 1.0f, "Keys keep to a path", "Running with the keys and the cameras of 2006 she keeps to a path that lies a little beside one of the eight ways.\nOff: she runs into its edge and along it")
+SWITCH(run_gathers, 1.0f, "A run begins as a walk", "From standing she takes a step or two of walking that grow into the run, and a step or two to stop.\nOff: at full pace almost at once")
+SWITCH(turn_even, 1.0f, "Turns in one even curve", "Walking and running she leans into a curve on full strides, and keys pressed one after the other make one curve. Thrown right back, she plants a foot\nand pushes off, the move of 2006. Weapon up and nobody near she goes where she faces. Off: quicker, on short steps")
+SWITCH(turn_calm, 1.0f, "No turn a body can't do", "Sprinting she takes a wider curve and leans into it. Along a wall, and with her fists up, her hips don't jump round,\nand a foot in the air goes round with her. Off: quicker, and sometimes her legs cross")
 SWITCH(pace_eases, 1.0f, "A little weight", "Full pace in a fifth of a second, a short step to stop, and a walk that follows the stick.\nOff: at once, as in 2006")
 SWITCH(effort_only, 1.0f, "Only effort costs breath", "Sprinting, stepping aside, leaping, kicking. Running is free, and the longer she rests the quicker it\ncomes back. Off: running costs as in 2006, stepping aside doesn't")
 SLIDER(limp_below, 0.3f, 0.2f, 0.05f, 0.5f, "Limps below", "This part of her life. 0.3 is the 2006 game")
@@ -72,24 +91,31 @@ SWITCH(door_pace, 1.0f, "Doors follow her pace", "Walking she goes through quiet
 SWITCH(door_reach, 1.0f, "Doors don't need the exact spot", "Cross opens a door she looks at from 40 cm further away, too. Off: only right before it, as in 2006")
 SWITCH(enemies_roam, 1.0f, "Enemies walk between rooms", "One from next door may come in through a door she has used: after a while by himself, or soon when she is loud near it.\nNeeds the switch below. Off: everybody stays in his room, as in 2006")
 SWITCH(enemies_follow, 1.0f, "Some come after her through doors", "Imps, pigs and goats close behind her, two at most: first the handle moves, then they are in.\nStanding right at the door she holds it shut, as long as her breath lasts. Off: a door ends every chase, as in 2006")
+SWITCH(follow_seen, 1.0f, "One sees them come through it", "The room behind shows while they open the door, they stand in it, and then they walk in.\nOff: the opening is black, and they are on this side of it from one moment to the next")
 SWITCH(door_known, 1.0f, "Doors she knows need no button", "Once she has been through a door, walking into it is enough: she pushes it open and goes on.\nOff: Cross at every door, every time, as in 2006")
-SWITCH(slip, 1.0f, "She slips past edges", "And works herself free. Off: she stops dead at them, as in 2006")
+SWITCH(door_gives, 1.0f, "An open door gives way", "Walking against the leaf of the door she came through she pushes it on, as far as there is room, and it falls shut behind her.\nOff: it stands in her way like a wall")
+SWITCH(slip, 1.0f, "She slips past edges", "Along walls, round corners and furniture, at the pace the angle leaves her. Straight before a wall she stands.\nOff: she hangs and trembles on them, and runs aside before a wall, as in 2006")
 SWITCH(early_press, 1.0f, "Cross a moment early counts", "And while she walks or runs. Off: she takes things up only standing still, as in 2006")
 SWITCH(endless_breath, TRIED, "Never out of breath", "For looking around quickly")
 
 TITLE("Saving")
 SWITCH(autosave, 1.0f, "Autosave at every door", "The last three rooms, apart from your own saves")
+SWITCH(outfits, 1.0f, "Outfits", "The five outfits of the disc: before a new game, and in the Workshop")
 SWITCH(record_sessions, 1.0f, "Record my sessions", "Your buttons in the game and what came of them, with a start at every door: so any spot can be watched again.\nOnly on this PC, only what the game itself hears, never what you type into ROR. A small red dot says that it runs")
+SWITCH(ask_newer, 1.0f, "Say when there is a newer version", "A download asks GitHub once at the start, only for the name of the newest release. Nothing about you or your PC is told")
 SWITCH(death_door, 1.0f, "Dying takes her back to the door", "Off: to the title, as in 2006")
 SWITCH(death_cost, 1.0f, "Dying costs something", "What she held lies where she fell, a step more worn, and her rose loses a petal\nuntil she takes it up again.")
 SWITCH(boss_keeps, 1.0f, "A boss takes nothing from her", "Dying at a boss: she is at the door again with her weapon, her breath, her rose and everything else as she came in.\nOff: he costs what anybody costs.")
 
 TITLE("What she notices")
-SWITCH(head_turns, 1.0f, "She turns her head to what she can use", "To a thing that lies there and to a place where something can be done, a step and a half away.\nNever with an enemy near. Off: she looks straight ahead, as in 2006")
+SWITCH(head_turns, 1.0f, "She turns her head to what she can use", "To a thing that lies there and to a place where something can be done, from an arm's length.\nNever in a fight and never in a scene. Off: she looks straight ahead, as in 2006")
 SWITCH(glints, 1.0f, "Our things flicker too, places glint", "What she left, lost or threw flickers like the things of 2006.\nThrough her own eyes a place where something can be done glints faintly")
 
 TITLE("The table of buttons")
-SLIDER(controls, 0.0f, 0.0f, 0.0f, 2.0f, "All controls beside the picture", "What every key and every button does, and which one is pressed: it lights up, and a tick says that the game has done it.\n0: off. 1: what works right now. 2: all of them. F9 goes through the three")
+SWITCH(controls, 0.0f, "The list of keys beside the picture", "What every key and every button does, and which one is pressed: it lights up, and a tick says that the game has done it.\nF9 shows it and hides it, in the form it had last")
+SLIDER(controls_form, 1.0f, 1.0f, 1.0f, 2.0f, "Now, or all", "What the list shows. 1: what works right now. 2: all of them")
+SLIDER(controls_size, 0.5f, 0.5f, 0.35f, 1.2f, "List: size", "1: as large as it was until 28 December")
+SLIDER(controls_strength, 0.6f, 0.6f, 0.0f, 1.0f, "List: strength", "1: a dark slate. 0: only the chalk, over the game")
 NEXT(controlsButton)
 
 TITLE("Scenes and films")
@@ -109,6 +135,7 @@ SWITCH(step_in, 1.0f, "Enemies step into their blow", "The last bit, so a claw a
 SLIDER(enemy_edge, 0.0f, 4.0f, 0.0f, 15.0f, "Enemies easier to hit", "Centimetres around them that count as well")
 SLIDER(her_edge, 0.0f, 2.0f, 0.0f, 6.0f, "Jennifer harder to hit", "Centimetres of her that don't count")
 SLIDER(hurt_row, 0.0f, 3.0f, 0.0f, 8.0f, "Hits in a row, then she falls", "On the floor and until she stands nothing hits her. A direction gets her up faster. 0: no end to it, as in 2006")
+SWITCH(fall_frees, 1.0f, "Knocked down, she rolls away", "On the floor a direction rolls her that way and onto her feet. When somebody held her, the blow tears her out of his hands,\nand he can't grab her again at once. Off: he goes down with her and still has her when she stands, as in 2006")
 SWITCH(hurt_run, 1.0f, "A small hit doesn't stop her run", "It costs life all the same")
 SWITCH(chain_hits, 1.0f, "The whole row of blows lands", "The second and third as well, on one that still reels from the first. In 2006 they did nothing")
 SLIDER(hit_weight, 0.0f, 1.0f, 0.0f, 2.0f, "Weight of a hit", "Everything stands still for a blink when a blow lands, hers or theirs, longer when it is a hard one.\n0: as in 2006")
@@ -118,7 +145,7 @@ SWITCH(boss_talks, 1.0f, "Hoffman talks while he fights", "With lines that are o
 SWITCH(enemy_reacts, 1.0f, "Enemies go with a blow", "The part you struck bends the way the weapon went. A heavy blow makes them stumble that way, and against a wall or a table they fall.\nOff: they all jerk the same way, and dice decide about the rest, as in 2006")
 SWITCH(balance, 1.0f, "Balance and the finishing blow", "Blows, block and above all a blow turned aside cost them their balance. Near the end they sway, then they go down\nand are open for one finishing blow. Left alone they find their feet again")
 SWITCH(break_off, 1.0f, "Think better of a blow", "Until the weapon swings forward, block and step aside begin at once. Off: only after the blow")
-SLIDER(hit_sound, 0.0f, 0.0f, 0.0f, 1.5f, "Deep hits", "A second, deeper sound under every hit of hers, and a thud under the heavy ones. 0: only the sound of 2006")
+SWITCH(wall_blows, 1.0f, "A wall stops her weapon", "It sounds, stands there and costs her a moment, long with a heavy one, hardly with a knife. In a narrow hallway\nthe quick blow is the right one. Off: through the wall, as in 2006")
 SLIDER(hit_shake, 0.0f, 1.0f, 0.0f, 2.0f, "The camera feels a hit", "It shakes a little. 0: never")
 SWITCH(blow_turns, 1.0f, "Each blow turns toward the enemy", "Also the second and third of a row. Off: only the first one, as in 2006")
 SWITCH(chalk_marks, 1.0f, "Her breath and the marks in chalk", "The rose, the marks over their heads and the scratches at the edge, drawn with the chalk and the red of her bag. Off: in our own crayon")
@@ -132,6 +159,17 @@ SWITCH(new_blows, 1.0f, "Narrow and wide blows, and out of every move", "Weapon 
 SWITCH(block, 1.0f, "Block, turn aside, push away", "Weapon up: hold Circle (C) and she takes a blow on her weapon. Part of it gets through, it costs breath and wears the weapon.\nPressed just before the blow lands it turns it aside, and Cross strikes back at once. Cross out of the block pushes:\nsmall ones fall, big ones push her. Off: Circle steps aside")
 SWITCH(charge, 1.0f, "Hold a blow to charge it", "It hurts more and breaks their balance, costs breath, and is lost when she is hit")
 
+/* on a page of its own: Feel, Her hits */
+SOUND(hit_hands, "Bare hands and feet")
+SOUND(hit_small, "Knives, scissors, fork")
+SOUND(hit_blades, "Sickle and rapier")
+SOUND(hit_sticks, "Broom, mop and stick")
+SOUND(hit_iron, "Iron pipe and saw")
+SOUND(hit_hammers, "Hammers")
+SOUND(hit_axes, "Axes and shovel")
+SOUND(hit_wood, "Any of them against wood")
+SOUND(hit_stone, "Any of them against stone")
+
 TITLE("Our own rooms")
 SWITCH(own_rooms, 1.0f, "Our furniture in the rooms", "What was set down, moved or hidden in the Build tab. Off: every room as it was in 2006, also in a save made with it on")
 
@@ -141,14 +179,23 @@ SWITCH(more_children, 1.0f, "More children upstairs", "Hide and seek: before it 
 SWITCH(hide_traces, 1.0f, "Floors and wet footprints upstairs", "Hide and seek: loose boards creak under whoever steps on them, and the boy waters the pots on the balcony, so his wet shoes show for a while where he has gone. Off: neither of it")
 SWITCH(sweet_buys, 1.0f, "A sweet buys her free", "Hide and seek: when the boy has her he holds out his hand. A sweet laid into it, and he lets her go and leaves her alone for a while. Off: he takes nothing")
 SWITCH(comforts, 1.0f, "The crying girl can be comforted", "Hide and seek: the ribbon or a sweet laid into her lap, and she stops crying. She stands by the wall then, looks to where the boy is, and gives the ribbon back when it is over. Off: she only cries")
+SWITCH(poster_remembers, 1.0f, "The poster remembers", "Hide and seek: on the back of the treasure hunt's poster a child draws what has happened to her: caught, hidden, found, the crying girl comforted. Off: only the map")
+SLIDER(puzzle_help, 0.0f, 1.0f, 0.0f, 2.0f, "Puzzle help", "Chapter 1: how soon something helps after mistakes. Clearer drawings, a look at her own dress, children who look less far, the doll's head.\n0: never. 1: late. 2: early. With the list of controls up (F9) the key H goes through the three")
+SWITCH(second_time, 1.0f, "Different the second time", "A new game after the first one: the loose boards upstairs, the pieces of the dress, where the boy hides at the end and what lies in the wrong drawers are not where they were. Fixed for the whole game. Off: always as in the first one")
+SWITCH(lamp_out, 1.0f, "The lamp in the Sick Bay goes out", "Hide and seek: Cross puts out the lamp over the desk, and lights it again. In the dark the boys see little more than half as far in there; on his round he comes and lights it. Off: it always burns")
 SWITCH(strokes, 1.0f, "Chalk strokes on the Sickroom's door", "Hide and seek: one on its inside for each time she was caught, up to three. Off: the door stays clean")
 SWITCH(holds_breath, 1.0f, "Lean out and hold her breath", "Hide and seek: in a hiding place she can lean out to see more, and hold her breath while he looks. Which buttons: F9. Off: she only sits there")
 SWITCH(map_upstairs, 1.0f, "Upstairs on the treasure map", "Hide and seek: the back of the poster shows the rooms upstairs as well once she has been let in, and where she last heard the boy. Not where he is. Off: only the house below")
 SWITCH(drawn_upstairs, 1.0f, "The children draw her", "Hide and seek: in each of the four rooms hangs a drawing of the new girl, and one thing she wears is drawn with care. The Sewing Room asks for it. Off: nothing hangs there")
 SWITCH(hide_end, 1.0f, "At the end he hides", "Hide and seek: when the boy has given up often enough, or has caught her often enough, or she was in all four rooms unhunted, he hides and she looks for him.\nHe gives back what he has picked up, and that is the end of it. Off: he goes on seeking her")
 SWITCH(sewing_room, 1.0f, "The Sewing Room", "Chapter 1: the puzzle for her own dress behind the shut door of the upper hallway, and the rabbit that is mended there and gives her a longer breath. Off: the door stays shut, as in 2006")
+SWITCH(doll_turns, 1.0f, "The doll turns its head", "The Sewing Room: its face is towards the stop that comes next. It is never seen moving, only heard. Off: it looks straight ahead")
+SWITCH(thread_leads, 1.0f, "The red thread leads on", "When her dress is done the thread runs out under the Sewing Room's door and along the hallway, to where the story goes on. Gone when she has come there. Off: it ends with the dress")
+SWITCH(rabbit_watches, 1.0f, "The rabbit watches", "When it has both eyes again, its picture in her bag looks towards whoever is near. Off: it looks straight ahead")
 SWITCH(own_dress, 1.0f, "Her own dress", "What she has sewn she may wear, in every chapter; in scenes she wears her usual one. Off: always the usual one")
 SWITCH(sickroom, 1.0f, "Caught: the puzzle in the Sickroom", "Chapter 1: she looks for a key to get out, and pretends to sleep when he looks in. Off: a guard who goes away, then a bolt, then an open door")
+
+SWITCH(own_scenes, 1.0f, "Our own scenes", "Small events that 2006 didn't have: each is a text file in mods/ror15/scenes. The story never needs them, and they end at once when it goes on. Hold START to skip one. Off: none of them")
 
 TITLE("Bosses")
 SWITCH(hoffman, 1.0f, "Hoffman: the new fight", "The first boss, in chapter 3: four parts, every blow warns. Off: the fight of 2006")
@@ -158,10 +205,10 @@ SWITCH(hands, 1.0f, "Punch, swipe and kick", "The kick puts a weak one on the fl
 SLIDER(hand_damage, 1.0f, 1.25f, 0.5f, 3.0f, "Her hands hurt", "Times the original")
 
 TITLE("Enemies")
-SWITCH(stealth, TRIED, "They have to notice her first", "Imps, pigs and goats see, hear, search and give up.\nLeft Ctrl or a softly held stick: she creeps")
+SWITCH(stealth, 1.0f, "They have to notice her first", "Imps, pigs and goats see, hear, search and give up. In the dark they see less far.\nLeft Ctrl or a softly held stick: she creeps. Off: everybody knows of her at once, as in 2006")
 SWITCH(signs, TRIED, "Show what they think", "A question mark or an exclamation mark over the head")
-SLIDER(enemy_sight, 900.0f, TRIED, 100.0f, 3000.0f, "They see", "How far, in centimetres")
-SLIDER(enemy_hearing, 1.0f, TRIED, 0.0f, 3.0f, "They hear", "0: deaf")
+SLIDER(enemy_sight, 900.0f, 900.0f, 100.0f, 3000.0f, "They see", "How far, in centimetres")
+SLIDER(enemy_hearing, 1.0f, 1.0f, 0.0f, 3.0f, "They hear", "0: deaf")
 SLIDER(back_strike, 1.0f, TRIED, 1.0f, 10.0f, "Strike from behind", "Times the damage, on one that hasn't noticed her")
 
 #ifndef VIEW
@@ -178,6 +225,7 @@ SWITCH(wall_view, 1.0f, "Near a wall it looks over her head", "The view behind h
 SWITCH(beam_view, 1.0f, "Nothing painted hides her", "The view behind her: a beam or a post that no wall knows of stands between the camera and her. After a moment it comes before it")
 
 SWITCH(classic_soft, 1.0f, "The classic cameras glide", "They turn and travel softly after her, move over to a camera close by instead of cutting,\nand never cut twice within a second. Off: as in 2006")
+SWITCH(cut_steers, 1.0f, "She keeps her way at a cut", "The classic cameras: the picture cuts, she runs on where she ran. A second key to steer, or letting go for a blink, bends her way and no more.\nOff: then the stick counts by the new picture at once, and she swings round")
 SWITCH(classic_fair, 1.0f, "No classic camera hides an enemy beside her", "It moves back or aside a little until both are in the picture. Off: as in 2006")
 
 /* Through her eyes, on the same page. */
@@ -185,13 +233,16 @@ SWITCH(eyes_free, 1.0f, "Steps where the stick points", "Sideways and back witho
 SLIDER(eyes_sway, 0.0f, 1.0f, 0.0f, 2.0f, "Sway", "With her steps and her breath. 0: a steady view")
 SLIDER(eyes_wide, 0.0f, 78.0f, 0.0f, 110.0f, "Width", "Of the view, in degrees. 0: as the room's own camera, often narrow")
 SWITCH(own_blows, 1.0f, "She fights like a frightened girl", "Cross: blows that never look the same twice. Square: a kick, a stomp when somebody lies there or she looks down.\nThe same in every view. Off: punch, swipe and kick as before")
+SWITCH(panic_blows, 1.0f, "Panicked blows", "No two of them come at quite the same pace, the third has all of her in it and she has to find her feet after it.\nWhoever strikes on and on without a breath gets weaker, until she stops for a moment. Off: as quick as the button, each like the last")
 SWITCH(fist_rows, 1.0f, "Her blows go together", "Punch, punch, swipe. Punch, punch, kick. Punch and push. Kick and stomp. A step aside and her elbow. Out of a sprint a running kick.\nBetween two of them she doesn't go back into her guard, and he takes them where they land. Off: each blow by itself")
 SWITCH(own_fists, 1.0f, "Bare hands: fists in the picture", "Guard, blows, kick and push are made for this view, with fingers that close. Off: the arms as the disc moves them")
 SWITCH(eyes_body, 1.0f, "Her hands and body show", "Off: nothing of her")
 SWITCH(own_hands, 0.0f, "Her new hands", "All fingers with their joints, in all three views. Off: the hands of 2006")
+SWITCH(loose_hands, 1.0f, "Her empty hands are loose", "With nothing in them her new hands are half open while she stands and walks, and open while she runs. They close for what she does with them.\nOff: half closed, as round a handle")
 
 #undef TITLE
 #undef NEXT
 #undef SWITCH
+#undef SOUND
 #undef SLIDER
 #undef VIEW

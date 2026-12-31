@@ -1,0 +1,53 @@
+# Brown isn't there in two fights of chapter 4, and a script listens to his three buttons: she calls, and a text says that nobody answers.
+# In a fight they are her kick, her push and her block, and each of them brought that text into the middle of it.
+room 4 103 step 4022
+her unhurt on
+enemy life 3000
+wait 5
+hold R1
+wait 0.5
+press SQUARE 1
+wait 1
+expect reads is 0
+press TRIANGLE 1
+wait 1
+expect reads is 0
+hold R1+CIRCLE
+wait 0.4
+expect reads is 0
+hold R1
+wait 0.6
+expect reads is 0
+let go
+# somebody holds her: any button is a tug
+until her.held > 0 within 60
+press SQUARE 1
+wait 0.2
+press TRIANGLE 1
+wait 0.2
+press CIRCLE 1
+wait 0.4
+expect reads is 0
+# with her hands down, and nobody holds her, she calls as before
+room 4 104 step 4023
+her unhurt on
+set stealth = 0
+wait 1.5
+expect her.state < 4
+press SQUARE 1
+until reads is 1 within 6
+on
+# The whole fight with her bare hands: when the last one lies there, the ropes are gone and the way is free
+room 4 103 step 4022
+her unhurt on
+enemy life 200
+lead fists
+until enemies is 0 within 90
+lead off
+until enemies.dying is 0 within 7
+wait 6
+on skip
+expect enemies.nowhere is 0
+door to 104
+on skip
+expect room is 104

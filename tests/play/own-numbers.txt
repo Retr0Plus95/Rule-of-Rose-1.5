@@ -1,0 +1,12 @@
+# Whoever we bring, or whoever follows her through a door, has a number no script uses. In chapter 2 the story brings more of them into this room when some have died, by numbers of its own:
+# one of them took the place of ours, and ours stood there dead for good, and nothing could move him.
+room 2 10 step 2025
+her unhurt on
+wait 0.5
+her at place 1
+enemy 1 imp
+wait 1
+enemy dies
+wait 9
+expect enemies > 0
+expect enemies.dying is 0

@@ -1,0 +1,24 @@
+# Another weapon while a body like hers stands in the scene a second time, for the sleeves of a mixed outfit: both share one model, and the game went on with the number
+# of the old weapon's move in the shorter table of the new weapon. It read past its end, and once it crashed (join 92)
+room 1 168
+outfit sleeves 1
+wait 1
+outfit dress 1
+wait 1
+expect her.shared is yes
+her holds iron pipe
+hold R1
+wait 0.8
+expect her.move.known is yes
+her holds bare hands
+expect her.move.known is yes
+wait 0.3
+expect her.move.known is yes
+expect her.state is 5
+her holds knife
+expect her.move.known is yes
+press R1+CROSS 1
+until her.state is 10 within 0.3
+her holds bare hands
+expect her.move.known is yes
+let go

@@ -132,6 +132,13 @@ void comes(unsigned oid)
     s_all.erase(oid);
 }
 
+/* Struck dead while he sat there he got up first, stood, and only then lay down dead: the story heard of it four seconds after the blow. And one who swayed swayed on, and breathed, dead on the floor. */
+void dies(unsigned oid)
+{
+    if (s_all.erase(oid) != 0)
+        leans(actorOf(oid), 0.0f);
+}
+
 bool reels(int slot)
 {
     EmyMain   *emy = g_emyManager.m_emy[slot];
@@ -238,7 +245,7 @@ float weighs()
 void shows(unsigned oid, float lost, int calm)
 {
     const bool sways = lost >= SWAYS && lost < 1.0f;
-    leans(actorOf(oid), sways ? std::sin((float)gameStep() * 0.19f) * SWAY * lost : 0.0f);
+    leans(actorOf(oid), sways ? std::sin((float)sinceBegin() * 0.19f) * SWAY * lost : 0.0f);
     const bool boss = boss::ours(oid);
     if (!sways || calm % ((int)BREATH_EVERY * (boss ? 2 : 1)) != 10)
         return;

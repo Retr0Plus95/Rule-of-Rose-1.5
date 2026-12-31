@@ -31,6 +31,8 @@ touch 86cc
 wait 1
 on skip
 expect step is 3009
+# two things to look at lie side by side: from the right, so that it is this one. From 90 -200 it was this one only while she stopped 14 degrees beside where she was sent
+go to 100 -200
 touch 8c38
 until asks is 1 within 40
 on skip 2
@@ -139,12 +141,13 @@ on skip
 door to 39
 on skip
 reload
-wait 3
+wait 1
 expect step is 3022
-# Hoffman. Whoever comes after her through the door stays out of it. She has the pipe from room 5; a full life she gets here.
+# Hoffman. Whoever comes after her through the door stays out of it. She has the pipe from room 5; a full life she gets here. Her place is kept a second and a half
+# after the load: a little later one of the four has hold of her, and nobody here shakes him off (28 December)
 her life 3000
 her holds iron pipe
-wait 1
+wait 0.5
 moment keep Hoffman
 door to 36
 on skip
@@ -152,7 +155,8 @@ touch 8e0c
 on skip
 expect step is 3023
 lead boss
-until enemies is 0 within 200
+# in his last part he loses her and looks for her: 80 seconds are usual, 210 were seen (28 December)
+until enemies is 0 within 360
 lead off
 until scene is 1 within 30
 on skip

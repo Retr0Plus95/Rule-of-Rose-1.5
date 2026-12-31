@@ -1,0 +1,40 @@
+# The same fight two times goes the same way, step by step, though the game has run for longer the second time and other sounds find no free place: with her fists, with a pipe, and with a player who strikes and steps aside
+room 1 187
+her unhurt on
+enemy 4 imp
+lead fists
+sounds lost 1
+twice first
+wait 25
+twice off
+# another count of steps
+wait 1.37
+room 1 187
+her unhurt on
+enemy 4 imp
+lead fists
+sounds lost 2
+twice second
+wait 25
+twice off
+expect twice.parts is -1
+room 1 168
+her holds iron pipe
+her unhurt on
+enemy 5 imp at 900 1900
+lead people errs 20 blocks 25
+sounds lost 1
+twice first
+wait 25
+twice off
+wait 2.03
+room 1 168
+her holds iron pipe
+her unhurt on
+enemy 5 imp at 900 1900
+lead people errs 20 blocks 25
+sounds lost 2
+twice second
+wait 25
+twice off
+expect twice.parts is -1

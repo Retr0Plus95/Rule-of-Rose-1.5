@@ -1,5 +1,7 @@
 /* What the game itself calls its rooms: "Headmaster's Room", "First Floor". Its table of all chapters (data/wrd/WRD.BIN, see
  * wrd/wrdsrv.h) is read once from the disc's files; the game keeps only the chapter that runs. */
+#include "ror15/image.h"
+#include "ror15/launcher.h"
 #include "ror15/ui/ui.h"
 
 #include "rosepan/io/rosepan_paths.h"
@@ -7,7 +9,6 @@
 
 #include <cstdlib>
 #include <cstring>
-#include <fstream>
 #include <iterator>
 #include <map>
 
@@ -60,10 +61,8 @@ Table readAll()
     char              file[1024];
     if (!RosePan_PathResolveData("data/wrd/WRD.BIN", file, sizeof(file)))
         return out;
-    std::ifstream in(file, std::ios::binary);
-    if (in)
+    if (const std::string b = image::part(file, 0, 64u << 20); !b.empty())
     {
-        const std::string b{ std::istreambuf_iterator<char>(in), {} };
         const u_int       flags = at<u_short>(b, 10), count = at<u_short>(b, 14);
         if (b.compare(0, 4, "RTPK") != 0 || (flags & 0x8002) != 0x8002)
             return out;
@@ -104,6 +103,8 @@ std::string roomFloor(int stage, int room)
 std::string roomWords(int stage, int room)
 {
     const std::string title = roomTitle(stage, room);
+    if (launcher::on())                         /* who plays knows no numbers */
+        return title.empty() ? "a place without a name" : title;
     return "room " + std::to_string(room) + (title.empty() ? "" : ", " + title);
 }
 } // namespace ror15::ui

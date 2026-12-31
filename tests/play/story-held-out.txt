@@ -1,0 +1,41 @@
+# The five at the statue in chapter 2 can also be left alive, once she has the butterfly. Somebody holds her on the way to the door: she tears loose, goes, and nobody's arms come along into the next room.
+room 2 64 step 2023
+wait 0.5
+touch a210
+on skip
+her unhurt on
+enemy life 3000
+take 2665
+on skip
+until her.held > 0 within 60
+door to 32
+on skip
+expect room is 32
+expect her.held is 0
+expect her.state < 5
+expect moves is 1
+# Struck while she reaches for the butterfly, and out without it. The story can't go on without it, so it still lies there, the way back is open, and she takes it
+room 2 64 step 2023
+wait 0.5
+touch a210
+on skip
+her life 3000
+wait 0.9
+take 2665
+on skip
+door to 32
+on skip
+expect room is 32
+expect her.life < 3000
+expect bag hasn't butt
+her unhurt on
+enemy dies
+wait 3
+door to 64
+on skip
+expect room is 64
+take 2665
+on skip
+door to 32
+on skip
+expect bag has butt

@@ -1,0 +1,17 @@
+# One holds her while others strike. What she has pulled so far counts on after each of their blows. It was lost every time: with two of them striking in turn she pulled for 12 seconds and more, and couldn't get free.
+room 3 3 step 3016
+her life 3000
+wait 0.1
+her at 700 -560
+until her.state is 8 within 25
+wait 6.3
+lead struggle
+until her.state < 8 within 6.5
+room 3 3 step 3016
+her life 3000
+wait 0.9
+her at 700 -560
+until her.state is 8 within 25
+wait 6.3
+lead struggle
+until her.state < 8 within 6.5

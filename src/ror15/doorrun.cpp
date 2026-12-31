@@ -38,6 +38,7 @@ TUNED float PAST = 45.0f, GOES_ON = 20.0f;  /* she arrives that far behind the d
 TUNED float STEP = 1.0f / 60.0f;            /* of a move, for each step of the game */
 constexpr int   JUST = 3, KEEPS = 12;
 constexpr int   OPENS = 2;                      /* the move of a door that opens */
+TUNED float JOGS = 1.0f, BURSTS = 1.2f, BURSTS_FROM = 12.0f;        /* times the pace she came with, running and sprinting; a burst is a lunge, never slower than this */
 TUNED float NOISE = 900.0f, BANG = 1600.0f;                 /* heard from so far, running and sprinting */
 TUNED float BANG_STEPS = 2.0f, BANG_COSTS = 0.35f;          /* the leaf flies open; petals */
 TUNED float QUIET = 0.4f, PUSHED = 0.6f, LOUD = 1.25f;      /* times the door's own sound: walking, running, with the shoulder */
@@ -221,14 +222,17 @@ int doorRuns(DogActor *she, int motion)
         const float knob = ((stands[0] - door[0]) * way[1] - (stands[2] - door[2]) * way[0]) * 0.4f;
         const float past = doorway::joined() ? GOES_ON : PAST;
         const float x = door[0] + way[0] * past + way[1] * knob - s_ran.at[0], z = door[2] + way[1] * past - way[0] * knob - s_ran.at[1];
-        const float pace = s_ran.walked ? std::clamp(s_ran.pace, 3.5f, 7.0f) : std::clamp(s_ran.pace, 8.0f, 14.0f);
+        const bool  lunges = feel().door_pace != 0.0f && s_ran.sprint && !s_ran.walked;
+        const float pace = s_ran.walked ? std::clamp(s_ran.pace, 3.5f, 7.0f)
+                           : lunges     ? std::clamp(s_ran.pace * BURSTS, BURSTS_FROM, 15.0f)
+                                        : std::clamp(s_ran.pace, 8.0f, 14.0f) * (feel().door_pace != 0.0f ? JOGS : 1.0f);
         s_go.how = THROUGH;
         s_spot.asked = false;
         s_go.steps = std::max((int)std::lround(std::hypot(x, z) / pace), 5);
         s_go.leaf = std::max((int)std::lround((before - 42.0f) / pace), 1);
         s_go.turn = std::atan2(x, z);
         motion = she->m_motion_data[run].m_no;
-        s_go.bursts = feel().door_pace != 0.0f && s_ran.sprint && !s_ran.walked;
+        s_go.bursts = lunges;
     }
     if (!s_ran.walked)
         makeNoise(door, s_go.bursts ? BANG : NOISE);
@@ -331,11 +335,11 @@ int doorLate()
 
 static void withChild()
 {
-    const DogActor *leaf = doorLeaf();
+    DogActor       *leaf = doorLeaf();
     const char     *is = leaf != nullptr && leaf->m_motion.getNo() >= 0 ? leaf->getMotionName(leaf->m_motion.getNo()) : nullptr;
     if (is == nullptr || std::strstr(is, "_susp") == nullptr)
         return;
-    for (const DogActor &who : g_magSystem.m_scene.m_actors)
+    for (DogActor &who : g_magSystem.m_scene.m_actors)
     {
         const int   no = who.isAlive() ? who.m_motion.getNo() : -1;
         const char *name = no >= 0 ? who.getMotionName(no) : nullptr;

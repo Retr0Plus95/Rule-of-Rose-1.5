@@ -3,8 +3,8 @@
 
 #include <libvu0.h>
 
-class DogActor;
-class MagLifePC;
+struct DogActor;
+struct MagLifePC;
 struct MagScene;
 struct BedPad;
 union SDL_Event;
@@ -42,6 +42,7 @@ void  answered();
 bool  sprintPressed();                          /* the sprint button, also while she can't be moved */
 bool  busy();                                   /* in the air, or on the floor after a dive */
 bool  strikes(MagLifePC *pc);                   /* a blow asked for during a move: as soon as the weapon is up */
+void  rested();                                 /* nothing is left of how she went before: a test begins */
 void  keeps(MagLifePC *pc, float part);         /* the move is over: this much of her pace goes on */
 bool  taps();
 bool  corners();
@@ -49,6 +50,9 @@ bool  corners();
 /* The leap: true while it has her. over: how much higher her feet are for what stands in the way. */
 bool  leap(MagLifePC *pc, bool asked, float to);
 bool  leaping();
+bool  dives();                           /* she throws herself down, rolls out of a sprint or trips, until she is up again */
+bool throws();                                  /* the dive is the throw to the ground (sprawl.cpp) */
+bool  rolls();                                  /* the dive is the roll over her shoulder */
 float stickHeading(MagLifePC *pc);
 bool  askedWay(MagLifePC *pc, float *way);      /* where the stick points, or pointed when the button was pressed; false: nowhere */
 void  runsAt(float least, float most);          /* the pace the next run begins with; 1: a run */
@@ -87,7 +91,7 @@ struct Sway
     float up, side, roll, tilt;                 /* cm, cm, radians, radians */
 };
 Sway  sway(MagLifePC *pc, float went, float sideways);      /* once a picture: how far she went since the last, and how much of it to her right */
-const sceVu0FMATRIX *headless(DogActor *who, const sceVu0FMATRIX *nodes);   /* her body as she sees it herself; anyone else as they are */
+sceVu0FMATRIX *headless(DogActor *who, sceVu0FMATRIX *nodes);   /* her body as she sees it herself; anyone else as they are */
 } // namespace moves
 
 namespace look

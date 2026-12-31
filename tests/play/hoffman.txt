@@ -18,9 +18,8 @@ her holds iron pipe
 her life 3000
 enemy part 1
 lead boss
-# he is played, not acted: beginning a moment sooner or later, this part took 42, 42, 47 and 67 seconds, and 42, 52, 58 and 91 with gait_flow
+# he is played, not acted, but since 27 December each fight goes the same way: 13, 59, 13 and 27 seconds. Another time is another fight: something in it has changed
 until boss.part is 2 within 150
-# he is played, not acted: this part took 51, 58, 59 and 72 seconds in four fights
 until boss.part is 3 within 120
 until boss.part is 4 within 90
 until enemies is 0 within 60

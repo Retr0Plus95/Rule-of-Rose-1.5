@@ -1,5 +1,5 @@
 /* The blows of 2006 as poses (poses.h). Her bare hands have three blows and a kick on the disc; knife and pipe have six more in four heights each,
- * all of them from the same stance. The game only knows those of the weapon in her hand, so the other two packs are read here once, beside it. */
+ * all of them from the same stance. The game only knows those of the weapon in her hand, so the packs are read here once, beside it. */
 #include "ror15/poses.h"
 
 #include "bed/bedpfh.h"
@@ -32,13 +32,14 @@ const I3rRoot *s_root;
 Tree           s_tree;
 int            s_node[BONES], s_skirt[CLOTH];           /* -1: this dress has no such bone */
 bool           s_knows;
-V              s_signs[BONES];                  /* of a bone's three axes when it is seen in a mirror */
+V              s_signs[BONES], s_hems[CLOTH];   /* of a bone's three axes when it is seen in a mirror */
+constexpr int  ACROSS[CLOTH] = { 3, 4, 5, 0, 1, 2, 8, 9, 6, 7, 12, 13, 10, 11 };       /* the same piece of her skirt on her other side */
 
 struct Pack
 {
     std::vector<unsigned char>    bytes;
     std::map<std::string, DogMotionData> has;      /* "ax_atk3_hi" */
-} s_packs[2];
+} s_packs[5];                                   /* the pipe, the knife, and her bare hands for when she holds something; two of the story, in which she gets up from the floor */
 bool s_read;
 
 void learn(DogActor *she)
@@ -115,6 +116,14 @@ void looksInTheMirror(DogActor *she)
                 (std::fabs(x) < std::fabs(y) && std::fabs(x) < std::fabs(z) ? s_signs[i].x : std::fabs(y) < std::fabs(z) ? s_signs[i].y : s_signs[i].z) *= -1.0f;
         }
     }
+    for (int i = 0; i < CLOTH; i++)
+    {
+        const R    &r = even.cloth[i], &o = even.cloth[ACROSS[i]];
+        const float x = dot(seen_(o.x), r.x), y = dot(seen_(o.y), r.y), z = dot(seen_(o.z), r.z);
+        V          &s = s_hems[i] = { x < 0.0f ? -1.0f : 1.0f, y < 0.0f ? -1.0f : 1.0f, z < 0.0f ? -1.0f : 1.0f };
+        if (s.x * s.y * s.z > 0.0f)
+            (std::fabs(x) < std::fabs(y) && std::fabs(x) < std::fabs(z) ? s.x : std::fabs(y) < std::fabs(z) ? s.y : s.z) *= -1.0f;
+    }
 }
 } // namespace
 
@@ -130,8 +139,11 @@ bool ready(DogActor *she)
         s_read = true;
         read(s_packs[0], 1);
         read(s_packs[1], 2);
+        read(s_packs[2], 0);
+        read(s_packs[3], 6);
+        read(s_packs[4], 7);
         looksInTheMirror(she);
-        std::fprintf(stderr, "ror15poses: %zu motions of the pipe, %zu of the knife\n", s_packs[0].has.size(), s_packs[1].has.size());
+        std::fprintf(stderr, "ror15poses: %zu motions of the pipe, %zu of the knife, %zu of her hands\n", s_packs[0].has.size(), s_packs[1].has.size(), s_packs[2].has.size());
     }
     return !s_packs[0].has.empty() && !s_packs[1].has.empty();
 }
@@ -142,12 +154,18 @@ bool of(DogActor *she, const char *motion, float at, Body *out)
     if (!s_knows || she->m_mat_local == nullptr)
         return false;
     DogMotionData is = {};
-    for (const Pack &pack : s_packs)
+    const auto    has = [&](const Pack &pack) {
         if (const auto found = pack.has.find(motion); found != pack.has.end())
             is = found->second;
+    };
+    has(s_packs[0]), has(s_packs[1]);
     if (is.m_i3m_root == nullptr)
         if (const int no = she->findMotionByName((std::string("pc_") + motion).c_str()); no >= 0)
             is = she->m_motion_data[no];
+    if (is.m_i3m_root == nullptr)
+        has(s_packs[2]);
+    if (is.m_i3m_root == nullptr)
+        has(s_packs[3]), has(s_packs[4]);
     if (is.m_i3m_root == nullptr || i3mGetNumNode(is.m_i3m_root) != she->m_num_posture_node)
         return false;
     DogMotionBlend one = she->m_motion;
@@ -203,6 +221,28 @@ Body mixed(const Body &a, const Body &b, float t)
     return c;
 }
 
+Body jointly(const Body &a, const Body &b, float t, const R &root)
+{
+    Body c;
+    c.root = mix(a.root, b.root, t);
+    c.turn[ROOT] = root;
+    for (int i = 1; i < BONES; i++)
+        c.turn[i] = then(mix(from(a.turn[i], a.turn[ABOVE[i]]), from(b.turn[i], b.turn[ABOVE[i]]), t), c.turn[ABOVE[i]]);
+    for (int i = 0; i < CLOTH; i++)
+        c.cloth[i] = then(mix(from(a.cloth[i], a.turn[PELVIS]), from(b.cloth[i], b.turn[PELVIS]), t), c.turn[PELVIS]);
+    return c;
+}
+
+float lowest(DogActor *she, const M *all)
+{
+    learn(she);
+    constexpr float FLESH[BONES] = { 11, 11, 10, 11, 7, 9, 6, 6, 6, 6, 4, 4, 3, 3, 2, 2, 8, 8, 5, 5, 6, 6 };       /* cm around the beginning of each bone */
+    float           low = -1.0e6f;
+    for (int i = 0; i < BONES; i++)
+        low = std::max(low, all[s_node[i]].at().y + FLESH[i]);
+    return low;
+}
+
 void fists(Body &body, const Body &rest)
 {
     for (int side = 0; side < 2; side++)
@@ -225,6 +265,20 @@ Body mirrored(const Body &body, const Body &rest)
     b.turn[ROOT] = mix(rest.turn[ROOT], b.turn[ROOT], 0.5f), b.turn[PELVIS] = mix(rest.turn[PELVIS], b.turn[PELVIS], 0.5f);
     fists(b, rest);
     b.root = { rest.root.x - (body.root.x - rest.root.x) * 0.5f, body.root.y, rest.root.z + (body.root.z - rest.root.z) * 0.5f };
+    return b;
+}
+
+Body otherSide(const Body &body)
+{
+    const auto seen_ = [](const R &r, V s) { return R{ { -r.x.x * s.x, r.x.y * s.x, r.x.z * s.x }, { -r.y.x * s.y, r.y.y * s.y, r.y.z * s.y }, { -r.z.x * s.z, r.z.y * s.z, r.z.z * s.z } }; };
+    Body       b;
+    for (int i = 0; i < BONES; i++)
+        b.turn[i] = seen_(body.turn[i <= HEAD ? i : (i - SHOULDER_R) % 2 == 0 ? i + 1 : i - 1], s_signs[i]);
+    for (int i = 0; i < CLOTH; i++)
+        b.cloth[i] = seen_(body.cloth[ACROSS[i]], s_hems[i]);
+    b.root = { -body.root.x, body.root.y, body.root.z };
+    for (int side = 0; side < 2; side++)
+        b.foot[side] = { -body.foot[1 - side].x, body.foot[1 - side].y, body.foot[1 - side].z };
     return b;
 }
 

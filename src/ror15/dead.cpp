@@ -4,7 +4,10 @@
  * Someone is known by the chapter, the room, the kind and the place the script puts it. That goes with a save beside what dying
  * cost (cost.cpp), so after dying she is back at the door with the ones alive that were alive then. Enemies that come in waves
  * (groups) belong to an event and aren't remembered. */
+#include "ror15/balance.h"
+#include "ror15/dead.h"
 #include "ror15/ror15.h"
+#include "ror15/strays.h"
 #include "ror15/feel.h"
 
 #include "emy/emy_main.h"
@@ -17,6 +20,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <istream>
+#include <iterator>
+#include <map>
 #include <ostream>
 #include <set>
 #include <string>
@@ -35,6 +40,11 @@ struct Here
 };
 std::vector<Here>     s_here;
 std::set<std::string> s_dead;
+
+std::map<u_int, int>  s_killed;                 /* killed in this step, and the story doesn't know it yet */
+std::map<u_int, int>  s_nowhere;                /* for tests: so many steps in a row no floor has been under him */
+int                   s_fell = -1000;           /* the step in which it did */
+int                   s_late;                   /* so many steps the last one took until it did */
 
 const bool s_log = std::getenv("ROR15_LOG") != nullptr;
 
@@ -57,6 +67,8 @@ Here *find(u_int oid)
 
 void born(u_int oid, int type, int kind, int group, const float *at)
 {
+    s_killed.erase(oid);
+    s_nowhere.erase(oid);
     std::erase_if(s_here, [&](const Here &h) { return h.oid == oid || enemy(h.oid) == nullptr; });
     if (type > 2 || group != 0 || at == nullptr)
         return;
@@ -94,9 +106,85 @@ bool wasKilled(u_int oid)
     return h != nullptr && h->gone;
 }
 
+/* What the scripts wait for is the state of an enemy, not its life: 4, or 7 and 6 for the big ones (EmyMain::exec of each kind). */
+bool storyKnows(const EmyMain *emy)
+{
+    const int type = const_cast<EmyMain *>(emy)->GetType();
+    return emy->m_state == (type == 6 ? 7 : type == 4 || type == 5 ? 6 : 4);
+}
+
+namespace
+{
+void counts(Here *h)
+{
+    if (h == nullptr || h->counted)
+        return;
+    h->counted = true;
+    if (feel().stay_dead == 0.0f)
+        return;
+    s_dead.insert(h->key);
+    if (s_log)
+        std::fprintf(stderr, "ror15dead %x %s\n", h->oid, h->key.c_str());
+}
+} // namespace
+
+/* He is counted with the blow, not when he lies there: that is two to six seconds later, and whoever went out of the door before that found him alive again, with his full life. */
+void killed(u_int oid)
+{
+    s_killed[oid] = gameStep();
+    balance::dies(oid);
+    counts(find(oid));
+}
+
+int deadLate()
+{
+    return s_late;
+}
+
+int sinceDead()
+{
+    const int steps = gameStep() - s_fell;
+    return steps < 0 ? 1000 : steps;
+}
+
+int nowhere()
+{
+    int most = 0;
+    for (const auto &[oid, steps] : s_nowhere)
+        most = std::max(most, enemy(oid) != nullptr ? steps : 0);
+    return most;
+}
+
+int dying()
+{
+    return (int)std::count_if(std::begin(g_emyManager.m_emy), std::end(g_emyManager.m_emy), [](const EmyMain *emy) {
+        u_short life = 1;
+        if (emy == nullptr || g_gamMan.getAchr(emy->m_oid) == nullptr)
+            return false;
+        g_gamMan.getObjParam(emy->m_oid, 0x1b, &life);
+        return life == 0 && !storyKnows(emy);
+    });
+}
+
 void deadTick(int slot)
 {
     EmyMain *emy = g_emyManager.m_emy[slot];
+    if (const auto it = s_killed.find(emy->m_oid); it != s_killed.end() && storyKnows(emy))
+    {
+        s_late = gameStep() - it->second;
+        s_fell = gameStep();
+        s_killed.erase(it);
+        if (s_log)
+            std::fprintf(stderr, "ror15dead %x the story knows it after %d steps\n", emy->m_oid, s_late);
+    }
+    strays::tick(emy);
+    static const bool s_test = std::getenv("ROR15_ASK") != nullptr;
+    if (const ACHRstat *chr = s_test ? g_gamMan.getAchr(emy->m_oid) : nullptr; chr != nullptr)
+    {
+        const float at[4] = { chr->m_pos[0], chr->m_pos[1], chr->m_pos[2], 1.0f };
+        int        &steps = s_nowhere[emy->m_oid];
+        steps = emy->m_state >= 3 && !storyKnows(emy) && emy->m_state2 == 0 && g_gamMan.pickSectaCell(at, 0) == nullptr ? steps + 1 : 0;
+    }
     Here    *h = find(emy->m_oid);
     if (h == nullptr)
         return;
@@ -108,15 +196,8 @@ void deadTick(int slot)
         emy->m_notify |= 2;                             /* killed, says the game */
         return;
     }
-    if (!h->counted && emy->m_state == 4 && emy->m_emy_out != nullptr && emy->m_emy_out->m_step >= 3)       /* it lies there for good */
-    {
-        h->counted = true;
-        if (feel().stay_dead == 0.0f)
-            return;
-        s_dead.insert(h->key);
-        if (s_log)
-            std::fprintf(stderr, "ror15dead %x %s\n", emy->m_oid, h->key.c_str());
-    }
+    if (emy->m_state == 4 && emy->m_emy_out != nullptr && emy->m_emy_out->m_step >= 3)       /* it lies there for good */
+        counts(h);
 }
 
 bool deadNone()

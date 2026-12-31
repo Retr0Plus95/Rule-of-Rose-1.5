@@ -1,0 +1,58 @@
+title The lamp in the Sick Bay
+about Jennifer puts out the lamp over the desk. Its light was painted into the room in 2006 and is taken out of it corner by corner; the moon stays. On his round the boy comes and lights it again.
+size 1920
+ask room 1 195 step 1014
+ask yard new
+ask hide new
+ask hide open
+ask hide still on
+ask hide at 197 200 -30
+ask hide lamp read
+ask set view = original
+ask her at -640 480 facing -871 553
+ask wait 0.8
+show The lamp burns, the camera of 2006
+ask hide lamp out
+ask wait 0.8
+show The same place, and it is out
+ask set view = behind
+ask hide lamp lit
+ask wait 1.2
+show Behind her, the lamp burns
+ask hide lamp out
+ask wait 0.8
+show Behind her, it is out
+ask set view = eyes
+ask her at -770 510 facing -871 553
+ask hide lamp lit
+ask wait 1.2
+ask look 0 14
+ask wait 0.4
+show Through her eyes, the desk and the moth in the light
+ask hide lamp out
+ask wait 0.6
+show Through her eyes, it is out
+ask yard lost moth hers
+ask hide lamp lit
+ask set view = original
+ask her at -775 505 facing -871 553
+ask wait 0.8
+ask press CROSS 1
+ask wait 0.4
+show Her hand is at the lamp
+ask wait 1
+ask hide new
+ask hide open
+ask hide lamp out
+ask hide still off
+ask hide blind on
+ask set view = behind
+ask her at -690 400 facing -800 560
+ask hide at 195 -480 520 facing -800 480
+ask hide stop 4
+ask until hide.does is asks within 8
+ask wait 0.2
+show On his round he finds it dark
+ask until lamp is burns within 2
+ask wait 0.3
+show He has lit it

@@ -1,0 +1,111 @@
+# long
+# The main way through the day of chapter 5 on foot, from its first scene to the first step of the night (chapter 13 for the game), which is way-5-night. The
+# scenes skipped, two saves and loads. What each step needs comes from "python3 tools/story.py 5". It needs a game that has played nothing yet.
+chapter 5
+on skip
+expect step is 5002
+# tied to the post: three times she calls Brown
+wait 3
+press CIRCLE 3
+wait 9
+press CIRCLE 3
+wait 9
+press CIRCLE 3
+wait 9
+on skip
+expect step is 5003
+door to 191
+on skip
+door to 171
+on skip
+# on her way across the hall they come
+door to 172
+on skip
+expect step is 5004
+door to 172
+on skip
+door to 176
+on skip
+touch 8cdc
+on skip
+expect step is 5005
+reload
+wait 1
+on skip
+# four girls: she cleans up behind each, is made fun of, and picks up what was thrown at her. Diana
+door to 172
+on skip
+door to 171
+on skip
+door to 190
+on skip
+touch 85f0
+on skip
+flag 8974
+expect flag is 1
+touch 8d78
+on skip
+flag 8992
+expect flag is 1
+# Eleanor: the place to clean lies behind the next door
+door to 171
+on skip
+door to 194
+on skip
+door to 197
+on skip
+touch 84d4
+on skip
+door to 194
+on skip
+go to -289 492
+on skip
+touch 8880
+on skip
+flag 8995
+expect flag is 1
+# Amanda
+door to 171
+on skip
+door to 199
+on skip
+door to 200
+on skip
+touch 8424
+on skip
+door to 199
+on skip
+touch 8a64
+on skip
+flag 8993
+expect flag is 1
+# Meg and Susan: they see her coming, and at the door they throw it
+door to 201
+on skip
+touch 9398
+on skip
+touch 9398
+on skip
+flag 8976
+expect flag is 1
+door to 199
+on skip
+door to 199
+on skip
+flag 8986
+expect flag is 1
+touch 8d80
+on skip
+expect step is 5006
+door to 199
+on skip
+door to 171
+on skip
+# a thing falls on her on the way across
+touch cb04
+on skip
+touch cb04
+on skip
+expect chapter is 13
+expect step is 5502
+expect her.life > 0

@@ -1,0 +1,75 @@
+# The throw to the ground before a wall, on stairs, before somebody, through her own eyes (838)
+room 1 171
+set dive_roll = 1
+set stealth = 0
+set view = original
+her at -30 -100 facing -330 -100
+wait 0.5
+hold toward -1230 -100 sprint
+wait 0.35
+press L3+LSUP+TRIANGLE 1
+hold toward -1230 -100 sprint
+wait 0.1
+expect her.throws isn't no
+until her.throws is no within 1.7
+expect her.x > -275
+expect her.floor is yes
+let go
+wait 0.5
+hold toward 770 -100 run
+wait 0.6
+expect her.x > -200
+let go
+# through her own eyes the picture stays level, sinks and comes up again
+room 1 168
+set dive_roll = 1
+set stealth = 0
+set view = eyes
+her at -700 1500 facing 1600 1500
+wait 0.5
+hold L3+LSUP
+wait 0.6
+press L3+LSUP+TRIANGLE 1
+hold L3+LSUP
+wait 0.25
+expect her.throws isn't no
+let go
+wait 1.6
+expect her.floor is yes
+# on stairs she runs on
+room 1 180 step 1014
+set dive_roll = 1
+set stealth = 0
+set view = behind
+her unhurt on
+her at 80 -200 facing 80 -700
+wait 0.5
+hold toward 80 -700 sprint
+wait 0.7
+press L3+LSUP+TRIANGLE 1
+hold toward 80 -700 sprint
+wait 0.1
+expect her.throws is no
+expect her.state is 3
+expect her.y < -50
+let go
+wait 0.5
+expect her.floor is yes
+# somebody stands in her way
+room 1 168
+set dive_roll = 1
+set stealth = 0
+set view = behind
+her unhurt on
+enemy 1 imp at -200 1500
+wait 0.3
+her at -700 1500 facing 1600 1500
+wait 0.1
+hold L3+LSUP
+wait 0.5
+press L3+LSUP+TRIANGLE 1
+let go
+wait 0.1
+expect her.throws isn't no
+wait 1.6
+expect her.floor is yes

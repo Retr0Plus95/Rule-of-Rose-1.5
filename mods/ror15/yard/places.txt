@@ -8,7 +8,7 @@
 # drawer ACROSS DOWN [shows PICTURE] [sounds NAME] [gives WORD] [wrong] [sticks]                  1 1 is the one at the left top. wrong: nothing for the hunt in it; sticks: it only rattles
 # cabinet ROOM  eye X Z HIGH  look at X Z HIGH  LENS  left top X Z HIGH  right top X Z HIGH  left bottom X Z HIGH       of all its drawers
 # paper PICTURE [back PICTURE] [name WORDS] [says WORDS]                                           what she has on paper, in her bag too, in this order. back: what is on its other side; name, says: written below it, _ for a space
-# Each line may end with "if WORD" or "unless WORD". Words: poster corner page1 page2 page3 key glass bolt toy dug washkey wash cloth homebolt grabbed face1 face2 rabbit mended sewkey sewing draped cut pinned sewn ironed worn ranout faced; clearer: after five wrong drawers;
+# Each line may end with "if WORD" or "unless WORD". Words: poster corner page1 page2 page3 key glass bolt toy dug washkey wash cloth homebolt grabbed face1 face2 rabbit mended sewkey sewing draped cut pinned sewn ironed worn ranout faced; had, found, comforted, hid1 to hid5: what has happened to her upstairs; lampout: the lamp in the Sick Bay is out; clearer: after five wrong drawers;
 #                                                                                                 lit: something has her wrist; upstairs: hide and seek is switched on; kept: she is locked in up there; sewroom: the Sewing Room is switched on; drawn: and the children draw her upstairs; caught1 to caught3: he has had her so often; keyleft, keyhere: its key lies upstairs, or before its door
 # giggles NAME ...                                                                                the laughs, one after the other
 # call ROOM X Z HIGH LOUD SOUND [after S] [times N] [every S] [again S] [pitch N] [gives WORD] [loops]   something is heard once she is in this room; seconds; again: from the beginning after so long
@@ -17,6 +17,7 @@
 # reach ROOM  her X Z  gap X Z HIGH  deep X Z HIGH  arm X Z HIGH  eye X Z HIGH  look X Z HIGH  lens N  seconds N N       "opens reach" at a spot of this room: she stands at "her" and, as long as
 #                                                                                                 Cross is held, her hand goes through the gap and gets as far as deep. Something comes from "arm" and takes it. eye, look:
 #                                                                                                 the picture. seconds: until her hand is in, and until it lets go by itself
+# drew PICTURE X Y HIGH                                                                           what has happened to her, on the back of the poster: its middle and its height, parts of the paper
 # plan ROOM X Z                                                                                   the map shows this room; its own zero lies there in the house, which counts from the front hall's
 # other ROOM [near] X Z                                                                           with her in this room, somebody else is there on the map; near: counted from her
 # A picture is a file of this folder, NAME.png. Of several sounds with | between them the first is taken that the chapter has.
@@ -75,6 +76,7 @@ drawer 1 4  shows drawer-tooth       sounds ev3_drawer|SE_OPEN  sounds SE_GET_IT
 drawer 1 4  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   unless tooth-out if upstairs
 drawer 1 4  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong   if tooth-out
 drawer 2 4  shows drawer-empty       sounds ev3_drawer|SE_OPEN  wrong
+mixes 2 1  3 1  1 2  3 2  1 3  2 3  1 4  2 4      # in a later game what lies in these wrong ones has moved on among them (src/ror15/luck.h): ACROSS DOWN ACROSS DOWN ...
 laugh ev1_susan_laught|ev1_meg_laught|ev1_xavier_laught
 fields 0.0846 0.1135  0.2769 0.2058        # where the twelve fields lie on the poster, parts of it: left, top, one field's width and height
 paper poster        back map-torn     name Treasure_Hunt_Poster  says Something_is_drawn_on_the_back.   if poster unless corner
@@ -93,7 +95,7 @@ thing 170 own/yard-eye      -310 -2036  high 66  turn 24  size 0.8  light 0.9
 thing 170 own/yard-toy      -262 -2020  high 1.2  turn 35   unless rabbit unless mended      # she takes it with her as it is: it is mended in the Sewing Room, later on
 spot  toy     170  -262 -2020  10   105  shows toy  sounds SE_EV2_CLOTH_S  sounds SE_GET_ITEM  gives toy  gives rabbit  sign hand 62   unless rabbit unless mended
 paper flat-rabbit         name Rabbit  says One_of_its_eyes_is_gone.   if rabbit unless mended
-paper flat-rabbit-mended  name Rabbit  says It_can_see_again.          if rabbit if mended
+paper flat-rabbit-mended  name Rabbit  says It_can_see_again.  keeps   if rabbit if mended
 thing 170 own/yard-thread   -190 -2000  high 1  turn 98  light 1.7
 thing 170 own/yard-prints   -110 -1985  high 1  turn 84  light 1.7
 thing 170 own/yard-thread    -20 -1975  high 1  turn 88  light 1.7
@@ -225,8 +227,10 @@ paper flat-ribbon  name Ribbon  says There_is_hair_in_the_knot.      thing ribbo
 #      where three of them lie: upstairs, one in each room of hide and seek, on the way that he walks. The tooth under the pillow, the moth in the light of the lamp, the shell on the balcony's rail
 thing 196 own/yard-hanky  -578 -165  high 57  turn 90  size 1.6  light 1.0   unless tooth-out
 spot  pillow 196  -585 -150   55   130  shows under-pillow  sounds SE_EV2_CLOTH_S  sounds SE_GET_ITEM  gives tooth  sign hand 20   if upstairs unless tooth-out unless kept
-thing 195 own/yard-moth   -884 552   high 82.5  turn 40  size 1.4  light 0.85   unless moth-out
-spot  lamp   195  -868 552    82   128  shows by-the-lamp   sounds SE_GET_ITEM  gives moth   sign hand 14   if upstairs unless moth-out
+thing 195 own/yard-moth   -884 552   high 82.5  turn 40  size 1.4  light 0.85   unless moth-out unless lampout
+thing 195 own/yard-moth   -884 552   high 82.5  turn 40  size 1.4  light 0.5    unless moth-out if lampout            # she has put out the lamp (hide.txt)
+spot  lamp   195  -868 552    82   128  shows by-the-lamp   sounds SE_GET_ITEM  gives moth   sign hand 14   if upstairs unless moth-out unless lampout
+spot  lamp   195  -868 552    82   128  shows lamp-is-out   sounds SE_GET_ITEM  gives moth   sign hand 14   if upstairs unless moth-out if lampout
 thing 197 own/yard-shell  372 -84    high 67.5  turn 200  size 1.5  light 1.5   unless shell-out
 spot  ledge  197  372 -84     70   135  shows on-the-ledge  sounds SE_GET_ITEM  gives shell  sign hand 14   if upstairs unless shell-out
 #      all three at the kennel, and she has been away: they are gone, and a sweet lies there. Something in there moves when she comes
@@ -269,6 +273,15 @@ call 170   700 -2600 150  118 ev1_meg_laught      after 0.5                 if d
 call 170   840 -2600 150  118 ev1_xavier_laught   after 0.5  gives laughed  if dug unless laughed
 stays figure-she   680 -1885   if dug
 stays figure-kids  700 -2215   if dug
+
+# ---- the poster remembers: on the two free corners at the top of the map a child draws what has happened to her upstairs, while the map is folded. hid1 to hid5: the place of hide.txt that worked first
+drew drew-caught     0.120 0.112  0.128   if had
+drew drew-screen     0.262 0.112  0.128   if hid1
+drew drew-bed        0.262 0.112  0.128   if hid2
+drew drew-curtain    0.262 0.112  0.128   if hid3
+drew drew-bed        0.262 0.112  0.128   if hid4
+drew drew-comforted  0.735 0.150  0.128   if comforted
+drew drew-found      0.884 0.132  0.128   if found
 # ---- the gramophone in the drawing room: the needle runs in the last groove, and as long as it does nobody hears the child in there. She lifts it off
 call 172   -756 -215 95  112 wo_skip_needle  after 0.2  loops   if page2 unless face2 unless stopped
 spot gramophone 172  -756 -215 95   200  sounds wo_turn_on_stand|SE_DIAL_OPEN  gives stopped  sign hand 20   if page2 unless face2 unless stopped
@@ -308,7 +321,7 @@ gone  200 210   if sewroom
 gone  200 0     if sewroom
 #      the doll, and what she has made of the cloth so far
 thing 200 own/yard-doll-leg      1224 188  turn -90  aside 48  blocks   if sewroom
-thing 200 own/yard-doll          1224 188  high 60  turn -90  aside 48   if sewroom
+thing 200 own/yard-doll-body     1224 188  high 60  turn -90  aside 48   if sewroom
 thing 200 own/yard-doll-skirt-raw 1222.6 188  high 44  turn -90  aside 48   if sewroom if draped unless ironed
 thing 200 own/yard-doll-skirt    1222.9 188  high 44  turn -90  aside 48   if sewroom if ironed unless worn
 thing 200 own/yard-doll-top-raw  1224 188  high 99  turn -90  aside 48   if sewroom if draped unless sewn
@@ -323,6 +336,10 @@ thing 200 own/yard-red-1   944.4 153.9  light 1.0  flutters   if sewroom unless 
 thing 200 own/yard-red-2  1033.0 136.8  light 1.0  flutters   if sewroom unless pinned
 thing 200 own/yard-red-3  1165.4 154.5  light 1.0  flutters   if sewroom unless sewn
 thing 200 own/yard-red-4  1200.0 364.0  light 1.0  flutters   if sewroom unless ironed
+#      and when the dress is done it leads on, out under the door and along the hallway to where the story goes on, until she has been there
+thing 200 own/yard-red-5  1030.0 249.0  light 1.0   if leads
+thing 199 own/yard-red-6  835.1 -114.7  light 1.6   if leads
+thing 199 own/yard-red-7  653.9 -393.8  light 1.6   if leads
 #      what the children think their mother wore. Something is always wrong. When the dress is done they hang with their faces to the wall
 thing 200 own/yard-mother-1  1296 224  high 126  turn -90  size 1.3  light 1.2   if sewroom unless faced
 thing 200 own/yard-mother-2  1009 445  high 128  turn 180  size 1.3  light 1.2   if sewroom unless faced
@@ -346,6 +363,8 @@ sew_stop sleeve 2 3 1  from 1143 60 52.5  to 1143 14 52.5  90 0.8  stand 1078 66
 sew_stop front 2 1 3  from 1268 350 85  to 1268 252 85  -90 0.8  stand 1140 300 75  seen 1200 301 146  1268 301 86  0.86  herself 131 70 0 0.70   sound 0.1 hoff_cloth 70 1.1  sound 2.1 hoff_cloth 76 1
 sew_stop hem 1 3 2  from 1116 397 84  to 1184 400 85  180 0.85  stand 1142 330 80  seen 1149 332 158  1149 400 84  0.92  herself 58 112 205 0.72   sound 0.1 hoff_cloth 84 1  sound 0.6 ev6_greg_cloth 84 1
 sew_doll 1224 188 120  125  ev2_cloth_l|hoff_cloth
+# sew_head X Z HIGH TURN  ASIDE (cm: not drawn when the picture is taken from nearer)  NOD (degrees, towards what it looks at)  CREAK LOUD PITCH     its head looks at the next stop, and turns only when nobody sees it
+sew_head 1224 188 144 -90  48  9  ev5_creak_chair 70 0.8
 # sew_machine X Z HIGH  LOUD NEAR FAR (cm)  SECONDS until it runs out once she is in there   START MOVE STOP
 sew_machine 1268 301 90  92 160 1300  2.4  wo_mishin_start wo_mishin_move wo_mishin_stop
 sew_wheel 1275 269.6 93  90

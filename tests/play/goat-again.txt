@@ -1,0 +1,28 @@
+# Chapter 11, the cold store: the page she picks up lets the goat down and shuts the door, and only the script that brought him opens it again. A save from the
+# middle of that fight knows no script: he comes in again, stands where he was, with the life he had, and the door opens when he lies there.
+room 11 23 step 11004 run 8b70
+free
+until enemies is 1 within 20
+her holds iron pipe
+enemy life 700
+wait 1
+mark
+moment keep goat
+wait 2
+moment go goat
+expect enemies is 1
+expect enemy.life < 710
+expect her.life > 0
+expect her.holds is iron pipe
+flag 12043
+expect flag is 0
+lead fight
+until enemies is 0 within 60
+lead off
+wait 9
+on skip
+flag 12043
+expect flag is 1
+door to 21
+on skip
+expect room is 21

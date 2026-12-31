@@ -7,6 +7,7 @@
  * next room only what shows through the doorway is drawn.
  *
  * The change of the room: instead of a fade to black and back, the last picture stays and melts into the new room. */
+#include "ror15/ask.h"
 #include "ror15/doorway.h"
 #include "ror15/feel.h"
 #include "ror15/furnish.h"
@@ -36,6 +37,7 @@
 #include <cstdlib>
 #include <memory>
 #include <string>
+#include <utility>
 
 namespace ror15
 {
@@ -82,6 +84,7 @@ struct Next
     float                     way[2];           /* into the next room: x, z */
     bool                      turned = false;   /* she is through, the camera is not: this is the room before */
     bool                      behind = false;   /* the camera is through too: the room before, as long as its door stands open */
+    bool                      others = false;   /* somebody comes in from there: its door stands open for him, not for her */
     bool                      shut = false;     /* the door is shut and has glass: the room behind it shows through the panes */
     Opening                   opening = DOORWAY;
     bool                      sky = false;      /* it has brought a sky, and this one has none */
@@ -277,7 +280,7 @@ void doorOpens(unsigned oid)
     s_why = std::string(next->m_name) + " " + std::to_string(there);
     s_next.room = there;
     s_next.from = here;
-    s_next.behind = s_next.shut = false;
+    s_next.behind = s_next.shut = s_next.others = false;
     s_next.opening = DOORWAY;
     s_next.seen = true;
     std::copy(at, at + 3, s_next.at);
@@ -315,7 +318,7 @@ static void shuts()
         door->getPos(at);
     if (std::hypot(at[0] - s_next.at[0], at[2] - s_next.at[2]) > 80.0f)
         return leaveBeyond();
-    s_next.behind = false;
+    s_next.behind = s_next.others = false;
     s_next.shut = true;
     s_next.opening = PANES;
 }
@@ -323,8 +326,18 @@ static void shuts()
 /* Every step. The room behind a shut door with glass: the rooms' own models have a small flat picture behind the panes, made for the camera of 2006, which looks at it
  * straight. From behind her one looks past its edge into nothing. So the real room is there as long as she is on this side, and what is behind the wall of this one is
  * left out as at an open door. */
+static bool s_forgets;                      /* the room behind the door isn't needed any more */
+
 static void glassStep()
 {
+    /* Only that room. All that belongs to the one she stands in stays: it went too, and at the next door the game drew what lay in its memory by then, or crashed. */
+    if (std::exchange(s_forgets, false) && s_next.there() && !doorway::walking())
+    {
+        if (s_next.turned)
+            through();
+        else
+            leaveBeyond();
+    }
     outdoors::step();
     static int  s_control = -1, s_room = -1, s_wait;
     const int   here = g_gamMan.getWrdNo();
@@ -345,7 +358,7 @@ static void glassStep()
     }
     if (here != s_room)
         s_room = here, s_wait = 0;
-    if (s_next.model && !s_next.turned && !s_next.behind && hers && s_next.since > 20 && !atDoor() && !doorway::walking() && glassDoor() != nullptr)
+    if (s_next.model && !s_next.turned && !s_next.behind && !s_next.others && hers && s_next.since > 20 && !atDoor() && !doorway::walking() && glassDoor() != nullptr)
         return shuts();                         /* it was locked: it only shook */
     if (s_next.there() || !hers || atDoor() || doorway::walking() || here < 0 || feel().door_glass == 0.0f || feel().door_view == 0.0f || s_wait-- > 0)
         return;
@@ -428,6 +441,11 @@ int beyondLoads()
     return s_loads;
 }
 
+std::string beyondShows()
+{
+    return s_next.there() && !s_next.shut ? std::to_string(s_next.room) : "none";
+}
+
 const char *beyondName()
 {
     return s_why.c_str();
@@ -448,12 +466,9 @@ void drawBeyond(i3dContext *ctx, I3dLayer *layer, const I3dView *view)
         if (!seen)
             return;
     }
-    if ((s_next.from != g_gamMan.getWrdNo() && !doorway::walking()) || (++s_next.since > (s_next.turned ? UNSEEN_STEPS : OPEN_STEPS) && !(s_next.behind && doorway::leafStands())))
+    if ((s_next.from != g_gamMan.getWrdNo() && !doorway::walking()) || (++s_next.since > (s_next.turned ? UNSEEN_STEPS : OPEN_STEPS) && !(s_next.behind && doorway::leafStands()) && !s_next.others))
     {
-        if (s_next.turned)
-            through();
-        else
-            roomLeaves();
+        s_forgets = true;                       /* at the next step: nothing is let go while a picture is being put together */
         return;
     }
     for (int i = 0; i < 3; i++)
@@ -532,8 +547,43 @@ void beyondBehind(int from, const float *at, const float *way)
 /* The door behind her is shut. */
 void beyondShut()
 {
-    if (s_next.behind)
+    if (s_next.behind || s_next.others)
         shuts();
+}
+
+bool beyondOpens(unsigned oid)
+{
+    const int       here = g_gamMan.getWrdNo();
+    FCHRstat       *door = g_gamMan.getFchr(oid);
+    const WrdEntry *mine = here >= 0 ? g_wrdSrv.get(here) : nullptr;
+    if (feel().door_view == 0.0f || door == nullptr || mine == nullptr || atDoor() || doorway::walking() || s_next.turned)
+        return false;
+    int             room[2];
+    float           shift[3], at[3], way[2];
+    const int       there = roomBehind(door, here, room);
+    const WrdEntry *next = there >= 0 && there != here ? g_wrdSrv.get(there) : nullptr;
+    if (next == nullptr || !shiftOf(here, there, shift))
+        return false;
+    wayThrough(door, at, way);
+    const bool gate = outdoors::joined(here, there);
+    if (gate || !s_next.model || s_next.room != there)                  /* else it showed through the glass already */
+    {
+        leaveBeyond();
+        aheadStops();
+        if (!gate && !load(mine, next, shift))
+            return false;
+    }
+    s_why = std::string(next->m_name) + " " + std::to_string(there);
+    s_next.gate = gate;
+    s_next.room = there;
+    s_next.from = here;
+    s_next.since = 0;
+    s_next.behind = s_next.shut = false;
+    s_next.others = s_next.seen = true;
+    s_next.opening = DOORWAY;
+    std::copy_n(at, 3, s_next.at);
+    std::copy_n(way, 2, s_next.way);
+    return true;
 }
 
 /* The rooms change while the next one shows: remember where the door is. */
@@ -755,6 +805,13 @@ bool beyondCut(int side, const float corner[3][3], float *keep)
     return side == 1 ? through && !reaches : !through;      /* of one that reaches through this room keeps its own part */
 }
 
+/* Does anything of this box of her own room lie behind the wall with the door, so that beyondCut may leave it out? */
+bool beyondReaches(const float *from, const float *to)
+{
+    const float *way = s_next.way;
+    return (way[0] > 0.0f ? to[0] - s_next.at[0] : from[0] - s_next.at[0]) * way[0] + (way[1] > 0.0f ? to[2] - s_next.at[2] : from[2] - s_next.at[2]) * way[1] >= 20.0f;
+}
+
 /* A triangle that is drawn after all. */
 void beyondDrawn(int side, const float corner[3][3])
 {
@@ -784,7 +841,7 @@ void beyondMark()
 /* The picture of this step, in case it is the last one of the room. */
 void meltKeeps()
 {
-    if (s_melt == MELT_NOT)
+    if (s_melt == MELT_NOT && !unseen())    /* nothing is drawn in that one: to keep it cost a whole picture in every step, a fifth of a test's time */
         RosePan_RendererCaptureWhole(KEPT, true);
 }
 
@@ -854,6 +911,16 @@ bool doorName(int room)
     s_nameRoom = doorNoNews() ? -1 : room;
     s_nameStep = 0;
     return true;
+}
+
+/* What it was the name of is left behind: another chapter begins, a save is loaded, a jump. The one of the room she had just walked into stood over the first question of the
+ * new chapter ("Hallway" on "Would you like to save?"). As TskSysFunc::term does it with the game's own. */
+void doorNameEnds()
+{
+    s_nameRoom = -1;
+    S2dMes &caption = g_magSystem.m_scene.m_mes;
+    caption.m_map_name_on = 0;
+    caption.m_fade_time = 0;
 }
 
 void doorStep()

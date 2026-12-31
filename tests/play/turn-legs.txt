@@ -1,0 +1,243 @@
+# Her legs while she turns with the stick (724, mark 718). Before, she turned over the foot she stood on until her legs crossed by 13 to 21 cm, and the one behind was flung out to the side. Now her
+# steps are shorter and quicker the tighter she turns, and each foot comes down where she is going to stand. How far she goes and how soon she has turned is as it was
+# round corner after corner, walking, as the player of mark 718 did: her legs crossed by 13 cm
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold LSUP*0.69
+wait 0.6
+mark
+hold LSUP*0.69
+wait 0.100
+hold LSUP*0.49+LSRIGHT*0.49
+wait 0.100
+hold LSRIGHT*0.69
+wait 0.100
+hold LSRIGHT*0.49+LSDOWN*0.49
+wait 0.100
+hold LSDOWN*0.69
+wait 0.100
+hold LSDOWN*0.49+LSLEFT*0.49
+wait 0.100
+hold LSLEFT*0.69
+wait 0.100
+hold LSLEFT*0.49+LSUP*0.49
+wait 0.100
+hold LSUP*0.69
+wait 0.100
+hold LSUP*0.49+LSRIGHT*0.49
+wait 0.100
+hold LSRIGHT*0.69
+wait 0.100
+hold LSRIGHT*0.49+LSDOWN*0.49
+wait 0.100
+hold LSDOWN*0.69
+wait 0.100
+hold LSDOWN*0.49+LSLEFT*0.49
+wait 0.100
+hold LSLEFT*0.69
+wait 0.100
+hold LSLEFT*0.49+LSUP*0.49
+wait 0.100
+hold LSUP*0.69
+wait 0.100
+expect body.crosses < 5
+expect her.slips < 1
+expect body.twists < 45
+# not so tight
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 1
+hold LSUP*0.69
+wait 0.6
+mark
+hold LSUP*0.69
+wait 0.167
+hold LSUP*0.49+LSRIGHT*0.49
+wait 0.167
+hold LSRIGHT*0.69
+wait 0.167
+hold LSRIGHT*0.49+LSDOWN*0.49
+wait 0.167
+hold LSDOWN*0.69
+wait 0.167
+hold LSDOWN*0.49+LSLEFT*0.49
+wait 0.167
+hold LSLEFT*0.69
+wait 0.167
+hold LSLEFT*0.49+LSUP*0.49
+wait 0.167
+hold LSUP*0.69
+wait 0.167
+hold LSUP*0.49+LSRIGHT*0.49
+wait 0.167
+hold LSRIGHT*0.69
+wait 0.167
+hold LSRIGHT*0.49+LSDOWN*0.49
+wait 0.167
+hold LSDOWN*0.69
+wait 0.167
+hold LSDOWN*0.49+LSLEFT*0.49
+wait 0.167
+hold LSLEFT*0.69
+wait 0.167
+hold LSLEFT*0.49+LSUP*0.49
+wait 0.167
+hold LSUP*0.69
+wait 0.167
+expect body.crosses < 5
+expect her.slips < 1
+expect body.twists < 45
+# her weapon up
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold R1
+wait 0.8
+hold R1+LSUP*0.69
+wait 0.6
+mark
+hold R1+LSUP*0.69
+wait 0.167
+hold R1+LSUP*0.49+LSRIGHT*0.49
+wait 0.167
+hold R1+LSRIGHT*0.69
+wait 0.167
+hold R1+LSRIGHT*0.49+LSDOWN*0.49
+wait 0.167
+hold R1+LSDOWN*0.69
+wait 0.167
+hold R1+LSDOWN*0.49+LSLEFT*0.49
+wait 0.167
+hold R1+LSLEFT*0.69
+wait 0.167
+hold R1+LSLEFT*0.49+LSUP*0.49
+wait 0.167
+hold R1+LSUP*0.69
+wait 0.167
+hold R1+LSUP*0.49+LSRIGHT*0.49
+wait 0.167
+hold R1+LSRIGHT*0.69
+wait 0.167
+hold R1+LSRIGHT*0.49+LSDOWN*0.49
+wait 0.167
+hold R1+LSDOWN*0.69
+wait 0.167
+hold R1+LSDOWN*0.49+LSLEFT*0.49
+wait 0.167
+hold R1+LSLEFT*0.69
+wait 0.167
+hold R1+LSLEFT*0.49+LSUP*0.49
+wait 0.167
+hold R1+LSUP*0.69
+wait 0.167
+expect body.crosses < 6
+expect her.slips < 1
+expect body.twists < 50
+# three eighths of a turn, out of a walk
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold LSUP*0.6
+wait 0.7
+mark
+hold LSLEFT*0.45+LSDOWN*0.45
+wait 1
+expect body.crosses < 5
+expect her.slips < 1
+expect body.twists < 45
+expect her.moved > 60
+# the same standing
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+mark
+hold LSLEFT*0.45+LSDOWN*0.45
+wait 1
+expect body.crosses < 5
+expect her.slips < 1
+expect body.twists < 45
+expect her.moved > 50
+# a quarter, walking
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 1
+hold LSUP*0.6
+wait 0.7
+mark
+hold LSRIGHT*0.6
+wait 1
+expect body.crosses < 5
+expect her.slips < 1
+expect body.twists < 45
+expect her.moved > 70
+# and running
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold LSUP
+wait 0.7
+mark
+hold LSLEFT
+wait 1
+expect body.crosses < 5
+expect her.slips < 1
+expect body.twists < 45
+expect her.moved > 140
+let go
+# weapon up, on her way, the stick pulled right back: both feet snapped in under her in the first step of the turn, by 25 to 40 cm, and a few steps later one that stood went 46 cm at once. The mark is
+# set a little before, for a jerk is only counted from the fourth step after it
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+wait 1
+hold R1
+wait 0.8
+hold R1+LSUP
+wait 0.8
+wait 0.267
+mark
+wait 0.2
+hold R1+LSDOWN
+wait 1
+expect her.jerk < 9
+let go

@@ -1,0 +1,78 @@
+# With a weapon up Triangle is a kick: he goes back, it hurts nobody, and both hands stay on the weapon (723). Before, she let go with one hand and pushed.
+let go
+room 1 168
+set stealth = 0
+set attack_turns = 0
+set weapon_low = 0
+her unhurt on
+her holds ax
+her at 900 1700 facing 900 1300
+her measured on
+enemy 1 goat at 900 1610
+enemy plays 0
+hold R1
+wait 0.5
+mark
+press R1+TRIANGLE 2
+hold R1
+wait 0.1
+expect her.kicks is yes
+until said has a kick within 0.5
+until enemy.away > 130 within 1
+expect enemy.life is marked
+expect weapon.hand < 5
+expect her.slips < 1.5
+expect weapon.in < 1
+expect her.foot > -1
+# she can act again half a second after the button, and a blow follows out of it
+until her.kicks is no within 0.6
+let go
+wait 0.5
+# nobody there: she kicks into the air. With her hands down it is the push as ever, and so it is with bare hands
+room 1 168
+set stealth = 0
+her holds knife
+her at 900 1700 facing 900 1300
+hold R1
+wait 0.5
+press R1+TRIANGLE 2
+hold R1
+wait 0.1
+expect her.kicks is yes
+until her.kicks is no within 0.8
+let go
+wait 0.5
+her holds a00
+hold R1
+wait 0.5
+press R1+TRIANGLE 2
+hold R1
+wait 0.1
+expect her.pushes is yes
+expect her.kicks is no
+let go
+wait 0.7
+# asked for during a blow it comes as soon as that has counted
+her holds iron pipe
+hold R1
+wait 0.5
+press R1+CROSS 2
+hold R1
+press R1+TRIANGLE 2
+hold R1
+until her.kicks is yes within 1.2
+let go
+wait 0.7
+# the switch off: the push of before
+set armed_kick = 0
+hold R1
+wait 0.5
+press R1+TRIANGLE 2
+hold R1
+wait 0.1
+expect her.pushes is yes
+expect her.kicks is no
+let go
+her measured off
+set armed_kick = 1
+set weapon_low = 1

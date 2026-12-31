@@ -1,0 +1,155 @@
+# Puzzle help: early, late, never. One choice for all that helps after mistakes: the clearer drawing in the drawers, the look at her own dress, children who look less far, the doll's head. Late is as it was before.
+room 1 177 step 1014
+yard new
+yard has poster corner
+her at -180 -355 facing -264 -355
+wait 0.3
+expect yard.help is late
+press CROSS 3
+wait 0.8
+expect yard.drawer is 1 1
+press RIGHT 2
+wait 0.2
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.4
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.4
+expect yard.wrong is 2
+press RIGHT 2
+wait 0.2
+press DOWN 2
+wait 0.2
+press DOWN 2
+wait 0.2
+press DOWN 2
+wait 0.2
+expect yard.drawer is 3 4
+# two wrong ones: with early help the drawing is clear already, and that holds at once
+set puzzle_help = 2
+expect yard.help is early
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-dress-more
+press CROSS 3
+wait 0.4
+# never: also after six
+yard new
+yard has poster corner
+set puzzle_help = 0
+press LEFT 2
+wait 0.2
+expect yard.drawer is 2 4
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.4
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.4
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.4
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.4
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.4
+press CROSS 3
+wait 0.5
+press CROSS 3
+wait 0.4
+expect yard.wrong is 6
+press RIGHT 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is crayon-dress
+press CROSS 3
+wait 0.4
+press CIRCLE 3
+wait 0.5
+# the Sewing Room. Early: one mistake, and she looks at herself
+room 1 200 step 1014
+set puzzle_help = 2
+yard new
+yard has sewkey cloth sewing draped cut
+wait 1
+her at 1027 124 facing 1090 50
+go to 1090 50
+wait 0.4
+press CROSS 3
+wait 0.5
+yard sew wrong
+press CROSS 3
+until sew.shows is herself within 6
+until sew.shows is nothing within 6
+expect sew.next is sleeve
+# never: three, and she doesn't; the doll looks straight ahead
+set puzzle_help = 0
+press CROSS 3
+wait 0.5
+yard sew wrong
+press CROSS 3
+until sew.shows is snaps within 4
+until sew.shows isn't snaps within 6
+expect sew.shows is nothing
+press CROSS 3
+wait 0.5
+yard sew wrong
+press CROSS 3
+until sew.shows is snaps within 4
+until sew.shows isn't snaps within 6
+expect sew.shows is nothing
+press CROSS 3
+wait 0.5
+yard sew wrong
+press CROSS 3
+until sew.shows is snaps within 4
+until sew.shows isn't snaps within 6
+expect sew.shows is nothing
+expect sew.head is ahead
+yard sew right
+press CROSS 3
+wait 0.5
+yard sew right
+press CROSS 3
+until sew.next is front within 8
+# upstairs. Late: caught once changes nothing; early: it does; never: not even twice
+room 1 194 step 1014
+hide open
+hide new
+set more_children = 0
+hide caught 1
+her at -300 340 facing -300 -300
+hide at 194 -300 -330 facing -300 400
+hide stop 2
+hide still off
+wait 1.2
+expect hide.alert > 0.1
+hide new
+hide caught 1
+set puzzle_help = 2
+her at -300 340 facing -300 -300
+hide at 194 -300 -330 facing -300 400
+hide stop 2
+hide still off
+wait 1.2
+expect hide.alert < 0.05
+hide new
+hide caught 2
+set puzzle_help = 0
+her at -300 340 facing -300 -300
+hide at 194 -300 -330 facing -300 400
+hide stop 2
+hide still off
+wait 1.2
+expect hide.alert > 0.1

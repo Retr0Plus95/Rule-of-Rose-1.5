@@ -1,0 +1,124 @@
+# What was drawn is written down while one plays, and the film of a mark puts it back: every bone of everybody, from every view, whatever became of the buttons.
+# A fight: the imps decide anew when it is played again, and the film shows what they did then.
+room 1 173
+set view = behind
+set stealth = 0
+her at 100 0 facing -250 0
+her unhurt on
+enemy 1 imp at -150 0
+enemy 2 imp at -200 60
+moment forget
+wait 1
+press CROSS 3
+wait 0.6
+press CROSS 3
+wait 0.8
+hold LSDOWN
+wait 0.6
+let go
+press CROSS 3
+wait 2
+expect truth.steps > 100
+expect truth.rounds < 0.1
+mark
+moment wrong fight
+moment shows own fight
+expect truth.shown > 100
+expect truth.lacks is 0
+expect truth.misses is 0
+expect truth.beside < 0.1
+expect her.moved < 10
+moment shows eyes fight
+expect truth.shown > 100
+expect truth.beside < 0.1
+moment shows original fight
+expect truth.shown > 100
+expect truth.beside < 0.1
+expect her.moved < 10
+# the view changes on the way
+room 1 171
+set view = original
+her at -200 0 facing 0 0
+moment forget
+wait 1
+hold LSUP
+wait 0.7
+set view = behind
+wait 0.7
+set view = eyes
+wait 0.7
+let go
+wait 0.5
+mark
+moment wrong views
+moment shows own views
+expect truth.shown > 70
+expect truth.beside < 0.1
+expect her.moved < 10
+moment shows behind views
+expect truth.shown > 70
+expect truth.beside < 0.1
+# through a door
+room 1 173
+set view = behind
+set stealth = 0
+her at 40 0 facing 250 0
+moment forget
+wait 2
+hold toward 250 0 run
+until her.x > 172 within 5
+press CROSS 1
+until room is 171 within 6
+wait 1.5
+let go
+wait 1
+mark
+moment wrong door
+moment shows own door
+expect room is 171
+expect truth.shown > 100
+expect truth.beside < 0.1
+expect her.moved < 10
+# her bag, opened and closed on the way
+room 1 171
+her at -200 0 facing 0 0
+moment forget
+wait 1
+hold LSUP
+wait 0.6
+let go
+wait 0.2
+press START 3
+wait 1.5
+press CIRCLE 3
+wait 1.5
+hold LSRIGHT
+wait 0.6
+let go
+wait 0.5
+mark
+moment wrong bag
+moment shows own bag
+expect truth.shown > 100
+expect truth.beside < 0.1
+expect her.moved < 10
+# up the stairs, and marked while her bag is just opening
+room 1 180 step 1014
+her at 80 -200 facing 80 -700
+moment forget
+wait 1
+hold toward 80 -700 run
+wait 1.5
+let go
+wait 0.3
+press START 3
+wait 0.2
+mark
+moment wrong stairs
+wait 1
+moment shows own stairs
+expect truth.shown > 60
+expect truth.misses is 0
+expect truth.lacks is 0
+expect truth.beside < 0.1
+expect her.moved < 10

@@ -1,0 +1,56 @@
+# One holds her and another one knocks her down: the blow tears her out of his hands. She rolls away and stands free after two seconds, not after seven and in his arms.
+room 3 3 step 3016
+her life 3000
+wait 0.1
+her at 700 -560
+lead caught 90
+until her.held > 0 within 40
+until fall.held is 1 within 60
+lead caught
+until her.held is 0 within 0.2
+expect her.tumbles is falls
+until her.tumbles is rolls within 0.9
+until her.state < 7 within 1.4
+expect her.held is 0
+expect fall.acts < 66
+expect fall.rolled > 40
+expect her.safe > 0
+mark
+wait 1
+# nobody has hurt her on the floor or in the moment after it
+expect her.life is marked
+expect her.held is 0
+# and nobody holds her again before she has stood free for a while. They may strike
+wait 1.3
+expect her.held is 0
+expect fall.again is 0
+# without a button she gets up as slowly as in 2006, but he is gone all the same
+room 3 3 step 3016
+her life 3000
+wait 0.4
+her at 700 -560
+lead caught 90
+until her.held > 0 within 40
+until fall.held is 1 within 60
+lead still
+until her.held is 0 within 0.2
+mark
+wait 4
+expect her.fallen is yes
+expect her.life is marked
+until her.state < 7 within 3
+expect her.held is 0
+# the switch off: he goes down with her, and she stands up in his arms
+room 3 3 step 3016
+set fall_frees = 0
+her life 3000
+wait 0.1
+her at 700 -560
+lead caught 90
+until her.held > 0 within 40
+until fall.held is 1 within 60
+lead still
+wait 2
+expect her.held is 1
+until her.state isn't 14 within 5
+expect her.state is 8

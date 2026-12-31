@@ -2,7 +2,7 @@
  * picture and in no wall. The camera of 2006 stood where none of them hid her. Ours goes after her, so it has to know them. */
 #pragma once
 
-class MagScene;
+struct MagScene;
 
 namespace ror15::painted
 {

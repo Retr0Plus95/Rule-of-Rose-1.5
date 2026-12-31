@@ -1,0 +1,43 @@
+# Whoever is killed is dead with the blow. The story waits for a dead one, not for one without life, and it heard of him seconds too late.
+# He sits there out of balance and she kicks him, the last blow: he got up first, stood, and only then fell down dead, more than three seconds after it.
+room 1 168
+set stealth = 0
+her unhurt on
+her at 900 1700 facing 900 1500
+enemy 1 imp at 900 1480
+hold R1
+until enemy.away < 95 within 15
+enemy off balance
+until enemy.move has sit_wait within 3
+enemy life 1
+press SQUARE 1
+until enemies is 0 within 2
+until enemies.dying is 0 within 7
+wait 0.1
+expect enemies.late < 75
+let go
+# the same on his feet, as before
+room 1 168
+set stealth = 0
+her unhurt on
+her at 900 1700 facing 900 1500
+enemy 1 imp at 900 1480
+hold R1
+until enemy.away < 95 within 15
+enemy life 1
+press SQUARE 1
+until enemies is 0 within 2
+until enemies.dying is 0 within 7
+wait 0.1
+expect enemies.late < 75
+let go
+# Killed, and she is out of the door before he lies there: he was alive again with his whole life when she came back
+room 3 7 step 3016
+her unhurt on
+door to 3
+expect enemies > 6
+enemy dies
+door to 7 sprint
+expect room is 7
+door to 3
+expect enemies is 0

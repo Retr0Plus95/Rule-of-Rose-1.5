@@ -1,3 +1,4 @@
+#include "ror15/salon.h"
 #include "ror15/moments.h"
 #include "ror15/report.h"
 #include "ror15/markkey.h"
@@ -5,6 +6,9 @@
 #include "ror15/feel.h"
 #include "ror15/ask.h"
 #include "ror15/ror15.h"
+#include "ror15/fightagain.h"
+#include "ror15/midway.h"
+#include "ror15/truth.h"
 
 #include "emy/emy_main.h"
 #include "emy/emy_manager.h"
@@ -66,6 +70,7 @@ struct Moment
     int              view = 0;
     std::string      pad;                       /* what was pressed after it */
     marks::Lines     more;                      /* and what belongs to that (marks.h) */
+    std::shared_ptr<const Moment> before;       /* it is from the middle of a script that holds the doors: whoever loads it gets this one (midway.h) */
 };
 
 uint32_t                      s_chance;
@@ -122,6 +127,22 @@ const DogActor *she()
     return g_gamMan.m_pcPtr != NULL ? g_magSystem.m_scene.m_pc.m_actor : nullptr;
 }
 
+/* A room whose fight goes on where it was saved (fightagain.cpp). The rest begins anew, and with ROR15_NO_ROWS all of it: tools/midsave.py --one-rule. */
+bool ownFight(int chapter, int room)
+{
+    static const bool s_none = std::getenv("ROR15_NO_ROWS") != nullptr;
+    return !s_none && fights::knows(chapter, room);
+}
+
+/* The save from before the script that shuts her in now; none when now is as good. One of another chapter is from before a jump. */
+std::shared_ptr<const Moment> beforeNow()
+{
+    if (ownFight(g_gamMan.m_chapter, g_gamMan.m_wrdNo))
+        return nullptr;
+    const auto its = std::static_pointer_cast<const Moment>(midway::before());
+    return its != nullptr && its->chapter == g_gamMan.m_chapter ? its : nullptr;
+}
+
 void take(Moment &m)
 {
     const DogActor *her = she();
@@ -163,6 +184,20 @@ void take(Moment &m)
         if (its > 0)
             m.foes.push_back({ chr->m_kind, emy->m_oid, { chr->m_pos[0], chr->m_pos[1], chr->m_pos[2] }, g_magSystem.m_scene.m_actors[actor].m_rotate[1], its });
     }
+    m.before = beforeNow();
+}
+
+/* What is loaded, or written for later: this one, or the one from before the script that is under way. The name and the hour stay. */
+Moment stands(const Moment &m)
+{
+    if (m.before == nullptr)
+        return m;
+    Moment its = *m.before;
+    its.name = m.name;
+    its.when = m.when;
+    its.pinned = m.pinned;
+    its.clock = m.clock;
+    return its;
 }
 
 /* ID.sav is the image, ID.txt what belongs to it, ID.png the photo. */
@@ -275,12 +310,18 @@ void photo(const std::string &id, bool whole = false)
     photos();
 }
 
-void load(std::unique_ptr<Moment> m)
+void load(std::unique_ptr<Moment> m, bool exactly = false)       /* exactly: what was pressed after it is played again */
 {
+    if (m->before != nullptr && !exactly)
+    {
+        std::fprintf(stderr, "ror15moment from the middle of a script in %d:%d: back to before it, in %d:%d\n", m->chapter, m->room, m->before->chapter, m->before->room);
+        *m = stands(*m);
+    }
     markkey::goesOn();
     costRemember(m->image, m->cost);
     loadImage(m->image, m->chapter, m->room);
     s_clock = m->clock;
+    midway::calm(std::make_shared<Moment>(*m));     /* until the next one of every second */
     s_there = std::move(m);
     marks::breaks();
     s_foesIn = -1;
@@ -296,8 +337,10 @@ void putFoes(const Moment &m)
         const u_short  life = (u_short)f.life;
         const float    at[4] = { f.at[0], f.at[1], f.at[2], 1.0f };
         g_gamMan.m_sysData.getField((short)f.kind, 0x72, type);
-        if (type[0] > 2)
+        if (type[0] > 2 && f.oid != fights::who())
             continue;                           /* the story's own: its script leads it */
+        if (f.oid == fights::who() && g_gamMan.getAchr(f.oid) == nullptr)
+            continue;                           /* he didn't come: never a second one that no script waits for */
         unsigned oid = 0;
         for (const bool same : { true, false })         /* the same one; or one like it that the room has brought */
             for (const EmyMain *emy : g_emyManager.m_emy)
@@ -307,7 +350,10 @@ void putFoes(const Moment &m)
         if (oid != 0)
             g_gamMan.setObjPos(oid, at);
         else
+        {
             oid = bringOne(f.kind, f.at, f.facing);
+            knowsOfHer(oid, false);         /* he sees her soon enough */
+        }
         if (oid == 0)
             continue;
         taken.push_back(oid);
@@ -332,7 +378,8 @@ bool can()
 {
     RosePanEventStatus status;
     RosePanEventTest_GetStatus(&status);
-    return she() != nullptr && g_gamMan.m_chapter > 0 && g_gamMan.m_chapter < 90 && g_gamMan.m_wrdNo >= 0 && (g_gamMan.m_flags2 & 3) == 0 && !status.busy &&
+    const bool plays = g_magSystem.m_scene.m_sub_mode.m_mode == 1;         /* not in the half second between a press and the bag, nor in the one after it: she hears nothing then, and a save knows nothing of it */
+    return !salon::waits() && plays && she() != nullptr && g_gamMan.m_chapter > 0 && g_gamMan.m_chapter < 90 && g_gamMan.m_wrdNo >= 0 && (g_gamMan.m_flags2 & 3) == 0 && !status.busy &&
            g_magSystem.m_scene.m_menu_id == -1 && !sceneRuns() && s_there == nullptr && s_listens > 10;
 }
 
@@ -340,8 +387,11 @@ void tick()
 {
     s_clock++;
     photos();
-    s_listens = controlFrame() != s_seen ? s_listens + 1 : std::max(s_listens - 3, 0);
+    s_listens = controlFrame() != s_seen ? std::min(s_listens + 1, 14) : std::max(s_listens - 3, 0);        /* 14: a hole of two steps is nothing, and a longer one counts, however long she has listened before */
     s_seen = controlFrame();
+    static bool s_comes;
+    if (std::exchange(s_comes, fights::comes()) && !s_comes && s_there != nullptr)
+        arrived();
     if (s_foesIn >= 0 && s_foesIn-- == 0 && s_there != nullptr)
     {
         putFoes(*s_there);
@@ -365,6 +415,8 @@ void tick()
     const auto one = std::make_shared<Moment>();
     take(*one);
     s_back.push_back(one);
+    if (!midway::shutIn())
+        midway::calm(one);
     marks::stands(one);
     s_spent += std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
     s_saves++;
@@ -380,7 +432,7 @@ void tick()
                 fs::rename(folder() / (std::string(NOW) + end), folder() / (std::string(BEFORE) + end), ec);
     }
     s_wrote = s_clock;                          /* where she is, for the next time: "Continue" */
-    std::thread([one] { write(NOW, *one); s_changed = true; }).detach();
+    std::thread([one] { write(NOW, stands(*one)); s_changed = true; }).detach();
     photo(NOW);
 }
 
@@ -395,6 +447,8 @@ void arrived()
         s_there.reset();
         return;
     }
+    if (fights::comes())                        /* first his entrance; then she stands where she stood (tick) */
+        return;
     if (s_there->exact)
     {
         const float at[4] = { s_there->at[0], s_there->at[1], s_there->at[2], 1.0f };
@@ -412,7 +466,7 @@ std::string keep(const std::string &name)
     take(m);
     m.name = name;
     const std::string its = freshId();
-    write(its, m);
+    write(its, stands(m));
     photo(its);
     s_changed = true;
     std::fprintf(stderr, "ror15moment %s kept in %d:%d\n", its.c_str(), m.chapter, m.room);
@@ -439,6 +493,10 @@ static std::string keepPlayed(const std::string &name, bool toNow)
     m.pad = kept.pad;
     m.more.insert(m.more.begin(), kept.more.begin(), kept.more.end());
     const std::string its = freshId();
+    std::error_code   ec;
+    fs::create_directories(folder(), ec);
+    if (const int many = truth::keep(fileOf(its, ".true"), kept.reads); many > 0)
+        m.more.emplace_back("truth", std::to_string(many) + " " + std::to_string(kept.reads.size()));        /* so whoever makes the film knows that it is on its way */
     write(its, m);
     photo(its, true);
     report::write(its);
@@ -469,10 +527,32 @@ std::string keepNow(const std::string &name)
     return here;
 }
 
+/* She has come into a room and hears for the first time: a save from before anything a place of it begins. */
+void enters()
+{
+    if (she() == nullptr || s_there != nullptr || midway::shutIn())
+        return;
+    const auto one = std::make_shared<Moment>();
+    take(*one);
+    midway::calm(one);
+}
+
+bool beforeIt(unsigned char *image, int *chapter, int *room)
+{
+    const auto its = beforeNow();
+    if (its == nullptr)
+        return false;
+    std::memcpy(image, its->image, IMAGE);
+    *chapter = its->chapter;
+    *room = its->room;
+    return true;
+}
+
 /* A test puts her somewhere else: no button did that, so nothing before it can be played again. */
 void elsewhere()
 {
     s_back.clear();
+    midway::calm(nullptr);
     marks::breaks();
 }
 
@@ -521,7 +601,7 @@ bool replay(const std::string &id)
     s_beside = m->more;
     m->clock = s_clock;
     s_back.clear();
-    load(std::move(m));
+    load(std::move(m), true);
     return true;
 }
 
@@ -625,12 +705,37 @@ std::vector<Card> album()
 bool lastTime(Card *out)
 {
     for (const Card &c : album())
-        if (c.when < (int64_t)s_began)
+        if (c.when < (int64_t)s_began || atTitle() || salon::waits())
         {
             *out = c;
             return true;
         }
     return false;
+}
+
+/* The files she is played into are written over as soon as she is played. A game of a few minutes is no loss, and who begins three times has no three cards. */
+void anotherGame()
+{
+    constexpr int WORTH = 5;                    /* minutes */
+    Moment        m;
+    if (!readWords(NOW, m) || m.minutes < WORTH)
+        return;
+    for (const Card &c : album())
+        if (c.id != NOW && c.when == m.when)
+            return;                             /* it has one already */
+    const std::string its = freshId();
+    std::error_code   ec;
+    for (const char *end : { ".png", ".txt", ".sav" })
+        if (fs::exists(folder() / (std::string(NOW) + end), ec) && !fs::copy_file(folder() / (std::string(NOW) + end), folder() / (its + end), ec))
+            std::fprintf(stderr, "ror15moment the game before wasn't kept: %s\n", ec.message().c_str());
+    m.name = "The game before";
+    if (Moment whole; read(its, whole))
+    {
+        whole.name = m.name;
+        write(its, whole);
+    }
+    s_changed = true;
+    std::fprintf(stderr, "ror15moment the game before stays as %s\n", its.c_str());
 }
 
 static void changeWords(const std::string &id, const std::function<void(Moment &)> &what)
@@ -659,7 +764,7 @@ void remove(const std::string &id)
     if (!good(id) || folderOf(id) != folder() || !readWords(id, m) || m.pinned)
         return;
     std::error_code ec;
-    for (const char *end : { ".sav", ".txt", ".png", ".facts", "-full.png", "-ring.png" })
+    for (const char *end : { ".sav", ".txt", ".png", ".facts", ".true", "-full.png", "-ring.png" })
         fs::remove(folder() / (id + end), ec);
     s_changed = true;
 }
@@ -689,6 +794,7 @@ Play playOf(const std::string &id)
     p.chapter = m.chapter;
     p.room = m.room;
     p.feel = std::string("view = ") + (m.view == VIEW_BEHIND ? "behind" : m.view == VIEW_EYES ? "eyes" : "original") + "; moment = " + id;
+    p.feel += "; crouch = 0";                   /* one from before she could crouch doesn't name it, and there R3 was the next view. What the mark says itself comes after it */
     for (const auto &[name, line] : m.more)
         if (name == "feel")                     /* the switches and sliders as they were then */
             p.feel += "; " + line;

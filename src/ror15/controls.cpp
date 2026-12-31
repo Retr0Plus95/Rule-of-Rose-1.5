@@ -1,11 +1,13 @@
 /* The list of controls over the game, for trying them out: every button drawn, key and controller beside each other, with what it does right now. A press
  * lights it up; a tick says that the game has done it, a small empty ring that it has not. It takes no clicks, and moves to the other side when
  * Jennifer stands behind it. The lines stand in controls.def (no ROM counterpart). */
+#include "ror15/tumble.h"
 #include "ror15/controls.h"
 #include "ror15/dens.h"
 #include "ror15/tuned.h"
 #include "ror15/session.h"
 #include "ror15/acts.h"
+#include "ror15/aid.h"
 #include "ror15/ask.h"
 #include "ror15/block.h"
 #include "ror15/blows.h"
@@ -14,6 +16,7 @@
 #include "ror15/chain.h"
 #include "ror15/debug.h"
 #include "ror15/eyes.h"
+#include "ror15/launcher.h"
 #include "ror15/feel.h"
 #include "ror15/fists.h"
 #include "ror15/moves.h"
@@ -151,6 +154,8 @@ When moment()
         return SCENE;
     if (her().m_state == 8 || her().m_state == 9)
         return HELD;
+    if (tumble::lies())
+        return FLOOR;
     if (dens::busy())
         return HIDES;
     return her().m_stance != 0 || her().m_state == 10 ? FIGHT : WALK;
@@ -179,7 +184,7 @@ bool holds(const Line &l)
     for (int i = 0; i < l.count; i++)
     {
         const int key = l.keys[i];
-        if (key == MARK)                        /* the game never gets it: markkey.cpp says when */
+        if (key == MARK || key == SINK || key == SEES || key == SHEET || key == TOOLS || key == CAPS)                        /* the game never gets it: markkey.cpp says when */
             return false;
         if (key == HOLD ? s_since[l.keys[i - 1]] < 0.0 || clock() - s_since[l.keys[i - 1]] < LONG : key == ANY ? !(s_down[CROSS] || s_down[CIRCLE] || s_down[SQUARE] || s_down[TRIANGLE] || s_down[L1] || s_down[R1])
                         : key == LS && l.when == MENU ? !(s_down[LS] || s_down[UP] || s_down[DOWN] || s_down[LEFT] || s_down[RIGHT]) : !s_down[key])
@@ -288,7 +293,7 @@ void did(Control which)
         session::event("did", LINES[which].name);
     }
     s_lines[which].did = now;
-    if (which == KEEP_DOES)
+    if (which == KEEP_DOES || which == PACE_DOES)
         s_lines[which].lit = now;
     for (int i = 0; i < CONTROLS; i++)                                           /* the same press may have meant several of them: it is answered */
         if (samePress(LINES[i], LINES[which]) && now - s_lines[i].asked <= ANSWERS)
@@ -338,7 +343,7 @@ void step()
     {
         const int state = pc.m_state;
         if (acts::on())
-            did(acts::kind() == acts::LEAP ? LEAP_DOES : acts::kind() == acts::RUNS ? JUMP_DOES : acts::kind() == acts::SPOT ? HOP_DOES : pc.m_stance != 0 ? DODGE_DOES : s_down[LS] ? STEP_DOES : HOP_DOES);
+            did(acts::kind() == acts::LEAP ? LEAP_DOES : acts::small() ? DIVE_DOES : acts::kind() == acts::RUNS ? JUMP_DOES : acts::kind() == acts::SPOT ? HOP_DOES : pc.m_stance != 0 ? DODGE_DOES : s_down[LS] ? STEP_DOES : HOP_DOES);
         else if (moves::leaping())
             did(JUMP_DOES);
         else if (moves::busy())
@@ -350,7 +355,7 @@ void step()
         if (block::blocks())
             did(BLOCK_DOES);
         if (state == 10)
-            did(fists::pushing() ? PUSH_DOES : blows::shoves() ? SHOVE_DOES : blows::heldBack() ? CHARGE_DOES : brawl::doing() ? (blows::asksWide() ? KICK_DOES : BLOW_DOES) : g_gamMan.m_equipItem == 0xa00 && blows::row() == 2 ? THIRD_DOES : blows::asksWide() ? WIDE_DOES : BLOW_DOES);
+            did(fists::kicks() ? BOOT_DOES : fists::pushing() ? PUSH_DOES : blows::shoves() ? SHOVE_DOES : blows::heldBack() ? CHARGE_DOES : brawl::doing() ? (blows::asksWide() ? KICK_DOES : BLOW_DOES) : g_gamMan.m_equipItem == 0xa00 && blows::row() == 2 ? THIRD_DOES : blows::asksWide() ? WIDE_DOES : BLOW_DOES);
         if (state == 20)
             did(RELOAD_DOES);
         if (s_down[RS] && feel().view != VIEW_ORIGINAL)
@@ -410,27 +415,68 @@ std::string shortKey(int scancode)
 }
 } // namespace
 
+std::string sourceName(int kind, int code)
+{
+    if (kind == ROSEPAN_SRC_KEY)
+        return shortKey(code);
+    if (kind == ROSEPAN_SRC_NONE)
+        return "-";
+    lookAtPad();
+    static constexpr const char *PS[] = { "Up", "Down", "Left", "Right", "", "", "", "", "L1", "L2", "R1", "R2", "Start", "Select", "L3", "R3" };
+    static constexpr const char *SW[] = { "Up", "Down", "Left", "Right", "", "", "", "", "L", "ZL", "R", "ZR", "+", "-", "L stick", "R stick" };
+    static constexpr const char *XB[] = { "Up", "Down", "Left", "Right", "", "", "", "", "LB", "LT", "RB", "RT", "Menu", "View", "LS", "RS" };
+    int button = -1;
+    if (kind == ROSEPAN_SRC_PAD_AXIS)
+        button = code == SDL_GAMEPAD_AXIS_LEFT_TRIGGER ? L2 : code == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER ? R2 : -1;
+    else
+        switch (code)
+        {
+        case SDL_GAMEPAD_BUTTON_SOUTH:
+        case SDL_GAMEPAD_BUTTON_EAST:
+        case SDL_GAMEPAD_BUTTON_WEST:
+        case SDL_GAMEPAD_BUTTON_NORTH: return padName((SDL_GamepadButton)code);
+        case SDL_GAMEPAD_BUTTON_DPAD_UP: button = UP; break;
+        case SDL_GAMEPAD_BUTTON_DPAD_DOWN: button = DOWN; break;
+        case SDL_GAMEPAD_BUTTON_DPAD_LEFT: button = LEFT; break;
+        case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: button = RIGHT; break;
+        case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: button = L1; break;
+        case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: button = R1; break;
+        case SDL_GAMEPAD_BUTTON_START: button = START; break;
+        case SDL_GAMEPAD_BUTTON_BACK: button = SELECT; break;
+        case SDL_GAMEPAD_BUTTON_LEFT_STICK: button = L3; break;
+        case SDL_GAMEPAD_BUTTON_RIGHT_STICK: button = R3; break;
+        }
+    if (button < 0)                             /* a paddle, a touch pad */
+        return "button " + std::to_string(code);
+    return s_kind == SWITCH_PAD ? SW[button] : s_kind == OTHER_PAD ? XB[button] : PS[button];
+}
+
 std::string buttonName(int button, bool onPad)
 {
     lookAtPad();
     if (onPad)
     {
-        static constexpr const char *PS[] = { "Up", "Down", "Left", "Right", "", "", "", "", "L1", "L2", "R1", "R2", "Start", "Select", "L3", "R3" };
-        static constexpr const char *SW[] = { "Up", "Down", "Left", "Right", "", "", "", "", "L", "ZL", "R", "ZR", "+", "-", "L stick", "R stick" };
-        static constexpr const char *XB[] = { "Up", "Down", "Left", "Right", "", "", "", "", "LB", "LT", "RB", "RT", "Menu", "View", "LS", "RS" };
         switch (button)
         {
-        case CROSS: return padName(SDL_GAMEPAD_BUTTON_SOUTH);
-        case CIRCLE: return padName(SDL_GAMEPAD_BUTTON_EAST);
-        case SQUARE: return padName(SDL_GAMEPAD_BUTTON_WEST);
-        case TRIANGLE: return padName(SDL_GAMEPAD_BUTTON_NORTH);
         case LS: return "left stick";
         case RS: return "right stick";
         case ANY: return "any";
         case HOLD: return "held";
         case MARK: return buttonName(SELECT, true) + "+" + buttonName(R1, true);
+        case SINK: return buttonName(R3, true);
+        case SEES: return buttonName(SELECT, true) + "+" + buttonName(R3, true);
+        case SHEET: return buttonName(SELECT, true) + " held, " + buttonName(TRIANGLE, true);
+        case TOOLS: return buttonName(SELECT, true) + " held";
+        case CAPS: return "-";
         }
-        return button < 0 || button > R3 ? "" : s_kind == SWITCH_PAD ? SW[button] : s_kind == OTHER_PAD ? XB[button] : PS[button];
+        if (button < 0 || button > R3)
+            return "";
+        RosePan_InputButtonBinding b;
+        if (RosePan_InputGetButtonBinding(button, &b))
+            for (const RosePan_InputSource &src : b.src)
+                if (src.kind == ROSEPAN_SRC_PAD_BUTTON || src.kind == ROSEPAN_SRC_PAD_AXIS)
+                    return sourceName(src.kind, src.code);
+        return "-";
     }
     if (button == ANY)
         return "any";
@@ -438,6 +484,16 @@ std::string buttonName(int button, bool onPad)
         return "held";
     if (button == MARK)
         return "F12";
+    if (button == SHEET)
+        return "F9";
+    if (button == TOOLS)
+        return "F3";
+    if (button == SINK)
+        return "Ctrl";
+    if (button == CAPS)
+        return "Caps Lock";
+    if (button == SEES)
+        return buttonName(R3, false);
     if (button == LS || button == RS)
     {
         std::string                all;
@@ -466,9 +522,17 @@ std::string buttonName(int button)
 
 namespace
 {
-constexpr const char *TITLES[WHENS] = { "Walking", "Weapon up", "Somebody holds her", "A scene", "Something to read", "A menu", "Hiding" };
+constexpr const char *TITLES[WHENS] = { "Walking", "Weapon up", "Somebody holds her", "A scene", "Something to read", "A menu", "Hiding", "On the floor" };
 float                 s_row = 27.0f;            /* a line; closer together when all of them are shown, so the letters can be bigger */
+constexpr float   LEAST = 0.6f;                 /* below it the letters are smaller than ten pixels */
 TUNED float       KEYS_WIDE = 128.0f, PAD_WIDE = 104.0f, WORDS_WIDE = 236.0f, WHOLE = KEYS_WIDE + PAD_WIDE + WORDS_WIDE + 46.0f;
+
+bool                  s_one;                    /* over the game: only the keys or only the controller, whichever is used */
+
+float middle()                                  /* where the words begin */
+{
+    return s_one ? KEYS_WIDE : KEYS_WIDE + PAD_WIDE;
+}
 
 float shines(double last)
 {
@@ -547,12 +611,14 @@ void drawLine(ImDrawList *draw, ImVec2 at, float u, int which, float wide)
         draw->AddRectFilled(ImVec2(at.x - 5.0f * u, at.y + 1.0f * u), ImVec2(at.x + wide, at.y + (s_row - 1.0f) * u), IM_COL32(236, 184, 74, (int)(120.0f * light)), 3.0f * u);
     for (const bool side : { false, true })
     {
-        float       x = at.x + (side ? KEYS_WIDE * u : 0.0f);
+        if (s_one && side != onPad)
+            continue;
+        float       x = at.x + (side && !s_one ? KEYS_WIDE * u : 0.0f);
         const float strong = side == onPad ? 1.0f : side && s_kind == NO_PAD ? 0.22f : 0.42f;
         for (int i = 0; i < l.count; i++)
-            x = drawKey(draw, ImVec2(x, y), u, l.keys[i], side, l.keys[i] == MARK ? light : l.keys[i] >= ANY ? 0.0f : ours ? shines(side ? s_pad[l.keys[i]] : s_key[l.keys[i]]) : 0.0f, strong);
+            x = drawKey(draw, ImVec2(x, y), u, l.keys[i], side, l.keys[i] >= MARK ? light : l.keys[i] >= ANY ? 0.0f : ours ? shines(side ? s_pad[l.keys[i]] : s_key[l.keys[i]]) : 0.0f, strong);
     }
-    const float  x = at.x + (KEYS_WIDE + PAD_WIDE) * u;
+    const float  x = at.x + middle() * u;
     const ImVec2 words = ImGui::CalcTextSize(l.words);
     draw->AddText(ImVec2(x, y - words.y * 0.5f), light > 0.0f ? crayon::ROSE : ours ? crayon::INK : crayon::FADED, l.words);
     const ImVec2 mark(at.x + wide - 17.0f * u, y);
@@ -586,8 +652,12 @@ float drawHead(ImDrawList *draw, ImVec2 at, float u, float wide)
         if (used)
             crayon::line(draw, ImVec2(at.x + x, at.y + 18.0f * u), ImVec2(at.x + x + std::min(room, ImGui::CalcTextSize(text.c_str()).x), at.y + 18.0f * u), crayon::ROSE, 1.6f * u, 55);
     };
-    says(0.0f, "Keyboard", !onPad, KEYS_WIDE * u);
-    says(KEYS_WIDE * u, s_kind == NO_PAD ? "no controller" : s_called, onPad, (wide - KEYS_WIDE * u) - 8.0f * u);
+    if (s_one)
+        says(0.0f, !onPad ? "Keyboard" : s_called.empty() ? "Controller" : s_called, true, wide - 8.0f * u);
+    else
+        says(0.0f, "Keyboard", !onPad, KEYS_WIDE * u);
+    if (!s_one)
+        says(KEYS_WIDE * u, s_kind == NO_PAD ? "no controller" : s_called, onPad, (wide - KEYS_WIDE * u) - 8.0f * u);
     crayon::spotAt(onPad ? "uses the controller" : "uses the keyboard", at, ImVec2(at.x + wide, at.y + 20.0f * u));
     return 26.0f * u;
 }
@@ -604,6 +674,53 @@ int rows(bool all, int *titles)
         }
     *titles = (int)std::count(std::begin(seen), std::end(seen), true);
     return count;
+}
+
+/* Below them the one thing that is chosen here. */
+void drawHelp(ImDrawList *draw, ImVec2 at, float u, float wide)
+{
+    const float  y = at.y + s_row * u * 0.5f, high = 9.5f * u;
+    const ImVec2 key = ImGui::CalcTextSize("H"), a(at.x, y - high), b(at.x + key.x + 11.0f * u, y + high);
+    draw->AddRectFilled(ImVec2(a.x + 1.0f * u, a.y + 1.5f * u), ImVec2(b.x + 1.0f * u, b.y + 1.5f * u), IM_COL32(43, 42, 38, 80), 3.0f * u);
+    draw->AddRectFilled(a, b, IM_COL32(236, 226, 203, 255), 3.0f * u);
+    draw->AddRect(a, b, crayon::INK, 3.0f * u, 0, 1.3f * u);
+    draw->AddText(ImVec2((a.x + b.x - key.x) * 0.5f, y - key.y * 0.5f), crayon::INK, "H");
+    const std::string words = std::string("Puzzle help: ") + aid::name();
+    draw->AddText(ImVec2(at.x + middle() * u, y - ImGui::CalcTextSize(words.c_str()).y * 0.5f), crayon::INK, words.c_str());
+    crayon::spotAt((std::string("puzzle help ") + aid::name()).c_str(), at, ImVec2(at.x + wide, at.y + s_row * u));
+}
+
+/* Who has just begun has this list beside the picture without having asked for it: how it goes away stands below it, large. */
+constexpr float FOOT = 62.0f;
+void drawFoot(ImDrawList *draw, ImVec2 at, float u, float wide)
+{
+    const ImVec2 a = at;
+    crayon::line(draw, ImVec2(at.x, at.y + 6.0f * u), ImVec2(at.x + wide - 8.0f * u, at.y + 6.0f * u), crayon::faded(crayon::INK, 0.5f), 1.4f * u, 91);
+    crayon::pushHand(25.0f * u);
+    const bool onPad = look::withPad();
+    float      x = at.x;
+    const float y = at.y + (onPad ? 22.0f : 36.0f) * u;
+    const auto says = [&](const char *words, float by) {
+        const ImVec2 size = ImGui::CalcTextSize(words);
+        draw->AddText(ImVec2(x, by - size.y * 0.5f), crayon::INK, words);
+        x += size.x + 7.0f * u;
+    };
+    if (onPad)
+    {
+        says("Hold", y);
+        x = drawKey(draw, ImVec2(x, y), u * 1.3f, SELECT, true, 0.0f, 1.0f) + 5.0f * u;
+        says("then", y);
+        drawKey(draw, ImVec2(x, y), u * 1.3f, TRIANGLE, true, 0.0f, 1.0f);
+        x = at.x;
+        says("turns this list off", y + 27.0f * u);
+    }
+    else
+    {
+        x = drawKey(draw, ImVec2(x, y), u * 1.5f, SHEET, false, 0.0f, 1.0f) + 8.0f * u;
+        says("turns this list off", y);
+    }
+    crayon::popHand();
+    crayon::spotAt(onPad ? "list off by Select held" : "list off by F9", a, ImVec2(at.x + wide, at.y + FOOT * u));
 }
 
 float drawLines(ImDrawList *draw, ImVec2 at, float u, float wide, bool all)
@@ -627,18 +744,59 @@ float drawLines(ImDrawList *draw, ImVec2 at, float u, float wide, bool all)
         drawLine(draw, at, u, i, wide);
         at.y += s_row * u;
     }
-    return at.y - top;
+    drawHelp(draw, at, u, wide);
+    return at.y + s_row * u - top;
+}
+} // namespace
+
+namespace
+{
+/* Over the game it is the slate of her bag, not paper: dark, so that the game is seen through it, and light chalk that can be read on whatever lies
+ * behind. What was drawn for the paper is turned round here: ink to chalk, light keys to dark ones like the L1 and R1 of 2006. */
+ImU32 onSlate(ImU32 c)
+{
+    int       r = (int)(c >> IM_COL32_R_SHIFT & 255), g = (int)(c >> IM_COL32_G_SHIFT & 255), b = (int)(c >> IM_COL32_B_SHIFT & 255);
+    const int a = (int)(c >> IM_COL32_A_SHIFT & 255), most = std::max({ r, g, b }), least = std::min({ r, g, b });
+    if (r == 150 && g == 136 && b == 108)                                          /* the edge below a key */
+        return IM_COL32(10, 11, 13, a);
+    if (most - least < 46)
+    {
+        const int grey = 34 + std::max(0, 232 - (r + g + b) / 3) * 9 / 10;
+        return IM_COL32(grey, grey, grey + (grey < 60 ? 6 : 0), a);
+    }
+    if (most > 215)                                                               /* a key that is pressed: its letter is chalk now */
+        return IM_COL32(r * 6 / 10, g * 5 / 10, b * 4 / 10, a);
+    return IM_COL32(std::min(255, r * 13 / 10 + 24), std::min(255, g * 13 / 10 + 24), std::min(255, b * 13 / 10 + 24), a);
 }
 } // namespace
 
 int size()
 {
-    return std::clamp((int)std::lround(feel().controls), 0, 2);
+    const Feel &f = feel();
+    return f.controls < 0.5f ? 0 : f.controls > 1.5f || f.controls_form > 1.5f ? 2 : 1;         /* until 28 December one number was both, and 2 meant all */
 }
 
-void next()
+void shows()
 {
-    editFeel().controls = (float)((size() + 1) % 3);
+    Feel     &f = editFeel();
+    const int was = size();
+    if (was != 0)
+        f.controls_form = (float)was;
+    f.controls = was != 0 ? 0.0f : 1.0f;
+    saveFeel();
+}
+
+void form()
+{
+    Feel &f = editFeel();
+    f.controls_form = size() == 2 || (size() == 0 && f.controls_form > 1.5f) ? 1.0f : 2.0f;
+    f.controls = std::min(f.controls, 1.0f);
+    saveFeel();
+}
+
+void helps()
+{
+    editFeel().puzzle_help = (float)((aid::how() + 2) % 3);                       /* early, late, never */
     saveFeel();
 }
 
@@ -647,13 +805,13 @@ void draw()
     ImVec2 a, b;
     ui::picture(&a, &b);
     const float u = (b.y - a.y) / 720.0f;
-    if (size() == 0 || u < 0.45f)
+    if (size() == 0 || u < 0.45f || launcher::shows())
         return;
     const bool  all = size() == 2;
     int         titles = 0;
-    const int   count = rows(all, &titles);
+    const int   count = rows(all, &titles) + 1;                                  /* and puzzle help */
     s_row = all ? 20.5f : 27.0f;
-    const float free = b.y - a.y - 24.0f * u, wants = 26.0f + 24.0f * (float)titles + s_row * (float)count + 18.0f, v = std::min(all ? u * 0.95f : u, free / wants), wide = WHOLE * v, high = wants * v;
+    const float free = b.y - a.y - 24.0f * u, wants = 26.0f + 24.0f * (float)titles + s_row * (float)count + 18.0f, foot = launcher::on() ? FOOT * u : 0.0f, v = std::min(std::max((all ? u * 0.95f : u) * feel().controls_size, LEAST), (free - foot) / wants), wide = (WHOLE - PAD_WIDE) * v, high = wants * v + foot;
     /* it doesn't stand before her */
     static float s_side;                                                          /* 0: left, 1: right */
     static float s_to;
@@ -670,12 +828,18 @@ void draw()
     const ImVec2 p(left, a.y + 12.0f * u), q(left + wide, p.y + high);
     ImDrawList  *draw = ImGui::GetBackgroundDrawList();
     draw->PushClipRect(a, b, true);
-    draw->AddRectFilled(ImVec2(p.x + 3.0f, p.y + 4.0f), ImVec2(q.x + 3.0f, q.y + 4.0f), IM_COL32(0, 0, 0, 80), 2.0f);
-    draw->AddRectFilled(p, q, IM_COL32(217, 204, 176, 226), 2.0f);
-    crayon::edge(draw, p, q, crayon::INK);
+    draw->AddRectFilled(p, q, IM_COL32(16, 16, 17, (int)(235.0f * std::clamp(feel().controls_strength, 0.0f, 1.0f))), 2.0f);
+    const int first = draw->VtxBuffer.Size;
+    crayon::edge(draw, p, q, crayon::faded(crayon::INK, 0.5f));
     crayon::pushHand(17.0f * v);
-    drawLines(draw, ImVec2(p.x + 12.0f * v, p.y + 8.0f * v), v, wide - 18.0f * v, all);
+    s_one = true;
+    const float lines = drawLines(draw, ImVec2(p.x + 12.0f * v, p.y + 8.0f * v), v, wide - 18.0f * v, all);
+    if (foot > 0.0f)
+        drawFoot(draw, ImVec2(p.x + 12.0f * v, q.y - foot), u, wide - 18.0f * v);      /* as large as the picture allows, however small the list is */
+    s_one = false;
     crayon::popHand();
+    for (int i = first; i < draw->VtxBuffer.Size; i++)
+        draw->VtxBuffer[i].col = onSlate(draw->VtxBuffer[i].col);
     draw->PopClipRect();
 }
 

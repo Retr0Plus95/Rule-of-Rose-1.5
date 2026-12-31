@@ -1,0 +1,25 @@
+# The film "The last moment": aside when he bites, the counterblow, and two more blows without letting go of him.
+room 1 168
+set stealth = 0
+her at 520 1650 facing 360 1650
+her holds ax
+her life 3000
+enemy 1 goat at 270 1650
+enemy life 1500
+hold R1
+until enemy.move has bite_in within 15
+wait 0.53
+press R1+L1+LSRIGHT 2
+press R1+CROSS 2
+hold R1
+until said has a counterblow within 1.5
+until enemy.life < 1500 within 1
+wait 1.1
+mark
+press R1+CROSS 2
+hold R1
+until enemy.life < marked within 1
+wait 0.6
+expect her.life is 3000
+expect her.state is 10
+let go

@@ -1,7 +1,9 @@
 /* What ROR draws over the game itself: her breath, and in a test window what is tested. The tools around the picture (F3) are
  * in ui/: a new one is a new line in WINDOWS there (ui/frame.cpp), with its work in tools/ror.py's do(). */
+#include "ror15/home.h"
 #include "ror15/fights.h"
 #include "ror15/controls.h"
+#include "ror15/launcher.h"
 #include "ror15/lockon.h"
 #include "ror15/markkey.h"
 #include "ror15/moves.h"
@@ -227,7 +229,7 @@ bool newVersion()
     using Clock = std::chrono::steady_clock;
     static Clock::time_point s_next;
     static bool              s_new;
-    if (s_new || Clock::now() < s_next)
+    if (s_new || Clock::now() < s_next || home::player())       /* only the tools can open the new one */
         return s_new;
     s_next = Clock::now() + std::chrono::seconds(2);
     std::error_code   ec;
@@ -244,9 +246,9 @@ bool newVersion()
 /* ror.py sees the file and opens the game again, in this room. */
 void restart()
 {
-    if (const char *last = std::getenv("ROR15_LAST"))
+    if (const char *last = home::setting("ROR15_LAST"))
     {
-        std::ofstream(std::filesystem::path(last).replace_filename("restart")) << "restart\n";
+        std::ofstream(std::filesystem::path(last).replace_filename("restart")) << (atTitle() ? "title\n" : "restart\n");
         SDL_Event quit = {};
         quit.type = SDL_EVENT_QUIT;
         SDL_PushEvent(&quit);
@@ -256,7 +258,7 @@ void restart()
 /* "chapter room" in a small file, so ROR opens where you stopped. */
 void rememberRoom()
 {
-    static const char *const s_file = std::getenv("ROR15_LAST");
+    static const char *const s_file = home::setting("ROR15_LAST");
     static int               s_stage = -1, s_room = -1;
     if (s_file == nullptr)
         return;
@@ -273,16 +275,28 @@ void rememberRoom()
 
 void toggleStation()
 {
+    if (launcher::on())
+        return launcher::key();
     s_open = !s_open;
+}
+
+bool stationOpen()
+{
+    return s_open;
+}
+
+void openStation(bool open)
+{
+    s_open = open;
 }
 
 void drawStation()
 {
     static const bool s_ready = [] {
-        const char *project = std::getenv("ROR15_PROJECT");
+        const char *project = home::setting("ROR15_PROJECT");
         ui::project.folder = project != nullptr ? project : "";
-        const char *open = std::getenv("ROR15_STATION");
-        s_open = open != nullptr && *open == '1';
+        const char *open = home::setting("ROR15_STATION");
+        s_open = open != nullptr && *open == '1' && !launcher::on();
         return !ui::project.folder.empty();
     }();
     drawMelt();
@@ -290,10 +304,11 @@ void drawStation()
     ui::hand();
     rememberRoom();
     mapTick();
-    if (s_open && s_ready)
+    if ((s_open || launcher::slides() > 0.0f) && s_ready)
         ui::drawFrame(newVersion(), restart);
     else
         ui::putAway();
+    launcher::draw();
     drawBreath();
     drawWords();
     drawSigns();

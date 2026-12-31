@@ -14,3 +14,6 @@ let go
 until said has she holds the door shut within 6
 until said has They let go of the door within 12
 expect enemies is 0
+# and it doesn't open for nobody
+wait 1.5
+expect door.leaf < 1

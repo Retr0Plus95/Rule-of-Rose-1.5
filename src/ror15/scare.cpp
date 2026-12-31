@@ -2,6 +2,7 @@
  * walks up behind her in the dark, she gasps, and the light is back. Nothing is changed in the game itself: no enemy, no wound, nothing in the save. */
 #include "ror15/ror15.h"
 #include "ror15/scare.h"
+#include "ror15/tale.h"
 
 #include <algorithm>
 #include <chrono>
@@ -94,7 +95,7 @@ void dims(float part) { s_dims = part; }
 
 Light::Light()
 {
-    const float u = part() * s_dims;                            /* more than 1: more light falls on the people */
+    const float u = part() * s_dims * tale::light();                            /* more than 1: more light falls on the people */
     if (u == 1.0f)
         return;
     m_on = true;

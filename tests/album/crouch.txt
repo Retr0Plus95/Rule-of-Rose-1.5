@@ -1,0 +1,70 @@
+title She crouches
+about R3, on the keyboard a tap on Ctrl: down, and up again. The walk is her own of 2006, slowly, her hips low over her feet and one hand near the floor. Switch: Crouch, under Feel.
+size 1320x740
+ask stage off
+ask close off
+ask let go
+ask room 1 168
+ask set crouch = 1
+ask set stealth = 0
+ask set view = behind
+ask her unhurt on
+ask her at 300 1500 facing 1600 1500
+ask wait 1
+ask close hip 70 10 270
+ask press R3 2
+ask wait 0.1
+show Going down: she lets herself fall and catches it in her knees
+ask wait 1.2
+show Down
+ask hold LSUP
+ask wait 1
+ask close hip 90 10 270
+ask wait 0.04
+show Bare hands, walking: the left one near the floor
+ask close hip 25 10 270
+ask wait 0.2
+show The same from before her
+ask close off
+ask wait 0.8
+show From behind her
+ask set view = original
+ask wait 0.8
+show The camera of 2006
+ask set view = eyes
+ask wait 0.8
+show Through her own eyes: the floor is nearer
+ask let go
+ask set view = behind
+ask her holds iron pipe
+ask wait 0.5
+ask hold R1
+ask wait 1.5
+ask close hip 60 10 270
+ask wait 0.04
+show The iron pipe held up
+ask hold R1+LSUP
+ask wait 0.9
+ask close hip 90 10 270
+ask wait 0.04
+show And walking with it
+ask close off
+ask set view = eyes
+ask wait 0.8
+show The same through her own eyes
+ask stage off
+ask let go
+ask room 1 189
+ask set crouch = 1
+ask set stealth = 1
+ask set view = behind
+ask her unhurt on
+ask her at -210 -340 facing 190 -340
+ask press R3 3
+ask wait 1.3
+ask enemy 1 imp at 190 -340 calm facing -210 -340
+ask her lit 1
+ask wait 1.5
+ask close at 0 -60 -340 180 160 420
+ask wait 0.04
+show Behind a barrel: he looks her way and knows nothing

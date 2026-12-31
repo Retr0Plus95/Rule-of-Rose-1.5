@@ -1,0 +1,122 @@
+# The mended rabbit watches: its picture in her bag looks towards whoever is nearest, as the picture shows it. The boy in chapter 1, also behind the next door, an imp in chapter 3, where nothing
+# else of the yard is in her bag. Nobody near, or somebody who has fallen: straight at her.
+room 1 171 step 1014
+yard new
+whole on
+yard has rabbit mended
+wait 0.5
+expect rabbit.at is nobody
+expect rabbit.looks is ahead
+# the boy, in the same room: before her, behind her, on both sides
+room 1 196 step 1014
+hide open
+hide new
+hide still on
+hide blind on
+yard has rabbit mended
+set view = behind
+her at -830 -80 facing -640 -70
+hide at 196 -640 -70 facing -830 -80
+wait 1
+expect rabbit.at isn't nobody
+expect rabbit.looks is up
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.7
+expect yard.shows is flat-rabbit-mended
+expect rabbit.looks is up
+picture watches-up
+press CIRCLE 3
+wait 0.4
+press CIRCLE 3
+until menu is none within 3
+her at -830 -80 facing -1000 -90
+wait 1
+expect rabbit.looks is down
+her at -830 -80 facing -830 200
+wait 1
+expect rabbit.looks is right
+her at -830 -80 facing -830 -300
+wait 1
+expect rabbit.looks is left
+# he goes next door: it looks at the door he is behind, and two rooms away he is gone
+hide at 195 -860 400
+wait 1
+expect rabbit.at is boy
+picture watches-door
+set view = original
+# with its switch off
+set rabbit_watches = 0
+expect rabbit.looks is ahead
+# chapter 3: an imp in an empty hallway
+room 3 17 step 3019
+yard has rabbit mended
+set view = behind
+her at -193 0 facing -193 300
+wait 1
+expect rabbit.looks is ahead
+enemy 1 imp at 60 0
+her unhurt on
+wait 0.3
+expect rabbit.at is enemy
+expect rabbit.looks is right
+press START 3
+until menu is 10000 within 3
+wait 1
+picture watches-bag
+press SELECT 3
+wait 0.7
+expect yard.shows is flat-rabbit-mended
+# in the bag the camera is another one: it still looks where the imp was when she opened it
+expect rabbit.looks is right
+picture watches-right
+press RIGHT 3
+wait 0.4
+expect yard.shows is flat-rabbit-mended
+press CIRCLE 3
+wait 0.4
+expect yard.shows is nothing
+expect menu is 10000
+press CIRCLE 3
+until menu is none within 3
+free
+# from here on it goes where it likes: the picture must be right wherever that is
+her at -193 0 facing -193 -300
+enemy 1 imp at 60 0
+wait 0.3
+expect rabbit.looks is left
+# the same in the picture of 2006: there it is the side of the screen
+set view = original
+wait 0.5
+picture watches-2006-room
+press START 3
+until menu is 10000 within 3
+wait 1
+press SELECT 3
+wait 0.7
+picture watches-2006
+press CIRCLE 3
+wait 0.4
+press CIRCLE 3
+until menu is none within 3
+free
+# somebody who has fallen isn't watched
+enemy life 0
+wait 0.5
+expect rabbit.at is nobody
+expect rabbit.looks is ahead
+# without the rabbit there is nothing of ours in her bag in a later chapter
+yard hasn't rabbit
+yard has poster page1
+press START 3
+until menu is 10000 within 3
+wait 1
+press SELECT 3
+wait 0.7
+expect yard.shows is nothing
+expect menu is 10000
+picture watches-none
+press CIRCLE 3
+until menu is none within 3
+whole off

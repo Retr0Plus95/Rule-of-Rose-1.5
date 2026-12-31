@@ -1,0 +1,22 @@
+# A scene of the story begins while one of ours is played: ours ends in the same moment and leaves nothing behind, neither its figure nor the dark, its sounds or its words. 2006 isn't touched.
+room 1 168 step 1007
+tale folder tests/scenes/good
+her at 900 1700
+tale play long-outside
+wait 1
+expect tale is long-outside
+expect tale.people is boy
+expect tale.things is plane
+expect tale.hands is taken
+expect tale.light < 0.5
+wait 1.5
+expect tale.hands is free
+hold toward 1150 1700 walk
+until scene is 1 within 6
+wait 0.2
+let go
+expect tale is none
+expect tale.ended is the story wants the room
+expect tale.left is nothing
+expect tale.touched is 0
+expect ears.sounds is 0

@@ -1,0 +1,101 @@
+# Between the press and the bag there is half a second in which she still stands in the room. A mark never begins there: what was pressed in the bag would make her walk.
+# (15 cm: after half a minute of stick thrown to and fro the replay may part by 10, since she turns over her feet; why isn't known. A walk would be metres.)
+room 1 171
+set view = behind
+her at -200 0 facing 0 0
+moment forget
+wait 0.6
+press START 3
+wait 1.5
+hold LSRIGHT
+wait 0.5
+let go
+wait 0.3
+hold LSDOWN
+wait 0.5
+let go
+wait 0.5
+press CIRCLE 3
+wait 1.2
+hold LSUP
+wait 1.2
+hold LSDOWN
+wait 1.2
+hold LSRIGHT
+wait 0.6
+hold LSLEFT
+wait 0.6
+hold LSUP
+wait 1.2
+hold LSDOWN
+wait 1.2
+hold LSRIGHT
+wait 0.6
+hold LSLEFT
+wait 0.6
+hold LSUP
+wait 1.2
+hold LSDOWN
+wait 1.2
+hold LSRIGHT
+wait 0.6
+hold LSLEFT
+wait 0.6
+hold LSUP
+wait 1.2
+hold LSDOWN
+wait 1.2
+hold LSRIGHT
+wait 0.6
+hold LSLEFT
+wait 0.6
+hold LSUP
+wait 1.2
+hold LSDOWN
+wait 1.2
+hold LSRIGHT
+wait 0.6
+hold LSLEFT
+wait 0.6
+hold LSUP
+wait 1.2
+hold LSDOWN
+wait 1.2
+hold LSRIGHT
+wait 0.6
+hold LSLEFT
+wait 0.6
+hold LSUP
+wait 1.2
+hold LSDOWN
+wait 1.2
+hold LSRIGHT
+wait 0.6
+hold LSLEFT
+wait 0.6
+hold LSUP
+wait 1.2
+hold LSDOWN
+wait 1.2
+hold LSRIGHT
+wait 0.6
+hold LSLEFT
+wait 0.6
+hold LSUP
+wait 1.2
+hold LSDOWN
+wait 1.2
+hold LSRIGHT
+wait 0.6
+hold LSLEFT
+wait 0.6
+let go
+wait 1
+mark
+wait 1
+expect mark.seconds > 29
+moment wrong gap
+moment play gap
+expect room is 171
+expect her.moved < 15
+expect again.most < 15

@@ -1,0 +1,51 @@
+# The first boss two times, and her weapon lies in her hand for shorter or for longer when they begin, as the disc has it: each bone of both goes the same way. Her feet were put where they had been drawn last, 0.00002 cm elsewhere, and seven steps later her hands were too (696)
+# A second after she has it: until then an elbow that the scene had moved goes back to her side, and that may be seen (28 December).
+room 3 36 step 3022
+wait 1
+her at -208 109
+wait 0.3
+hold toward -283 -120 run
+until scene is 1 within 6
+let go
+wait 3
+hold START
+wait 5
+let go
+wait 1
+press CROSS
+until enemies is 1 within 20
+free
+disc late 7
+her holds iron pipe for 20
+her life 3000
+enemy part 2
+lead boss
+wait 1
+twice first
+wait 6
+twice off
+room 3 36 step 3022
+wait 1
+her at -208 109
+wait 0.3
+hold toward -283 -120 run
+until scene is 1 within 6
+let go
+wait 3
+hold START
+wait 5
+let go
+wait 1
+press CROSS
+until enemies is 1 within 20
+free
+her holds iron pipe for 20
+her life 3000
+enemy part 2
+lead boss
+wait 1
+twice second
+wait 6
+twice off
+expect twice.bones is -1
+expect twice.parts is -1

@@ -1,0 +1,16 @@
+# After chapter 7, where she is a child, a jump or an older save took a grown Jennifer to a room, and she still looked for the child's moves: a dive and a trip weren't seen, she ran on (795).
+room 7 183
+expect her.move is jnfc_wait
+room 1 171
+set stealth = 0
+set dive_roll = 0
+set view = behind
+her at -30 -100 facing -330 -100
+wait 0.5
+hold toward -1230 -100 sprint
+wait 0.35
+press L3+LSUP+TRIANGLE 1
+wait 0.2
+let go
+expect her.move is pc_dmgb_in__x
+until her.state is 1 within 4

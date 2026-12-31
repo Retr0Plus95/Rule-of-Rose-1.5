@@ -1,3 +1,4 @@
+#include "ror15/launcher.h"
 #include "ror15/ui/crayon.h"
 
 #include <SDL3/SDL_stdinc.h>
@@ -22,6 +23,9 @@ struct Spot
     int    frame;
 };
 std::unordered_map<std::string, Spot> s_spots;
+std::vector<Seen> s_seen, s_seeing;            /* the last picture, and this one */
+int               s_seeingAt = -1, s_nudge;
+std::string       s_nudged;
 
 /* Drawings are made three times and shown in turn, like in an old cartoon. */
 int beat()
@@ -588,8 +592,35 @@ void photo(ImDrawList *draw, ImVec2 a, ImVec2 b, ImTextureData *what, int seed, 
     }
 }
 
+void look4ring(const char *label, ImVec2 a, ImVec2 b)
+{
+    const ImGuiWindow *w = ImGui::GetCurrentWindowRead();
+    if (w == nullptr || w->RootWindow == nullptr || SDL_strcmp(w->RootWindow->Name, "##drawer") != 0 || (GImGui->CurrentItemFlags & ImGuiItemFlags_Disabled) != 0)
+        return;
+    if (s_seeingAt != ImGui::GetFrameCount())
+    {
+        s_seeingAt = ImGui::GetFrameCount();
+        s_seen.swap(s_seeing);
+        s_seeing.clear();
+    }
+    s_seeing.push_back({ label, a, b, w->ClipRect.Min, w->ClipRect.Max, false });
+}
+
+std::vector<Seen> seen()
+{
+    return s_seeingAt == ImGui::GetFrameCount() ? s_seen : s_seeing;
+}
+
+void nudge(const std::string &label, int by)
+{
+    s_nudged = label;
+    s_nudge = by;
+}
+
 void spotAt(const char *label, ImVec2 a, ImVec2 b)
 {
+    if (launcher::on())
+        look4ring(label, a, b);
     static const bool s_testing = std::getenv("ROR15_HAND") != nullptr;
     if (s_testing)
         s_spots[label] = { a, b, ImGui::GetFrameCount() };
@@ -769,10 +800,18 @@ bool slider(const char *label, float *value, float low, float high, const char *
     ImGui::PushID(label);
     ImGui::SliderFloat("##value", value, low, high, "");
     ImGui::PopID();
-    const bool done = ImGui::IsItemDeactivatedAfterEdit();
+    bool done = ImGui::IsItemDeactivatedAfterEdit();
+    if (s_nudge != 0 && s_nudged == label)
+    {
+        *value = std::clamp(*value + (high - low) * 0.05f * (float)s_nudge, low, high);
+        s_nudge = 0;
+        done = true;
+    }
     if (help != nullptr && ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
         ImGui::SetTooltip("%s", help);
     spot(label);
+    if (!s_seeing.empty())
+        s_seeing.back().slides = s_seeing.back().label == label;
     ImGui::PopStyleVar(2);
     ImGui::PopStyleColor(3);
     ImGui::SameLine();

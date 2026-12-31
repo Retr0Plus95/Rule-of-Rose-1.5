@@ -53,6 +53,8 @@ wait 0.3
 expect hunt.next is -1
 yard new
 yard has poster corner page1 page2 stopped
+# in the same step the doors of the yard would stay as they are, which no player can do
+wait 0.1
 set backyard = 0
 wait 0.3
 expect hunt.next is -1

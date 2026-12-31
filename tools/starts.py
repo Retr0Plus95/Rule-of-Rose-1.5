@@ -47,10 +47,17 @@ def alone(words: Path) -> None:
     words.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def own_flags(save: Path) -> int:
+    """How many flags of the chapter itself are set in it. Saves from before 27 December 2026 have none at all: nothing chose their place (dead-with-the-blow.md)."""
+    at = 8 + 0x40 + 0x544 + 0x360               # ROR15MO1, the head, the numbers of the story, its flags; then these
+    return sum(byte.bit_count() for byte in save.read_bytes()[at:at + 0x40])
+
+
 def check() -> int:
     lines = []
     for save in sorted(STARTS.glob("start-*.sav")):
         said = words_of(save)
+        print(f"  {said['name']}: {own_flags(save)} flags of the chapter itself")
         lines += [f"moment go {save.stem}", f"expect chapter is {said['chapter']}", f"expect room is {said['room']}", f"expect step is {said['step']}",
                   f"expect her.life is {said['life']}", "press LSUP 25", "wait 0.5", "expect moves is 1", "where"]
     if not lines:

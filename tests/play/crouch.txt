@@ -1,0 +1,84 @@
+# A tap and she crouches, a tap and she stands. Down there she walks slowly on feet that don't slide, and whatever she can't do down there brings her up. Item 689.
+room 1 168
+set stealth = 0
+set crouch = 1
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+wait 0.5
+press R3
+wait 0.1
+expect her.crouches is yes
+expect her.deep > 0.02
+wait 1
+expect her.deep > 0.95
+mark
+wait 0.1
+expect her.hips < 60
+# all the way pushed: her walk, no run
+hold LSUP
+wait 1.5
+expect her.pace < 4.8
+expect her.pace > 3
+expect her.slips < 1
+expect her.crouches is yes
+mark
+let go
+wait 1
+expect her.slips < 1
+# a tap brings her up
+press R3
+wait 1.5
+expect her.deep < 0.02
+# with the weapon up, in all ways
+her holds iron pipe
+hold R1
+wait 0.8
+press R1+R3
+wait 1
+expect her.crouches is yes
+mark
+hold R1+LSLEFT
+wait 1
+hold R1+LSDOWN
+wait 1
+hold R1+LSRIGHT
+wait 1
+expect her.slips < 1
+expect her.crouches is yes
+# a blow brings her up
+press R1+CROSS
+wait 0.5
+expect her.crouches is no
+wait 1
+expect her.deep < 0.02
+let go
+wait 1.5
+# a sprint
+press R3
+wait 1
+expect her.crouches is yes
+hold L3+LSUP
+wait 0.8
+expect her.crouches is no
+expect her.pace > 8
+let go
+wait 1
+# a step aside
+press R3
+wait 1
+press L1+LSLEFT 4
+wait 0.4
+expect her.crouches is no
+wait 1
+# a hit
+room 1 168
+set stealth = 0
+set crouch = 1
+press R3
+wait 1
+expect her.crouches is yes
+enemy 2 imp at 800 1640
+until her.life < 2950 within 40
+wait 0.1
+expect her.crouches is no

@@ -1,0 +1,30 @@
+# A scene is a text file. A mistake in it is said with its line, that scene isn't played, and the game goes on as if there were none.
+room 1 199
+tale folder tests/scenes/wrong
+wait 0.2
+expect tale.wrong has word.txt, line 2: I don't know "noise"
+expect tale.wrong has sound.txt, line 3: the disc has no sound called wo_mishin_moves
+expect tale.wrong has voice.txt, line 2: the disc has no voice with the number 99998
+expect tale.wrong has figure.txt, line 2: the disc has no figure called nicholas
+expect tale.wrong has place.txt, line 3: I don't know the place window
+expect tale.wrong has nobegin.txt, it doesn't say where it begins
+expect tale.wrong has noroom.txt, it doesn't say where it begins
+expect tale.wrong has mark.txt, "once" has to be remembered
+expect tale.wrong has inside.txt, line 2: nothing stands below it
+expect tale.wrong has otherwise.txt, line 2:
+expect tale.wrong has thing.txt, line 2: the game has no thing called broomstick
+expect tale.wrong has hands.txt, line 2: 60 is too big
+expect tale.wrong has leaves.txt, a thing can only be left behind
+expect tale.wrong has letters.txt, line 2: the letters of the game
+expect tale.wrong has when.txt, line 2: I don't know "she dances"
+# a move nobody can look up before the figure is there
+tale ask move
+wait 0.5
+expect tale.wrong has move.txt, line 4: nic has no move called somersault
+expect tale is none
+expect tale.left is nothing
+expect moves is 1
+# and those of the mod have none
+tale folder
+wait 0.2
+expect tale.wrong is nothing

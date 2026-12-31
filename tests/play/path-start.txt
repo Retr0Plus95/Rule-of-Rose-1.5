@@ -1,0 +1,15 @@
+# A jump into the side path (a fight begun in ROR, "Go to" a room) put her 2.6 m under the ground, behind the bushes, where no wall holds her (933)
+room 1 167
+expect her.y > -620
+expect her.y < -510
+expect her.x < -850
+# and from the path itself she can't get there: running, stepping and leaping against the fence
+hold toward -150 69 sprint
+wait 2
+press CROSS 2
+wait 1
+press L1 1
+wait 2
+let go
+expect her.y > -700
+expect her.x < -500

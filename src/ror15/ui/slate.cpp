@@ -1,4 +1,5 @@
 /* The art of her bag: slate.h says how to use it. */
+#include "ror15/image.h"
 #include "ror15/ui/slate.h"
 
 #include "ror15/ask.h"
@@ -20,7 +21,6 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
-#include <fstream>
 #include <future>
 #include <map>
 
@@ -91,10 +91,11 @@ template <typename T> T at(const Bytes &b, std::size_t p)
 /* One file out of a pack of the disc. */
 Bytes readOut(const std::string &path, const std::string &name)
 {
-    std::ifstream in(path, std::ios::binary);
-    Bytes         head(0x4000);
-    in.read(reinterpret_cast<char *>(head.data()), (std::streamsize)head.size());
-    head.resize((std::size_t)in.gcount());
+    const auto part = [&](std::uint64_t from, std::size_t size) {
+        const std::string b = image::part(path.c_str(), from, size);
+        return Bytes(b.begin(), b.end());
+    };
+    const Bytes head = part(0, 0x4000);
     if (head.size() < 0x20 || std::memcmp(head.data(), "RTPK", 4) != 0)
         return {};
     const std::uint32_t whole = at<std::uint32_t>(head, 4), flags = at<std::uint16_t>(head, 10), count = at<std::uint16_t>(head, 14);
@@ -112,12 +113,7 @@ Bytes readOut(const std::string &path, const std::string &name)
         const std::uint32_t size = (flags & 1) != 0 ? at<std::uint32_t>(head, sizes + 4 * i) : (i + 1 < count ? at<std::uint32_t>(head, offsets + 4 * (i + 1)) : whole) - from;
         if (size == 0 || size > 8u << 20)
             return {};
-        Bytes out(size);
-        in.clear();
-        in.seekg(from);
-        in.read(reinterpret_cast<char *>(out.data()), size);
-        out.resize((std::size_t)in.gcount());
-        return out;
+        return part(from, size);
     }
     return {};
 }
@@ -463,6 +459,15 @@ bool ready()
     s_kit.atlas.rgba = {};
     s_kit.base.rgba = {};
     return true;
+}
+
+Pixels fromDisc(const char *pack, const char *name)
+{
+    char path[1024];
+    if (!RosePan_PathResolveData(pack, path, sizeof(path)))
+        return {};
+    Image is = picture(readOut(path, name));
+    return { is.w, is.h, std::move(is.rgba) };
 }
 
 float unit(ImVec2 a, ImVec2 b)

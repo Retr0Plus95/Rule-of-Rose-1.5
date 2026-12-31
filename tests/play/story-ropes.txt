@@ -1,0 +1,23 @@
+# The ropes round the hole in chapter 4 (room 104): whoever the story waits for can always be reached
+# She comes from another room. One of them falls down right beside her, and he isn't put away beyond the ropes, where he would stand for good
+room 4 103 step 4022
+room 4 104 step 4023
+her unhurt on
+wait 4
+expect enemies is 5
+expect enemies.stray is 0
+# One stands beyond the ropes all the same: he comes in by himself, on foot
+her at 300 0 facing 455 -5
+enemy 1 imp at 455 -5
+expect enemies is 6
+until enemies.stray > 0 within 1
+until enemies.stray is 0 within 15
+# Room 10: Brown stands in the narrow way between her and the pig. It pushes past him instead of walking on the spot for good
+room 4 10 step 4015
+her unhurt on
+touch 9090
+on skip
+expect enemies is 1
+brown at 157 -450
+brown stay
+until enemy.away < 95 within 40

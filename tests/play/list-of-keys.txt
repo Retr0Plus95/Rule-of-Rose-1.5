@@ -1,0 +1,39 @@
+# The list of F9: one press shows it, one hides it, and it comes back in the form it had. How large and how strong it is are two numbers of the page Feel.
+room 1 168
+her at 900 2050 facing 900 1500
+wait 0.5
+expect controls.list is hidden
+whole on
+picture hidden
+f9
+expect controls.list is what works now
+picture now
+f9
+expect controls.list is hidden
+set controls_form = 2
+f9
+expect controls.list is all
+picture all
+f9
+expect controls.list is hidden
+f9
+expect controls.list is all
+f9
+# large and solid
+set controls_form = 1
+set controls_size = 1
+set controls_strength = 1
+f9
+picture large
+f9
+# only the chalk; with a controller its own buttons
+set controls_form = 1
+set controls_strength = 0
+f9
+device pad
+hold R1
+wait 0.3
+picture only-chalk
+let go
+device keys
+whole off

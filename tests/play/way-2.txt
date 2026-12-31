@@ -91,7 +91,10 @@ on skip
 touch 9980
 on skip
 expect step is 2013
-door to 7
+# straight at the open door, as anybody would
+walk to 100 -340
+free
+expect room is 7
 on skip
 touch 89ac
 on skip
@@ -219,8 +222,14 @@ on skip
 touch a210
 on skip
 expect step is 2025
+# a blow while she reaches for it, and it stays where it lies: that is story-held-out. Here nobody strikes: by luck one did, and at the end she had no butterfly to offer (776)
+her unhurt on
+enemy dies
+wait 3
 take 2665
 on skip
+expect bag has butt
+her unhurt off
 door to 32
 on skip
 door to 16

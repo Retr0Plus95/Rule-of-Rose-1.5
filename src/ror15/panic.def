@@ -1,0 +1,35 @@
+/* Her blows are those of a frightened girl, not of somebody who presses quickly (840). One line each: change a number, build, try. A step is 1/30 of a second.
+ * The first blow of a row is as quick as it ever was, and block, step and the counterblow answer as before.
+ *
+ *     PART(name, number, "what it means") */
+
+PART(LATER,       1.5f,  "steps longer until the next blow of a row may begin: about a tenth")
+PART(SPREAD,      1.3f,  "steps more or less than that, never twice the same")
+PART(WILD_SPREAD, 1.0f,  "steps on top of that when she is badly hurt or has two of them around her")
+PART(LATER_END,   1.5f,  "steps longer after the third one: she catches her balance")
+PART(LATER_MISS,  2.0f,  "steps longer after a blow into the air")
+PART(MISS_FAR,    14.0f, "cm she stumbles after it")
+PART(MISS_LASTS,  6.0f,  "steps that takes")
+PART(END_PULLS,   1.5f,  "times as far what she holds pulls her along in the third")
+PART(END_STRONG,  1.04f, "times the damage of the third: all of her is in it")
+PART(END_HANDS,   1.3f,  "the same for her bare hands, which would take too long otherwise")
+PART(ROW,         4.0f,  "so many blows without a pause are as strong as ever")
+PART(TIRES,       4.0f,  "and so many more until they are as weak as they get")
+PART(WEAKEST,     0.9f,  "times the damage then")
+PART(CALM_AFTER,  26.0f, "steps from one blow to the next that are no pause yet")
+PART(CALMS,       5.0f,  "steps of rest take one blow off that count: a second, and she is good again")
+PART(BREATHES,    0.35f, "so tired (0 to 1) she is heard with every second blow")
+PART(CROWDS,      260.0f,"cm: whoever stands nearer than that is around her")
+
+PART(LEANS,       10.0f,  "degrees a step her body is thrown ahead when a blow has gone past, all of it")
+PART(SWAYS,       7.0f,  "the same to one side")
+PART(TWISTS,      9.0f,  "and round, the way it swung")
+PART(CLEAN,       0.12f, "so much of that in a calm blow")
+PART(END_BODY,    0.90f, "so much more in the third")
+PART(MISS_BODY,   0.35f, "after a miss")
+PART(WILD_BODY,   0.35f, "when she is hurt or has two around her")
+PART(TIRED_BODY,  0.35f, "and when she has struck on and on")
+PART(SPRING,      0.15f, "how hard her back brings her upright again")
+PART(SLOWS,       0.70f, "of the swaying is left after each step")
+PART(NODS,        0.55f, "so much of it her head takes back: her eyes stay on him")
+PART(EYES,        0.3f,  "so much of all that through her own eyes")

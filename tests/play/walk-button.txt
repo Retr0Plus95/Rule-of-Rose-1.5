@@ -1,0 +1,69 @@
+# Caps Lock (913): she walks from now on, the sprint button makes her sprint out of it, and pressed again she runs as before. A stick pushed a little walks, in all
+# three views, and she goes where it points: the game of 2006 took a quarter away from each side of it, and pulled every way to the four sides
+room 1 168
+set stealth = 0
+set view = behind
+her at 900 1500 facing 1600 1500
+keys caps
+hold LSUP
+wait 0.6
+expect her.state is 2
+hold LSUP+LSRIGHT
+wait 0.4
+expect her.state is 2
+hold L3+LSUP
+wait 0.5
+expect her.state is 3
+hold LSUP
+wait 0.6
+expect her.state is 2
+keys caps
+wait 0.5
+expect her.state is 3
+let go
+wait 0.8
+# switched off the key does nothing
+set walk_key = 0
+keys caps
+hold LSUP
+wait 0.5
+expect her.state is 3
+let go
+wait 0.8
+set walk_key = 1
+# the stick, a little: slowly. More: a walk
+set view = original
+her at 900 1500 facing 1600 1500
+wait 0.3
+hold LSUP*0.3
+wait 0.6
+expect her.state is 2
+hold LSUP*0.8
+wait 0.4
+expect her.state is 2
+hold LSUP
+wait 0.4
+expect her.state is 3
+let go
+wait 0.8
+set view = behind
+her at 900 1500 facing 1600 1500
+wait 0.3
+hold LSUP*0.3
+wait 0.6
+expect her.state is 2
+hold LSUP*0.8
+wait 0.4
+expect her.state is 2
+let go
+wait 0.8
+set view = eyes
+her at 900 1500 facing 1600 1500
+wait 0.3
+hold LSUP*0.3
+wait 0.6
+expect her.state is 2
+hold LSUP*0.8
+wait 0.4
+expect her.state is 2
+let go

@@ -6,8 +6,8 @@ her life 3000
 her at 700 -560
 until her.life < 2900 within 25
 lead struggle
-# getting loose takes 4 to 7 seconds, with one or two at once; once in eight games it took more than 8
-until her.state < 8 within 12
+# getting loose takes 4 to 5 seconds, also when others strike her meanwhile (held-by-several)
+until her.state < 8 within 8
 lead off
 her life 3000
 lead fight

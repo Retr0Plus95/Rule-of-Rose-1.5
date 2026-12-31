@@ -1,0 +1,9 @@
+# A sound its bank doesn't have: the cry of the goat in the night's kitchen (13:181) closed the game. The old sound driver says so in the log, and then read
+# its notes from address 0, which only the PS2 forgives
+room 1 168
+sounds missing
+wait 1
+sounds missing
+sounds missing
+wait 1
+expect her.life > 0

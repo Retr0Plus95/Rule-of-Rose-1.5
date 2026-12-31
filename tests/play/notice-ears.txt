@@ -1,0 +1,32 @@
+# He hears her: softly she gets within arm's length of him from behind, running he turns round when she is still far off. He first looks, then he comes to see.
+room 1 168
+her unhurt on
+her at 900 1500 facing 1500 1500
+enemy 1 imp at 1500 1500 calm facing 1900 1500
+hold toward 1500 1500 sneak
+until enemy.away < 70 within 9
+expect enemy.mood is calm
+let go
+# running
+room 1 168
+her unhurt on
+her at 900 1500 facing 1500 1500
+enemy 1 imp at 1500 1500 calm facing 1900 1500
+hold toward 1500 1500 run
+until enemy.away < 330 within 4
+until enemy.mood is curious within 1
+expect enemy.away > 150
+let go
+# a blow into the air, three metres behind him
+room 1 168
+her unhurt on
+her holds iron pipe
+her at 1220 1500 facing 900 1500
+enemy 1 imp at 1500 1500 calm facing 1900 1500
+wait 0.5
+expect enemy.mood is calm
+hold R1
+wait 0.4
+press CROSS 2
+until enemy.mood is curious within 1.5
+let go

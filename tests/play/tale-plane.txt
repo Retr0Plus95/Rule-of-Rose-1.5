@@ -1,0 +1,59 @@
+# The first example of docs/11-ror.md, as a player would meet it: she comes near, it begins; every line happens at its time; START held skips it, and what it leaves behind is the same.
+room 1 199
+wait 1
+expect tale is none
+tale ask example-plane
+tale begins
+tale goes 2.4
+expect tale.people is boy
+expect tale.things is plane
+expect ears.all has A0160_00_NIC
+picture tale-plane
+tale goes 3.6
+expect tale.light < 0.3
+tale goes
+expect tale.seconds > 5
+expect tale.seconds < 6.5
+expect tale.ended is it is over
+expect tale.left is nothing
+expect tale.things is plane left
+expect tale.marks is example-plane
+expect tale.touched is 0
+expect moves is 1
+# held, START skips it; pressed, it is the game's menu, and the scene waits behind it
+room 1 199
+tale ask example-plane
+tale begins
+tale goes 1.5
+press START 3
+wait 1
+expect tale.stands is yes
+expect tale.seconds < 2.4
+wait 2
+expect tale.seconds < 2.4
+press START 3
+wait 1
+expect tale.stands is no
+# a line that waited goes on where it was: it has 1.9 seconds
+expect ears.all has A0160_00_NIC
+expect tale.waits is wait until voice is over
+hold START
+wait 1.2
+let go
+expect tale.ended is it is over
+expect tale.left is nothing
+expect tale.things is plane left
+expect tale.marks is example-plane
+# through a door in the middle of it: it is over, nothing is left of it, and it can begin again when she comes back
+room 1 199
+tale ask example-plane
+tale begins
+tale goes 1.2
+door to 190
+on
+expect tale.ended is she has left the room
+expect tale.left is nothing
+expect tale.marks is none
+door to 199
+on
+tale begins

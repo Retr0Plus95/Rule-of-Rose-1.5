@@ -1,0 +1,76 @@
+# The last one near her lies dead: she breathes out and lets it sink, a little later (774). It stayed up beside him for as long as she stood there.
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 900 1700 facing 900 1500
+her holds iron pipe
+enemy 1 imp at 900 1480
+hold R1
+until enemy.away < 110 within 15
+enemy life 1
+press R1+CROSS 2
+hold R1
+until enemies is 0 within 2
+expect her.low is 0
+until enemies.dying is 0 within 7
+expect her.low is 0
+wait 0.8
+expect her.low is 0
+until her.low is 1 within 3
+expect body.off < 1
+expect body.wrong is 0
+# a blow at once, and it sinks again
+press R1+CROSS 2
+hold R1
+wait 0.25
+expect her.low is 0
+expect her.state is 10
+until her.low is 1 within 6
+# somebody else comes
+enemy 1 imp at 900 1400
+until her.low is 0 within 0.5
+let go
+# through her own eyes, with a knife
+room 1 168
+set stealth = 0
+set view = eyes
+her unhurt on
+her at 900 1700 facing 900 1500
+her holds knife
+enemy 1 imp at 900 1480
+hold R1
+until enemy.away < 110 within 15
+enemy life 1
+press R1+CROSS 2
+hold R1
+until enemies is 0 within 2
+until enemies.dying is 0 within 7
+wait 0.8
+expect her.low is 0
+until her.low is 1 within 3
+let go
+# a dead one and a living one before her: it stays up as long as he lives
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 900 1700 facing 900 1500
+her holds iron pipe
+enemy 2 imp at 900 1480
+hold R1
+wait 0.5
+enemy dies but 1
+until enemies.dying is 0 within 7
+wait 2
+expect her.low is 0
+wait 1
+expect her.low is 0
+wait 1
+expect her.low is 0
+expect enemies is 1
+enemy dies
+until enemies.dying is 0 within 7
+expect her.low is 0
+until her.low is 1 within 6
+let go

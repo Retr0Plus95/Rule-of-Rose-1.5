@@ -1,0 +1,75 @@
+# Nothing in her hands, and they are loose: half open while she stands and walks, open while she runs. Before, they were closed as round a pipe nobody sees
+# (marks 731, 732, 733). They still close for a blow and round a handle. Degrees, the three joints of her middle finger together: a fist is 208, round a handle 160.
+# A picture before each question: her fingers are bent when she is drawn, and a quick test leaves pictures out while the PC is busy (it was wrong once that way).
+let go
+room 1 168
+set stealth = 0
+set view = behind
+set own_hands = 1
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds a00
+wait 1
+picture empty-hands
+expect hand.right < 125
+expect hand.left < 125
+hold LSUP*0.6
+wait 1
+picture empty-hands
+expect hand.right < 85
+expect hand.left < 85
+hold LSUP
+wait 0.8
+picture empty-hands
+expect hand.right < 60
+expect hand.left < 60
+hold L3+LSUP
+wait 0.6
+picture empty-hands
+expect hand.right < 60
+expect hand.left < 60
+let go
+wait 1
+picture empty-hands
+expect hand.right > 90
+# a blow
+hold R1
+wait 0.5
+press R1+SQUARE 2
+hold R1
+wait 0.3
+picture empty-hands
+expect hand.right > 125
+let go
+wait 0.8
+# round a handle her right one stays closed, and her left one too when it takes both
+her holds iron pipe
+wait 1
+picture empty-hands
+expect hand.right > 125
+expect hand.left > 90
+hold LSUP
+wait 0.8
+picture empty-hands
+expect hand.right > 125
+# a knife: her other hand is loose in a run
+let go
+her holds knife
+wait 0.5
+hold LSUP
+wait 1
+picture empty-hands
+expect hand.right > 125
+expect hand.left < 60
+let go
+set own_hands = 0
+# in a scene they do what the motion of 2006 says and no more: before, her fingertips came out through the backs of her hands (mark 734: 233 degrees)
+scene 1 165 ev1new01
+set own_hands = 1
+wait 1.3
+expect scene is 1
+picture empty-hands
+expect hand.right < 150
+expect hand.left < 150
+expect hand.right > 90
+set own_hands = 0

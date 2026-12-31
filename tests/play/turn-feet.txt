@@ -1,0 +1,255 @@
+# Turning right round, every way there is: a foot that stands stays where it is until she lifts it (598). In one step it went 5 cm out of a walk, 11 out of a sprint, and when she stopped both of them slid 30 cm round with her.
+# out of a walk
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold LSUP*0.6
+wait 1
+expect her.turn > 80
+mark
+hold LSDOWN*0.6
+wait 1.3
+expect her.slips < 1
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold LSUP*0.6
+wait 1.27
+expect her.turn > 80
+mark
+hold LSDOWN*0.6
+wait 1.3
+expect her.slips < 1
+# out of a walk, with the turn button
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold LSUP*0.6
+wait 1
+expect her.turn > 80
+mark
+press R2+LSUP*0.6 2
+hold LSUP*0.6
+wait 1.3
+expect her.slips < 1
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold LSUP*0.6
+wait 1.27
+expect her.turn > 80
+mark
+press R2+LSUP*0.6 2
+hold LSUP*0.6
+wait 1.3
+expect her.slips < 1
+# out of a run
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold LSUP
+wait 1
+expect her.turn > 80
+mark
+hold LSDOWN
+wait 1.1
+expect her.slips < 1
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold LSUP
+wait 1.27
+expect her.turn > 80
+mark
+hold LSDOWN
+wait 1.1
+expect her.slips < 1
+# out of a run, with the turn button
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold LSUP
+wait 1
+expect her.turn > 80
+mark
+press R2+LSUP 2
+hold LSUP
+wait 1.1
+expect her.slips < 1
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold LSUP
+wait 1.27
+expect her.turn > 80
+mark
+press R2+LSUP 2
+hold LSUP
+wait 1.1
+expect her.slips < 1
+# out of a run, and she stops
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold LSUP
+wait 1
+expect her.turn > 80
+mark
+press R2 2
+let go
+wait 1.3
+expect her.slips < 1
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold LSUP
+wait 1.27
+expect her.turn > 80
+mark
+press R2 2
+let go
+wait 1.3
+expect her.slips < 1
+# out of a sprint
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold L3+LSUP
+wait 1
+expect her.turn > 80
+mark
+hold L3+LSDOWN
+wait 1.1
+expect her.slips < 1
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold L3+LSUP
+wait 1.27
+expect her.turn > 80
+mark
+hold L3+LSDOWN
+wait 1.1
+expect her.slips < 1
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold L3+LSUP
+wait 1.067
+expect her.turn > 80
+mark
+hold L3+LSDOWN
+wait 1.1
+expect her.slips < 1
+# the button while a foot is just coming down
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold L3+LSUP
+wait 1.133
+expect her.turn > 80
+mark
+hold L3+LSDOWN
+wait 1.1
+expect her.slips < 1
+# out of a sprint, with the turn button
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold L3+LSUP
+wait 1
+expect her.turn > 80
+mark
+press R2+L3+LSUP 2
+hold L3+LSUP
+wait 1.1
+expect her.slips < 1
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+hold L3+LSUP
+wait 1.27
+expect her.turn > 80
+mark
+press R2+L3+LSUP 2
+hold L3+LSUP
+wait 1.1
+expect her.slips < 1
+# where she stands
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her at 700 1500 facing 1600 1500
+her unhurt on
+wait 0.5
+wait 0.3
+expect her.turn > 80
+mark
+press L3 2
+wait 1.3
+expect her.slips < 1

@@ -1,5 +1,6 @@
-# The dive goes far and costs two petals. She lies there for a moment, then she runs on.
+# With the switch dive_roll off the dive is the one of before: it goes far and costs two petals. She lies there for a moment, then she runs on.
 room 1 168
+set dive_roll = 0
 set view = behind
 her at -700 1500 facing 1600 1500
 wait 0.5

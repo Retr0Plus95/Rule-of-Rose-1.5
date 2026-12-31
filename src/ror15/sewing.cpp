@@ -7,18 +7,23 @@
  * thread when somebody tugs at it. A stop that is done is a word of the yard at once, so leaving, saving and dying lose nothing. */
 #include "ror15/sewing.h"
 
+#include "ror15/aid.h"
+#include "ror15/ask.h"
 #include "ror15/dress.h"
 #include "ror15/ears.h"
 #include "ror15/feel.h"
+#include "ror15/luck.h"
 #include "ror15/notice.h"
 #include "ror15/papers.h"
 #include "ror15/ror15.h"
+#include "ror15/soothes.h"
 #include "ror15/ui/slate.h"
 #include "ror15/yard.h"
 
 #include "dog/dogactor.h"
 #include "game/gamman.h"
 #include "mag/magsystem.h"
+#include "sequence/sequence.h"
 
 #include <algorithm>
 #include <array>
@@ -30,8 +35,9 @@ namespace ror15::sewing
 namespace
 {
 constexpr float SECOND = 30.0f, PI = 3.14159265f;
-constexpr int   STOPS = 4, PIECES = 3, WHEEL = 50, BLINK = 9;   /* steps until the picture is black */
+constexpr int   STOPS = 4, PIECES = 3, WHEEL = 50, HEAD = 51, BLINK = 9;   /* steps until the picture is black */
 constexpr const char *DONE[STOPS] = { "cut", "pinned", "sewn", "ironed" };
+constexpr int   STORY = 0x27, LEADS_FROM = 1014, LEADS_TO = 1017;    /* where the step of the story stands, and at which ones it goes on behind the door to the stairs */
 constexpr int   SEW = 2;                                        /* the stop at the machine */
 enum Picture { NONE, CHOOSES, WORKS, SNAPS, HERSELF, DRESSES };
 
@@ -40,7 +46,14 @@ struct Sound  { float after = 0.0f; std::string name; float loud = 80.0f, pitch 
 struct Stop
 {
     std::string           kind;                                 /* collar: its pieces are own/yard-piece-collar-1 to 3, and 1 is the right one */
-    std::array<int, 3>    lie = { 1, 2, 3 };                    /* from left to right */
+    std::array<int, 3>    lie = { 1, 2, 3 };                    /* from left to right, as the file has it */
+    int                   which = 0;
+    int lies(std::size_t k) const                               /* and in this game: moved on by some places, and the two wrong ones may have changed */
+    {
+        const int is = lie[(k + (std::size_t)luck::of(3, which)) % 3];
+        return is == 1 || !luck::swaps(which) ? is : 5 - is;
+    }
+    int right(int piece = 1) const { return lies(0) == piece ? 0 : lies(1) == piece ? 1 : 2; }
     float                 first[3] = {}, last[3] = {}, turn = 0.0f, size = 1.0f, stand[2] = {}, reach = 80.0f;
     Camera                seen;
     float                 high = 130.0f, far = 60.0f, lens = 0.6f, side = 0.0f;      /* the same part of her: how high it is, from how far and from which side it is seen */
@@ -54,12 +67,17 @@ struct All
     std::vector<std::string> giggles;
     float              giggle[3] = {}, breath = 1.1f, helps = 2.0f;
     std::vector<std::array<float, 3>> drawings;
+    float              head[3] = {}, head_turn = 0.0f, head_aside = 48.0f, nod = 0.0f, creak_loud = 70.0f, creak_pitch = 1.0f;     /* the doll's; head[1] is its neck */
+    std::string        creak;
 } s_all;
 
 Picture  s_picture = NONE;
 int      s_steps, s_at, s_near, s_last = -1, s_tug, s_in, s_beat, s_stands;       /* s_near: 1 to 4 a stop, 5 the doll */
 int      s_wrong[STOPS], s_tugs, s_giggles, s_room = -1;
 float    s_turn, s_speed, s_up[PIECES];
+bool     s_leads;
+int      s_followed;                                            /* steps behind the door to which the thread leads */
+int      s_looks, s_turned;                                     /* the stop the doll looks at; 0: straight ahead, and so at the first one. How often it has turned */
 unsigned s_state = 1;
 
 DogActor *her() { return g_magSystem.m_scene.m_pc.m_actor; }
@@ -117,6 +135,49 @@ void machine(bool in)
     s_turn = std::remainder(s_turn + s_speed * 0.62f, 2.0f * PI);
 }
 
+/* ---- what turns while nobody sees it ---- */
+bool pictured(float x, float up, float z, float wide)           /* is that in the picture, or as good as in it? */
+{
+    const float at[3] = { x, her()->m_trans[1] - up, z };
+    float       c[4];
+    toClip(at, c);
+    return c[3] > 0.0f && std::fabs(c[0]) < c[3] * wide && std::fabs(c[1]) < c[3] * (wide + 0.05f);
+}
+
+/* The doll's face is always towards the stop that comes next, and its head is never seen moving. */
+void head(bool entered)
+{
+    const int n = next(), to = has("draped") && n < STOPS && feel().doll_turns != 0.0f && aid::how() != aid::NEVER ? n : 0;
+    if (to == s_looks || (!entered && pictured(s_all.head[0], s_all.head[1] + 14.0f, s_all.head[2], 1.35f)))
+        return;
+    s_looks = to;
+    if (entered)
+        return;
+    s_turned++;
+    const float at[3] = { s_all.head[0], -s_all.head[1], s_all.head[2] };
+    plays(s_all.creak, at, s_all.creak_loud, s_all.creak_pitch);
+    std::fprintf(stderr, "ror15sew %d the doll has turned its head, to the %s\n", gameStep(), s_all.stops[(std::size_t)to].kind.c_str());
+}
+
+void looks(float *m)                                            /* its head's matrix: turned on its neck, and bent a little to what it looks at */
+{
+    if (std::hypot(viewAt()[0] - m[12], viewAt()[2] - m[14]) < s_all.head_aside)
+        m[13] += 9000.0f;                                       /* out of sight (furnish.cpp) */
+    if (s_looks == 0 || s_all.stops.size() != STOPS)
+        return;
+    const Stop &s = s_all.stops[(std::size_t)s_looks];
+    const float x = (s.first[0] + s.last[0]) * 0.5f - s_all.head[0], z = (s.first[2] + s.last[2]) * 0.5f - s_all.head[2];
+    const float a = std::remainder(std::atan2(x, z) - s_all.head_turn / 180.0f * PI, 2.0f * PI), n = s_all.nod / 180.0f * PI;
+    const float sa = std::sin(a), ca = std::cos(a), sn = std::sin(n), cn = std::cos(n), neck = -s_all.head[1];
+    for (int i = 0; i < 3; i++)
+    {
+        const float across = m[i], up = m[4 + i], ahead = m[8 + i], face = sa * across + ca * ahead;
+        m[i] = ca * across - sa * ahead;
+        m[4 + i] = cn * up + sn * face, m[8 + i] = cn * face - sn * up;
+        m[12 + i] += neck * (up - m[4 + i]);                    /* round the neck */
+    }
+}
+
 /* ---- the drawings: nobody sees them turn ---- */
 void drawings()
 {
@@ -124,10 +185,7 @@ void drawings()
         return;
     for (const auto &d : s_all.drawings)
     {
-        const float at[3] = { d[0], her()->m_trans[1] - d[1], d[2] };
-        float       c[4];
-        toClip(at, c);
-        if (c[3] > 0.0f && std::fabs(c[0]) < c[3] * 1.25f && std::fabs(c[1]) < c[3] * 1.3f)
+        if (pictured(d[0], d[1], d[2], 1.25f))
             return;
     }
     gets("faced");
@@ -185,11 +243,14 @@ bool reads(const std::string &kind, std::istringstream &in)
             if (!good)
                 return false;
         }
+        s.which = (int)s_all.stops.size();
         s_all.stops.push_back(s);
         return s_all.stops.size() <= STOPS;
     }
     if (kind == "sew_doll")
         return yard::place(in, s_all.doll) && in >> s_all.reach >> s_all.dressing;
+    if (kind == "sew_head")
+        return (bool)(in >> s_all.head[0] >> s_all.head[2] >> s_all.head[1] >> s_all.head_turn >> s_all.head_aside >> s_all.nod >> s_all.creak >> s_all.creak_loud >> s_all.creak_pitch);
     if (kind == "sew_machine")
         return yard::place(in, s_all.machine) && in >> s_all.loud >> s_all.near >> s_all.far >> s_all.runs_out >> s_all.start >> s_all.move >> s_all.stop;
     if (kind == "sew_wheel")
@@ -215,6 +276,12 @@ bool reads(const std::string &kind, std::istringstream &in)
     if (kind == "sew_breath")
         return (bool)(in >> s_all.breath);
     return kind == "dress" && dress::reads(in);
+}
+
+bool leads()
+{
+    const int step = g_sequence.m_global[STORY];
+    return on() && feel().thread_leads != 0.0f && has("ironed") && step >= LEADS_FROM && step <= LEADS_TO && !soothes::flag(soothes::THREAD_FOLLOWED);
 }
 
 bool near() { return s_near != 0; }
@@ -266,7 +333,7 @@ void presses(unsigned pressed)
     const int stop = next();
     if (stop >= (int)s_all.stops.size())
         return leaves();
-    if (s_all.stops[(std::size_t)stop].lie[(std::size_t)s_at] != 1)
+    if (s_all.stops[(std::size_t)stop].lies((std::size_t)s_at) != 1)
         return wrong(stop);
     turnTo(WORKS);
     std::fprintf(stderr, "ror15sew %d the right %s\n", gameStep(), s_all.stops[(std::size_t)stop].kind.c_str());
@@ -282,6 +349,14 @@ void step(bool free)
     if (room != s_room)
         s_room = room, s_in = 0, s_speed = 0.0f;
     s_near = 0;
+    s_followed = room == STAIRS && leads() ? s_followed + 1 : 0;        /* not at once: the open door still shows the hallway */
+    if ((float)s_followed > 3.0f * SECOND)
+    {
+        soothes::flag(soothes::THREAD_FOLLOWED, true);
+        std::fprintf(stderr, "ror15sew %d she has come to where the thread leads\n", gameStep());
+    }
+    if (leads() != s_leads)
+        s_leads = !s_leads, s_state++;
     if (!on() || her() == nullptr || sceneRuns() || (g_gamMan.m_flags2 & 3) != 0 || (!in && room != HALLWAY))
         return leaves();
     s_in++;
@@ -289,6 +364,7 @@ void step(bool free)
     if (!in || s_all.stops.size() != STOPS)
         return leaves();
     drawings();
+    head(s_in <= 1);
     if (s_tug > 0)
         s_tug--;
     const int stop = std::min(next(), STOPS - 1);
@@ -321,7 +397,7 @@ void step(bool free)
         else if (s_picture == SNAPS && s_steps > (int)(1.5f * SECOND))
         {
             s_tug = 20;
-            if ((float)s_wrong[stop] >= s_all.helps)
+            if (s_wrong[stop] >= aid::after(1, (int)s_all.helps))
                 turnTo(HERSELF);
             else
                 leaves();
@@ -422,15 +498,20 @@ std::vector<furnish::Thing> things(int room)
             float       at[3];
             for (int c = 0; c < 3; c++)
                 at[c] = s.first[c] + (s.last[c] - s.first[c]) * (float)k / (PIECES - 1);
-            put(i * PIECES + k, "piece-" + s.kind + "-" + std::to_string(s.lie[(std::size_t)k]), at, s.turn, s.size);
+            put(i * PIECES + k, "piece-" + s.kind + "-" + std::to_string(s.lies((std::size_t)k)), at, s.turn, s.size);
         }
     put(WHEEL, "wheel", s_all.wheel, s_all.wheel_turn, 1.0f);
+    const float neck[3] = { s_all.head[0], -s_all.head[1], s_all.head[2] };
+    if (!s_all.creak.empty())
+        put(HEAD, "doll-head", neck, s_all.head_turn, 1.0f);
     return all;
 }
 
 void moves(int id, float *m)
 {
     const int which = id - FIRST_THING;
+    if (which == HEAD)
+        return looks(m);
     if (which == WHEEL)
     {
         const float s = std::sin(s_turn), c = std::cos(s_turn);
@@ -464,8 +545,9 @@ unsigned state() { return on() ? s_state : 0; }
 void forgets()
 {
     std::fill(std::begin(s_wrong), std::end(s_wrong), 0);
-    s_tugs = s_giggles = s_in = 0;
+    s_tugs = s_giggles = s_in = s_looks = s_turned = 0;
     s_speed = 0.0f;
+    soothes::flag(soothes::THREAD_FOLLOWED, false);
     leaves();
     s_state++;
 }
@@ -479,32 +561,35 @@ void facts(std::map<std::string, std::string> *f)
     (*f)["sew.near"] = s_near == 0 ? "nothing" : s_near == STOPS + 1 ? "doll" : (std::size_t)s_near <= s_all.stops.size() ? s_all.stops[(std::size_t)s_near - 1].kind : "?";
     (*f)["sew.next"] = n >= STOPS ? "done" : (std::size_t)n < s_all.stops.size() ? s_all.stops[(std::size_t)n].kind : "?";
     (*f)["sew.at"] = std::to_string(s_at + 1);
-    (*f)["sew.right"] = std::to_string(n < (int)s_all.stops.size() ? 1 + (int)(std::find(s_all.stops[(std::size_t)n].lie.begin(), s_all.stops[(std::size_t)n].lie.end(), 1) - s_all.stops[(std::size_t)n].lie.begin()) : 0);
+    (*f)["sew.right"] = std::to_string(n < (int)s_all.stops.size() ? 1 + s_all.stops[(std::size_t)n].right() : 0);
     (*f)["sew.machine"] = s_speed >= 0.95f ? "runs" : s_speed > 0.0f ? "slows" : "stands";
     (*f)["sew.tugs"] = std::to_string(s_tugs);
     (*f)["sew.giggles"] = std::to_string(s_giggles);
     (*f)["sew.wears"] = dress::now();
+    (*f)["sew.thread"] = leads() ? "leads" : soothes::flag(soothes::THREAD_FOLLOWED) ? "followed" : "no";
+    (*f)["sew.head"] = s_looks == 0 ? "ahead" : (std::size_t)s_looks < s_all.stops.size() ? s_all.stops[(std::size_t)s_looks].kind : "?";
+    (*f)["sew.head.turned"] = std::to_string(s_turned);
+    (*f)["sew.head.seen"] = g_gamMan.getWrdNo() == ROOM && her() != nullptr && pictured(s_all.head[0], s_all.head[1] + 14.0f, s_all.head[2], 1.0f) ? "yes" : "no";
     char words[16];
     std::snprintf(words, sizeof(words), "%.2f", (double)breath());
     (*f)["sew.breath"] = words;
 }
 
-bool order(std::istringstream &in, std::string *more)           /* yard sew new | at N | right | wrong: that piece is chosen, not taken yet */
+bool order(std::istringstream &in, std::string *more)           /* yard sew new | followed (the thread) | at N | right | wrong: that piece is chosen, not taken yet */
 {
     std::string word;
     int         n = 0;
     in >> word;
     if (word == "new")
         forgets();
+    else if (word == "followed")
+        soothes::flag(soothes::THREAD_FOLLOWED, true);
     else if (word == "at" && in >> n && n >= 1 && n <= PIECES)
         s_at = n - 1;
     else if ((word == "right" || word == "wrong") && next() < (int)s_all.stops.size())
-    {
-        const auto &lie = s_all.stops[(std::size_t)next()].lie;
-        s_at = (int)(std::find(lie.begin(), lie.end(), word == "right" ? 1 : 2) - lie.begin());
-    }
+        s_at = s_all.stops[(std::size_t)next()].right(word == "right" ? 1 : 2);
     else
-        return *more = "yard sew new | at N | right | wrong", false;
+        return *more = "yard sew new | followed | at N | right | wrong", false;
     return true;
 }
 } // namespace ror15::sewing

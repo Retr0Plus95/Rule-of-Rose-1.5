@@ -8,6 +8,7 @@
 #include "ror15/feel.h"
 #include "ror15/furnish.h"
 #include "ror15/hits.h"
+#include "ror15/home.h"
 #include "ror15/moments.h"
 #include "ror15/ror15.h"
 #include "ror15/ui/ui.h"
@@ -25,11 +26,13 @@
 #include <map>
 #include <sstream>
 
+#if defined(__linux__)
 #include <sys/stat.h>
+#else
+#include <SDL3/SDL_filesystem.h>
+#endif
 
 namespace ror15::report
-{
-namespace
 {
 namespace fs = std::filesystem;
 
@@ -38,19 +41,30 @@ namespace fs = std::filesystem;
 const std::string &version()
 {
     static const std::string s_words = [] {
+#if defined(__linux__)
         std::error_code ec;
         const fs::path  program = fs::read_symlink("/proc/self/exe", ec);
         std::ifstream   in(program.parent_path() / "version.txt");
         std::string     commit;
         long long       changed = 0, built = 0;
         struct stat     is = {};
-        if (!(in >> commit >> changed >> built) || stat(program.c_str(), &is) != 0 || std::llabs((long long)is.st_mtime - built) > 2)
+        if (!(in >> commit >> changed >> built) || stat(program.c_str(), &is) != 0 || (!home::player() && std::llabs((long long)is.st_mtime - built) > 2))     /* in a download its times say nothing */
             return std::string("unknown: it wasn't built by tools/build.py");
+#else                                                       /* a download: the file came with the program, its times say nothing */
+        const char     *beside = SDL_GetBasePath();
+        std::ifstream   in(fs::path(beside != nullptr ? beside : "") / "version.txt");
+        std::string     commit;
+        long long       changed = 0;
+        if (!(in >> commit >> changed))
+            return std::string("unknown: no version.txt beside the program");
+#endif
         return commit + (changed > 0 ? ", " + std::to_string(changed) + " files changed since" : ", nothing changed since");
     }();
     return s_words;
 }
 
+namespace
+{
 /* The end of the game's own log, when it goes into a file. What is written at every step says nothing here and would be all of it. */
 std::deque<std::string> logEnds(std::size_t many)
 {
@@ -64,7 +78,7 @@ std::deque<std::string> logEnds(std::size_t many)
     in.seekg(std::max<long long>(0, (long long)in.tellg() - 400000));
     for (std::string line; std::getline(in, line);)
     {
-        static constexpr const char *OFTEN[] = { "ror15limbs", "ror15cam ", "ror15pic", "ror15move ", "ror15dice", "ror15step", "ror15film", "ror15ask" };
+        static constexpr const char *OFTEN[] = { "ror15limbs", "ror15looks", "ror15cam ", "ror15pic", "ror15move ", "ror15dice", "ror15step", "ror15film", "ror15ask" };
         const bool                   each = std::any_of(std::begin(OFTEN), std::end(OFTEN), [&](const char *name) { return line.rfind(name, 0) == 0; });
         if (each || line.empty())
             continue;

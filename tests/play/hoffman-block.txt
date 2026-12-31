@@ -18,8 +18,9 @@ her holds iron pipe
 enemy part 1
 her life 3000
 hold R1
+# his first blow is the slow or the quick one, by chance. A test begins with the same luck each time, and since 27 December that is the quick one: 0.45 to 0.60 turns it aside
 until boss.does is strikes within 20
-wait 0.66
+wait 0.64
 hold R1+CIRCLE
 until said has turns it aside within 1
 wait 0.1

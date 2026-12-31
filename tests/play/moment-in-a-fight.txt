@@ -1,0 +1,104 @@
+# A moment kept in the middle of a fight that the story waits for: he is there again where he stood, with the life he had, and the end of the fight
+# still opens the doors. He was gone, or others came in his place, and she was locked in for good (830).
+# Room 36 of chapter 3, some seconds back and then a moment, each in the middle
+room 3 36 step 3022
+wait 1
+her at -208 109
+wait 0.3
+hold toward -283 -120 run
+until scene is 1 within 6
+let go
+wait 3
+hold START
+wait 5
+let go
+wait 1
+her unhurt on
+enemy life 3000
+wait 4
+expect enemy.life is 3000
+moment back 2
+expect enemies is 1
+expect enemy.life is 3000
+expect step is 3023
+her unhurt on
+wait 1
+moment keep boss
+mark
+wait 2
+moment go boss
+expect her.moved < 60
+expect enemies is 1
+expect enemy.life is 3000
+# dying after that: the door, and he comes in again as the first time
+her life 1
+die
+until loads is 3 within 20
+until room is 36 within 20
+free
+expect step is 3022
+moment go boss
+expect enemies is 1
+# and the fight ends as in story-boss
+her holds a00
+her unhurt on
+enemy part 4
+enemy life 1
+her strikes BELLY
+hold R1
+# in his rage he feels nothing; she lets him wear himself out, and then the kick is the last blow
+until boss.does has worn within 90
+walk to enemy run
+hold R1
+wait 0.3
+press SQUARE 1
+until enemies is 0 within 3
+let go
+her strikes anything
+until scene is 1 within 20
+wait 3
+hold START
+wait 5
+let go
+wait 1
+press CROSS
+wait 8
+expect step is 3024
+# a save the old version left behind: the fight goes on, and he isn't there. It begins anew
+room 3 36 step 3023
+flag 6433 on
+wait 1
+expect enemies is 0
+moment keep lost
+moment go lost
+expect step is 3023
+expect enemies is 1
+# Room 10 of chapter 4: one pig, not the six who walk about there later
+flag 8472 off
+wait 0.2
+room 4 10 step 4015
+touch 9090
+on skip
+her unhurt on
+enemy life 900
+wait 1
+moment keep pig
+moment go pig
+expect enemies is 1
+expect enemy.life is 900
+her unhurt on
+enemy dies
+wait 9
+on skip
+door to 15
+on skip
+expect room is 15
+# when it is over nobody comes a second time, whatever is loaded
+door to 10
+on skip
+moment keep after
+expect enemies > 1
+moment go after
+expect enemies > 1
+flag 8472
+expect flag is 1

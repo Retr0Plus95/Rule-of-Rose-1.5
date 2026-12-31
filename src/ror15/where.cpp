@@ -1,6 +1,7 @@
 /* "Where was I?": a page in Jennifer's handwriting after a game is loaded. What she heard or read last (the game's own lines,
  * kept beside the save, never in the project), what she lost, and one sentence about what she was doing where that is certain
  * (mods/ror15/where.txt, by the story's step). It comes when the game was closed or put away for a while, not after dying. */
+#include "ror15/home.h"
 #include "ror15/moments.h"
 #include "ror15/ror15.h"
 #include "ror15/ask.h"
@@ -141,8 +142,8 @@ void readDoing()
     if (s_read)
         return;
     s_read = true;
-    const char *const feelFile = std::getenv("ROR15_FEEL");
-    const char *const project = std::getenv("ROR15_PROJECT");
+    const char *const feelFile = home::setting("ROR15_FEEL");
+    const char *const project = home::setting("ROR15_PROJECT");
     std::ifstream     in(project != nullptr ? std::filesystem::path(project) / "mods/ror15/where.txt"
                                             : std::filesystem::path(feelFile != nullptr ? feelFile : "").parent_path() / "where.txt");
     for (std::string line; std::getline(in, line);)
@@ -408,9 +409,7 @@ float story(ImDrawList *draw, ImVec2 at, float wide, const std::string &text, fl
 
 std::string placeName()
 {
-    const std::string words = ui::roomWords(g_gamMan.m_chapter, g_gamMan.m_wrdNo);
-    const size_t      comma = words.find(", ");
-    return comma != words.npos ? words.substr(comma + 2) : "";
+    return ui::roomTitle(g_gamMan.m_chapter, g_gamMan.m_wrdNo);
 }
 
 void takeDrawing()

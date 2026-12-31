@@ -1,0 +1,15 @@
+# A shut door tried, and eight seconds later the room behind it is forgotten. The furniture of the room she stands in went with it, and the next door was the end of the
+# game (a crash in play, December 2026).
+room 1 171 step 1010
+wait 0.3
+set view = behind
+her at 110 300 facing 200 300
+wait 0.3
+press CROSS 2
+wait 11
+her at -240 -130 facing -300 -150
+wait 0.2
+press CROSS 2
+until room is 172 within 5
+wait 3
+expect room is 172

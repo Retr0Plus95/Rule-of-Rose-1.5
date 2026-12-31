@@ -9,6 +9,7 @@
 #include "ror15/feel.h"
 #include "ror15/ror15.h"
 #include "ror15/session.h"
+#include "ror15/truth.h"
 
 #include "emy/emy_main.h"
 #include "emy/emy_manager.h"
@@ -42,6 +43,7 @@ constexpr float ANOTHER = 40.0f;                        /* cm: that is another w
 
 struct Read
 {
+    long          ever;                                 /* its number since the game was started: a piece can have holes in it */
     unsigned char pad[6], view;
     bool          listens, here, blends;                /* here: she is in the room, not between two; blends: her last motion still goes over into this one */
     short         chapter, room;
@@ -166,6 +168,19 @@ void cut(Piece &p, long from)                           /* what no mark would ke
     }
 }
 
+/* Would a mark of now take this one along? What was drawn then is kept so long. */
+bool needs(long ever)
+{
+    for (const Piece *p : { &s_piece, &s_next })
+        if (!p->reads.empty() && ever >= p->reads.front().ever && ever <= p->reads.back().ever)
+        {
+            const auto at = std::lower_bound(p->reads.begin(), p->reads.end(), ever, [](const Read &r, long one) { return r.ever < one; });
+            if (at != p->reads.end() && at->ever == ever)
+                return true;
+        }
+    return false;
+}
+
 std::string number(float v)                             /* to the last bit: at a wall that decides on which side she slides off */
 {
     char words[24];
@@ -177,8 +192,12 @@ std::string number(float v)                             /* to the last bit: at a
 void read(const unsigned char *pad)
 {
     const Clock clock;
-    const Read  r = now(pad);
+    Read        r = now(pad);
     const bool  does = pressed(pad);
+    r.ever = s_reads + 1;
+    truth::reads(r.ever);
+    if (s_reads % SECOND == 0)
+        truth::lets(needs);
     s_still = !does && std::hypot(s_last.at[0] - r.at[0], s_last.at[1] - r.at[1]) < 0.1f && std::fabs(s_last.look[0] - r.look[0]) + std::fabs(s_last.turn - r.turn) < 0.001f ? s_still + 1 : 0;
     s_idle = does ? 0 : s_idle + 1;
     s_last = r;
@@ -301,6 +320,9 @@ bool kept(Kept *out, bool toNow)
     }
     out->save = from.save;
     out->pad = pad;
+    out->reads.clear();
+    for (long i = a; i < b; i++)
+        out->reads.push_back(p.of(i).ever);
     out->more = { { "views", views }, { "way", way }, { "feel", feelNumbers() }, { "stood", std::to_string(std::max(0L, (long)s_idle - (b - p.did - 1)) / SECOND) } };
     out->more.emplace_back("blends", blends);
     if (!mouse.empty())
@@ -363,7 +385,7 @@ template <class What> void each(const std::string &line, What &&what)    /* what
 
 bool belongs(const std::string &name)
 {
-    static const char *const NAMES[] = { "looks", "breath", "views", "way", "feel", "stood", "mouse", "doors", "runs", "lost", "session", "blends", "eases" };
+    static const char *const NAMES[] = { "looks", "breath", "views", "way", "feel", "stood", "mouse", "doors", "runs", "lost", "session", "blends", "eases", "truth" };
     return std::find(std::begin(NAMES), std::end(NAMES), name) != std::end(NAMES);
 }
 
@@ -470,6 +492,7 @@ int next()
             her->m_rotate[1] = r.turn;
             lookFrom(r.look, p.look[1]);
         }
+    truth::to(p.at);
     const bool atDoor = std::any_of(p.doors.begin(), p.doors.end(), [&](const Door &d) { return p.at >= d.from - SECOND && p.at < d.to + SECOND; });
     for (const Place &one : p.way)
         if (one.at == p.at && her != nullptr)
@@ -509,6 +532,7 @@ void ends(const std::string &id)
         std::fprintf(stderr, "ror15again %s most %.0f last %.0f parts %.1f%s%s\n", id.c_str(), (double)s_again.most, (double)s_again.last, (double)s_again.parts,
                      s_playing->missed.empty() ? "" : " missed ", s_playing->missed.c_str());
     s_playing.reset();
+    truth::ends();
 }
 
 Again again()

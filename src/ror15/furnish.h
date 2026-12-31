@@ -93,6 +93,7 @@ struct Hit
     float far = 0.0f, at[3] = {}, normal[3] = {};
 };
 Hit         look(const float *eye, const float *way, int without = 0, int withoutOld = -1);       /* what is seen first along this way; without: that one doesn't count */
+void        nearBy(const float *low, const float *high, std::vector<std::array<float, 9>> *out);        /* the triangles that are drawn in this box, the room's and our things' */
 struct Outline
 {
     std::array<std::array<float, 3>, 8> corners;       /* of a box round it, the lower four first */
@@ -139,6 +140,7 @@ struct Piece
 const std::vector<Piece> &pieces();
 void        oldComes(), oldLeaves(bool stays);
 void        oldHides(const std::set<int> &hidden);
+void        oldNear(const float *low, const float *high, std::vector<std::array<float, 9>> *out);
 bool        oldLook(const float *eye, const float *way, Hit *hit, int without = -1);
 bool        oldGone(float x, float y, float z);         /* something hidden stood here: the disc has no floor there, but she can walk on */
 void        wallsForget();                      /* map.cpp: the walls of this room have changed */
@@ -152,6 +154,8 @@ struct Place
 };
 void        reachComes();                       /* the room as it is on the disc */
 std::vector<Place> lost();                      /* places she got to before and doesn't now */
+std::vector<std::array<float, 3>> everywhere();         /* every place she can walk to from here, 12 cm apart */
+bool among(const std::vector<std::array<float, 3>> &feet, const float *at, float near = 12.0f);      /* is this one of them? A body doesn't come so near to a wall, so it is on this side of it */
 
 extern float bright;                            /* of what is drawn now: rosepan_i3d.cpp keeps it with each mesh */
 } // namespace ror15::furnish

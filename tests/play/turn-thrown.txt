@@ -1,0 +1,142 @@
+# Without turn_even, or crouched: the stick thrown back, or crouched to the side: she turns over her feet in two quick steps, nothing slides, no toe stays behind. Before, the move of 2006 whirled her round
+# and her legs hung behind it, wide apart and with the toes to the side (marks 903, 904, 905, 909, 910).
+# running
+let go
+room 1 168
+set stealth = 0
+set turn_even = 0
+set run_gathers = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 0.8
+hold LSUP
+wait 1
+mark
+hold LSDOWN
+wait 0.8
+expect body.crosses < 5
+expect her.slips < 1
+expect her.jerk < 3.5
+expect her.turned > 80
+# walking
+let go
+room 1 168
+set stealth = 0
+set turn_even = 0
+set run_gathers = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 0.8
+hold LSUP*0.69
+wait 1
+mark
+hold LSDOWN*0.69
+wait 0.8
+expect body.crosses < 5
+expect her.slips < 1
+expect her.jerk < 4
+expect her.turned > 80
+# standing
+let go
+room 1 168
+set stealth = 0
+set turn_even = 0
+set run_gathers = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 0.8
+mark
+hold LSDOWN*0.69
+wait 0.8
+expect body.crosses < 5
+expect her.slips < 1
+expect her.jerk < 3.5
+expect her.turned > 80
+# crouched, back
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 0.8
+press R3
+wait 1
+hold LSUP*0.69
+wait 1
+mark
+hold LSDOWN*0.69
+wait 0.8
+expect body.crosses < 5
+expect her.slips < 1
+expect her.jerk < 4
+expect her.turned > 80
+# crouched, to the side
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 0.8
+press R3
+wait 1
+hold LSUP*0.69
+wait 1
+mark
+hold LSRIGHT*0.69
+wait 0.8
+expect body.crosses < 5
+expect her.slips < 1
+expect her.jerk < 2.5
+expect her.turned > 80
+# a button goes before it: in the middle of the turn she steps aside at once
+let go
+room 1 168
+set stealth = 0
+set turn_even = 0
+set run_gathers = 0
+set view = original
+her at 113 1960 facing 113 0
+wait 0.8
+hold LSDOWN
+wait 0.14
+expect her.act is turn
+press L1+LSDOWN 1
+wait 0.07
+expect her.act is step
+let go
+# With turn_even it is the move of 2006 again: a foot planted, her arms swinging, and off. But no dart: it went 12 cm in one step out of a walk, and 17 out of a run
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 0.8
+keys walk
+hold LSUP
+wait 1
+mark
+hold LSDOWN
+wait 0.33
+expect her.pace < 7
+wait 0.07
+expect her.pace < 7
+wait 0.07
+expect her.pace < 7
+wait 0.5
+expect her.turned > 170
+expect body.crosses < 6
+expect body.whirls < 45
+keys run
+let go

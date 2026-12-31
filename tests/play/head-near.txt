@@ -1,0 +1,56 @@
+# Her head goes to a thing only from an arm's length (the user, 28 December: "should happen at a far less distance so to not be noticed in cutscenes and combat"): not at 100 cm, but at 60, in the
+# picture of 2006 and from behind; through her own eyes she sees no head. Never in a fight, and not until four seconds after it; never with her weapon up. The place still glints from as far as before.
+room 1 173
+set stealth = 0
+set view = behind
+her at 40 0 facing 250 0
+wait 0.5
+lay knife at 72 95
+wait 1.5
+expect notices is thing
+expect notice.head > -3
+expect notice.head < 3
+her at 40 0 facing 250 0
+lay knife at 59 57
+wait 1.2
+expect notice.head < -20
+# the weapon comes up: her head goes back, and stays
+her holds knife
+hold R1
+wait 1.5
+expect notice.head > -3
+let go
+room 1 173
+set stealth = 0
+set view = original
+her at 40 0 facing 250 0
+wait 0.5
+lay knife at 72 95
+wait 1.5
+expect notice.head > -3
+expect notice.head < 3
+her at 40 0 facing 250 0
+lay knife at 59 57
+wait 1.2
+expect notice.head < -20
+set view = eyes
+wait 1.5
+expect notice.head > -3
+# a fight beside a thing, and what comes after it
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 900 1700 facing 900 1300
+lay knife at 950 1670
+enemy 1 imp at 900 1500
+enemy plays 0
+wait 1.5
+expect notice.near is thing
+expect notice.head > -3
+expect notice.head < 3
+enemy dies
+wait 2.5
+expect notice.head > -3
+expect notice.head < 3
+until notice.head < -20 within 5

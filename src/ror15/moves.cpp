@@ -1,14 +1,20 @@
 /* How she moves. See moves.h; the dodge itself and the turn-around are in ror15.cpp. */
+#include "ror15/crouch.h"
 #include "ror15/moves.h"
+#include "ror15/notice.h"
 #include "ror15/tuned.h"
 #include "ror15/about.h"
 #include "ror15/acts.h"
 #include "ror15/feel.h"
+#include "ror15/tumble.h"
 #include "ror15/ror15.h"
 #include "ror15/blows.h"
 #include "ror15/camera.h"
 #include "ror15/eyes.h"
+#include "ror15/leans.h"
 #include "ror15/limbs.h"
+#include "ror15/skirt.h"
+#include "ror15/sprawl.h"
 #include "ror15/mirror.h"
 #include "ror15/chain.h"
 
@@ -55,6 +61,8 @@ int   s_turnHeld = -1;              /* steps the turn button is down */
 constexpr int TAPPED = 6, HELD = 10;     /* steps the turn button is down: a tap; held */
 bool  s_tapped;
 
+bool  s_small;                      /* the jump she wants is the one of the dive's button */
+constexpr float SMALL_LEAP = 2.5f;  /* dive_roll */
 int   s_diveAsked, s_blow;          /* steps in which it still counts */
 int   s_flick;                      /* steps since the stick was thrown to another side */
 
@@ -62,7 +70,9 @@ int   s_flick;                      /* steps since the stick was thrown to anoth
 constexpr int   FLY = 14, SLIDE = 5;
 int   s_dive = -1, s_lies;          /* the step of it; how long she lies there */
 int   s_phase;                      /* 0 flies, 1 lies, 2 gets up */
-bool  s_weakDive;
+bool  s_weakDive, s_diveRolls;       /* over her shoulder and up again: the one before 838, for comparing (dive_roll = 2) */
+bool  s_throws;                      /* to the ground, arms first, and up on hands and knees */
+constexpr float OLD_ROLL = 1.5f;     /* from here on */
 
 /* ---- the leap ---- */
 constexpr int   AIR = (int)chain::LEAP_LASTS;
@@ -78,6 +88,8 @@ bool  s_held;                       /* her stride is held open */
 /* ---- pace ---- */
 float s_run = 1.0f, s_walk = 1.0f;
 float s_way[2];                     /* cm in the last step */
+float       s_even_was;
+TUNED float FIRST_STEP = 2.6f, GATHERS = 0.42f, GATHERS_SPRINT = 0.6f, RUNS_OUT = 0.72f;       /* switch run_gathers: cm in the first step, so many more in each one after it; and what is left of her pace in each step of a stop */
 TUNED float RUN_PACE = 6.84f, WALK_PACE = 3.74f;       /* cm in one step of the motions at their own speed, on the whole */
 constexpr float QUICK_TURN = 1.6f;                          /* as slow as the move for turning round gets for the sake of her pace: 1 is the 2006 game */
 float s_even;                       /* the length of her steps, without the ups and downs within one stride */
@@ -239,6 +251,9 @@ void buttons(MagLifePC *pc, BedPad *pad, bool sprint)
 /* With a gun that isn't full, standing or aiming, L1 is there to reload, as in 2006. */
 Wish asks(MagLifePC *pc)
 {
+    s_small = s_diveAsked > 0 && feel().dive_roll > SMALL_LEAP && feel().own_moves != 0.0f;
+    if (s_small)                                    /* a small leap over what is low, and on in the run (931) */
+        return s_wish = JUMP;
     if (s_diveAsked > 0)
         return DIVE;
     if (s_asked == 0 || (pc->canReload() && (pc->m_stance != 0 || pc->m_stick_mag == 0.0f)))
@@ -290,6 +305,17 @@ void keeps(MagLifePC *pc, float part)
     s_way[0] = std::sin(at) * pace;
     s_way[1] = std::cos(at) * pace;
     s_even = 0.0f;
+}
+
+/* She has stood here all the time: a test begins. */
+void rested()
+{
+    s_way[0] = s_way[1] = s_even = s_even_was = 0.0f;
+    s_dive = s_leap = -1;
+    sprawl::rested();
+    s_asked = s_diveAsked = s_blow = s_flick = 0;       /* a step asked for at the end of one test was made at the beginning of the next */
+    s_askedStick = s_askedSprint = s_tapped = false;
+    s_turnHeld = -1;
 }
 
 /* Before a run begins that isn't out of a stand: the motion starts at this pace. */
@@ -400,9 +426,11 @@ bool leap(MagLifePC *pc, bool asked, float to)
         if (begins)
         {
             const chain::Move move = s_wish == LEAP ? chain::LEAP : s_wish == JUMP ? chain::JUMP : chain::HOP;
-            if (!acts::start(pc, s_wish == LEAP ? acts::LEAP : s_wish == JUMP ? acts::RUNS : acts::SPOT, s_wish == HOP ? she->m_rotate[1] : to, s_wish == LEAP && std::hypot(s_way[0], s_way[1]) < 5.0f ? chain::LEAP_STAND : 1.0f, pc->m_stance != 0))
+            if (s_small)                            /* she leaps where she runs, not off to the side */
+                to = wrap(she->m_rotate[1] + std::clamp(wrap(to - she->m_rotate[1]), -0.6f, 0.6f));
+            if (!acts::start(pc, s_wish == LEAP ? acts::LEAP : s_wish == JUMP ? acts::RUNS : acts::SPOT, s_wish == HOP ? she->m_rotate[1] : to, s_wish == LEAP && std::hypot(s_way[0], s_way[1]) < 5.0f ? chain::LEAP_STAND : 1.0f, pc->m_stance != 0, s_small))
                 return false;
-            effort(pc, chain::breath(move));
+            effort(pc, chain::breath(s_small ? chain::DIVE : move));
         }
         const acts::Kind kind = acts::kind();
         const bool       flew = acts::airy();
@@ -470,7 +498,7 @@ bool leap(MagLifePC *pc, bool asked, float to)
 
 bool safe()
 {
-    return acts::untouched() || (s_dive >= 0 && s_phase == 0 && s_dive <= (s_weakDive ? 5 : FLY - 1));
+    return acts::untouched() || (s_dive >= 0 && s_diveRolls && tumble::overSafe()) || sprawl::safe() || (s_dive >= 0 && !s_diveRolls && !s_throws && s_phase == 0 && s_dive <= (s_weakDive ? 5 : FLY - 1));
 }
 
 void falls(MagLifePC *pc)
@@ -478,6 +506,7 @@ void falls(MagLifePC *pc)
     s_dive = 6;                                     /* no flight: she goes down where she is */
     s_phase = 0;
     s_weakDive = true;
+    s_diveRolls = s_throws = false;                 /* the roll before it is over (791) */
     s_lies = 9;
     s_go[0] = std::sin(pc->m_actor->m_rotate[1]) * 7.0f;
     s_go[1] = std::cos(pc->m_actor->m_rotate[1]) * 7.0f;
@@ -488,6 +517,25 @@ void falls(MagLifePC *pc)
     note("she trips: three steps in a row");
 }
 
+bool dives() { return s_dive >= 0; }
+bool rolls() { return s_dive >= 0 && s_diveRolls; }
+bool throws() { return s_dive >= 0 && s_throws && g_magSystem.m_scene.m_pc.m_state == 3; }
+
+/* The ground is level as far as a roll goes. */
+static bool level(const DogActor *she, float to)
+{
+    constexpr float STEEP = 0.2f, ROUGH = 6.0f;
+    float was = she->m_trans[1];
+    for (float far = 30.0f; far <= 210.0f; far += 30.0f)
+    {
+        const float now = acts::ground(she->m_trans[0] + std::sin(to) * far, she->m_trans[2] + std::cos(to) * far, was);
+        if (std::fabs(now - was) > STEEP * 30.0f + ROUGH)
+            return false;
+        was = now;
+    }
+    return true;
+}
+
 bool dive(MagLifePC *pc, bool asked, float to)
 {
     DogActor *she = pc->m_actor;
@@ -495,16 +543,23 @@ bool dive(MagLifePC *pc, bool asked, float to)
     {
         if (!asked)
             return false;
+        if (feel().dive_roll >= 0.5f && !level(she, to))        /* up or down steps she would roll through them: she runs on */
+            return false;
         s_weakDive = !effort(pc, chain::breath(chain::DIVE));
         const float pace = s_weakDive ? 12.0f : 18.5f;
-        s_go[0] = std::sin(to) * pace;
-        s_go[1] = std::cos(to) * pace;
+        s_diveRolls = feel().dive_roll > OLD_ROLL;
+        s_throws = feel().dive_roll >= 0.5f && !s_diveRolls && sprawl::begins(pc, to, s_weakDive);
+        s_go[0] = std::sin(to) * (s_diveRolls ? 1.0f : pace);
+        s_go[1] = std::cos(to) * (s_diveRolls ? 1.0f : pace);
         s_dive = s_phase = 0;
         s_lies = s_weakDive ? 14 : 7;
         const float turn = wrap(to - she->m_rotate[1]);
         she->m_rotate[1] = to >= PI ? -PI : to;
         she->addBaseRotY(turn);
-        pc->changeMotion(1.15f / 60.0f, "dmgb_in", 0, nullptr, 3);
+        if (s_diveRolls)
+            tumble::over(pc, s_weakDive);
+        else if (!s_throws)
+            pc->changeMotion(1.15f / 60.0f, "dmgb_in", 0, nullptr, 3);
         std::fprintf(stderr, "ror15: dive%s\n", s_weakDive ? ", without breath" : "");
     }
     else if (pc->m_state != 3)                      /* a hit, an event */
@@ -514,6 +569,41 @@ bool dive(MagLifePC *pc, bool asked, float to)
     }
     s_dive++;
     s_way[0] = s_way[1] = 0.0f;
+    if (s_throws)
+    {
+        const bool on = sprawl::goes(pc);
+        if (sprawl::lands())
+            s_dipSpeed -= 4.5f;
+        if (on)
+            return true;
+        s_dive = -1;                                /* she stands. Whoever holds the stick sets off from there */
+        s_run = 0.55f, s_even = 0.0f;
+        blows::comes(blows::DIVE);
+        pc->changeState(1, 0, 0);
+        if (pc->m_stick_mag > 0.0f)
+            pc->changeState(3, 0, 0);               /* off she goes in the same step, out of her bent knees */
+        return true;
+    }
+    if (s_diveRolls)
+    {
+        const bool  on = tumble::overSteps();
+        const float runs = RUN_PACE * feel().run_speed * s_run, goes = tumble::overPace(runs, runs), move[4] = { s_go[0] * goes, 0.0f, s_go[1] * goes, 1.0f };
+        pc->moveBy(move, rootHeight(she), 0.0f);
+        if (on)
+            return true;
+        s_dive = -1;
+        keeps(pc, 1.0f);
+        blows::comes(blows::DIVE);
+        const float at = she->getMotionTime(), speed = she->m_motion.m_speed;
+        pc->changeState(pc->m_stick_mag > 0.0f ? 3 : 1, 0, 0);
+        if (const char *name = she->getMotionName(she->m_motion.getNo()); pc->m_state == 3 && name != nullptr)      /* on in the same step of her run */
+        {
+            if (std::strstr(name, "run__") == nullptr)
+                pc->changeMotion(speed, "run__x", 0x45, nullptr, 0);
+            she->setMotionTime(at);
+        }
+        return true;
+    }
     if (s_phase == 0)
     {
         /* through the air, then a little way over the floor on her hands */
@@ -590,10 +680,11 @@ void eases(MagLifePC *pc, bool sprint)
     if (pc->m_state == 2 && pc->m_health < 2)
     {
         const float part = std::clamp((pc->m_stick_mag - pc->m_dead_zone) / std::max(runsFrom(false) - pc->m_dead_zone, 0.1f), 0.0f, 1.0f);
-        s_walk += std::clamp(0.72f + 0.45f * part - s_walk, -0.06f, 0.06f);
+        const float low = std::clamp((pc->m_stick_mag - pc->m_dead_zone) / (0.95f - pc->m_dead_zone), 0.0f, 1.0f);
+        s_walk += std::clamp((crouch::on() ? crouch::slow(low) : 0.72f + 0.45f * part) - s_walk, -0.06f, 0.06f);
     }
     else
-        s_walk = pc->m_state == 3 ? 1.17f : 0.85f;
+        s_walk = pc->m_state == 3 ? 1.17f : crouch::on() ? 0.6f : 0.85f;
     /* the motion that is playing changes with it, so her feet don't slide */
     const char *name = pc->m_actor->getMotionName(pc->m_actor->m_motion.getNo());
     if (name == nullptr || std::strstr(name, "turn") != nullptr)
@@ -622,9 +713,10 @@ static bool turnsAtPace(MagLifePC *pc, float *move)
     static float s_most, s_full;
     const int    no = pc->m_actor->m_motion.getNo();
     const char  *name = pc->m_actor->getMotionName(no);
-    if (feel().turn_pace == 0.0f || name == nullptr || std::strstr(name, "run_turn") == nullptr)
+    if (feel().turn_pace == 0.0f || name == nullptr || (std::strstr(name, "run_turn") == nullptr && (feel().turn_even == 0.0f || notice::danger() || std::strstr(name, "turn") == nullptr)))
         return false;
-    const float runs = RUN_PACE * feel().run_speed, len = std::hypot(move[0], move[2]);
+    const bool  walks = std::strstr(name, "run_turn") == nullptr;                    /* and the one of her walk: it darted 12 cm in its last step */
+    const float runs = walks ? WALK_PACE * feel().walk_speed * 1.3f : RUN_PACE * feel().run_speed, len = std::hypot(move[0], move[2]);
     float      &speed = pc->m_actor->m_motion.m_speed;
     const bool  goesOn = s_turnsRound && no == s_no;
     if (!s_turnsRound)
@@ -668,7 +760,14 @@ void step(MagLifePC *pc, float *move)
             const float whole = (state == 3 ? RUN_PACE : WALK_PACE) * pc->getHealthMotionStep(), at = pc->m_actor->m_rotate[1];
             if (s_even < 0.5f)
                 s_even = std::hypot(s_way[0], s_way[1]);
-            s_even += ((len > whole * 0.5f ? (whole + len) * 0.5f : whole) - s_even) * 0.42f;
+            float rise = ((len > whole * 0.5f ? (whole + len) * 0.5f : whole) - s_even) * 0.42f;
+            if (state == 3 && feel().run_gathers != 0.0f && !notice::danger() && !crouch::on())         /* the first step at once, then a stride or two of walking that grow into the run (940). With somebody after her only speed counts */
+            {
+                if (s_even < FIRST_STEP)
+                    s_even = std::min(FIRST_STEP, whole), rise = std::min(rise, GATHERS);
+                rise = std::min(rise, s_sprints ? GATHERS_SPRINT : GATHERS);
+            }
+            s_even += rise;
             move[0] = len > 0.2f ? move[0] * s_even / len : std::sin(at) * s_even;
             move[2] = len > 0.2f ? move[2] * s_even / len : std::cos(at) * s_even;
             len = s_even;
@@ -700,6 +799,7 @@ void step(MagLifePC *pc, float *move)
         s_way[1] = move[2];
         return;
     }
+    s_even_was = s_even > 0.0f ? s_even : s_even_was;            /* out of a run she takes a step or two to stop, out of a walk hardly one */
     s_even = 0.0f;
     if (state == 4 && turnsAtPace(pc, move))
         return;
@@ -707,7 +807,7 @@ void step(MagLifePC *pc, float *move)
     {
         for (int i = 0; i < 2; i++)
         {
-            s_way[i] *= 0.52f;
+            s_way[i] *= feel().run_gathers != 0.0f && s_even_was > 5.5f ? RUNS_OUT : 0.52f;
             move[i * 2] += s_way[i];
         }
         return;
@@ -718,7 +818,9 @@ void step(MagLifePC *pc, float *move)
 /* ---- the classic cameras ---- */
 
 static float s_kept, s_cameraWas, s_keptStick;
-static int   s_watched = -10;
+static int   s_watched = -10, s_loose;                  /* s_loose: steps since the stick was let go */
+TUNED float  STEERS = 1.0f, SWINGS = 0.6f;              /* radians the stick may turn before it counts by the new picture: a second key makes 0.79 of it */
+constexpr int BLINK = 5;                                /* steps: from one key to the next, both are up that long */
 
 void watchCuts(MagLifePC *pc)
 {
@@ -733,12 +835,15 @@ void watchCuts(MagLifePC *pc)
     camera::held(&now);
     const float stick = stickFromHer(pc);
     const bool  holds = pc->m_stick_mag > 0.0f;
-    if (!holds || (s_kept != 0.0f && std::fabs(wrap(stick - s_keptStick)) > 0.6f))
+    const bool  steers = feel().cut_steers != 0.0f;
+    s_loose = holds ? 0 : s_loose + 1;
+    if (s_loose > (steers ? BLINK : 0) || (holds && s_kept != 0.0f && std::fabs(wrap(stick - s_keptStick)) > (steers ? STEERS : SWINGS)))
         s_kept = 0.0f;
-    if (const float cut = wrap(s_cameraWas - now); holds && s_watched >= gameStep() - 2 && std::fabs(cut) > 0.3f)
+    if (const float cut = wrap(s_cameraWas - now); s_loose <= (steers ? BLINK : 0) && s_watched >= gameStep() - 2 && std::fabs(cut) > 0.3f)
     {
         s_kept = wrap(s_kept + cut);
-        s_keptStick = stick;
+        if (holds)
+            s_keptStick = stick;
     }
     s_cameraWas = now;
     s_watched = gameStep();
@@ -783,7 +888,7 @@ bool freeEyes()
 void faces(MagLifePC *pc)
 {
     float yaw = 0.0f;
-    if (!freeEyes() || about::on() || pc->m_state < 1 || pc->m_state > 6 || !viewRotY(&yaw))
+    if (!freeEyes() || about::on() || pc->m_state < 1 || pc->m_state > 6 || !(feel().turn_calm != 0.0f ? viewNow(&yaw) : viewRotY(&yaw)))      /* where it looks, not what the stick means: pulled back with the sprint button the view turned round, and she ran on backwards */
         return;
     DogActor   *she = pc->m_actor;
     const float d = wrap(yaw - she->m_rotate[1]);
@@ -794,7 +899,8 @@ void faces(MagLifePC *pc)
 
 Sway sway(MagLifePC *pc, float went, float sideways)
 {
-    static float s_steps, s_much, s_lean, s_air, s_out;
+    static float         s_steps, s_much, s_lean, s_air, s_out;
+    static const Forgets s_forgets([] { s_steps = s_much = s_lean = s_air = s_out = s_dip = s_dipSpeed = 0.0f; });
     const float  strong = feel().eyes_sway;
     const float  pace = went / 8.7f;                /* 1: her run */
     s_much += (std::clamp(pace, 0.0f, 1.35f) - s_much) * 0.16f;
@@ -817,13 +923,15 @@ Sway sway(MagLifePC *pc, float went, float sideways)
 }
 
 /* Her bones, known as hers: her head is left out then (eyes.cpp). */
-const sceVu0FMATRIX *headless(DogActor *who, const sceVu0FMATRIX *nodes)
+sceVu0FMATRIX *headless(DogActor *who, sceVu0FMATRIX *nodes)
 {
     static std::vector<float> s_copy;
     if (mirror::on())
         return nodes;
     const DogActor *she = g_magSystem.m_scene.m_pc.m_actor;
     const bool hers = nodes != nullptr && who == (she != nullptr ? she : doorOpener()) && !meltHeld();      /* at a door the scene has her; between two rooms nobody sees her */
+    if (hers)
+        leans::look(who, &nodes[0][0][0]);          /* whole, also when her head isn't drawn */
     if (nodes == nullptr || feel().eyes_body == 0.0f || !throughHerEyes(who))
     {
         if (hers)
@@ -833,8 +941,9 @@ const sceVu0FMATRIX *headless(DogActor *who, const sceVu0FMATRIX *nodes)
     const int count = (int)who->m_i3r_root->m_item.getChildren()[3].getNumChild();
     s_copy.assign(&nodes[0][0][0], &nodes[0][0][0] + (std::size_t)count * 16);
     eyes::hasBones(who, s_copy.data());
+    skirt::inHerEyes(who, s_copy.data());
     if (hers)
         limbs::look(who, s_copy.data());
-    return reinterpret_cast<const sceVu0FMATRIX *>(s_copy.data());
+    return reinterpret_cast<sceVu0FMATRIX *>(s_copy.data());
 }
 } // namespace ror15::moves

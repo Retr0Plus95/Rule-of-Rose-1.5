@@ -2,7 +2,7 @@
  * Switch own_moves. */
 #pragma once
 
-class MagLifePC;
+struct MagLifePC;
 struct DogActor;
 
 namespace ror15::acts
@@ -10,7 +10,7 @@ namespace ror15::acts
 enum Kind { ASIDE, LEAP, RUNS, SPOT };          /* RUNS: a jump out of her run; SPOT: one where she stands */
 
 /* strong: 1, or how much of it her breath and her health leave. stance: her weapon is up and stays there. False: there is no room. */
-bool start(MagLifePC *pc, Kind kind, float to, float strong, bool stance);
+bool start(MagLifePC *pc, Kind kind, float to, float strong, bool stance, bool small = false);
 bool go(MagLifePC *pc);                         /* one step of it; false: something else took her */
 bool on();
 Kind kind();
@@ -18,12 +18,14 @@ int  step();                                    /* the step she is in, from 1 */
 int  length();                                  /* and the one after which it is over */
 bool frees();                                   /* a step with her weapon up: she stands already, a blow may take over */
 bool airy();                                    /* off the ground */
+bool small();                                   /* she is in the small leap of the dive's button */
 bool untouched();                               /* nothing hits her */
 bool passes(const float *from, const float *to, unsigned oid);     /* in a leap she goes over and between them; and out of one she stands in */
 float lift();                                   /* of her feet, cm */
 void lands();                                   /* back at once into standing or running: it has done what it is for */
 
 void stops();                                   /* something else took her in the middle of a step aside: its pose ends too. It used to stay until the next step */
+void        ends();                 /* whatever she is at, a jump too: she is somewhere else now */
 
 /* Weapon up, switch light_feet: she walks with steps of her own instead of the motions of 2006. */
 bool light(MagLifePC *pc);                      /* it is so: the motion under it is the one she stands in */
@@ -31,9 +33,12 @@ bool walks(MagLifePC *pc, float way);           /* one step of that way; false: 
 bool goesOn(MagLifePC *pc);                     /* the weapon is let go, or sinks for a sprint, while she walks with it: she goes on, and turns into her way as she goes */
 bool unwinds();                                 /* she does that now */
 float unwinds(MagLifePC *pc, float off);        /* one step of it: how far she turns, of so much that is left */
+float grips();                                  /* weapon up, both hands on a short handle: so much is her left one held to it, 0 to 1 */
 float low();                                    /* nobody is near, and what she holds has sunk: 0 to 1 */
 void eager(float much);                         /* of that pace from now on, 0 to 1 */
-void rounds(int step, float by, float left);    /* she turns round on the spot (about.cpp): this step of it, how far in all, what is still to go. Her feet do it in two steps */
+void rounds(int step, int lasts, float by, float left);     /* she turns round on the spot (about.cpp): this step of it, of so many, how far in all, what is still to go. Her feet do it in two steps */
+float turnsTo(const DogActor *she);             /* 1: to the right, -1: to the left. Her legs don't cross that way */
+void stays(MagLifePC *pc, const float *place, int steps);   /* and she doesn't leave the place: what she had of a pace runs out within 4.5 cm of it */
 void shifts(MagLifePC *pc, int steps);          /* her body goes with it over the foot that has landed, in so many steps */
 void glides(MagLifePC *pc, float *move);        /* she stops: what is left of her pace */
 bool flows(const void *who);                    /* walking and running, her feet are where acts.cpp has them (gait_flow): the steps in the motion aren't hers */
@@ -50,6 +55,7 @@ void steps(DogActor *she, bool goes);                   /* every step in which a
 float inLeaf(DogActor *she, DogActor *who, const char **part);  /* for the tests: cm that her body is in the leaf of this door, or a hand through it; and what of her */
 bool leafLine(DogActor *who, float hinge[2], float along[2], float shut[2]);     /* from its hinge along the leaf, and along the shut one; WIDE cm */
 constexpr float LEAF_WIDE = 84.0f;
+void leafTurns(DogActor *who, float more);      /* its figure, once it has its pose: the leaf and what hangs on it turn that much further round the hinge */
 bool leafAt(DogActor *who, float hinge[2], float along[2]);     /* where the leaf of this door is now: its bone, and which way it lies */
 DogActor *figure();                             /* she, on her way through a door; the scene has no player then */
 
@@ -68,6 +74,14 @@ float hips();                                   /* the lowest her hips were sinc
 float leans();                                  /* degrees her back leans forward at most */
 float chestWent();                              /* and how many degrees her chest went to and fro against where she faces */
 float slides();                                 /* for tests: the most a standing foot slid during a move since mark(), cm; sum of one stand */
+bool  stands(int side);                         /* 0 her right foot, 1 her left one: is it on the ground, as she was drawn last? */
+float slipsNow(), twitchesNow();                /* for the watcher: a foot on the ground, and the jerk of a knee or an ankle, in the last step alone, cm */
+float slips();                                  /* the most such a foot went in one single step, whatever she did, cm: turning, stopping, walking too */
+const char *slipped();                          /* which foot that was, the step since mark(), and what she did */
+int   lifts();                                  /* how often a foot that stood has stepped somewhere else, with the weapon up or as she comes to a stop */
+float jerks(int *at);                        /* the greatest jerk of a knee or an ankle against her hips, cm: more in one step than in the one before and the one after; and which step */
 float leaf();                                   /* how near her hand or her shoulder came to a door she went through, cm */
+void unseen();
+void rested();                                           /* nothing is left of how she went before: a test begins */
 void mark();
 } // namespace ror15::acts

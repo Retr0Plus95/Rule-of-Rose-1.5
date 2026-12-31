@@ -1,7 +1,7 @@
 /* How her blows answer the buttons (swing.cpp). Every one of these does nothing while quick_blows is off. */
 #pragma once
 
-class MagLifePC;
+struct MagLifePC;
 struct BedPad;
 
 namespace ror15::swing

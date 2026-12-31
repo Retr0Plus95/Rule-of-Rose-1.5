@@ -1,0 +1,101 @@
+# Different the second time. A new game after the first one lies a little differently, for the whole game and in its save. Without luck, as in an old save, in a test and with the switch off, all of it is as the files say.
+room 1 200 step 1014
+yard new
+hide new
+hide open
+yard has cloth sewkey sewing draped
+wait 0.3
+expect luck is 0
+expect sew.right is 2
+yard luck 1
+wait 0.3
+expect sew.right is 1
+yard has cut
+wait 0.2
+expect sew.right is 1
+yard has pinned
+wait 0.2
+expect sew.right is 1
+yard has sewn
+wait 0.2
+expect sew.right is 2
+# the same after a save and a load
+yard hasn't cut pinned sewn
+reload
+free
+expect luck is 1
+expect sew.right is 1
+yard luck 2
+wait 0.2
+expect sew.right is 3
+set second_time = 0
+wait 0.2
+expect luck is 0
+expect sew.right is 2
+set second_time = 1
+# where he hides at the end: in the first game the first place of the file that has worked for her, later another one of hers, never one where she wasn't
+yard luck 0
+hide used cot
+hide used curtain
+hide lost 2
+wait 0.3
+expect lastly.den is cot
+yard luck 1
+wait 0.2
+expect lastly.den is curtain
+yard luck 2
+wait 0.2
+expect lastly.den is cot
+# whoever has never hidden: any of the four
+hide new
+wait 0.2
+expect lastly.den is screen
+yard luck 1
+wait 0.2
+expect lastly.den is bedend
+# what lies in the wrong drawers has moved on; the right ones haven't
+room 1 177 step 1014
+yard new
+hide new
+yard luck 1
+her at -180 -355 facing -264 -355
+wait 0.3
+press CROSS 3
+wait 0.8
+expect yard.drawer is 1 1
+press CROSS 3
+wait 0.4
+expect yard.rattles is 1
+press RIGHT 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-ribbon
+press CROSS 3
+wait 0.4
+expect yard.marks is .x..........
+expect lost.ribbon is hers
+press DOWN 2
+wait 0.2
+press DOWN 2
+wait 0.2
+press CROSS 3
+wait 0.5
+expect yard.shows is drawer-button
+press CROSS 3
+wait 0.4
+expect yard.marks is .x.....x....
+# a new game: the first one is as the files say, and once it has got as far as the hunt the next one isn't; and never two in a row alike
+yard luck 0
+yard luck counts
+yard luck begins
+expect luck is 1
+yard luck begins
+expect luck is 1
+yard luck counts
+yard luck begins
+expect luck is 2
+yard luck 15
+yard luck counts
+yard luck begins
+expect luck is 1

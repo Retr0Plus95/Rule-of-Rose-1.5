@@ -42,6 +42,8 @@ const void                 *s_skin;
 Hand                        s_hand[2];
 bool                        s_there;
 
+TUNED float STUB_END = 0.15f, STUB_FROM = 1.2f;         /* how thick the end of her wrist is, of what it was; from so many cm before the wrist it gets thinner */
+
 void load()
 {
     const std::vector<unsigned char> file = ownFile("hand.rh15");
@@ -76,10 +78,11 @@ void load()
         std::swap(s_corner[1][i + 1], s_corner[1][i + 2]);
     for (Point &p : s_point)                            /* the wrist: as slim as the disc's, and not far up the arm, which bends in its sleeve */
     {
-        const float slim = 0.80f + 0.20f * std::clamp(p.place[0] / 3.5f, 0.0f, 1.0f);
-        p.place[1] *= slim, p.place[2] *= slim;
         if (p.place[0] < 0.0f)
             p.place[0] *= 0.4f;
+        /* its end runs to a point in the sleeve: it is stiff, and when she bends her wrist a thick end came out beside her cuff */
+        const float slim = (0.80f + 0.20f * std::clamp(p.place[0] / 3.5f, 0.0f, 1.0f)) * (STUB_END + (1.0f - STUB_END) * std::clamp((p.place[0] + 1.1f) / (STUB_FROM + 1.1f), 0.0f, 1.0f));
+        p.place[1] *= slim, p.place[2] *= slim;
     }
     for (const Point &p : s_point)
         s_uv.insert(s_uv.end(), p.uv, p.uv + 2);
@@ -118,10 +121,11 @@ void cross(const float a[3], const float b[3], float out[3])
 }
 
 /* In degrees, knuckle to tip. Relaxed: a hand that hangs. Fist: nothing in it. Grip: round a handle about as thick as a broom's. */
-struct Grip { float finger[3], over, thumb[3], back = 0, at = 81; };
-/* over: how far the thumb comes across the palm. back: the hand bent back at the wrist. at: so far the disc has turned its one finger bone
+struct Grip { float finger[3], over, thumb[3], back = 0, at = 81, each = 0; };
+/* over: how far the thumb comes across the palm. back: the hand bent back at the wrist. each: so much more every finger is bent than the one before it. at: so far the disc has turned its one finger bone
  * when the hand is closed like this; round a handle 158 degrees, measured on the iron pipe, and our three joints add up to the same */
-Grip                s_relaxed = {{10, 18, 10}, 18, {4, 8, 8}}, s_fist = {{68, 88, 52}, 56, {10, 26, 34}}, s_round = {{50, 55, 55}, 44, {6, 20, 26}, -12, 158};
+Grip                s_relaxed = {{10, 18, 10}, 18, {4, 8, 8}}, s_fist = {{68, 88, 52}, 56, {10, 26, 34}}, s_round = {{50, 55, 55}, 44, {6, 20, 26}, -12, 158},
+                    s_stands = {{40, 50, 26}, 34, {8, 16, 16}, 0, 81, 0.02f}, s_walks = {{20, 34, 18}, 24, {6, 14, 14}, 0, 81, 0.14f}, s_runs = {{14, 22, 12}, 14, {3, 9, 9}, 0, 81, 0.14f};    /* empty */
 std::map<int, Grip> s_weapon;                           /* those that lie in her hand in a way of their own */
 
 void grips()
@@ -135,9 +139,11 @@ void grips()
         Grip               g;
         if (!(in >> name) || name[0] == '#' || !(in >> g.finger[0] >> g.finger[1] >> g.finger[2] >> g.over >> g.thumb[0] >> g.thumb[1] >> g.thumb[2]))
             continue;
-        if (!(in >> g.back >> g.at) || g.at < 10.0f)
+        if (!(in >> g.back >> g.at) || g.at < 1.0f)
             g.back = 0, g.at = 81;
-        if (name == "relaxed" || name == "fist" || name == "round")
+        if (name == "stands" || name == "walks" || name == "runs")      /* its last number: percent */
+            g.each = g.at / 100.0f, (name == "stands" ? s_stands : name == "walks" ? s_walks : s_runs) = g;
+        else if (name == "relaxed" || name == "fist" || name == "round")
             (name == "relaxed" ? s_relaxed : name == "fist" ? s_fist : s_round) = g;
         else
             s_weapon[(int)std::strtol(name.c_str(), nullptr, 16)] = g;
@@ -146,7 +152,7 @@ void grips()
 
 constexpr float EACH[4] = {0.90f, 1.0f, 1.06f, 1.12f};  // the little finger closes furthest
 
-void bend(float closed, const Grip &shut, std::array<Turn, JOINTS> &all)
+void bend(const Grip &shape, std::array<Turn, JOINTS> &all)
 {
     static const float across[3] = {1, 0, 0};
     all[0] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
@@ -156,28 +162,93 @@ void bend(float closed, const Grip &shut, std::array<Turn, JOINTS> &all)
             const int    i = 1 + finger * 3 + k;
             const Joint &j = s_joint[(size_t)i];
             const float  way[3] = {j.to[0] - j.from[0], j.to[1] - j.from[1], j.to[2] - j.from[2]};
-            float        axis[3], angle;
+            float        axis[3];
             Turn         own;
             if (finger == 0)                            /* the thumb: over to the fingers first, then it bends */
             {
                 static const float inward[3] = {0, 0.45f, -0.9f};
                 cross(way, inward, axis);
-                angle = s_relaxed.thumb[k] + (shut.thumb[k] - s_relaxed.thumb[k]) * closed;
-                own = round(j.from, axis, angle * DEGREE);
+                own = round(j.from, axis, shape.thumb[k] * DEGREE);
                 if (k == 0)
-                    own = after(round(j.from, across, -(s_relaxed.over + (shut.over - s_relaxed.over) * closed) * DEGREE), own);
+                    own = after(round(j.from, across, -shape.over * DEGREE), own);
             }
             else
             {
                 static const float palm[3] = {0, 1, 0};
                 cross(way, palm, axis);
-                angle = s_relaxed.finger[k] + (shut.finger[k] - s_relaxed.finger[k]) * closed;
-                own = round(j.from, axis, angle * EACH[finger - 1] * DEGREE);
+                own = round(j.from, axis, shape.finger[k] * (EACH[finger - 1] + shape.each * ((float)finger - 2.5f)) * DEGREE);
             }
             all[(size_t)i] = after(all[(size_t)j.parent], own);
         }
 }
+
+Grip between(const Grip &a, const Grip &b, float t)
+{
+    Grip out = b;
+    for (int k = 0; k < 3; k++)
+        out.finger[k] = a.finger[k] + (b.finger[k] - a.finger[k]) * t, out.thumb[k] = a.thumb[k] + (b.thumb[k] - a.thumb[k]) * t;
+    out.over = a.over + (b.over - a.over) * t;
+    out.each = a.each + (b.each - a.each) * t;
+    return out;
+}
+
+/* ---- nothing in them ----
+ * The disc has one bone for four fingers, and in her motions of every day it is bent as round a handle: with five real fingers that is a hand that carries a
+ * pipe nobody sees (marks 731 to 733). Where she only stands and goes, her empty hands are half open, one loosely by the
+ * other before her chest, and in a run open and loose; they close again for whatever she does with them. */
+constexpr int LONG = 3;                                 /* the kind of weapon that is held with both hands */
+TUNED float   LOOSENS = 0.12f, CLOSES = 0.34f, OPENS_IN_A_RUN = 0.14f;       /* of the way, in a step */
+struct
+{
+    int   frame = -10;
+    float much[2] = { 0.0f, 0.0f }, walks = 0.0f, runs = 0.0f;
+} s_loose;
+TUNED float AS_THEN = 0.75f;                            /* of the disc's bend, for an empty hand: its flat fingers look more open than ours at the same angle */
+float s_bent[2], s_disc[2];                             /* for tests: how far her middle finger is bent, all of it, and how far the disc's one finger is */
+
+void loosens()
+{
+    const int now = gameStep();
+    if (s_loose.frame == now)
+        return;
+    const int        steps = now - s_loose.frame;         /* since her hands were drawn last: on a slow PC, or in a quick test, not every step gets a picture */
+    const bool       fresh = steps > 30 || steps < 0;
+    const float      opens = std::min(LOOSENS * (float)steps, 1.0f), closes = std::min(CLOSES * (float)steps, 1.0f), runsOff = std::min(OPENS_IN_A_RUN * (float)steps, 1.0f);
+    const MagLifePC &pc = g_magSystem.m_scene.m_pc;
+    const int        holds = debug::inHand(), state = pc.m_state;
+    const bool       empty = holds == 0 || holds == 0xa00, goes = feel().loose_hands != 0.0f && !sceneRuns() && ((state >= 1 && state <= 3) || (state == 4 && pc.m_stance == 0));
+    for (int side = 0; side < 2; side++)
+    {
+        const float to = goes && (empty || (side == 1 && pc.m_weapon_type != LONG)) ? 1.0f : 0.0f;
+        s_loose.much[side] = fresh ? to : s_loose.much[side] + std::clamp(to - s_loose.much[side], -closes, opens);
+    }
+    const float walks = state == 2 || state == 3 ? 1.0f : 0.0f, runs = state == 3 ? 1.0f : 0.0f;
+    s_loose.walks = fresh ? walks : s_loose.walks + std::clamp(walks - s_loose.walks, -opens, runsOff);
+    s_loose.runs = fresh ? runs : s_loose.runs + std::clamp(runs - s_loose.runs, -opens, runsOff);
+    s_loose.frame = now;
+}
 } // namespace
+
+const Hand *drawn(int side)
+{
+    return s_hand[side].points > 0 && s_hand[side].place.size() >= (size_t)s_hand[side].points * 3 ? &s_hand[side] : nullptr;
+}
+
+int fingerOf(int point)
+{
+    const int joint = s_point[(size_t)point].joint[0];
+    return joint == 0 ? 0 : (joint + 2) / 3;
+}
+
+float bent(int side)
+{
+    return s_bent[side];
+}
+
+float disc(int side)
+{
+    return s_disc[side];
+}
 
 int step()
 {
@@ -222,13 +293,22 @@ Hand &hand(int side, const float *wrist, const float *finger)
     if (turned < -90.0f)                                /* closed further than half round */
         turned += 360.0f;
     std::array<Turn, JOINTS> all;
-    const int  holds = side == 0 ? debug::inHand() : 0;
+    const int  holds = side == 0 || (feel().loose_hands != 0.0f && g_magSystem.m_scene.m_pc.m_weapon_type == LONG && !sceneRuns()) ? debug::inHand() : 0;       /* the left one on a long handle is as far round it */
     const auto its = s_weapon.find(holds);
     const Grip &grip = its != s_weapon.end() ? its->second : holds != 0 && holds != 0xa00 ? s_round : s_fist;
-    const float closed = std::clamp(turned / grip.at, -0.25f, 1.15f);
-    bend(closed, grip, all);
+    /* in a scene and in all she does but fighting, an empty hand is as far closed as the disc's own, and no further: a fist there was a hand round a cup */
+    const int   state = g_magSystem.m_scene.m_pc.m_state;
+    const bool  fights = state == 5 || state == 6 || (state >= 8 && state <= 10);
+    const float hangs = s_relaxed.finger[0] + s_relaxed.finger[1] + s_relaxed.finger[2], shut = s_fist.finger[0] + s_fist.finger[1] + s_fist.finger[2];
+    const bool  honest = feel().loose_hands != 0.0f && &grip == &s_fist && (sceneRuns() || !fights) && !fists::real();
+    const float closed = honest ? std::clamp(AS_THEN * (turned - hangs) / (shut - hangs), -0.2f, 1.0f) : std::clamp(turned / grip.at, -0.25f, &grip == &s_fist ? 1.0f : 1.15f);          /* a fist and no further: her fingertips came out through the backs of her hands */
+    loosens();
+    const float loose = s_loose.much[side] * s_loose.much[side] * (3.0f - 2.0f * s_loose.much[side]);
+    const Grip  shape = between(between(s_relaxed, grip, closed), between(between(s_stands, s_walks, s_loose.walks), s_runs, s_loose.runs), loose);
+    s_bent[side] = shape.finger[0] + shape.finger[1] + shape.finger[2], s_disc[side] = turned;
+    bend(shape, all);
     static const float acrossHand[3] = {0, 0, 1};
-    const Turn         back = round(s_joint[0].from, acrossHand, -grip.back * std::clamp(closed, 0.0f, 1.0f) * DEGREE);
+    const Turn         back = round(s_joint[0].from, acrossHand, -grip.back * std::clamp(closed, 0.0f, 1.0f) * (1.0f - loose) * DEGREE);
 
     const float mirror = side == 0 ? 1.0f : -1.0f;
     for (size_t i = 0; i < s_point.size(); i++)

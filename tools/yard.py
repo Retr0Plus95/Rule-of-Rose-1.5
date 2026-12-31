@@ -168,9 +168,9 @@ BOTTLES = {
 }
 
 
-def turned(profile, sides: int = 12) -> list:
+def turned(profile, sides: int = 12, high: float = 0.0, low: float = 0.0) -> list:
     """What a potter or a glassblower makes: the profile once round. The picture goes round it from its back, so the middle of the picture looks towards +z; its height is the picture's."""
-    high, out = profile[-1][0], []
+    high, out = high or profile[-1][0], []                       # high, low: from where to where its picture goes, when it is a part of something
     slopes = [(a, b) for a, b in zip(profile, profile[1:])]
 
     def spot(h, r, i):
@@ -181,7 +181,7 @@ def turned(profile, sides: int = 12) -> list:
         (h0, r0), (h1, r1) = slopes[k]
         way, dh, dr = i / sides * math.tau + math.pi, h1 - h0, r1 - r0
         far = math.hypot(dh, dr) or 1.0
-        return (spot(h, r, i), (math.sin(way) * dh / far, dr / far, math.cos(way) * dh / far), (i / sides, 1 - h / high))
+        return (spot(h, r, i), (math.sin(way) * dh / far, dr / far, math.cos(way) * dh / far), (i / sides, 1 - (h - low) / (high - low)))
     for k, ((h0, r0), (h1, r1)) in enumerate(slopes):
         for i in range(sides):
             a, b, c, d = corner(h1, r1, i, k), corner(h1, r1, i + 1, k), corner(h0, r0, i + 1, k), corner(h0, r0, i, k)
@@ -252,6 +252,16 @@ def tube(points, r0: float, r1: float, sides: int = 8) -> list:
 
 
 def doll() -> list: return flattened(turned(TORSO, 16))
+
+
+def doll_body() -> list: return flattened(turned((*(p for p in TORSO if p[0] <= 145), (146, 4.2), (146, 0)), 16, 173))
+
+
+def doll_head() -> list:
+    """It turns on its neck (src/ror15/sewing.cpp), so it is as deep there as wide."""
+    return turned(((144, 0), (144, 4.8), *(p for p in TORSO if p[0] > 145)), 16, 173, 144)
+
+
 def doll_leg() -> list: return turned(((0, 0), (0, 17), (2.4, 17), (4, 9), (6, 3), (30, 2.2), (34, 3.4), (38, 2.2), (60, 2.4), (60, 0)), 12)
 
 
@@ -281,6 +291,10 @@ THREAD_RUNS = {
     "red-2": ((936, 100.4, 206), (948, 100.4, 210), (950.5, 96, 211), (953, 40, 212), (957, 1, 214), (990, 1, 236), (1030, 1, 220), (1046, 1, 176), (1040, 1, 132), (1066, 1, 92), (1096, 1, 58), (1111, 3, 46), (1114, 46, 45), (1117, 52.4, 44), (1130, 52.4, 42)),
     "red-3": ((1130, 52.4, 32), (1117, 52.4, 28), (1114, 46, 27), (1111, 2, 27), (1086, 1, 60), (1068, 1, 112), (1070, 1, 170), (1086, 1, 236), (1132, 1, 262), (1176, 1, 268), (1212, 1, 262), (1244, 4, 266), (1247, 60, 268), (1248, 83, 269), (1253, 85.6, 271), (1262, 85.6, 282)),
     "red-4": ((1262, 85.6, 330), (1253, 85.6, 338), (1248, 83, 340), (1246, 40, 341), (1236, 1, 342), (1196, 1, 336), (1160, 1, 346), (1142, 1, 362), (1138, 4, 372), (1138, 70, 374), (1138, 81, 375), (1140, 83.6, 380), (1152, 83.6, 398)),
+    # when the dress is done: from the ironing board out under the door into the hallway 199, along the passage and round the corner, under the door to the next stairs (180)
+    "red-5": ((1166, 83.6, 398), (1152, 83.6, 398), (1140, 83.6, 380), (1138, 81, 375), (1138, 70, 374), (1138, 4, 373), (1131, 1, 362), (1098, 1, 330), (1062, 1, 276), (1004, 1, 262), (962, 1, 214), (964, 1, 160), (938, 1, 112), (916, 1, 101), (894, 1, 100)),
+    "red-6": ((904, 1, 100), (878, 1, 101), (838, 1, 92), (806, 1, 58), (812, 1, 6), (794, 1, -44), (770, 1, -70), (764, 1, -100), (784, 1, -116), (800, 1, -92), (792, 1, -70), (786, 1, -120), (800, 1, -190), (796, 1, -262), (810, 1, -330)),
+    "red-7": ((810, 1, -330), (816, 1, -384), (790, 1, -436), (736, 1, -452), (684, 1, -440), (640, 1, -462), (590, 1, -446), (540, 1, -452), (512, 1, -450), (494, 1, -450)),
 }
 
 
@@ -299,7 +313,8 @@ def middle(run: str) -> tuple[float, float]:
 
 def red_run(run: str) -> list:
     x, z = middle(run)
-    return tube([(a - x, -h, b - z) for a, h, b in softly(THREAD_RUNS[run])], 0.34, 0.34, 5)
+    thick = 0.5 if run in ("red-6", "red-7") else 0.34          # nobody stands near it there: it lies on dark boards, seen from the end of a passage
+    return tube([(a - x, -h, b - z) for a, h, b in softly(THREAD_RUNS[run])], thick, thick, 5)
 
 
 def wheel(r: float = 4.3) -> list:
@@ -391,6 +406,8 @@ THINGS = {
     "ceiling-200": ("plaster", (128, 128), lambda: ceiling(404, 504)),
     **{f"piece-{kind}-{i}": (f"piece-{kind}-{i}", (128, 128), lambda w=wide: flatpiece(w)) for kind, wide in (("collar", 21), ("sleeve", 30), ("front", 30), ("hem", 30)) for i in (1, 2, 3)},
     "doll": ("doll-linen", (128, 256), doll),
+    "doll-body": ("doll-linen", (128, 256), doll_body),
+    "doll-head": ("doll-face", (256, 128), doll_head),
     "doll-leg": ("wood", (128, 128), doll_leg),
     "doll-skirt-raw": ("doll-skirt-raw", (256, 128), lambda: doll_skirt(True)),
     "doll-skirt": ("doll-skirt", (256, 128), lambda: doll_skirt(False)),

@@ -46,7 +46,10 @@ enemy 1 goat at 900 1614
 enemy life 60000
 press R1+L1+LSLEFT 1
 hold R1
-wait 0.3
+wait 0.2
+# he stands upright: while he turns to her his head comes down to where he counts as a small one
+enemy plays 0
+wait 0.1
 press CROSS 1
 until her.blow is ELBOWS within 0.5
 until enemy.life < 60000 within 0.6

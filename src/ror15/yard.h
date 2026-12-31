@@ -20,6 +20,7 @@ struct When
     std::vector<std::pair<int, bool>> all;                      /* a word and whether it must be so */
 };
 bool        when(std::istringstream &in, When *out);
+bool        later();                                            /* a chapter after the first one: there is nothing of the yard any more but what she keeps in her bag */
 bool        holds(const When &when);
 int         wordNumber(const std::string &word);                /* of a word that she can have; less than 0: there is none */
 void        has(int word, bool so = true);
@@ -41,6 +42,7 @@ void     leads();                                               /* a script open
 void     pad(unsigned char *six);                               /* the controller, before the game gets it */
 bool     view(float *eye, float *at, float *lens);              /* the camera looks at the drawers */
 void     draw();                                                /* papers, drawers, the ring of chalk */
+bool     unseen();                                              /* a puzzle fills the picture, the drawers or something in the Sewing Room: she herself isn't in it, in none of the three views */
 bool     looks();                                               /* a paper or the drawers are before her: she stands still */
 bool     sees(float *at);                                          /* the nearest place in this room that can be used (notice.cpp) */
 bool     paid(int item);                                        /* she had found it since the save she woke in, and has got it back: what falling costs doesn't take that */

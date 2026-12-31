@@ -1,0 +1,86 @@
+# Out of a sprint Triangle throws her to the ground, arms first (838): she slides a little, comes up on hands and knees and stands, all of it the way she threw herself (907). No roll any more.
+room 1 168
+set dive_roll = 1
+set stealth = 0
+set view = behind
+her holds a00
+her unhurt on
+her measured on
+enemy 1 imp at -900 1500
+enemy life 60000
+wait 0.2
+her at -500 1500 facing 1600 1500
+wait 0.3
+hold L3+LSUP
+wait 0.6
+mark
+press L3+LSUP+TRIANGLE 1
+let go
+wait 0.1
+expect her.throws is flies
+expect her.rolls is no
+expect her.dodges is yes
+expect ears.name is SE_PC_BREATH_EMPTY
+until her.throws is slides within 0.4
+expect ears.name is hoff_bodyfall
+wait 0.07
+expect her.dodges is no
+expect her.hips < 45
+until her.throws is lies within 0.4
+until her.throws is up within 0.5
+expect her.turned < 5
+until her.throws is no within 0.8
+expect throw.lasted > 42
+expect throw.lasted < 48
+expect her.state is 1
+expect her.moved > 110
+expect her.moved < 260
+expect her.breath < 0.75
+expect her.floor is yes
+expect body.wrong is 0
+expect skirt.through < 8
+# one gasp and one thud: that breath of 2006 goes on for ever by itself
+expect ears.sounds is 0
+room 1 168
+set dive_roll = 1
+set stealth = 0
+set view = behind
+her holds a00
+her unhurt on
+# to the side she comes down on that hip. With the stick held she runs out of it, sooner than before
+her at -700 1500 facing 1600 1500
+wait 0.3
+hold L3+LSUP
+wait 0.6
+press L3+LSUP+TRIANGLE 1
+let go
+wait 0.1
+until her.throws is no within 1.7
+wait 3.5
+her at -700 1500 facing 1600 1500
+wait 0.3
+hold L3+LSUP
+wait 0.6
+press L3+LSLEFT+TRIANGLE 1
+hold LSUP
+wait 0.1
+expect throw.how is left
+until her.throws is no within 1.7
+expect throw.lasted < 39
+expect her.state is 3
+mark
+wait 0.3
+expect her.moved > 20
+expect her.floor is yes
+let go
+wait 3.5
+her at -700 1500 facing 1600 1500
+wait 0.3
+hold L3+LSUP
+wait 0.6
+press L3+LSRIGHT+TRIANGLE 1
+let go
+wait 0.1
+expect throw.how is right
+until her.throws is no within 1.7
+expect her.floor is yes

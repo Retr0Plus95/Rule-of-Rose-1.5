@@ -1,0 +1,49 @@
+title Release, what she wears
+about Poses for the pictures of the first version. To choose from.
+size 1920x1080
+set hints 0
+ask stage off
+ask stage off
+ask close off
+ask let go
+ask room 3 36 step 3022
+ask on skip
+ask set view = behind
+ask outfit dress 1
+ask wait 0.8
+ask close chest 25 0 200
+ask wait 0.3
+show Outfit one
+ask stage off
+ask close off
+ask let go
+ask room 3 36 step 3022
+ask on skip
+ask set view = behind
+ask outfit dress 2
+ask wait 0.8
+ask close chest 25 0 200
+ask wait 0.3
+show Outfit two
+ask stage off
+ask close off
+ask let go
+ask room 3 36 step 3022
+ask on skip
+ask set view = behind
+ask outfit dress 3
+ask wait 0.8
+ask close chest 25 0 200
+ask wait 0.3
+show Outfit three
+ask stage off
+ask close off
+ask let go
+ask room 3 36 step 3022
+ask on skip
+ask set view = behind
+ask outfit dress 4
+ask wait 0.8
+ask close chest 25 0 200
+ask wait 0.3
+show Outfit four

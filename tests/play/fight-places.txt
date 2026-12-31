@@ -1,0 +1,22 @@
+# A fight puts enemies only where she can walk to: in small rooms with walls between, in a hallway, outside, and in a room with a floor map in several pieces
+room 1 173
+spots 2 20
+expect spots.came is 40
+expect spots.bad is 0
+# and they come to her
+set stealth = 0
+her unhurt on
+enemy 2 imp
+wait 15
+expect enemies.far < 400
+room 1 171
+spots 5 20
+expect spots.came is 100
+expect spots.bad is 0
+room 1 168
+spots 8 10
+expect spots.came is 80
+expect spots.bad is 0
+room 2 37
+spots 1 20
+expect spots.bad is 0

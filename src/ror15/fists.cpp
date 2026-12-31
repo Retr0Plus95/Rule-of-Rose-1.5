@@ -6,6 +6,7 @@
 #include "ror15/debug.h"
 #include "ror15/blows.h"
 #include "ror15/bones.h"
+#include "ror15/poses.h"
 #include "ror15/brawl.h"
 #include "ror15/eyes.h"
 #include "ror15/feel.h"
@@ -13,6 +14,7 @@
 #include "ror15/figure.h"
 #include "ror15/fights.h"
 #include "ror15/hits.h"
+#include "ror15/moves.h"
 #include "ror15/ror15.h"
 
 #include "dog/dogactor.h"
@@ -39,7 +41,7 @@ namespace
 {
 using namespace bones;
 using namespace figure;
-#define PLACE(name, right, down, ahead, palm, bent) constexpr Place name = { { right, down, ahead }, palm, bent };
+#define PLACE(name, right, down, ahead, palm, bent) TUNED Place name = { { right, down, ahead }, palm, bent };
 #define PART(name, value, words)                    TUNED float name = value;
 #include "ror15/fists.def"
 #undef PLACE
@@ -51,6 +53,9 @@ const bool    s_log = std::getenv("ROR15_LOG") != nullptr;
 /* ---- the push ---- */
 
 int      s_step;                                /* 0: none */
+bool     s_kicks, s_tired;                       /* a weapon is up: her foot does it; without breath he only sways back */
+int      s_bootAt;                                /* its step, also after it was broken off */
+int      s_bootAsked = -100;                     /* the step in which it was asked for */
 int      s_fades = 99;                          /* steps since it was broken off: what is left of the pose goes back */
 unsigned s_him;
 float    s_air, s_uneven[3];                     /* 1: there is nobody, and she goes after her own hands; no two of them are alike, -1 to 1 */
@@ -83,7 +88,7 @@ float away(unsigned oid, const float *base)
 
 bool reaches(unsigned oid, const float *base)
 {
-    return away(oid, base) < P_ARMS;
+    return away(oid, base) < (kicks() ? K_ARMS : P_ARMS);
 }
 
 static unsigned nearestBefore(bool alsoBig, float best)
@@ -114,15 +119,8 @@ unsigned before(bool alsoBig)
     return nearestBefore(alsoBig, P_REACH);
 }
 
-/* Nobody stands before her. With her fists or a weapon up she pushes all the same: a button that sometimes does nothing feels broken. With her hands
- * down the button is Brown's as well, go and search: there it is a push when somebody is near, or when he isn't with her. */
-static bool intoTheAir(const MagLifePC &pc)
+static bool somebodyNear(const MagLifePC &pc)
 {
-    if (feel().new_blows == 0.0f || pc.m_weapon_type == GUN || pc.m_mode == 1 || pc.m_mode == 3 || sprints())
-        return false;
-    const MagLifeBwnCtrl &brown = g_magSystem.m_scene.m_bwn_ctrl;
-    if (pc.m_stance != 0 || !utlTestSeqBit34() || brown.m_ctrl_level != 0 || brown.m_bwn == nullptr || g_gamMan.m_inuMode == 0)       /* the game asks the same before it gives him an order */
-        return true;
     for (EmyMain *emy : g_emyManager.m_emy)
     {
         float at[4] = {};
@@ -135,6 +133,35 @@ static bool intoTheAir(const MagLifePC &pc)
     return false;
 }
 
+/* Nobody stands before her. With her fists or a weapon up she pushes all the same: a button that sometimes does nothing feels broken. With her hands
+ * down the button is Brown's as well, go and search: there it is a push when somebody is near, or when he isn't with her. */
+static bool intoTheAir(const MagLifePC &pc)
+{
+    if (feel().new_blows == 0.0f || pc.m_weapon_type == GUN || pc.m_mode == 1 || pc.m_mode == 3 || sprints())
+        return false;
+    const MagLifeBwnCtrl &brown = g_magSystem.m_scene.m_bwn_ctrl;
+    if (pc.m_stance != 0 || !utlTestSeqBit34() || brown.m_ctrl_level != 0 || brown.m_bwn == nullptr || g_gamMan.m_inuMode == 0)       /* the game asks the same before it gives him an order */
+        return true;
+    return somebodyNear(pc);
+}
+
+/* Two rooms of chapter 4 and one of chapter 5 listen to Brown's three buttons themselves, for he isn't there: she calls, and a text says that nobody answers. In 2006 nobody
+ * needed them in a fight. Now they are the kick, the push, the block, and one of the tugs when somebody holds her, and each of them stopped the fight for that text. */
+bool isAnOrder()
+{
+    const MagLifePC &pc = g_magSystem.m_scene.m_pc;
+    const bool       any = std::any_of(std::begin(g_emyManager.m_emy), std::end(g_emyManager.m_emy),
+                                       [](EmyMain *emy) {
+                                           u_short life = 0;                    /* also one who lies there: the next one is the stomp */
+                                           if (emy != nullptr && g_gamMan.getAchr(emy->GetOid()) != nullptr)
+                                               g_gamMan.getObjParam(emy->GetOid(), 0x1b, &life);
+                                           return life > 0;
+                                       });
+    if (feel().new_blows == 0.0f || pc.m_actor == nullptr || !any)
+        return true;
+    return pc.m_stance == 0 && (pc.m_state <= 4 || (pc.m_state >= 15 && pc.m_state <= 18));     /* she stands or goes, or calls already: her own step comes before the scripts */
+}
+
 bool asks(MagLifePC *pc, unsigned short *trig, bool ready)
 {
     constexpr unsigned short TRIANGLE = 0x1000;
@@ -142,15 +169,20 @@ bool asks(MagLifePC *pc, unsigned short *trig, bool ready)
         return false;                           /* it calls Brown, as in 2006 */
     *trig = (unsigned short)(*trig & ~TRIANGLE);
     controls::did(controls::USE_DOES);
+    s_bootAsked = feel().armed_kick != 0.0f && feel().hands != 0.0f && pc->m_weapon_type != HAND && pc->m_stance != 0 ? gameStep() : -100;
     blows::comes(blows::PUSH);
     pc->changeState(BLOW, 0, pc->m_state == BLOW);      /* out of a blow it is the same state once more, and without this the game does nothing */
     return true;
 }
 
+bool kicksNext() { return gameStep() - s_bootAsked >= 0 && gameStep() - s_bootAsked <= 2; }
+
 void begins(MagLifePC *pc)
 {
     DogActor *she = pc->m_actor;
     s_step = 0;
+    s_kicks = kicksNext();
+    s_bootAsked = -100;
     if (she == nullptr || !learn(she))
         return;
     s_step = 1;
@@ -162,11 +194,17 @@ void begins(MagLifePC *pc)
     if (chestOf(s_him, &he))
     {
         to = std::atan2(he.x - she->m_trans[0], he.z - she->m_trans[2]);
-        s_far = std::hypot(he.x - she->m_trans[0], he.z - she->m_trans[2]) - P_NEAR;
+        s_far = std::hypot(he.x - she->m_trans[0], he.z - she->m_trans[2]) - (s_kicks ? K_NEAR : P_NEAR);
     }
     else
-        s_far = blows::runsIn() ? P_RUN * 0.7f : P_STEP * 0.8f;
-    s_far = std::clamp(s_far, 0.0f, blows::runsIn() ? P_RUN : P_STEP);
+        s_far = s_kicks ? K_STEP * 0.5f : blows::runsIn() ? P_RUN * 0.7f : P_STEP * 0.8f;
+    s_far = std::clamp(s_far, 0.0f, s_kicks ? K_STEP : blows::runsIn() ? P_RUN : P_STEP);
+    if (s_kicks)
+    {
+        const int breath = (int)std::lround(K_BREATH * (float)PETAL);
+        s_tired = pc->m_stamina < breath;
+        pc->m_stamina = std::max(0, pc->m_stamina - (s_tired ? pc->m_stamina / 2 : breath));
+    }
     s_way[0] = std::sin(to), s_way[1] = std::cos(to);
     s_air = s_him == 0 ? 1.0f : 0.0f;
     for (float &one : s_uneven)
@@ -181,16 +219,18 @@ bool pushing()
     return s_step > 0 && g_magSystem.m_scene.m_pc.m_state == BLOW && blows::shoves();
 }
 
-bool touches() { return pushing() && s_step >= (int)P_TOUCHES && s_step <= (int)P_LEAVES; }
-bool free() { return !pushing() || s_step >= (int)P_FREE; }
-bool over() { return !pushing() || s_step >= (int)P_OVER; }
+bool kicks() { return s_kicks && pushing(); }
+bool touches() { return pushing() && s_step >= (int)(s_kicks ? K_TOUCHES : P_TOUCHES) && s_step <= (int)(s_kicks ? K_LEAVES : P_LEAVES); }
+bool free() { return !pushing() || s_step >= (int)(s_kicks ? K_FREE : P_FREE); }
+bool over() { return !pushing() || s_step >= (int)(s_kicks ? K_OVER : P_OVER); }
+float flies() { return kicks() && !s_tired ? K_FLIES : 0.0f; }
 
 void carries(MagLifePC *, float *move)
 {
     if (!pushing())
         return;
     s_step++;
-    const float now = s_far * share((float)s_step, 1.0f, P_TOUCHES + 1.0f), go = now - s_gone;
+    const float now = s_far * share((float)s_step, 1.0f, (s_kicks ? K_TOUCHES : P_TOUCHES) + 1.0f), go = now - s_gone;
     s_gone = now;
     move[0] = s_way[0] * go;
     move[2] = s_way[1] * go;
@@ -199,6 +239,91 @@ void carries(MagLifePC *, float *move)
 const char *stance(const MagLifePC *pc)
 {
     return pc->m_weapon_type == HAND ? "sude_wait" : pc->m_weapon_type == KNIFE ? "knife_wait" : "ax_wait";
+}
+
+/* The kick with a weapon in her hands: her right leg does what it does in the kick of her bare hands, on the disc; her left foot stays where it stands. All of her above the hips
+ * goes along as one, so both hands stay on the weapon as they are. much: 1, or what is left of it when it is broken off. */
+static void boot(DogActor *who, M *all, float much)
+{
+    static poses::Body s_waits;
+    poses::Body        rest = poses::seen(who, all), kick;
+    const float        t = (float)s_bootAt, out = share(t, K_DRAWN, K_TOUCHES), home = share(t, K_LEAVES, K_OVER - 4.0f), up = share(t, 0.0f, K_DRAWN), in = up * (1.0f - home) * much;
+    const float        picture = t <= K_DRAWN ? K_P_DRAWN * up : K_P_DRAWN + (K_P_OUT - K_P_DRAWN) * std::pow(std::min((t - K_DRAWN) / (K_TOUCHES - K_DRAWN), 1.0f), 1.4f) + 0.7f * share(t, K_TOUCHES, K_LEAVES);
+    if (!poses::ready(who) || !poses::of(who, "sude_wait", 0.0f, &s_waits) || !poses::of(who, "sude_atk_lo", picture, &kick))
+        return;
+    /* on the disc her hips stay at one height and the floor moves: here it is the other way round */
+    kick.root = rest.root + (kick.root - s_waits.root) + V{ 0.0f, s_waits.foot[1].y - kick.foot[1].y, 0.0f };
+    poses::Body all_ = poses::mixed(rest, kick, in), body = rest;
+    body.root = all_.root;
+    {                                           /* no further off the foot she stands on than her leg is long */
+        const Limb &leg = s_f->leg[1];
+        const V     top = all[leg.upper].at() + body.root - rest.root, began = toHer(who, s_feet[1]), stands = mix({ began.x, rest.foot[1].y, began.z }, rest.foot[1], std::max(share(t, K_OVER - 5.0f, K_OVER), 1.0f - much));
+        const float is = length(all[leg.lower].at() - all[leg.upper].at()) + length(all[leg.end].at() - all[leg.lower].at()), side = std::hypot(top.x - stands.x, top.z - stands.z), high = std::sqrt(std::max(is * is * 0.98f - side * side, 1.0f));
+        body.root.y += std::max(stands.y - top.y - high, 0.0f);
+    }
+    body.turn[poses::PELVIS] = all_.turn[poses::PELVIS];
+    for (const int i : { poses::THIGH_R, poses::CALF_R, poses::FOOT_R })
+        body.turn[i] = all_.turn[i];
+    std::copy(std::begin(all_.cloth), std::end(all_.cloth), std::begin(body.cloth));
+    const V     across = { 1.0f, 0.0f, 0.0f };
+    const float leans = (K_LEANS * out - K_BENDS * up * (1.0f - out)) * (1.0f - home) * much * GRAD;
+    poses::turns(body, poses::SPINE, around(across, leans));
+    poses::turns(body, poses::NECK, around(across, -0.8f * leans));
+    poses::wears(who, all, body);
+    poses::walksOn(who, all, body);
+
+    V           was[2], now[2], he;
+    const V     hips = all[s_f->pelvis].at();
+    const bool  there = s_him != 0 && partOf(s_him, "Bip01 Spine", &he);
+    if (there)
+        he = toHer(who, he);
+    const V     ahead = back({ s_way[0], 0.0f, s_way[1] }, heads(who)), way = there && he.z > 10.0f ? whole(V{ he.x, 0.0f, he.z }) : ahead;
+    for (int side = 0; side < 2; side++)
+    {
+        const Limb &leg = s_f->leg[side];
+        const V     base = rest.foot[side];
+        V           foot;
+        float       stands = 1.0f;
+        was[side] = all[leg.lower].at() - all[leg.upper].at();
+        if (side == 0)
+        {
+            foot = all[leg.end].at();
+            foot = hips + by(foot - hips, around({ 0.0f, 1.0f, 0.0f }, std::atan2(way.x, way.z) * out));
+            if (there)                          /* to him, not through him */
+                if (const float far = dot(foot - hips, way), most = std::max(std::hypot(he.x - hips.x, he.z - hips.z) - 13.0f, 24.0f); far > most)
+                    foot = foot - way * ((far - most) * out);
+            const V     from = { hips.x, std::min(foot.y, base.y - 12.0f), hips.z }, to = { foot.x, from.y, foot.z };
+            if (const float whole_ = length(to - from); whole_ > 1.0f)         /* and into no wall */
+            {
+                const V     a = toWorld(who, from), b = toWorld(who, from + (to - from) * ((whole_ + 14.0f) / whole_));
+                const float p[3] = { a.x, a.y, a.z }, q[3] = { b.x, b.y, b.z };
+                foot = mix({ from.x, foot.y, from.z }, foot, std::clamp((freeShare(p, q) * (whole_ + 14.0f) - 14.0f) / whole_, 0.0f, 1.0f));
+            }
+            stands = std::max(home, 1.0f - much);
+            const V     began = toHer(who, s_feet[0]), start = { began.x, base.y, began.z };
+            foot = mix(start, foot, share(t, 0.0f, K_DRAWN));              /* off the floor from where it stood */
+            const float down = foot.y + (base.y - foot.y) * (1.0f - std::pow(1.0f - stands, 4.5f));         /* first down, then back, as on the disc */
+            foot = mix(foot, base, stands);
+            foot.y = std::min(down, base.y - 7.0f * std::sin(PI * stands));
+        }
+        else                                    /* it stands still in the world, and goes after her when the other one is down again */
+        {
+            const V     began = toHer(who, s_feet[1]);
+            const float goes = std::max(share(t, K_OVER - 5.0f, K_OVER), 1.0f - much);
+            foot = mix({ began.x, base.y, began.z }, base, goes);
+            foot.y = base.y - (length(began - base) > 3.0f ? 4.0f : 0.0f) * std::sin(PI * goes);
+        }
+        const V knee = all[leg.lower].at() - mix(all[leg.upper].at(), all[leg.end].at(), 0.5f);
+        s_f->tree.bends(all, leg.upper, leg.lower, leg.end, foot, length(knee) > 2.0f ? knee : V{ 0.0f, 0.0f, 1.0f });
+        s_f->tree.faces(all, leg.end, mix(upright(all[leg.end].turn()), rest.turn[poses::FOOT_R + side], stands));
+        now[side] = all[leg.lower].at() - all[leg.upper].at();
+        if (s_log)
+        {
+            const V is = toWorld(who, all[leg.end].at());
+            std::fprintf(stderr, "ror15boot %d step %d %s foot %.1f %.1f %.1f, gone %.0f of %.0f, he %.0f %.0f\n", gameStep(), s_step, side == 0 ? "right" : "left", (double)is.x, (double)is.y, (double)is.z, (double)s_gone, (double)s_far, there ? (double)he.x : 0.0, there ? (double)he.z : 0.0);
+        }
+    }
+    figure::coat(*s_f, all, was, now);
 }
 
 void shape(DogActor *who)
@@ -212,7 +337,7 @@ void shape(DogActor *who)
     if (!now && s_step > 0)
     {
         s_step = 0;
-        s_fades = 0;
+        s_fades = s_kicks && s_bootAt >= (int)K_OVER - 1 ? 99 : 0;
     }
     if ((!now && s_fades > 3) || !learn(who))
         return;
@@ -221,6 +346,13 @@ void shape(DogActor *who)
     s_frame = gameStep();
     M          *all = reinterpret_cast<M *>(who->getNodeMatrixPtr(0));
     const float t = (float)s_step, k = now ? 1.0f : 1.0f - (float)s_fades / 4.0f;
+    if (s_kicks)
+    {
+        if (now)
+            s_bootAt = s_step;
+        boot(who, all, k);
+        return;
+    }
     const V     base[2] = { all[s_f->leg[0].end].at(), all[s_f->leg[1].end].at() };
     const V     chest = all[s_f->chest].at();
 
@@ -327,7 +459,7 @@ void plans()
     static bool s_left;                         /* the next straight one is the left one */
     s_seenAt = frame;
     Place rest = GUARD;
-    rest.at[1] += BREATHES * std::sin((float)frame * 0.11f) + (pc.m_state == 6 ? 0.8f * std::sin((float)frame * 0.42f) : 0.0f);
+    rest.at[1] += BREATHES * std::sin((float)sinceBegin() * 0.11f) + (pc.m_state == 6 ? 0.8f * std::sin((float)sinceBegin() * 0.42f) : 0.0f);
     Place to[2] = { rest, rest };
     s_out[0] = s_out[1] = s_foot = 0.0f;
     if (pushing())
@@ -369,7 +501,7 @@ void plans()
             Place &fist = to[s_left ? 1 : 0];
             const float more = blows::charge();
             fist = between(s_now[s_left ? 1 : 0], DRAWN, 0.4f);
-            fist.at[0] += 0.5f * more + 0.25f * more * std::sin((float)frame * 2.3f);           /* further and further back, and it trembles */
+            fist.at[0] += 0.5f * more + 0.25f * more * std::sin((float)sinceBegin() * 2.3f);           /* further and further back, and it trembles */
             fist.at[2] -= 0.8f * more;
             to[s_left ? 0 : 1] = between(s_now[s_left ? 0 : 1], COVERS, 0.3f);
             std::copy_n(to, 2, s_from);
@@ -408,7 +540,7 @@ bool sees(int side, Place *out)
 {
     const MagLifePC &pc = g_magSystem.m_scene.m_pc;
     const bool       bare = pc.m_weapon_type == HAND;
-    if (feel().own_fists == 0.0f || (!bare && (side == 0 || !pushing())) || pc.m_state < 5 || (pc.m_state > 6 && pc.m_state != BLOW))
+    if (feel().own_fists == 0.0f || (!bare && (side == 0 || !pushing() || s_kicks)) || pc.m_state < 5 || (pc.m_state > 6 && pc.m_state != BLOW))
         return false;
     plans();
     *out = s_now[side];
@@ -432,6 +564,11 @@ bool real()
 
 float foot(float *at)
 {
+    if (feel().own_fists != 0.0f && kicks())
+    {
+        at[0] = K_X, at[1] = K_Y, at[2] = K_Z;
+        return share((float)s_step, 1.0f, K_TOUCHES) * (1.0f - share((float)s_step, K_LEAVES, K_OVER - 4.0f));
+    }
     if (feel().own_fists == 0.0f || g_magSystem.m_scene.m_pc.m_weapon_type != HAND || !(kicking() || (brawl::doing() && brawl::leg())) || g_magSystem.m_scene.m_pc.m_state != BLOW)
         return 0.0f;
     plans();

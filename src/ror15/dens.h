@@ -23,6 +23,8 @@ void clears();                                                  /* the file is r
 bool reads(std::istringstream &in);                             /* the rest of a line "den ..." */
 const std::vector<Den> &all();
 bool used(int which);
+void worked(int which);                                         /* this one has, from now on */
+int  first();                                                   /* the one that worked first; -1: none has yet */
 void step(bool active);                                         /* once a step. active: somebody up there looks for her */
 void watches(const float *who);                                 /* he is in the room: her eyes go after him a little. nullptr: he isn't */
 bool busy();                                                    /* on her way in, in it, or on her way out */

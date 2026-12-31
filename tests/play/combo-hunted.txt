@@ -1,0 +1,28 @@
+# The film "The hunted one": a sprint, she throws herself to the ground between two of them, scrambles up, and a wide blow for the one before her.
+room 1 168
+set dive_roll = 1
+set stealth = 0
+set view = behind
+her at 250 1200 facing 1600 1200
+her holds iron pipe
+her life 3000
+enemy 1 imp at 850 1145
+enemy 1 imp at 850 1255
+wait 0.5
+hold toward 1600 1200 sprint
+until her.x > 520 within 3
+press L3+LSUP+TRIANGLE 1
+hold toward 1600 1200 sprint
+wait 0.1
+expect her.throws isn't no
+let go
+until her.throws is no within 1.8
+hold R1
+wait 0.4
+press R1+SQUARE 2
+hold R1
+wait 0.6
+expect said has a wide swing
+expect her.floor is yes
+expect her.breath > 0
+let go

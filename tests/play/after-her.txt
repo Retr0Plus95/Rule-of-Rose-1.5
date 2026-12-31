@@ -21,3 +21,4 @@ until said has comes after her within 6
 wait 0.2
 expect enemies is 1
 expect enemy.life is 77
+expect door.came > 40

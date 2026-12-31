@@ -1,0 +1,25 @@
+# Chapter 2 begins with her tied up on the floor, a scene that the player sees through her eyes and can look about in. The cloth of 2006 was made for a camera far away:
+# from above, her right thigh came through it in every round of the move (938)
+chapter 2
+set view = eyes
+press RIGHT 3
+wait 0.3
+press CROSS 3
+wait 1
+hold START
+until her.move is mdpc02_ev201_wait within 60
+let go
+her measured on
+wait 0.5
+mark
+wait 2.2
+expect skirt.seen > 40
+expect skirt.thighs < 0.1
+press LEFT 4
+wait 1
+press RIGHT 4
+wait 1
+expect skirt.thighs < 0.1
+expect skirt.jerks < 12
+her measured off
+on skip

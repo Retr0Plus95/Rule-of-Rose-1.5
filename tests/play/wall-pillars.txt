@@ -1,0 +1,56 @@
+# Along a wall with pillars, the stick at a slant into it: she passes them in all three views, sprinting, creeping and with the weapon up. In 2006 she hung at the first one.
+room 1 202
+set stealth = 0
+her holds iron pipe
+her unhurt on
+set view = behind
+her at 500 480 facing 400 380
+wait 0.4
+mark
+hold LSUP
+wait 2
+expect her.x < 260
+expect her.skates < 35
+let go
+her at 500 480 facing 400 380
+wait 0.4
+hold L3+LSUP
+wait 2
+expect her.x < 180
+let go
+her at 500 480 facing 400 380
+wait 0.4
+hold LSUP*0.6
+wait 2.5
+expect her.x < 370
+let go
+her at 500 480 facing 400 380
+wait 0.4
+mark
+hold R1+LSUP
+wait 2
+expect her.x < 320
+expect her.skates < 20
+let go
+set view = eyes
+her at 500 480 facing 400 380
+wait 0.4
+hold LSUP
+wait 2
+expect her.x < 260
+let go
+set view = original
+her at 500 480 facing 400 380
+wait 0.4
+hold toward 360 340 run
+wait 2
+expect her.x < 260
+let go
+# off: as in 2006
+set slip = 0
+set view = behind
+her at 500 480 facing 400 380
+wait 0.4
+hold LSUP
+wait 2
+expect her.x > 430

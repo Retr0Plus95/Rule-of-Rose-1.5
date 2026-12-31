@@ -208,7 +208,7 @@ bool plan(float x, float z, float y)
     const float     goal[4] = { x, y, z, 1.0f };
     const SctLayer &floor = g_magSystem.m_scene.m_8542c.m_list[0];
     const GamSecta *from = cellAt(her()[0], her()[1], her()[2]), *to = cellAt(x, y, z);
-    if (floor.m_head == nullptr || floor.m_head->m_cell_num == 0)       /* no cells here (1:164): straight on */
+    if (floor.m_head == nullptr || floor.m_head->m_cell_num <= 2)       /* no cells here (1:164), or two that nobody uses (8:129): straight on */
     {
         s_way.points.push_back({ goal[0], y, goal[2] });
         return true;
@@ -267,7 +267,10 @@ bool follow(GoStep *step, float close, bool run)
     {
         s_way.stuck = 0;
         s_way.tries++;
-        plan(s_way.to[0], s_way.to[1], s_way.points.back()[1]);
+        const std::vector<std::vector<float>> old = s_way.points;
+        const std::size_t                     next = s_way.next;
+        if (!plan(s_way.to[0], s_way.to[1], old.back()[1]))     /* pushed off the floor, or shut in for a moment: on along the way she had */
+            s_way.points = old, s_way.next = next;
     }
     return false;
 }
@@ -618,6 +621,10 @@ u_int scented(int item)
 
 GoStep goStep(const std::string &order, long steps)
 {
+    static bool s_here, s_begun;                /* she was there to take the order; and free to begin with it */
+    static long s_late;                         /* it began so many steps later: a scene was still without her, or somebody held her */
+    if (steps == 0)
+        s_here = s_begun = false, s_trigger = 0;
     GoStep             step;
     std::istringstream in(order);
     std::string        verb, word, how;
@@ -643,8 +650,9 @@ GoStep goStep(const std::string &order, long steps)
         s_opened += verb == "go" ? 0 : 1;
         return step;
     }
-    if (steps == 0)
+    if (!s_here)
     {
+        s_here = true;
         s_way = Way{};
         s_pressed = s_calm = s_opened = s_near = s_again = 0;
         s_trigger = 0;
@@ -654,6 +662,8 @@ GoStep goStep(const std::string &order, long steps)
         s_stepBefore = g_sequence.m_global[0x27];
         s_room = g_gamMan.m_wrdNo;
         s_seen = controlFrame();
+        if (verb == "door" && steps > 0 && order.substr(order.rfind(' ') + 1) == std::to_string(s_room))       /* she was on her way through it when the order came */
+            return over(GoHow::THERE, say("already behind it, after %.1f s", (double)steps / 30.0));
     }
     if (g_magSystem.m_scene.m_pc.m_state == 8)                  /* somebody holds her: five or six tugs a second, as a player does */
     {
@@ -662,6 +672,9 @@ GoStep goStep(const std::string &order, long steps)
         s_calm = 0;
         return step;
     }
+    if (!s_begun)
+        s_begun = true, s_late = steps;
+    steps -= s_late;
     if (verb == "go")
     {
         float x = 0.0f, z = 0.0f;
@@ -692,6 +705,8 @@ GoStep goStep(const std::string &order, long steps)
             return over(GoHow::FAILED, say("there is no way to %.0f %.0f: ", it->at[0], it->at[2]) + s_why);
         if (steps > 30 * 60)
             return over(GoHow::FAILED, say("she only gets as far as %.0f %.0f; it lies at %.0f %.0f", her()[0], her()[2], it->at[0], it->at[2]));
+        if (std::hypot(it->at[0] - s_way.to[0], it->at[2] - s_way.to[1]) > 20.0f)       /* Brown had it in his mouth when the order came, and lays it down elsewhere */
+            s_pressed = 0, plan(it->at[0], it->at[2], it->at[1]) || plan(it->at[0], it->at[2], her()[1]);
         if (it->away > 75.0f && s_pressed == 0 && !follow(&step, 45.0f, it->away > 200.0f))
             return step;
         s_pressed++;
@@ -828,7 +843,8 @@ GoStep goStep(const std::string &order, long steps)
     s_pressed++;
     step.way = (best->m_flags & FACING) != 0 ? best->m_angle : std::atan2(at[0] - her()[0], at[2] - her()[2]);
     const float off = std::fabs(std::remainder(step.way - g_magSystem.m_scene.m_pc.m_actor->getRotY(), 6.2831853f));
-    step.push = off > 0.25f || (best->m_flags & (CROSS | USED)) == 0 ? 0.6f : 0.0f;
+    const bool nearer = std::hypot(at[0] - her()[0], at[2] - her()[2]) > 45.0f && s_pressed % 60 > 30;       /* nothing came of it: a step closer, as anybody would */
+    step.push = off > 0.25f || nearer || (best->m_flags & (CROSS | USED)) == 0 ? 0.6f : 0.0f;
     if ((best->m_flags & CROSS) != 0 && off < 0.6f && s_pressed % 14 < 3)
         step.buttons = BUTTON;
     if ((best->m_flags & USED) != 0 && best->m_kind != 0xffff && off < 0.4f && s_pressed % 30 == 20)    /* as when she picks it in the menu */

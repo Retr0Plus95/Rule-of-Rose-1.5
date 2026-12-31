@@ -15,6 +15,7 @@ struct Paper
 {
     std::string front, back, name, says;                        /* pictures; back: empty when nothing is on it. name and one line below it: for what she took */
     yard::When  when;
+    bool        keeps = false;                                  /* she has it in every chapter */
     std::string thing;                                          /* one of the lost things: it can be laid down again */
 };
 

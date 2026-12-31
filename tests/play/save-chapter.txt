@@ -1,0 +1,54 @@
+# A save keeps what the chapter remembers for itself (its own flags), and loading it takes back what has happened since. It didn't: neither was written, nor read.
+room 1 171
+wait 0.2
+flag 6950 off
+wait 0.2
+moment keep Before
+flag 6950 on
+wait 0.2
+moment keep After
+moment go Before
+free
+wait 0.5
+flag 6950
+expect flag is 0
+moment go After
+free
+wait 0.5
+flag 6950
+expect flag is 1
+# chapter 4: the light has gone out there, and whoever had saved in the dark came back to a house with light
+room 4 3 step 4015
+wait 0.2
+flag 8465 on
+wait 0.2
+moment keep Dark
+flag 8465 off
+wait 0.2
+moment go Dark
+free
+wait 0.5
+flag 8465
+expect flag is 1
+# Saved after the last blow in room 35 of chapter 3 and before its scene, and loaded after it: the doors stayed shut for good, and nobody was there any more to open them
+room 3 35 step 3018
+her unhurt on
+flag 7963
+wait 1
+enemy dies
+wait 1.5
+expect flag is 0
+moment keep Between
+until flag is 1 within 9
+wait 6
+moment go Between
+free
+wait 1
+on skip
+expect enemies is 0
+until flag is 1 within 9
+wait 6
+on skip
+door to 32
+on skip
+expect room is 32

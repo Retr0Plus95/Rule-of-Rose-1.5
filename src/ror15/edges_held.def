@@ -1,0 +1,14 @@
+/* How what she holds is turned round its own handle, so that its edge goes first in her blow (switch edge_first; carry.cpp). The disc hangs the axes, the saw and the
+ * sickles into her hand with the edge towards her own face, and she struck with the back of them (mark 717).
+ *
+ * The turn, degrees, is measured: "weapon.strikes.turn" in a blow without it, the middle of her wide and her narrow ones. Then where its handle is in its own model:
+ * the way to its tip, and a point of it in her palm, cm ("weapon.lies"). What has no line stays as it was.
+ *
+ * rest: so much further it lies while she doesn't strike, and the edge looks away from her: ahead with the weapon up, down with it down. In the first steps of a
+ * blow she turns it into the way it goes. */
+/*    item    name             turn    rest     to its tip              through            */
+EDGE(0xa29, "ax",             -144.0f, -60.0f, -0.81f, -0.26f,  0.53f, -0.2f, 0.6f, -1.6f)
+EDGE(0xa3c, "long ax",         175.0f, -60.0f, -0.98f,  0.04f,  0.17f,  0.1f, 0.6f, -1.6f)
+EDGE(0xa2a, "saw",             124.0f, -60.0f, -0.99f,  0.13f,  0.04f,  0.3f, 0.8f, -0.5f)
+EDGE(0xa2f, "sickle",          -66.0f, -60.0f, -0.99f,  0.09f,  0.14f,  0.4f, 1.1f, -0.5f)
+EDGE(0xa34, "small sickle",   -167.0f, -60.0f, -0.91f, -0.10f,  0.40f,  0.3f, 0.4f, -1.0f)

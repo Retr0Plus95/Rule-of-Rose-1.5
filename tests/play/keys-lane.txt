@@ -1,0 +1,23 @@
+# The long path of room 168 lies ten degrees beside "up" in the cameras of 2006: with that one key held she ran into its edge and stuck there (935).
+# Now she keeps to the path. Off, she goes the way the key says and rubs along the edge.
+device keys
+let go
+room 1 165
+set stealth = 0
+set view = original
+her unhurt on
+door to 168
+on skip
+walk to 60 2330
+walk to 700 2345
+walk to 1300 2345
+walk to 2100 2345
+walk to 2189 1900
+walk to 2189 1500
+wait 0.5
+mark
+hold L3+LSUP
+wait 5
+expect her.moved > 1450
+expect her.rubs < 50
+let go

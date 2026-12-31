@@ -6,12 +6,15 @@
 
 #include <ctime>
 #include <functional>
+#include <initializer_list>
 #include <map>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "ror15/ror15.h"
+
+union SDL_Event;
 
 namespace ror15::ui
 {
@@ -91,8 +94,20 @@ void  buildKeys(bool play);                     // F4, and what opening the tab 
 float drawStrip(ImVec2 a, ImVec2 b);            // the photos of furniture under the game; how high they are, 0: not there
 void  drawBuilding(ImVec2 a, ImVec2 b);         // the mouse in the picture
 bool  buildTab();                               // it is the one on top (page_play.cpp)
+void turnDrawer(int by);                        // the next one
 void switchInDrawer(int by);                    // Page Up and Page Down
 void drawFeel();
+int  oneOf(std::initializer_list<const char *> all, int chosen);    /* a few buttons, one of them pressed: the number of the one just pressed, or -1 */
+/* The launcher's drawer "Settings" (page_settings.cpp). */
+void openSettings();                            /* that drawer lies open (page_play.cpp) */
+void drawPicture();
+void drawButtons();
+void drawSoundAndSaves();
+bool settingsCatch(const SDL_Event *e);         /* true: it was the new button that was waited for */
+void settingsStep();                            /* once a picture */
+void drawFeelFew();                             /* the launcher: a few things in words */
+void drawNumbersBack();                         /* the launcher, over every number: all of them as 1.5 has them, after a question */
+void drawHits();
 /* What was marked as wrong while playing, and its films over the game's picture (page_reported.cpp). */
 struct Report
 {
@@ -103,6 +118,7 @@ struct Report
 std::vector<Report> openReports(int chapter, int room, const std::string &but);        // of this room, not closed yet, without the mark that is just being made
 std::string         reportWords(const Report &r);                                      // "Door", or the words in quotation marks
 void                ringOn(ImDrawList *draw, ImVec2 a, ImVec2 b, ImTextureData *what, const std::string &id, float thick);     // the ring of the press, over a picture that fills a..b
+void                drawTold();                 /* a player's marks (page_tell.cpp) */
 void                drawReported();
 void                drawFilms(ImVec2 a, ImVec2 b);
 bool                filmsShown();                              // the game stands meanwhile
@@ -184,6 +200,7 @@ void recordOrStop();
 /* The whole window: bar, pages, windows, hill. */
 void drawFrame(bool newVersion, void (*restart)());
 void putAway();                                 // the tools are hidden: the picture gets the whole window
+void placePicture(ImVec2 a, ImVec2 b);          // only this part of the window
 /* The game's picture, in the menu layer's units. */
 void picture(ImVec2 *a, ImVec2 *b);
 void running(ImDrawList *draw, ImVec2 at, float size, double time);       // a child's drawing of her, running (hints.cpp)

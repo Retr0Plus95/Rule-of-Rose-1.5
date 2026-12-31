@@ -1,0 +1,51 @@
+# The moth lies in the light of the lamp in the Sick Bay, and it can be taken as well when she has put the lamp out. It comes first: only when it is hers a press is for the lamp.
+room 1 195 step 1014
+yard new
+hide new
+hide open
+hide still on
+hide at 197 200 -30
+hide lamp read
+her at -755 520 facing -860 549
+wait 0.4
+expect yard.near is lamp
+press CROSS 3
+wait 0.5
+expect yard.shows is by-the-lamp
+expect lost.moth is hers
+expect lamp is burns
+press CROSS 3
+wait 0.5
+expect yard.shows is nothing
+expect lamp is burns
+press CROSS 3
+until lamp is out within 1
+# out already when she comes to it, in all three views
+yard new
+hide lamp out
+set view = behind
+wait 0.4
+expect yard.near is lamp
+press CROSS 3
+wait 0.5
+expect yard.shows is lamp-is-out
+expect lost.moth is hers
+expect lamp is out
+press CROSS 3
+wait 0.6
+press CROSS 3
+until lamp is burns within 1
+yard new
+hide lamp out
+set view = eyes
+her at -755 520 facing -860 549
+wait 0.5
+expect yard.near is lamp
+press CROSS 3
+wait 0.5
+expect yard.shows is lamp-is-out
+press CROSS 3
+wait 0.6
+expect lamp is out
+press CROSS 3
+until lamp is burns within 1

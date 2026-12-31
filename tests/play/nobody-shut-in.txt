@@ -1,0 +1,56 @@
+# Nobody is shut in for good. In chapter 10 a room notes its fight when she comes in and locks the door until it is won. A save from its middle, going back and dying left her
+# there alone, with the door locked for ever. Now they lead to right before it, and the fight begins as the first time. All places of this kind: tools/midsave.py
+room 10 93 step 10009
+door to 78
+free
+on skip
+door to 79
+free
+on skip
+expect enemies is 1
+expect doors.open is 0
+expect doors.held is 1
+her unhurt on
+until doors.saves is 1 within 10
+wait 1
+# she goes back a second
+moment back 1
+free
+on skip
+expect room is 78
+expect step is 10009
+door to 79
+free
+on skip
+expect enemies is 1
+# she dies
+her unhurt off
+die
+free
+on skip
+expect enemies is 0
+expect room is 78
+door to 79
+free
+on skip
+expect enemies is 1
+# and now she wins: the door opens
+enemy dies
+until doors.held is 0 within 20
+on skip
+expect doors.open is 1
+flag 11532
+expect flag is 1
+# won is won: saved and loaded afterwards, nobody is there and the door stays open
+reload
+free
+expect enemies is 0
+expect doors.open is 1
+# The last net: a door that a script had shut, and no script any more. She is alone: after ten seconds the way opens, and not while somebody is there
+room 12 106 step 12007
+free
+scripts left 69
+expect doors.open is 0
+wait 5
+expect doors.open is 0
+until doors.open is 1 within 12

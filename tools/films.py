@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import playtest
 
 FILMS = playtest.HOME / "films"
+REST = 120                                              # seconds without a new film of one member. Ten are kept: a film of each test of a round was 330 thrown away, and half the work
 KEEPS, MOST = 10, 300 << 20                             # films of each member; bytes of all together
 WIDTH, HEIGHT = 1280, 720                               # as feed.cpp hands them over
 PICTURE, HEAD, PLACES = WIDTH * HEIGHT * 4, 4096, 3
@@ -55,6 +56,19 @@ def shared(game: str) -> mmap.mmap:
 def every(pictures: int) -> float:
     """Seconds to the next one. A short test gets many, so that it is a film too; a long one fewer and fewer, so that its end is in it."""
     return 0.035 if pictures < 80 else 0.12 if pictures < 160 else 0.5 if pictures < 240 else 2.0
+
+
+def due(game: str) -> bool:
+    """Has this member had no new film for a while, and is none being made?"""
+    folder, now = FILMS / whose(game), time.time()
+    return not any(now - int(f.stem) / 1000 < REST for f in [*folder.glob("*.m2v"), *folder.glob("*.part")] if f.stem.isdigit())
+
+
+class NoFilm:
+    """In place of one: nothing is drawn for it."""
+
+    def done(self, how: str, seconds: float, why: str) -> None:
+        pass
 
 
 class Film:

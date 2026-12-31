@@ -1,0 +1,324 @@
+# The same in the other two views (669)
+# iron pipe, view original
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# ax, view original
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds ax
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# scissors, view original
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds scissors
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# iron pipe, view eyes
+let go
+room 1 168
+set stealth = 0
+set view = eyes
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# ax, view eyes
+let go
+room 1 168
+set stealth = 0
+set view = eyes
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds ax
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# scissors, view eyes
+let go
+room 1 168
+set stealth = 0
+set view = eyes
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds scissors
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+hold LSUP
+wait 0.8
+hold L3+LSUP
+wait 0.7
+let go
+wait 0.9
+hold LSDOWN*0.6
+wait 0.8
+press L1+LSLEFT 1
+wait 0.8
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 100
+her at 300 1500 facing 1600 1500
+hold R1
+mark
+wait 3.4
+expect her.low is 1
+hold R1+LSUP
+wait 0.6
+hold R1+LSDOWN
+wait 0.6
+hold R1
+wait 0.5
+press R1+R2 1
+hold R1
+wait 0.7
+hold R1+L3+LSUP
+wait 0.8
+hold R1+LSUP
+wait 0.5
+expect weapon.steps is 0
+expect weapon.armsteps is 0
+expect weapon.handsteps is 0
+expect weapon.seen > 150
+expect body.wrong is 0
+her measured off
+# off: as it was, walking the pipe hangs in one hand and goes through her
+let go
+room 1 168
+set stealth = 0
+set view = behind
+set both_hands = 0
+her at 300 1500 facing 1600 1500
+her holds iron pipe
+her measured on
+wait 0.8
+mark
+hold LSUP*0.6
+wait 1
+expect weapon.steps > 15
+expect weapon.handsteps > 15
+her measured off
+let go

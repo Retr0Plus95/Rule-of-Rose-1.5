@@ -1,0 +1,134 @@
+title They have to notice her
+about Imps, pigs and goats stand, look about or sit until they see or hear her. Their bodies say what they know: no sign and no bar. Switch: They have to notice her first, under Feel.
+size 1320x740
+ask stage off
+ask close off
+ask let go
+ask room 1 168
+ask set view = behind
+ask her unhurt on
+ask her at 900 1500 facing 1500 1500
+ask enemy 1 imp at 1500 1500 calm facing 1900 1500
+ask wait 2.5
+ask close at 1500 -40 1500 60 20 300
+ask wait 0.04
+show An imp that knows nothing of her: he stands about
+ask stage off
+ask close off
+ask let go
+ask room 1 168
+ask set view = behind
+ask her unhurt on
+ask her at 900 1500 facing 1500 1500
+ask enemy 1 imp at 1500 1500 calm facing 1900 1500
+ask her lit 1
+ask hold toward 1500 1500 sneak
+ask until enemy.away < 75 within 9
+ask close at 1470 -50 1500 90 20 380
+ask wait 0.04
+show Softly she gets within arm's length of him from behind
+ask stage off
+ask close off
+ask let go
+ask room 1 168
+ask set view = behind
+ask her unhurt on
+ask her at 1320 1500 facing 1500 1500
+ask enemy 1 imp at 1500 1500 calm facing 1500 1900
+ask her lit 1
+ask until enemy.alert > 0.25 within 3
+ask wait 0.2
+ask close at 1500 -40 1500 60 20 300
+ask wait 0.04
+show He half sees something beside him: first only his head goes there
+ask stage off
+ask close off
+ask let go
+ask room 1 168
+ask set view = behind
+ask her unhurt on
+ask her at 900 1500 facing 1500 1500
+ask enemy 1 imp at 1500 1500 calm facing 1900 1500
+ask hold toward 1500 1500 run
+ask until enemy.mood is curious within 3
+ask let go
+ask wait 0.7
+ask wait 0.04
+ask wait 0.04
+show She ran: he has heard her and turns round
+ask stage off
+ask close off
+ask let go
+ask room 1 168
+ask set view = behind
+ask her unhurt on
+ask her at 1000 1500 facing 1500 1500
+ask enemy 1 imp at 1500 1500 calm facing 300 1500
+ask her lit 1
+ask until enemy.mood is hunting within 4
+ask wait 0.25
+ask close at 1500 -40 1500 60 20 300
+ask wait 0.04
+show He has noticed her: he starts, ready to spring, and calls
+ask stage off
+ask close off
+ask let go
+ask room 1 168
+ask set view = behind
+ask her unhurt on
+ask her at 1000 1500 facing 1500 1500
+ask enemy 3 imp at 1500 1500 calm facing 300 1500
+ask her lit 1
+ask until enemy.mood is hunting within 4
+ask wait 1.2
+ask wait 0.04
+ask wait 0.04
+show The others have heard him and come to look
+ask stage off
+ask close off
+ask let go
+ask room 1 168
+ask set view = behind
+ask her unhurt on
+ask her at 900 1500 facing 1500 1500
+ask enemy 1 pig at 1500 1500 calm facing 1900 1500
+ask wait 2.5
+ask close at 1500 -90 1500 60 25 400
+ask wait 0.04
+show A pig: it sees badly and hears well
+ask stage off
+ask close off
+ask let go
+ask room 1 168
+ask set view = behind
+ask her unhurt on
+ask her at 900 1500 facing 1500 1500
+ask enemy 1 goat at 1500 1500 calm facing 1900 1500
+ask wait 2.5
+ask close at 1500 -100 1500 60 25 420
+ask wait 0.04
+show A goat: it sees furthest
+ask stage off
+ask close off
+ask let go
+ask room 1 168
+ask set view = original
+ask her unhurt on
+ask her at 1380 1500 facing 1500 1500
+ask enemy 1 imp at 1500 1500 calm facing 1900 1500
+ask wait 1
+ask wait 0.04
+ask wait 0.04
+show The same in the camera of 2006: she stands behind his back
+ask stage off
+ask close off
+ask let go
+ask room 1 168
+ask set view = eyes
+ask her unhurt on
+ask her at 1380 1500 facing 1500 1500
+ask enemy 1 imp at 1500 1500 calm facing 1900 1500
+ask wait 1
+ask wait 0.04
+ask wait 0.04
+show The same through her own eyes

@@ -1,0 +1,67 @@
+title Release, how she moves
+about Poses for the pictures of the first version. To choose from.
+size 1920x1080
+set hints 0
+ask stage off
+ask stage off
+ask let go
+ask room 1 171 step 1014
+ask on skip
+ask set view = behind
+ask hold LSUP
+ask wait 0.9
+ask stage 35 300 95 40 0
+show She runs through the hall
+ask stage off
+ask let go
+ask room 1 171 step 1014
+ask on skip
+ask set view = behind
+ask hold L3+LSUP
+ask wait 1
+ask stage 70 330 80 40 0
+show She sprints
+ask stage off
+ask let go
+ask room 1 171 step 1014
+ask on skip
+ask set view = behind
+ask stage 25 170 135 0 -30
+ask wait 0.4
+show Her face
+ask stage off
+ask let go
+ask room 2 64 step 2021
+ask on skip
+ask set view = behind
+ask stage 30 230 110 0 -50
+ask wait 0.4
+show In the airship, by lamplight
+ask stage off
+ask let go
+ask room 2 64 step 2021
+ask on skip
+ask set view = behind
+ask brown here
+ask hold LSUP
+ask wait 0.7
+ask stage 40 330 80 30 0
+show With Brown
+ask stage off
+ask let go
+ask room 3 36 step 3022
+ask on skip
+ask set view = behind
+ask hold LSUP
+ask wait 0.6
+ask stage 40 320 90 30 0
+show Chapter 3
+ask stage off
+ask let go
+ask room 4 10 step 4015
+ask on skip
+ask set view = behind
+ask hold LSUP*0.6
+ask wait 0.8
+ask stage 30 280 100 0 -40
+show Chapter 4, on the bridge

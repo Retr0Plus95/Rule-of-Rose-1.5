@@ -1,0 +1,122 @@
+# No turn a body can't do (remarks 914, 916, 920, 924, 925): walking down low with long legs, a corner at a sprint, round and round with her fists up, and a stop straight into a turn
+# down low she takes short steps: with the long ones of her upright walk one leg lay flat behind her, its foot in the air
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 1
+press R3 2
+wait 1
+hold LSUP
+wait 1
+mark
+wait 1
+expect her.wide < 50
+expect her.moved > 60
+# a corner at a sprint is a curve
+let go
+wait 0.5
+her at 113 1960 facing 113 0
+press R3 2
+wait 1
+hold L3+LSUP
+wait 1
+mark
+hold L3+LSRIGHT
+wait 0.17
+expect body.turned < 33
+wait 0.6
+expect body.turned > 75
+expect body.whirls < 10
+# out of a run, the stick lets go and goes the other way
+let go
+wait 0.5
+her at 113 1960 facing 113 0
+wait 0.5
+hold LSUP
+wait 0.8
+mark
+let go
+wait 0.1
+hold LSDOWN
+wait 0.6
+expect body.whirls < 25
+expect body.twists < 60
+expect body.crosses < 5
+# round and round, her fists up
+let go
+wait 0.5
+her at 113 1960 facing 113 0
+wait 0.5
+hold R1+LSDOWN
+wait 0.6
+mark
+hold R1+LSDOWN*0.7+LSRIGHT*0.7
+wait 0.27
+hold R1+LSRIGHT
+wait 0.27
+hold R1+LSUP*0.7+LSRIGHT*0.7
+wait 0.27
+hold R1+LSUP
+wait 0.27
+hold R1+LSUP*0.7+LSLEFT*0.7
+wait 0.27
+hold R1+LSLEFT
+wait 0.27
+hold R1+LSDOWN*0.7+LSLEFT*0.7
+wait 0.27
+expect body.whirls < 32
+expect body.crosses < 12
+expect body.twists < 50
+let go
+# up against a wall, thrown back and back again before she is round: she turns twice, and the whirl of 2006 stays away
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds bare hands
+wait 1
+hold LSUP
+wait 0.9
+hold LSRIGHT
+wait 0.7
+hold LSDOWN
+wait 0.8
+let go
+wait 0.4
+hold LSLEFT
+wait 0.8
+hold L3+LSUP
+wait 1
+hold L3+LSRIGHT
+wait 0.7
+hold L3+LSLEFT
+wait 0.8
+let go
+wait 0.5
+hold LSUP*0.35
+wait 1
+hold LSRIGHT*0.4+LSDOWN*0.4
+wait 1
+hold LSDOWN*0.35
+wait 0.8
+let go
+wait 0.4
+hold LSUP+LSLEFT
+wait 0.8
+mark
+hold LSUP
+wait 0.6
+hold LSDOWN
+wait 0.2
+hold LSUP
+wait 0.6
+let go
+wait 0.5
+expect body.whirls < 32
+let go

@@ -1,0 +1,26 @@
+# Chapter 12: saved in the middle of the mermaid's fight and loaded, she is there again with the life she had, and the story goes on when she is beaten. Without that
+# the way was shut for good and nobody there.
+room 12 101 step 12005
+door to 106
+on skip
+touch 8424
+on skip
+expect step is 12006
+expect enemies is 1
+enemy life 5000
+wait 1
+moment keep mermaid
+wait 1
+moment go mermaid
+expect enemies is 1
+expect enemy.life < 5100
+expect step is 12006
+her holds iron pipe
+her unhurt on
+enemy life 300
+lead fight
+until enemies is 0 within 90
+lead off
+wait 5
+on skip
+expect step is 12008

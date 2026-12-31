@@ -1,0 +1,70 @@
+# The doll in the Sewing Room turns its head to the stop that comes next: only while it isn't in the picture, once for each stop, and with the switch off never.
+room 1 199 step 1014
+yard new
+yard has sewkey cloth sewing
+door to 200
+free
+expect sew.head is ahead
+expect sew.head.turned is 0
+yard has draped
+wait 0.5
+# the collar lies straight ahead of it: nothing turns
+expect sew.head is ahead
+picture head-ahead
+# she looks at it: it stays as it is, however long that lasts
+set view = eyes
+her at 1138 269 facing 1224 188
+wait 1
+expect sew.head.seen is yes
+yard has cut
+wait 2
+expect sew.next is sleeve
+expect sew.head is ahead
+expect sew.head.turned is 0
+# she turns away
+her at 1138 269 facing 990 380
+until sew.head is sleeve within 1
+expect sew.head.turned is 1
+her at 1138 269 facing 1224 188
+wait 1
+picture head-sleeve
+expect sew.head.seen is yes
+yard has pinned
+wait 1
+expect sew.head is sleeve
+her at 1138 269 facing 990 380
+until sew.head is front within 1
+her at 1138 269 facing 1224 188
+wait 1
+picture head-front
+yard has sewn
+her at 1138 269 facing 990 380
+until sew.head is hem within 1
+her at 1138 269 facing 1224 188
+wait 1
+picture head-hem
+set view = original
+wait 0.5
+picture head-hem-2006
+set view = behind
+wait 1
+picture head-hem-behind
+# all is done: straight ahead again, to the door
+set view = eyes
+yard has ironed
+her at 1138 269 facing 990 380
+until sew.head is ahead within 1
+expect sew.head.turned is 4
+# whoever comes in finds it as it is, and hears nothing
+door to 199
+free
+yard hasn't ironed
+door to 200
+free
+expect sew.head is hem
+expect sew.head.turned is 4
+set doll_turns = 0
+her at 1138 269 facing 990 380
+until sew.head is ahead within 1
+set doll_turns = 1
+set view = original

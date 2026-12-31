@@ -2,7 +2,7 @@
  * switch new_blows is off. */
 #pragma once
 
-class MagLifePC;
+struct MagLifePC;
 struct BedPad;
 struct UtlEnemyInfo;
 

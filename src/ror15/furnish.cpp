@@ -2,6 +2,7 @@
  * scripts of 2006 put round their chests; the floor map is cut round it, so Brown and the enemies walk past.
  *
  * Nothing here runs while the switch is off or a room has no file: then the game is as before. */
+#include "ror15/home.h"
 #include "ror15/furnish.h"
 
 #include "ror15/feel.h"
@@ -101,7 +102,7 @@ MagScene &scene()
 
 std::string env(const char *name)
 {
-    const char *value = std::getenv(name);
+    const char *value = home::setting(name);
     return value != nullptr ? value : "";
 }
 
@@ -1350,6 +1351,14 @@ static bool crosses(const float *a, const float *b, const float *c, const float 
     return *far > 0.5f;
 }
 
+bool inBox(const float *t, const float *low, const float *high)
+{
+    for (int k = 0; k < 3; k++)
+        if (std::min({ t[k], t[k + 3], t[k + 6] }) > high[k] || std::max({ t[k], t[k + 3], t[k + 6] }) < low[k])
+            return false;
+    return true;
+}
+
 void meets(const float *a, const float *b, const float *c, const float *eye, const float *way, Hit::Kind kind, int number, Hit *hit)
 {
     float far;
@@ -1367,6 +1376,25 @@ void meets(const float *a, const float *b, const float *c, const float *eye, con
     const float size = std::max(std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]), 1e-6f), side = n[0] * way[0] + n[1] * way[1] + n[2] * way[2] > 0.0f ? -1.0f : 1.0f;
     for (int k = 0; k < 3; k++)
         hit->normal[k] = n[k] / size * side;
+}
+
+void nearBy(const float *low, const float *high, std::vector<std::array<float, 9>> *out)
+{
+    out->clear();
+    oldNear(low, high, out);
+    for (const auto &s : s_stands)
+    {
+        if (s->model->model == nullptr || s->hides || s->low[0] > high[0] || s->high[0] < low[0] || s->low[1] > high[1] || s->high[1] < low[1] || s->low[2] > high[2] || s->high[2] < low[2])
+            continue;
+        for (const auto &t : s->model->triangles)
+        {
+            std::array<float, 9> p;
+            for (int v = 0; v < 3; v++)
+                through(s->matrix, &t[(std::size_t)v * 3], &p[(std::size_t)v * 3]);
+            if (inBox(p.data(), low, high))
+                out->push_back(p);
+        }
+    }
 }
 
 Hit look(const float *eye, const float *way, int without, int withoutOld)

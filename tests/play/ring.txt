@@ -20,9 +20,11 @@ hold toward 900 2100 walk
 until her.z > 1950 within 6
 let go
 until ring.far < 280 within 4
-until ring.gap < 190 within 6
-# not at one certain moment: who strikes just now isn't counted, and the way she came decides about 2 cm of where they stand first
-until ring is 5 within 1.5
+# measured from eight places 2 cm apart: it is closed again after 1.0 to 8.4 seconds
+until ring.gap < 190 within 10
+# and none stays behind. The ring counts only who strikes or waits for a turn; whoever has just struck and draws breath stands there too, so all of them are measured (622)
+until enemies.far < 280 within 4
+expect enemies is 5
 # the old way is a number away
 room 1 168
 set stealth = 0

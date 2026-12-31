@@ -23,10 +23,12 @@
 #include "ror15/block.h"
 #include "ror15/blows.h"
 #include "ror15/chain.h"
+#include "ror15/clash.h"
 #include "ror15/feel.h"
 #include "ror15/fists.h"
 #include "ror15/heavy.h"
 #include "ror15/moves.h"
+#include "ror15/panic.h"
 
 #include <algorithm>
 #include <cmath>
@@ -45,6 +47,8 @@ bool  s_cross, s_up, s_held;
 int   s_dodge = -1000;                  /* the last step of a dodge, and where it began */
 float s_began[2];
 
+const Forgets s_forgets([] { s_turns = s_facing = 0; });        /* a swing that was broken off */
+
 bool on()
 {
     return feel().quick_blows != 0.0f;
@@ -52,7 +56,7 @@ bool on()
 
 bool recent(int step)
 {
-    return gameStep() >= step && gameStep() - step <= chain::kept(chain::BLOW);
+    return gameStep() >= step && gameStep() - step <= chain::kept(chain::BLOW) + panic::keeps();
 }
 }
 
@@ -73,6 +77,8 @@ static bool counted(MagLifePC *pc)
 
 bool over(MagLifePC *pc)
 {
+    if (clash::going())                         /* a wall has stopped it: only after that moment */
+        return clash::free();
     if (fists::pushing())
         return fists::free();
     if (brawl::doing())                          /* before it swings forward she may think better of it, and once it has counted */
@@ -82,6 +88,8 @@ bool over(MagLifePC *pc)
 
 bool spent(MagLifePC *pc)
 {
+    if (clash::going())
+        return clash::free();
     return fists::pushing() ? fists::free() : brawl::doing() ? brawl::spent() : counted(pc);
 }
 
@@ -176,7 +184,7 @@ void pad(MagLifePC *pc, BedPad *pad, int *wants)
             pc->changeState(6, 0, 0);
         return;
     }
-    if (*wants == 0 && pc->m_stick_mag > 0.5f && counted(pc) && pc->m_actor->getMotionTimeRatio() > chain::from(chain::BLOW, chain::STILL))
+    if (*wants == 0 && pc->m_stick_mag > 0.5f && !clash::going() && counted(pc) && pc->m_actor->getMotionTimeRatio() > chain::from(chain::BLOW, chain::STILL))
         pc->changeState(6, 0, 0);
 }
 
@@ -190,7 +198,7 @@ bool nextNow(MagLifePC *pc, int combo, int wants)
         return false;
     float from, to;
     pc->getHitFrameRange(&from, &to);
-    return pc->m_actor->getMotionFrame() >= to + chain::from(chain::BLOW, chain::BLOW);
+    return pc->m_actor->getMotionFrame() >= to + chain::from(chain::BLOW, chain::BLOW) + 60.0f * std::fabs(pc->m_actor->m_motion.m_speed) * panic::later(true);     /* a step is so many of its frames: a heavy thing swings slower */
 }
 
 bool again()

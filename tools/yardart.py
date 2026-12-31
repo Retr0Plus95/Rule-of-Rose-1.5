@@ -1006,12 +1006,24 @@ def pocket(piece) -> Image.Image:
 
 # ---------------------------------------------------------------- the yard
 
-def rabbit(p: Sheet, flat: bool) -> None:
-    """A knitted rabbit that somebody has chewed for a long time. It has one eye, a brass button, and its foot has come undone."""
+def on_face(look: tuple):
+    """A place on the rabbit's face, when its head is turned: what is on the side it turns to moves together. more: that much further, as the holes in an eye."""
+    if look == (0, 0):
+        return lambda x, y, more=0: (x, y)
+    return lambda x, y, more=0: (364 + (x - 364) * (1 - 0.18 * abs(look[0])) + look[0] * (32 + more), y + look[1] * (24 + more))
+
+
+def rabbit(p: Sheet, flat: bool, look: tuple = (0, 0)) -> None:
+    """A knitted rabbit that somebody has chewed for a long time. It has one eye, a brass button, and its foot has come undone. look: where its face points, -1 to 1 to the right and down."""
     wool, dark = (124, 104, 86), (78, 62, 50)
     parts = [[(300, 250), (262, 160), (268, 70), (306, 58), (328, 130), (346, 236)], [(384, 238), (414, 140), (470, 84), (500, 104), (474, 184), (428, 256)], round_(364, 304, 92, 80),
              [(296, 368), (440, 366), (470, 470), (454, 580), (372, 604), (280, 578), (270, 470)], [(292, 400), (214, 440), (168, 508), (196, 532), (262, 492), (306, 470)], [(446, 398), (520, 452), (556, 520), (528, 538), (470, 496), (432, 470)],
              [(300, 560), (270, 650), (248, 724), (296, 736), (336, 660), (356, 590)], [(388, 590), (420, 660), (430, 700), (466, 690), (464, 640), (444, 560)]]
+    if look != (0, 0):                                          # its ears go the other way than its face
+        for ear in (0, 1):
+            parts[ear] = [(x - look[0] * 34 * max(0, 250 - y) / 180, y + look[1] * 26 * max(0, 250 - y) / 180) for x, y in parts[ear]]
+        parts[2] = [(x + look[0] * 10, y + look[1] * 6) for x, y in parts[2]]
+    face = on_face(look)
     for part in parts:
         if not flat:
             shadow(p, part, 14, (10, 14))
@@ -1024,11 +1036,11 @@ def rabbit(p: Sheet, flat: bool) -> None:
             for x in range(int(min(xs)), int(max(xs)), 14):
                 draw.line([(x, y), (x + 6, y + 8), (x + 12, y)], fill=150, width=3)
         p.lay(ImageChops.multiply(mask, area), dark, 0.9, 0.4)
-    p.line([(322, 300), (342, 318)], (30, 22, 18), 5, 1); p.line([(342, 300), (322, 318)], (30, 22, 18), 5, 1)            # the eye that is lost
-    body(p, round_(400, 306, 19, 18), (206, 164, 82), 109, rough=0.1)
+    p.line([face(322, 300), face(342, 318)], (30, 22, 18), 5, 1); p.line([face(342, 300), face(322, 318)], (30, 22, 18), 5, 1)            # the eye that is lost
+    body(p, round_(*face(400, 306), 19, 18), (206, 164, 82), 109, rough=0.1)
     for x in (394, 406):
-        body(p, round_(x, 306, 3, 3, 8), (40, 26, 14), 110)
-    p.line([(356, 344), (364, 352), (374, 344)], (120, 40, 38), 5, 1)
+        body(p, round_(*face(x, 306, 7), 3, 3, 8), (40, 26, 14), 110)
+    p.line([face(356, 344, 6), face(364, 352, 6), face(374, 344, 6)], (120, 40, 38), 5, 1)
     for x, y, r in ((308, 562, 26), (452, 128, 24), (190, 512, 20)):
         p.stain(x, y, r, (52, 40, 32), 0.8, int(x), False)
     p.line([(440, 694), (500, 716), (520, 760), (470, 800), (540, 850), (640, 836), (690, 880)], (146, 44, 42), 8, 14, bite=0.25)
@@ -1059,12 +1071,13 @@ def cut_out(draw, w: int, h: int, seed: int, wide: int) -> Image.Image:
 def flat_toy(): return cut_out(lambda p: rabbit(p, True), 768, 896, 79, 128).resize((128, 128))
 
 
-def mended(p: Sheet) -> None:
+def mended(p: Sheet, look: tuple = (0, 0)) -> None:
     """The rabbit again, sitting up: it has both eyes, its foot is sewn on, and the ribbon is round its neck."""
-    rabbit(p, True)
-    body(p, round_(332, 308, 21, 20), (150, 138, 116), 350, rough=0.1)
+    rabbit(p, True, look)
+    face = on_face(look)
+    body(p, round_(*face(332, 308), 21, 20), (150, 138, 116), 350, rough=0.1)
     for dx, dy in ((-6, -6), (6, -5), (-5, 6), (6, 6)):
-        body(p, round_(332 + dx, 308 + dy, 2.6, 2.6, 8), (24, 16, 12), 351)
+        body(p, round_(*face(332 + dx, 308 + dy, 6), 2.6, 2.6, 8), (24, 16, 12), 351)
     p.line([(286, 388), (330, 402), (400, 402), (446, 386)], (112, 40, 42), 24, 3, bite=0.2)
     p.line([(292, 383), (332, 396), (400, 396), (440, 381)], (150, 68, 66), 7, 2, bite=0.3)
     for way in ([(372, 402), (330, 440), (318, 410), (372, 402)], [(372, 402), (416, 442), (430, 408), (372, 402)], [(368, 408), (350, 476)], [(378, 408), (400, 470)]):
@@ -1122,6 +1135,11 @@ def flat_rabbit(): return cut_out(lambda p: rabbit(p, True), 768, 896, 79, 768).
 def flat_rabbit_mended(): return cut_out(mended, 768, 896, 79, 768).resize((440, 513), Image.LANCZOS)
 
 
+# In her bag it looks to whoever is near (src/ror15/watches.cpp): to the picture's left and right, up when they are before her, down when they are behind her
+for _way, _look in (("left", (-1, 0.1)), ("right", (1, 0.1)), ("up", (0.12, -1)), ("down", (-0.1, 1))):
+    PICTURES[f"flat-rabbit-mended-{_way}"] = functools.partial(lambda look: cut_out(lambda p: mended(p, look), 768, 896, 79, 768).resize((440, 513), Image.LANCZOS), _look)
+
+
 # ---------------------------------------------------------------- where three of the lost things lie upstairs, each seen from above, and the plank before the kennel
 
 @picture
@@ -1143,7 +1161,7 @@ def under_pillow():
 
 
 @picture
-def by_the_lamp():
+def by_the_lamp(burns: bool = True):
     """The desk in the light of the lamp, and what flew round it for too long."""
     p = Sheet(760, 560, (112, 80, 48), 511, 0.22)
     for i in range(40):
@@ -1158,10 +1176,17 @@ def by_the_lamp():
     for x, y in ((520, 330), (548, 352), (500, 372), (470, 398), (250, 330)):
         p.stain(x, y, 7, (150, 138, 112), 0.6, x, False)                                                   # the dust of its wings
     yy, xx = np.mgrid[0:560, 0:760]
-    light = np.clip(1.25 - np.hypot((xx - 330) / 470, (yy - 230) / 380) ** 1.6, 0.10, 1.2)[..., None]       # the lamp's circle
-    p.image = Image.fromarray(np.clip(np.asarray(p.image, float) * light * np.array([1.12, 1.0, 0.80]), 0, 255).astype("uint8"))
+    if burns:
+        light = np.clip(1.25 - np.hypot((xx - 330) / 470, (yy - 230) / 380) ** 1.6, 0.10, 1.2)[..., None] * np.array([1.12, 1.0, 0.80])       # the lamp's circle
+    else:                                                       # she has put it out: the little that comes from the windows, from the left
+        light = np.clip(0.98 - xx / 1500 - yy / 2600, 0.30, 1.0)[..., None] * np.array([0.60, 0.82, 1.22])
+    p.image = Image.fromarray(np.clip(np.asarray(p.image, float) * light, 0, 255).astype("uint8"))
     p.edges(3, 70)
     return p.done()
+
+
+@picture
+def lamp_is_out(): return by_the_lamp(False)
 
 
 @picture
@@ -1920,6 +1945,29 @@ def doll_linen():
     return p.done()
 
 
+@picture
+def doll_face():
+    """What lies round its head, the face in the middle: big enough that one sees across the room where it looks (610). Eight points are a centimetre."""
+    p = Sheet(512, 256, LINEN, 601, 0.24)
+    for i in range(0, 520, 5):
+        p.line([(0, i), (512, i + 3)], (128, 114, 90), 1, 0.4, 0.5); p.line([(i, 0), (i + 4, 256)], (136, 122, 98), 1, 0.4, 0.4)
+    for x in (4, 128, 384, 508):
+        p.line([(x, 0), (x + 3, 130), (x, 256)], (92, 78, 58), 3, 3, 0.9, 0.2)
+        for y in range(10, 250, 16):
+            p.line([(x - 7, y), (x + 7, y + 4)], (92, 78, 58), 2, 0.5, 0.8, 0.2)
+    p.stain(256, 150, 74, (112, 84, 48), 0.32, 602); p.stain(420, 90, 30, (104, 62, 44), 0.4, 603)
+    red, dark = (138, 30, 28), (74, 16, 16)
+    for x in (222, 290):
+        for color, wide in ((dark, 9), (red, 5)):
+            for lean in (-1, 1):
+                p.line([(x - 15, 118 - 15 * lean), (x + 14, 118 + 15 * lean)], color, wide, 1.6, bite=0.15)
+    for color, wide in ((dark, 7), (red, 4)):                   # its mouth is sewn shut
+        p.line([(216, 178), (240, 187), (272, 187), (298, 176)], color, wide, 2, bite=0.15)
+        for x, y in ((226, 181), (242, 186), (258, 187), (274, 185), (288, 180)):
+            p.line([(x - 2, y - 9), (x + 2, y + 9)], color, wide - 2, 1, bite=0.15)
+    return p.done()
+
+
 def wool(seed: int, folds: int, raw: bool) -> Sheet:
     p = Sheet(512, 256, WOOL, seed, 0.20)
     for i in range(-256, 520, 4):
@@ -2192,6 +2240,134 @@ def figure_boy():
             p.ring(x, 190, 8, 10, BLACK, 16, 1.2, wobble=1, bite=0.1)
         p.line([(214, 226), (256, 250), (300, 224)], RED, 18, 3, bite=0.2)
     return cut_out(draw, 512, 768, 305, 128)
+
+
+# ---------------------------------------------------------------- the poster remembers (613): what has happened to her upstairs, small, on the free corners of the map (places.txt, lines "drew")
+SKIN, HAIR = (232, 218, 184), (120, 78, 40)
+
+
+def small_girl(p: Sheet, x, y, s, frock=FROCK, hair=HAIR, arms=((-1, 90), (1, 90)), smile: bool = False, eyes: bool = True) -> None:
+    """The girl of the map, smaller. y is where her feet are; arms: side, and how low the hand is."""
+    def spot(*points): return [(x + a * s, y + b * s) for a, b in points]
+    p.scribble(spot((0, -330), (-112, -90), (112, -90)), frock, 26, 22)
+    p.line(spot((0, -334), (-118, -86), (118, -86), (0, -334)), BLACK, 25, 4, bite=0.3)
+    for lx in (-44, 44):
+        p.line(spot((lx, -84), (lx - 2, -8), (lx + 20, -4)), BLACK, 25, 3, bite=0.3)
+    for side, low in arms:
+        p.line(spot((side * 26, -262), (side * 122, -262 + low)), BLACK, 23, 4, bite=0.3)
+    p.scribble(round_(x, y - 408 * s, 68 * s, 72 * s, 22), SKIN, 22, 15, bite=0.2)
+    p.ring(x, y - 408 * s, 74 * s, 78 * s, BLACK, 25, 1.1, wobble=3, bite=0.3)
+    for x0, x1 in ((-76, -98), (-60, -76), (62, 78), (78, 100)):
+        p.line(spot((0, -482), (x0, -440), (x1, -330)), hair, 25, 5, bite=0.3)
+    if eyes:
+        for ex in (-25, 27):
+            p.ring(x + ex * s, y - 408 * s, 6, 7, BLACK, 12, 1.2, wobble=1, bite=0.1)
+    if smile:
+        p.line(spot((-30, -376), (0, -358), (30, -378)), RED, 13, 2, bite=0.2)
+
+
+def remembered(draw, seed: int) -> Image.Image: return cut_out(draw, 512, 640, seed, 256)
+
+
+@picture
+def drew_caught():
+    """She sits behind bars, and the door has a big lock."""
+    def draw(p):
+        small_girl(p, 256, 566, 0.92)
+        closed(p, [(66, 70), (446, 62), (452, 590), (60, 584)], BLACK, 26)
+        for x in (126, 198, 316, 388):
+            p.line([(x, 76), (x + p.random.uniform(-10, 10), 580)], BLACK, 25, 7, bite=0.5)
+    return remembered(draw, 321)
+
+
+def two_eyes(p, x, y) -> None:
+    for ex in (-34, 34):
+        p.scribble(round_(x + ex, y, 25, 29, 16), (236, 228, 204), 18, 8, bite=0.1); p.scribble(round_(x + ex, y, 25, 29, 16), (236, 228, 204), 18, 8, -0.5, bite=0.1)
+        p.ring(x + ex, y, 27, 31, BLACK, 13, 1.1, wobble=2, bite=0.2)
+        p.ring(x + ex, y + 4, 5, 6, BLACK, 13, 1.2, wobble=1, bite=0.1)
+
+
+def her_top(p, x, y) -> None:
+    """Hair and eyes, over the edge of something."""
+    p.scribble(round_(x, y, 80, 84, 22), SKIN, 24, 15, bite=0.2)
+    p.ring(x, y, 88, 90, BLACK, 24, 1.1, wobble=3, bite=0.3)
+    two_eyes(p, x, y + 12)
+    for x0, x1 in ((-84, -104), (-62, -78), (64, 80), (86, 106)):
+        p.line([(x, y - 88), (x + x0, y - 42), (x + x1, y + 62)], HAIR, 26, 5, bite=0.3)
+
+
+@picture
+def drew_screen():
+    """Two eyes over the screen in the Sick Bay, and two feet below it."""
+    def draw(p):
+        her_top(p, 262, 170)
+        for x in (226, 300):
+            p.line([(x, 540), (x, 588), (x + 26, 592)], BLACK, 25, 3, bite=0.3)
+        for i, (x0, x1, a, b) in enumerate(((60, 188, 210, 236), (188, 326, 236, 208), (326, 454, 208, 238))):
+            wing = [(x0, a), (x1, b), (x1, b + 318), (x0, a + 318)]
+            p.scribble(wing, SKIN, 30, 14, bite=0.1); p.scribble(wing, GREEN, 22, 34, 0.5 if i % 2 else -0.5, bite=0.6)
+            closed(p, wing, BLACK, 24)
+    return remembered(draw, 322)
+
+
+@picture
+def drew_curtain():
+    """Two eyes in the gap of a curtain, and two feet below it."""
+    def draw(p):
+        p.scribble([(176, 90), (340, 90), (350, 520), (170, 520)], BLACK, 30, 20)
+        two_eyes(p, 258, 226)
+        for x in (222, 296):
+            p.line([(x, 520), (x, 582), (x + 26, 586)], BLACK, 25, 3, bite=0.3)
+        for side in (-1, 1):
+            hangs = [(256 + side * 206, 70), (256 + side * 40, 70), (256 + side * 84, 320), (256 + side * 60, 536), (256 + side * 200, 536)]
+            p.scribble(hangs, FROCK, 26, 26, 0.5 * side, bite=0.5)
+            closed(p, hangs, BLACK, 24)
+            p.line([(256 + side * 150, 84), (256 + side * 160, 524)], BLACK, 17, 9, bite=0.6)
+        p.line([(30, 62), (482, 56)], BROWN, 34, 4, bite=0.4)
+    return remembered(draw, 323)
+
+
+@picture
+def drew_bed():
+    """Two eyes under a bed: the cot, or the end of one."""
+    def draw(p):
+        p.scribble([(76, 360), (436, 360), (436, 540), (76, 540)], BLACK, 30, 20)
+        two_eyes(p, 250, 452)
+        p.scribble([(60, 252), (452, 252), (452, 344), (60, 344)], SKIN, 26, 13, bite=0.2)
+        p.line([(70, 246), (150, 204), (220, 246)], BLACK, 24, 4, bite=0.4)
+        p.scribble([(210, 252), (452, 252), (452, 344), (210, 344)], (150, 96, 70), 22, 24, bite=0.5)
+        closed(p, [(56, 250), (456, 250), (456, 348), (56, 348)], BLACK, 25)
+        for x, top in ((48, 120), (464, 190)):
+            p.line([(x, top), (x, 570)], BLACK, 34, 4, bite=0.4)
+    return remembered(draw, 324)
+
+
+@picture
+def drew_found():
+    """He sits with his hands before his face, she stands there and points, and a red ring is round him: that one was right."""
+    def draw(p):
+        x, y = 356, 420
+        p.scribble([(x - 66, y + 70), (x + 62, y + 70), (x + 82, y + 158), (x - 86, y + 158)], BLUE, 24, 20)
+        p.line([(x - 60, y + 66), (x - 92, y + 164), (x + 88, y + 164), (x + 58, y + 66)], BLACK, 23, 4, bite=0.3)
+        p.scribble(round_(x, y, 62, 66, 22), SKIN, 22, 15, bite=0.2)
+        p.ring(x, y, 68, 72, BLACK, 23, 1.1, wobble=3, bite=0.3)
+        p.scribble([(x - 76, y - 34), (x - 50, y - 84), (x + 40, y - 88), (x + 74, y - 36)], BROWN, 22, 14, bite=0.2)
+        p.line([(x - 80, y - 32), (x - 50, y - 88), (x + 42, y - 92), (x + 80, y - 32), (x - 80, y - 32)], BLACK, 20, 3, bite=0.3)
+        for side in (-1, 1):                                    # his hands
+            p.line([(x + side * 74, y + 96), (x + side * 82, y + 40), (x + side * 26, y + 12)], BLACK, 26, 3, bite=0.3)
+        p.ring(x, y + 26, 138, 172, RED, 25, 1.12, wobble=7, bite=0.4)
+        small_girl(p, 128, 596, 0.84, arms=((-1, 96), (1, 6)))
+    return remembered(draw, 325)
+
+
+@picture
+def drew_comforted():
+    """Two girls hand in hand. The small one has cried, and doesn't any more."""
+    def draw(p):
+        small_girl(p, 154, 592, 0.98, arms=((-1, 96), (1, 80)), smile=True)
+        small_girl(p, 376, 596, 0.74, GREY, STRAW, arms=((-1, 40), (1, 96)), smile=True)
+        p.line([(270, 432), (290, 440)], BLACK, 26, 2, bite=0.3)
+    return remembered(draw, 326)
 
 
 def new_girl(seed: int, part: str) -> Image.Image:

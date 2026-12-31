@@ -8,7 +8,8 @@ expect build.stands is 3
 her at -200 -260
 enemy 2 imp at 260 -135
 her unhurt on
-until enemy.away < 120 within 15
+# measured with eight different starts: 9.5 to 22.4 s, and 14 to 17 s in the same room with nothing in it
+until enemy.away < 120 within 30
 wait 3
 expect build.within is 0
 room 1 189

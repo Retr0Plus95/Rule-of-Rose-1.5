@@ -1,0 +1,75 @@
+# long
+# fresh
+# From the game's own title screen, with its own buttons only: New Game, the opening skipped, chapter 1 up to its first save, that save loaded with Load Game,
+# and New Game once more. Nothing of the first game may be left in the second one (720). The game has just been opened, as ROR opens it.
+wait 1
+expect chapter is 99
+press START 3
+wait 1
+press CROSS 3
+until chapter is 1 within 10
+on skip
+expect room is 164
+expect step is 1004
+expect options has noise on
+expect loads is 0
+wait 1
+go to 325 200
+door to 165
+on skip
+touch 8a9c
+on skip
+door to 167
+on skip
+door to 166
+on skip
+touch 85a8
+save
+expect moves is 1
+expect step is 1005
+# she dies: back at the door, as 1.5 does it, and not on the title
+die
+until loads isn't 0 within 20
+until room is 166 within 20
+until moves is 1 within 20
+expect chapter is 1
+# back to the title, and the save from there
+title
+wait 1
+press START 3
+wait 1
+press DOWN 3
+wait 0.5
+press CROSS 3
+wait 4
+press CROSS 3
+wait 2
+press CROSS 3
+until chapter is 1 within 10
+until room is 166 within 20
+until moves is 1 within 20
+expect step is 1005
+expect options has noise on
+# and a new game after it: from the beginning, although the first one was further
+title
+wait 1
+press START 3
+wait 1
+press CROSS 3
+until chapter is 1 within 10
+on skip
+expect room is 164
+expect step is 1004
+expect her.holds is bare hands
+# dying as in 2006, the switch off: its film, the title, and from there a new game
+set death_door = 0
+die
+until chapter is 99 within 90
+wait 2
+press START 3
+wait 1
+press CROSS 3
+until chapter is 1 within 10
+on skip
+expect room is 164
+expect step is 1004

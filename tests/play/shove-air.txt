@@ -47,13 +47,15 @@ press R1+TRIANGLE 2
 hold R1
 until her.pushes is yes within 1.2
 let go
-# he stands too far to the side to be the one she means, but in reach of her hands: he is pushed as well, and it hurts nobody
+# he stands far to the side, 50 degrees, and is still pushed, and it hurts nobody. Measured: up to 50 degrees he is, from 55 on he isn't. It said 58 here until 27 December, and was
+# good only because she still turned with the pipe blow of the part before
 room 1 168
 set stealth = 0
 set attack_turns = 0
 her holds a00
 her at 900 1700 facing 900 1300
-enemy 1 goat at 970 1656
+enemy 1 goat at 964 1647
+enemy plays 0
 wait 0.1
 mark
 press TRIANGLE 2

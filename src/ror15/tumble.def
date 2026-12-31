@@ -1,0 +1,42 @@
+/* Somebody holds her, and another one knocks her down: the blow tears her out of his hands, and on the floor she rolls the way the stick points
+ * (tumble.cpp, switch fall_frees). One line each: change a number, build, try. A step is 1/30 of a second.
+ *
+ *     PART(name, number, "what it means") */
+
+PART(LIES,          22.0f, "steps from the blow until she can roll: she has to come down first")
+PART(PULLED_HELPS,   8.0f, "steps sooner than that, if she had all but pulled herself loose when the blow came")
+PART(ROLLS_LAST,    13.0f, "steps of a roll from her back onto her hands")
+PART(ROUND_LASTS,   17.0f, "steps of one all the way round, from her hands onto her hands")
+PART(ROLLS_FAR,    105.0f, "cm she gets away with it")
+PART(BACK_FAR,      55.0f, "cm when she lies on her face and only pushes herself back")
+PART(UP_FROM,       38.0f, "of the move in which she gets up: here the roll sets her down, one foot under her already")
+PART(UP_PACE,        2.3f, "frames of it in each step")
+PART(UP_TO,         78.0f, "of it, and she can go")
+PART(STAYS_AWAY,   120.0f, "steps in which he who held her can't grab her again. He may strike")
+PART(STANDS_FREE,   30.0f, "steps she has stood free before anybody can hold her again")
+PART(AFTER_A_FALL,  75.0f, "and so many, when she was knocked down in somebody's hands. The others may strike meanwhile")
+PART(LOSES,         0.35f, "of his balance goes when she is torn out of his hands")
+PART(TWICE,        150.0f, "steps: held again within them counts for the tests as held again")
+
+/* Out of a sprint she throws herself down, rolls over her shoulder and comes up running (switch dive_roll). Steps of 1/30 of a second */
+PART(OVER_LASTS,   19.0f, "steps of it, from the sprint to the run")
+PART(OVER_WEAK,    25.0f, "and without breath")
+PART(OVER_SAFE,    13.0f, "steps from its start in which nothing touches her")
+PART(OVER_PACE,    12.5f, "cm in each of them while she rolls; she comes with the pace of her sprint and leaves with it")
+PART(OVER_SLOW,     0.65f,"without breath: this part of the way")
+PART(OVER_TWIST,   38.0f, "degrees she turns her shoulder to the floor: not over her head")
+PART(OVER_DOWN,     0.24f,"part of it at which she is small")
+PART(OVER_UP,       0.60f,"and from which on she comes up")
+PART(OVER_FEET,     0.64f,"and at which her left foot is down again")
+PART(OVER_PUSHES,   2.0f, "steps the foot she pushes off with stays where it stood")
+PART(OVER_HOP,     17.0f, "cm she leaves the floor as she throws herself")
+PART(OVER_FROM,     0.10f,"part of it at which she begins to go over")
+PART(OVER_TO,       0.86f,"and at which she is round")
+PART(OVER_SKIRT,   30.0f, "degrees the back of her skirt is drawn round her legs while she is small")
+PART(OVER_VIEW,    50.0f, "cm the camera behind her goes down with her")
+PART(OVER_ROUND,   1.0f,  "how far before her it swings there")
+PART(OVER_SHIN,     0.55f,"what she holds lies before her shins: so far down from her knees, of 1")
+PART(OVER_BEFORE,   22.0f,"and cm before them")
+PART(OVER_APART,    20.0f,"her left hand on it cm from her right")
+PART(OVER_ASIDE,    18.0f,"and her right hand on it cm to the right of her middle")
+PART(OVER_ARMS,    24.0f, "degrees her arms are further before her than when somebody has knocked her down")

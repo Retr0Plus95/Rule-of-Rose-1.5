@@ -37,12 +37,17 @@ den cot     195  -750  745   -560  520
 den curtain 196  -455  -45   -640  200
 den bedend  196  -845 -140   -620  180
 
-# ---- loose boards: creak ROOM X Z TURN. They can be seen, and stepped over. Whoever walks on one is heard, she and the boys alike
-creak 194 -300 -215   0
+# ---- the lamp over the desk in the Sick Bay. Cross puts it out, and lights it again; in the dark they see only so much of the way in that room. When his round brings him there he goes to it and lights it
+lamp -871 553 122  140      # X Z HIGH, and from how near she reaches it, cm
+lamp_lights -755 520        # there he stands to light it
+lamp_dark 0.55              # times "sees"
+# ---- loose boards: creak ROOM X Z TURN [or X Z TURN ...]. They can be seen, and stepped over. Whoever walks on one is heard, she and the boys alike. The first place is that of the first game; in a later one
+#      it may lie at one of the others, for the whole game (src/ror15/luck.h). All of them are on the boys' way. The second board stays: she meets it first, before the girl who cries, and learns there what it is
+creak 194 -300 -215   0    or -300 -100  0    or -300 -320  0
 creak 194 -290  395   0
-creak 194   40  500  90
-creak 195 -600  500   0
-creak 196 -580  236  90
+creak 194   40  500  90    or -130  500 90    or  170  500 90
+creak 195 -600  500   0    or -785  430  0    or -490  500  0
+creak 196 -580  236  90    or -480  270 90    or -740  262 90
 creak_loud 92               # 0 to 127, for whoever runs; creeping it is half of that
 creak_heard 330             # cm, running; creeping half of it, sprinting half as much more
 

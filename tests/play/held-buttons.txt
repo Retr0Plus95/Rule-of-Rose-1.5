@@ -1,0 +1,182 @@
+# Somebody holds her, and Brown is with her. Any button is a tug, also the three he listens to: she tore at him with Square, and each press was "Stay" for Brown instead,
+# with the whole gesture for it. No press counted, and nobody ever got free that way.
+room 3 3 step 3016
+her unhurt on
+wait 0.1
+brown here
+enemy dies but 1
+until her.state is 8 within 60
+wait 0.3
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+press CROSS 1
+wait 0.1
+until her.held is 0 within 1
+room 3 3 step 3016
+her unhurt on
+wait 0.1
+brown here
+enemy dies but 1
+until her.state is 8 within 60
+wait 0.3
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+press SQUARE 1
+wait 0.1
+until her.held is 0 within 1
+room 3 3 step 3016
+her unhurt on
+wait 0.1
+brown here
+enemy dies but 1
+until her.state is 8 within 60
+# he sits there, and her call sends him off to bark at the one who holds her, while she pulls on
+brown stay
+wait 0.3
+expect brown.does isn't barks
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+press TRIANGLE 1
+wait 0.1
+expect brown.does is barks
+until her.held is 0 within 1
+room 3 3 step 3016
+her unhurt on
+wait 0.1
+brown here
+enemy dies but 1
+until her.state is 8 within 60
+wait 0.3
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+press CIRCLE 1
+wait 0.1
+until her.held is 0 within 1

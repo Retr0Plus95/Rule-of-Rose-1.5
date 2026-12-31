@@ -102,6 +102,8 @@ ImTextureData *pictureFile(PicturePlace place, const std::string &path)
 
 void giveBack(ImTextureData *texture)
 {
+    if (ImGui::GetCurrentContext() == nullptr)          /* closed with a film open: the drawing part has gone before it, and took the picture with it */
+        return;
     s_old.emplace_back(texture, ImGui::GetFrameCount());
 }
 

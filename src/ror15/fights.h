@@ -2,9 +2,9 @@
 #pragma once
 
 struct BedPad;
-class DogActor;
-class MagLifePC;
-class MagScene;
+struct DogActor;
+struct MagLifePC;
+struct MagScene;
 
 namespace ror15
 {
@@ -41,6 +41,7 @@ void blowHurts(int damage, int full);
 void jolts(float strength);                     /* the picture shakes, without a hit: 1 is a hard blow */
 void standsStill(int steps);                    /* so many steps longer */
 bool impactStands();
+void wallJolts(float jolts, int buzzes);         /* her weapon against a wall */
 int  impactStops();
 void impactPad(BedPad *pad, bool still);                /* once a step: presses during a stop count when it goes on */
 bool safeFrom(u_int oid);           /* nothing hurts her for a moment after a hit. Held by one she is only safe from that one (fair.cpp) */

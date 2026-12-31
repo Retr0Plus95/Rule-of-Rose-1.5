@@ -1,0 +1,83 @@
+# The poster remembers: on the back of it somebody draws what has happened to her upstairs. Only what has happened, and only while it is folded.
+room 1 194 step 1014
+yard new
+yard has poster corner
+hide new
+hide open
+hide still on
+her at -300 200 facing -300 -300
+wait 0.3
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+press SQUARE 3
+wait 0.6
+expect yard.shows is map-whole
+expect hunt.drew is nothing
+# it happens while she holds it: nothing is drawn before her eyes
+hide caught 1
+hide used curtain
+wait 0.3
+expect hunt.drew is nothing
+press CIRCLE 3
+wait 0.4
+expect hunt.map is folded
+press SELECT 3
+wait 0.5
+expect yard.shows is map-whole
+expect hunt.drew is drew-caught drew-curtain
+press CIRCLE 3
+wait 0.3
+# the first place stays, whatever comes later, in a save too; and an old save shows the first of the file
+hide used screen
+press SELECT 3
+wait 0.5
+expect hunt.drew is drew-caught drew-curtain
+press CIRCLE 3
+wait 0.4
+press START 4
+wait 0.7
+free
+reload
+free
+hide still on
+expect den.used is screen curtain
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+press SQUARE 3
+wait 0.6
+expect hunt.drew is drew-caught drew-curtain
+press CIRCLE 3
+wait 0.4
+press START 4
+wait 0.7
+free
+# all four; the camera of 2006, behind her and her eyes show the same paper
+hide comforted
+hide over
+press START 4
+wait 1.5
+press SELECT 3
+wait 0.5
+press SQUARE 3
+wait 0.6
+expect hunt.drew is drew-caught drew-curtain drew-comforted drew-found
+whole on
+wait 0.6
+picture remembers
+whole off
+press CIRCLE 3
+wait 0.3
+# switched off: only the map
+set poster_remembers = 0
+press SELECT 3
+wait 0.5
+expect hunt.drew is nothing
+press CIRCLE 3
+wait 0.4
+press START 4
+wait 0.7
+free

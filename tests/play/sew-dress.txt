@@ -5,6 +5,7 @@ yard has sewkey cloth
 wait 1.5
 expect sew.machine is runs
 go to 800 100
+go to 840 100 walk
 wait 0.3
 expect yard.near is sewlock
 press CROSS 3

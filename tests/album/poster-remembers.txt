@@ -1,0 +1,54 @@
+title The poster remembers, and a second game
+about The back of the treasure hunt's poster: a child draws what has happened to Jennifer upstairs, while the map is folded. And a second game: the loose boards lie somewhere else.
+size 1920
+ask room 1 194 step 1014
+ask set view = behind
+ask whole on
+ask yard new
+ask yard has poster corner
+ask hide new
+ask hide open
+ask hide still on
+ask hide caught 1
+ask hide used curtain
+ask her at -300 200 facing -300 -300
+ask wait 0.5
+ask press START 4
+ask wait 1.5
+ask press SELECT 3
+ask wait 0.5
+ask press SQUARE 3
+ask wait 0.8
+show Caught once, and hidden behind the curtain: two small drawings beside the chest
+ask press CIRCLE 3
+ask wait 0.4
+ask hide new
+ask hide open
+ask hide caught 1
+ask hide used screen
+ask hide comforted
+ask hide over
+ask press SELECT 3
+ask wait 0.8
+show All four: caught, hidden behind the screen, the crying girl comforted, the boy found
+ask press CIRCLE 3
+ask wait 0.4
+ask press START 4
+ask wait 0.7
+ask whole off
+ask hide new
+ask hide open
+ask hide at 197 100 -20
+ask hide still on
+ask set view = eyes
+ask her at -262 -40 facing -300 -215
+ask wait 0.6
+ask look 0 45
+ask wait 0.4
+show The loose board in the hallway, as in the first game
+ask yard luck 1
+ask her at -262 60 facing -300 -100
+ask wait 0.6
+ask look 0 45
+ask wait 0.4
+show In the second game it lies before the cabinet

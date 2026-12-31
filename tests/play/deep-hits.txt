@@ -1,0 +1,162 @@
+# Heavier sounds when she hits (232): as in 2006, deeper, deepest, for each kind of weapon. What is chosen is what is asked for, by name, loudness and pitch;
+# without a choice nothing is added; and a hit has each of the two deep sounds once. src/ror15/deep.def, tools/deep.py.
+let go
+room 1 183
+set stealth = 0
+set view = behind
+set attack_turns = 4
+# as in 2006
+her unhurt on
+her at 25 25 facing 25 500
+her holds iron pipe
+hold R1
+wait 0.8
+enemy 1 imp at 25 95
+mark
+press R1+CROSS 2
+hold R1
+wait 0.9
+expect enemy.life < 819
+expect deep.hits is 1
+expect deep.owns is 0
+expect deep.unders is 0
+expect deep.own is none
+let go
+room 1 183
+set stealth = 0
+set view = behind
+set attack_turns = 4
+set hit_iron = 1
+her unhurt on
+her at 25 25 facing 25 500
+her holds iron pipe
+hold R1
+wait 0.8
+enemy 1 imp at 25 95
+mark
+press R1+CROSS 2
+hold R1
+wait 0.9
+expect enemy.life < 819
+expect deep.hits is 1
+expect deep.owns is 1
+expect deep.unders is 1
+expect deep.own is pipe_hit loud 25 pitch 0.70
+expect deep.under is meat_kick_low loud 18 pitch 0.60
+let go
+# the choice of another kind is none of its business
+room 1 183
+set stealth = 0
+set view = behind
+set attack_turns = 4
+set hit_axes = 2
+her unhurt on
+her at 25 25 facing 25 500
+her holds iron pipe
+hold R1
+wait 0.8
+enemy 1 imp at 25 95
+mark
+press R1+CROSS 2
+hold R1
+wait 0.9
+expect enemy.life < 819
+expect deep.hits is 1
+expect deep.owns is 0
+expect deep.unders is 0
+expect deep.own is none
+let go
+room 1 183
+set stealth = 0
+set view = behind
+set attack_turns = 4
+set hit_axes = 2
+her unhurt on
+her at 25 25 facing 25 500
+her holds 0xa3c
+hold R1
+wait 0.8
+enemy 1 imp at 25 95
+mark
+press R1+CROSS 2
+hold R1
+wait 0.9
+expect enemy.life < 819
+expect deep.hits is 1
+expect deep.owns is 1
+expect deep.unders is 1
+expect deep.own is axe_hit loud 33 pitch 0.50
+expect deep.under is meat_kick_low loud 43 pitch 0.40
+let go
+room 1 183
+set stealth = 0
+set view = behind
+set attack_turns = 4
+set hit_small = 2
+her unhurt on
+her at 25 25 facing 25 500
+her holds 0xa38
+hold R1
+wait 0.8
+enemy 1 imp at 25 95
+mark
+press R1+CROSS 2
+hold R1
+wait 0.9
+expect enemy.life < 819
+expect deep.hits is 1
+expect deep.owns is 1
+expect deep.unders is 1
+expect deep.own is houchou_meat_hit loud 28 pitch 0.55
+expect deep.under is meat_kick_low loud 33 pitch 0.45
+let go
+# a shut door is wood
+room 1 173
+set stealth = 0
+set view = original
+# as it is without a choice
+her unhurt on
+her at 185 0 facing 250 0
+her holds iron pipe
+hold R1
+wait 0.6
+mark
+press R1+CROSS 2
+hold R1
+wait 1
+expect wall.blows is 1
+expect wall.last has on a door
+expect deep.hits is 1
+expect deep.owns is 0
+expect deep.unders is 0
+expect deep.own is none
+let go
+room 1 173
+set stealth = 0
+set view = original
+set hit_wood = 2
+her unhurt on
+her at 185 0 facing 250 0
+her holds iron pipe
+hold R1
+wait 0.6
+mark
+press R1+CROSS 2
+hold R1
+wait 1
+expect wall.blows is 1
+expect wall.last has on a door
+expect deep.hits is 1
+expect deep.owns is 1
+expect deep.unders is 1
+expect deep.own is emy_z_drop_metal_w loud 61 pitch 0.55
+expect deep.under is ev2_kick_wall loud 57 pitch 0.65
+let go
+# and what a press on the page Feel lets one hear: the hit alone, or the hit and both under it
+room 1 183
+deep hit_stone
+expect deep.own is none
+set hit_stone = 1
+deep hit_stone
+expect deep.own is emy_z_drop_metal_c loud 11 pitch 0.70
+expect deep.under is ev2_hit_wall loud 46 pitch 0.90

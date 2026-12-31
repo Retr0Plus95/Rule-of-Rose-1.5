@@ -7,7 +7,7 @@
 
 struct BedPad;
 struct MagLifeControlChara;
-class DogActor;
+struct DogActor;
 struct GamArea;
 struct GamAreaTrg;
 struct MagLifePC;
@@ -38,6 +38,8 @@ void nextView();
 
 /* The modding station: a window in the game's own menu layer. */
 void toggleStation();
+bool stationOpen();
+void openStation(bool open);
 void drawStation();
 
 /* What a motion's speed is multiplied by, by its name ("run_in", "walk_turn_r180a"); 1 for anyone but Jennifer. */
@@ -136,6 +138,17 @@ void  doorRanTest();                                          /* for the test of
 float doorRunSpeed();
 int   gameStep();                       /* MagSystem::m_frame goes on while a test makes the game stand between two steps, to film each of them; this doesn't */
 void  drawnAgain();                     /* the picture was the same step once more */
+int   sinceBegin();                     /* gameStep, counted from the last stepsBegin: for whatever trembles or sways, so that the same fight goes the same way */
+void  stepsBegin();                     /* a test, or a fight of the Debug page, begins here */
+void  viewBegins(int pictures); /* for tests: the view looks where she looks for so many pictures, as in a new room */
+void  viewRests();              /* and nothing in it is still on its way: whatever only fades, fades for ever */
+void  stepRests();              /* she is put somewhere else, by a save, a jump to a room or a test: no step, leap or roll goes on there, and none has come before */
+struct Forgets                          /* what a file still knows of the steps before goes at each stepsBegin, one line in it: const Forgets s_forgets([] { ... }); */
+{
+    explicit Forgets(void (*what)());
+};
+void  stepsRound();                     /* for tests: on to a round number. Much is only looked at every fourth, tenth or thirtieth step */
+void  sameLuck();                       /* the game has two dice */
 float doorLoud();                       /* times the volume of a sound, while she opens a door */
 void  doorHeard(int se, int left, int right);       /* that sound begins, so loud: for the tests */
 int   doorLoudest();                                /* the loudest one at the last door */
@@ -150,15 +163,19 @@ int   doorWait(const void *thread, int frames, bool fresh);
 bool viewRotY(float *rot);
 int  viewGone(bool again = false);             /* the view from behind: steps in which it didn't show her, since "mark"; again: count from here */
 int  viewHides();                              /* of seven places on her, how many something painted hides from it now */
+int  viewShows();                              /* of nine places on her, how many are in the picture now, whichever view or close look it is; 0: she isn't drawn */
 bool behindHer(const float *at);                /* the view from behind: she stands between the picture and this place, so nobody sees it */
 void viewHears(float *eye, float *rot);         /* in the two new views: where the picture is seen from, for sounds with a place */
 void viewLooks(float *yaw, float *pitch);       /* where the two new views look, radians */
 void lookFrom(float yaw, float pitch);
+int  viewOther(MagScene *scene, int view);      /* for one picture of a film: it is seen from there, and the game goes on with its own. The answer belongs into viewOwn() */
+void viewOwn(int was);
 std::string viewKept();         /* how it is turning on by itself just now, for a mark, and back to that */
 void        viewGive(const std::string &words);
 
 /* Is a wall between two points on the floor, at the height of a chest? */
 bool wallBetween(const float *a, const float *b);
+bool seenOver(const float *a, const float *b, float highA, float highB);      /* that wall is only furniture (what one bumps into is 2 m high for a bed, too), and from this height there one sees that height here (switch crouch) */
 /* From this point towards that one: how far before a wall or a piece of furniture, 0 to 1. */
 float freeShare(const float *from, const float *to);
 
@@ -175,6 +192,11 @@ struct EnemySign
     float    heard = 0.0f;
 };
 bool  thinks(int slot);
+void  knowsOfHer(unsigned oid, bool knows);             /* somebody who has just come: is he after her, or does he have to notice her first */
+const char *moodOf(unsigned oid, float *alert, int *head);      /* for tests; head: degrees his head is turned */
+void  lightHer(float how);                             /* for tests, until the next room */
+float lightOnHer();                                     /* 0 black, 1 as she is painted */
+float headOf(const DogActor *who);                      /* radians his head is turned to what he has seen or heard */
 
 /* It leaves the room. What 1.5 remembers of it goes too: the next one often gets its number and its place in memory. */
 void enemyGone(const EmyMain *who);
@@ -185,8 +207,10 @@ void  logMinds();
 
 /* Our own enemies in the room she is in (testroom.cpp): "imp", "pig", "goat" or "any". How many came. */
 unsigned bringOne(int kind, const float *at, float facing);         /* one of this kind of the disc's tables, right there; 0: it can't */
-int  bringEnemies(int count, const std::string &who, bool guard = false, const float *at = nullptr); /* at: x z, there and beside it */
+int  bringEnemies(int count, const std::string &who, bool guard = false, const float *at = nullptr, const float *facing = nullptr); /* at: x z, there and beside it */
        // guard: for tests, standing with their backs to her
+int         apartNow();                                                 /* so many of them stand where she couldn't walk to */
+std::string wouldStand(int count, int times, std::string *more, int *here, int *bad);        /* for tools/spots.py: how many of so many she couldn't walk to */
 void standGuard(bool on);
 bool  enemiesHeld();
 void  holdEnemies(bool on);     /* for tests: they come and do nothing yet */
@@ -201,6 +225,8 @@ void born(unsigned oid, int type, int kind, int group, const float *at);
 bool wasKilled(unsigned oid);
 bool isDead(const std::string &key);
 void saveAndLoad();                     /* for tests: here and now */
+void toTitle();                         /* the game's own title screen, as after dying in 2006 */
+bool atTitle();
 void deadTick(int slot);
 bool deadNone();
 void deadForget();
@@ -217,6 +243,7 @@ int  leftRoom(int item, bool make);     /* a full bag, and the story has a thing
 bool leftTakeUp(MagLifePC *pc);
 bool leftLies(const float *her, float *at);
 std::vector<std::array<float, 3>> leftLying();         /* all of them in this room */
+float leftLong();                                      /* the first of them, from one end to the other as it is drawn, cm; for tests */
 void leftPut(int item, const float *at);
 void leftInTheRoom();
 void leftLeaves();
@@ -236,9 +263,11 @@ void scenePad(BedPad *pad);
 bool sceneRuns();
 bool sceneOfStory();            // not a thing she picks up, which takes her over too; to be asked at every step
 void sceneFilePlays();
+bool sceneFile();               // a scene file moves the figures in this step
 bool sceneStands();
 void sceneFreezes(bool on);     /* a mark stops the game: a scene stops with it, its voice and sound as well */
 bool sceneHurries();
+void sceneTurnPages();          /* as START held: what runs is played to its end, unseen */
 void filmFits(float wide, float high, float *x0, float *y0, float *x1, float *y1);            /* a film fills a wide picture */
 bool hurries();                 /* as many steps as the PC can do: a scene skipped, a test, the change of rooms at a door */
 void sceneButtons(unsigned *buttons);
@@ -255,6 +284,7 @@ struct Threat
 bool                waits(int slot);
 bool                mustWait(int slot);
 void                letGo(int slot);                    /* something else decides for it from here on */
+bool                hunted();                           /* one of them hunts her, or she has her eye on a boss */
 int                 huntersAllowed();                   /* how many may know of her at once; a large number: all */
 void                fairTick();
 std::vector<Threat> threats();
@@ -277,6 +307,7 @@ void drawSigns();
 bool throughHerEyes(const DogActor *who);
 
 void softStick(unsigned char *x, unsigned char *y);
+float stickRound(unsigned char x, unsigned char y, int which, float old);       /* the stick's way across (0) or down (1), heard all round; old: as the game of 2006 hears it */
 
 /* What just happened, in the test window. */
 void note(const char *what);
@@ -300,9 +331,7 @@ struct Place
 };
 const std::vector<Place> &places();
 const Place *placeNear(const float *at);
-/* Neither ahead nor along the wall: past the edge then, if one of a few slanted steps is free. */
-bool slipPast(MagLifePC *pc, const float *from, const float *move, float *out);
-void unstick(MagLifePC *pc);
+void unstick(MagLifePC *pc);                    /* wedged in and pushing: a hand's breadth out of it */
 
 /* What dying costs (cost.cpp). costSaved, costLoaded: with every save image the game writes or reads. costOfDying: the moment
  * she dies; costAtTheDoor: once she stands at the door again, before that is saved; costInTheRoom, costLeaves: what lies there
@@ -380,6 +409,7 @@ struct Smooth
 };
 /* Our own models (models.cpp): the pack from the disc, or a new one with our picture and shape in it. */
 void *ownModel(const char *name, void *disc);
+bool  ownModelTaken(const char *name);                       /* ours was the last one that was loaded under this name */
 std::vector<unsigned char> ownFile(const char *name);        /* a file of ours in mods/ror15; empty when there is none */
 
 /* Doors without the black picture (beyond.cpp). */
@@ -398,9 +428,11 @@ bool          throughDoorway(const float *her, float *eye);         /* keeps the
 void          drawBeyond(i3dContext *ctx, I3dLayer *layer, const I3dView *view);
 void          beyondBehind(int from, const float *at, const float *way);    /* the room she comes from shows behind her, while its door stands open */
 void          beyondShut();
+bool          beyondOpens(unsigned oid);                            /* somebody else opens this door from the other side: the room he comes from shows behind it, until beyondShut. false: it can't */
 int           beyondSide(const void *root);                         /* 0: draw this model as it is; 3: it is the next room's sky */
 bool          skyPlanes(float planes[4][4]);                        /* where that one ends; false: nowhere */
 bool          beyondCut(int side, const float corner[3][3], float *keep);
+bool          beyondReaches(const float *from, const float *to);     /* a box of her own room: may beyondCut leave anything of it out? */
 void          beyondDrawn(int side, const float corner[3][3]);      /* for the tests: this one is drawn */
 float         beyondOver();                                         /* how far a piece that begins at the wall with the door reached into the other room, cm, since beyondMark */
 void          beyondMark();
@@ -434,12 +466,18 @@ int           roomsWaiting();
 /* after.cpp: some come after her through a door. */
 void          afterStep();
 bool          someoneComes();
+std::string   beyondShows();                          /* for the tests: the room that shows behind an open door, none: none does */
+bool          walksIn(int slot);                      /* this enemy is still on his way in through the door: his own mind rests */
+float         walkedIn();                             /* for the tests: how far he is on it, cm; -1: he waits behind the opening door; -2: nobody */
+float         comesLeaf();                            /* and how far it does now, while somebody comes or has just come through it */
+float         cameThrough();                          /* for the tests: how far the door stood open when the last one came in, degrees; -1: no leaf that turns */
 bool          doorSlams(bool pressed);                                          /* this press slams the door: it doesn't open */
 std::string   keyOfDead(unsigned oid);                              /* dead.cpp: who it is in its own room */
 void          isTheOne(unsigned oid, const std::string &key);       /* killed here, it is dead there */
 DogActor     *doorOpener();                                      /* she, while a door has her; else none */
 bool          atDoor();                                             /* one is opening, or its fade runs */
 bool          doorName(int room);                                   /* true: its name is shown once she is there */
+void          doorNameEnds();                                       /* gone at once: another chapter begins */
 void          doorStep();
 void          drawMelt();
 
@@ -449,6 +487,12 @@ bool          leavesMenu();                    // before a jump to a room: close
 int           sceneListTask();                 // the task of the list that is open (the gift door), or -1 (scenes.cpp)
 void          watchPicture(double gap);
 void          watchStep();
+struct Watched                                      /* for how many steps in a row now: no floor under her, sunk or in the air, not in the picture; and cuts of the camera in the last second */
+{
+    int out = 0, sunk = 0, unseen = 0, cuts = 0;
+    bool sure = false;                              /* a fault made on purpose: nobody asks the picture of the room whether it is so */
+};
+const Watched &watched();
 void          watchSeen(const void *pixels);
 void          watchCut();
 void          watchFile(const char *name);

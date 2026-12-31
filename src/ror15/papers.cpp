@@ -5,6 +5,7 @@
 #include "ror15/controls.h"
 #include "ror15/hunt.h"
 #include "ror15/ror15.h"
+#include "ror15/watches.h"
 #include "ror15/ui/slate.h"
 #include "ror15/ui/ui.h"
 
@@ -124,9 +125,14 @@ bool reads(std::istringstream &in)
     Paper p;
     if (!(in >> p.front))
         return false;
-    std::string rest, word;
+    std::string rest, word;                                     /* keeps: she has it in the later chapters, too */
     for (std::string what; in >> word;)
     {
+        if (word == "keeps")
+        {
+            p.keeps = true;
+            continue;
+        }
         if (word == "back" && in >> what)
             p.back = what;
         else if (word == "name" && in >> what)
@@ -154,7 +160,7 @@ std::vector<const Paper *> hers()
 {
     std::vector<const Paper *> all;
     for (const Paper &p : s_all.all)
-        if (!p.when.all.empty() && yard::holds(p.when))
+        if (!p.when.all.empty() && (p.keeps || !yard::later()) && yard::holds(p.when))
             all.push_back(&p);
     return all;
 }
@@ -254,7 +260,7 @@ void marks(int across, int down)
 
 ImVec2 paint(ImDrawList *draw, const std::string &name, ImVec2 c, float high, float alpha, float turn, float most, float narrow)
 {
-    ImTextureData *t = ui::photo(yard::folder() + name + ".png");
+    ImTextureData *t = ui::photo(yard::folder() + watches::picture(name) + ".png");
     if (t == nullptr)
         return ImVec2(0.0f, 0.0f);
     float wide = high * (float)t->Width / (float)t->Height;
@@ -323,8 +329,10 @@ void fan(ImDrawList *draw, ImVec2 a, ImVec2 b)
     const float high = b.y - a.y, u = slate::unit(a, b);
     for (std::size_t i = all.size(); i-- > 0;)                  /* the first one on top */
         paint(draw, all[i]->front, ImVec2(a.x + high * (0.085f + 0.022f * (float)std::min<std::size_t>(i, 6)), b.y - high * 0.15f), high * 0.17f, 1.0f, -0.14f + 0.10f * (float)std::min<std::size_t>(i, 6), high * 0.13f);
-    if (!all.empty())
-        sign(draw, ImVec2(a.x + high * 0.035f + 30.0f * u + slate::handWide("Papers", u), b.y - high * 0.035f), u, controls::SELECT, "Papers", 1.0f);
+    if (all.empty())
+        return;
+    const std::string what = yard::later() && all.size() == 1 ? all.front()->name : "Papers";     /* later on it is only the rabbit */
+    sign(draw, ImVec2(a.x + high * 0.035f + 30.0f * u + slate::handWide(what.c_str(), u), b.y - high * 0.035f), u, controls::SELECT, what.c_str(), 1.0f);
 }
 
 void beside(ImDrawList *draw, ImVec2 a, ImVec2 b, float part)

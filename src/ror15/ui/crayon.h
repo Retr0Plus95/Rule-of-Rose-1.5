@@ -68,6 +68,16 @@ void spotAt(const char *label, ImVec2 a, ImVec2 b);             // something dra
 bool findSpot(const std::string &label, ImVec2 *a, ImVec2 *b);
 std::vector<std::string> spotsLike(const std::string &label);      /* the labels on the screen that say this word and more */
 
+/* For a controller in the drawer (launcher.cpp): what stood there in the last picture, and a slider moved by a twentieth. */
+struct Seen
+{
+    std::string label;
+    ImVec2      a, b, clip_a, clip_b;           /* clip: the part of its page that is seen */
+    bool        slides;
+};
+std::vector<Seen> seen();
+void              nudge(const std::string &label, int by);
+
 } // namespace ror15::crayon
 
 #endif

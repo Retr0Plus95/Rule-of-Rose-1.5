@@ -2,7 +2,7 @@
  * switch lock_on is off. A header of its own: who asks here is built again, nobody else. */
 #pragma once
 
-class MagLifePC;
+struct MagLifePC;
 struct BedPad;
 struct UtlEnemyInfoBuf;
 

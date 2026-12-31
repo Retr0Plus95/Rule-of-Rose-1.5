@@ -1,0 +1,46 @@
+title Knocked down
+about One holds her, another one strikes her down: the blow tears her out of his hands. The stick rolls her away between them, and she is on her feet again after two seconds.
+about In 2006 he went down with her, lay under her, and still had her when she stood.
+ask room 3 3 step 3016
+ask set fall_frees = 0
+ask her life 3000
+ask wait 0.1
+ask her at 700 -560
+ask lead caught 90
+ask until fall.held is 1 within 90
+ask lead caught
+ask close hip 90 40 330
+ask wait 2
+show 2006: he has gone down with her
+ask wait 3
+show 2006: and she gets up with him on her back
+ask room 3 3 step 3016
+ask her life 3000
+ask wait 0.1
+ask her at 700 -560
+ask lead caught 90
+ask until fall.held is 1 within 90
+ask lead caught
+ask close hip 90 40 330
+ask wait 0.2
+show The blow tears her out of his hands, and he stumbles aside
+ask until her.tumbles is rolls within 1
+ask wait 0.1
+show She rolls the way the stick points
+ask wait 0.1
+show Over her head, between their legs
+ask until her.tumbles is rises within 1
+show Onto her hands and one knee
+ask until her.state < 7 within 1
+show And stands free
+ask room 1 168
+ask her at 900 1500 facing 900 2500
+ask wait 1
+ask her down face
+ask hold toward 1900 1500 run
+ask close hip 90 45 330
+ask until her.tumbles is rolls within 1
+ask wait 0.2
+show Over her side
+ask wait 0.17
+show And round

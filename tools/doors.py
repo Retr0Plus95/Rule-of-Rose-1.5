@@ -13,6 +13,8 @@ Usage:
     python3 tools/doors.py leaves 1 2 3 4 5       a look into every room of these chapters: which door stands where, for the game (src/ror15/doors_leafs.inc)
     python3 tools/doors.py loud           how loud a door is at every pace, from both sides. Nothing is heard: a silent game writes its sound into a file
     python3 tools/doors.py loose 1 2 3 4 5        the same for what lies and stands about in every room (src/ror15/rooms_loose.inc)
+    python3 tools/doors.py across 1 2 3 4 5       which open leaf stands across a way to another door or place of its room, how far it can be pushed on, and how long
+                                          she hangs on it, walking and running: tests/leaves.tsv. --was: with doors that don't give way, for the columns of before
     python3 tools/doors.py test 3:3 1:168 only from these chapters and rooms on (through takes them too)
     ... --rosepan FOLDER                  with the game that is built there
 
@@ -215,8 +217,8 @@ def joined(starts: list[tuple[str, int]], rosepan: str | None = None) -> int:
           f"{worst(7):.0f} ms the longest picture, {sum(int(d[8]) for d in good)} pictures melted, "
           f"she is {max((float(d[9] or 0) for d in good), default=0.0):.0f} cm in a leaf at most.")
     for d in doors:
-        if d[11] != "one place" or float(d[5]) > 14 or float(d[6]) > 20 or int(d[8]) or float(d[9] or 0) > 3:
-            print(f"  {d[0]}:{d[1]} at {d[2]} {d[3]} to {d[4]}: {d[11]}, body {d[5]}, eye {d[6]}, melts {d[8]}, in the leaf {d[9]} {d[10]}")
+        if d[11] != "one place" or float(d[5]) > 14 or float(d[6]) > 20 or int(d[8]) or float(d[9] or 0) > 3 or float(d[7]) > 1000:
+            print(f"  {d[0]}:{d[1]} at {d[2]} {d[3]} to {d[4]}: {d[11]}, body {d[5]}, eye {d[6]}, longest picture {float(d[7]):.0f} ms, melts {d[8]}, in the leaf {d[9]} {d[10]}")
     print(f"{len(shut)} stayed shut:", " ".join(f"{c}:{r}@{x},{z}" for c, r, x, z in shut))
     return 0
 
@@ -328,6 +330,69 @@ def leaves(chapters: list[int]) -> int:
     return 0
 
 
+ACROSS = Path(__file__).resolve().parent.parent / "tests/leaves.tsv"
+OPENS = re.compile(r"(\w+) at (-?\d+) (-?\d+) opens (\w+), (\d+) degrees, room for (\d+)")
+WAY = re.compile(r"across to (door \w+|place \d+) at (-?\d+) (-?\d+) by (-?\d+) (-?\d+)")
+
+
+def hangs(one: game.Game, room: str, door: tuple[int, int], oid: str, by: tuple[int, int], pace: str, gives: bool) -> tuple[float, float]:
+    """She goes out of this door straight to there: seconds in which she hardly gets on, and how far she was in the leaf, cm."""
+    orders = ["let go", room, "set view = behind", "set stealth = 0", "her unhurt on", f"set door_gives = {int(gives)}", f"leaf open {oid}", "wait 0.1", "mark", f"hold toward {by[0]} {by[1]} {pace}"]
+    for _ in range(30):
+        orders += ["wait 0.1", "facts her.x", "facts her.z", "facts door.in"]
+    now, ways = {}, []
+    for order, _, _, listed in one.ask([*orders, "let go"], 60.0):
+        for line in listed:
+            if found := re.match(r"\s*(her\.x|her\.z|door\.in) is (-?[\d.]+)", line):
+                now[found[1]] = float(found[2])
+        if order == "facts door.in" and len(now) == 3:
+            ways.append((now["her.x"], now["her.z"], now["door.in"]))
+    stood, deep, usual = 0, 0.0, 21.0 if pace == "walk" else 42.0          # cm in a tenth of a second
+    for i, (was, at) in enumerate(zip(ways, ways[1:])):
+        deep = at[2]
+        if math.dist(at[:2], door) > 170 or math.dist(at[:2], by) < 45:     # past the leaf, or there
+            break
+        stood += i >= 2 and math.dist(was[:2], at[:2]) < usual / 3          # she sets off from standing
+    return stood / 10, deep
+
+
+def across(chapters: list[int], gives: bool) -> int:
+    """The open leaf of every door that opens into the room: does it stand in a way from there?"""
+    import rooms                                        # noqa: PLC0415
+    one, names, rows, doors = game.Game("leaves"), rooms.load(), [], 0
+    kept = {tuple(line.split("\t")[:4]): line.split("\t") for line in ACROSS.read_text().splitlines()[1:]} if ACROSS.is_file() else {}
+    for chapter in chapters:
+        for number in sorted(r for c, r in names if c == chapter):
+            one.open()
+            here = f"room {chapter} {number}"
+            try:
+                oids = [m[1] for _, _, _, listed in one.ask(["fast on", here, "doors"], 40.0) for text in listed if (m := LEAF.search(text)) and m[9] == "seen"]
+                said = [listed for order, _, _, listed in one.ask([o for oid in oids for o in (f"leaf open {oid}", "wait 0.1", "leaf ways")], 40.0) if order == "leaf ways"] if oids else []
+                for listed in said:
+                    leaf = OPENS.search(listed[0]) if listed else None
+                    if not leaf or leaf[4] != "in":
+                        continue
+                    doors += 1
+                    met = [m for text in listed if (m := WAY.search(text))]
+                    for way in {(m[4], m[5]): m for m in reversed(met)}.values():      # one push of the stick for all that lie behind the same corner
+                        by = (int(way[4]), int(way[5]))
+                        key = (str(chapter), str(number), f"{leaf[2]} {leaf[3]}", f"{by[0]} {by[1]}")
+                        old = kept.get(key, [*key, *[""] * 9])
+                        old[4:7] = [way[1].split()[0], leaf[5], leaf[6]]
+                        seen = [hangs(one, here, (int(leaf[2]), int(leaf[3])), leaf[1], by, pace, gives) for pace in ("walk", "run")]
+                        at = 10 if gives else 7
+                        old[at:at + 3] = [f"{seen[0][0]:.1f}", f"{seen[1][0]:.1f}", f"{max(s[1] for s in seen):.0f}"]
+                        kept[key] = old
+                        rows.append(key)
+                        print("\t".join(old), flush=True)
+            except (OSError, ConnectionError):
+                print(f"{here}: no answer", flush=True)
+                one.stop()
+    ACROSS.write_text("\n".join(["chapter\troom\tdoor\tway by\tto a\topen\troom for\twalk before\trun before\tin before\twalk\trun\tin", *("\t".join(v[:13]) for _, v in sorted(kept.items(), key=lambda kv: [int(x) for x in " ".join(kv[0]).split()]))]) + "\n")
+    print(f"{doors} doors open into a room; {len(rows)} ways lead across a leaf, from {len({r[:3] for r in rows})} doors: {ACROSS.relative_to(ROOT)}")
+    return 0
+
+
 def loose(chapters: list[int]) -> int:
     """What lies about in every room when a chapter begins there."""
     def line(chapter: int, room: int, text: str) -> str:
@@ -410,6 +475,8 @@ def main(words: list[str]) -> int:
         return story_doors([int(w) for w in words[1:] if w.isdigit()] or [1, 2, 3, 4, 5], paces, only)
     if words[:1] == ["leaves"]:
         return leaves([int(w) for w in words[1:]] or [1, 2, 3, 4, 5])
+    if words[:1] == ["across"]:
+        return across([int(w) for w in words[1:] if w.isdigit()] or [1, 2, 3, 4, 5], "--was" not in words)
     if words[:1] == ["loose"]:
         return loose([int(w) for w in words[1:]] or [1, 2, 3, 4, 5])
     if words[:1] == ["loud"]:

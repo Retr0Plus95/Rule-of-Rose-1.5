@@ -17,7 +17,9 @@ wait 0.2
 let go
 press CROSS 1
 until said has slams the door within 1
-wait 1
+wait 0.6
+expect door.leaf < 1
+wait 0.4
 expect room is 171
 hold LSUP
 wait 1.2

@@ -1,0 +1,30 @@
+# One holds her and she throws him off: her weapon stays up while he lies there, and until he stands again, though everybody else is dead (774).
+room 3 3 step 3016
+set view = behind
+her holds iron pipe
+her life 3000
+wait 0.1
+her at 700 -560
+lead caught
+until her.held > 0 within 60
+enemy dies but 1
+expect enemies is 1
+until her.held is 0 within 10
+lead off
+her unhurt on
+hold R1
+until her.state is 5 within 3
+expect enemy.state is 3
+expect enemies is 1
+expect her.low is 0
+wait 1
+expect her.low is 0
+wait 1
+expect her.low is 0
+wait 1
+expect her.low is 0
+# he stands and is after her again
+wait 1
+expect her.low is 0
+expect enemies is 1
+let go

@@ -24,6 +24,10 @@ Body seen(DogActor *she, const bones::M *all);  /* as she stands there now */
 Body mixed(const Body &a, const Body &b, float t);                      /* below 0: away from b, over 1: beyond it */
 /* The other way round, above her hips: what her right arm did her left one does. Her legs stay as they are. */
 Body mirrored(const Body &body, const Body &rest);
+Body otherSide(const Body &body);                /* all of her, her legs and her skirt too: what lay to her right lies to her left */
+/* The same joint by joint, each bone as it hangs on the one above it: for two poses that lie or stand quite differently. root: how her middle lies then */
+Body jointly(const Body &a, const Body &b, float t, const bones::R &root);
+float lowest(DogActor *she, const bones::M *all);                       /* how low she reaches, with the flesh on her bones: y of her model, down is more */
 void wears(DogActor *she, bones::M *all, const Body &body);             /* all of her above the hips; her legs go along */
 void walksOn(DogActor *she, bones::M *all, const Body &body);           /* and her legs with the cloth over them */
 void arm(Body &body, int side, const Body &from);                       /* this arm as "from" has it, seen from her chest */

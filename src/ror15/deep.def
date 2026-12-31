@@ -1,0 +1,70 @@
+/* Heavier sounds when she hits (deep.cpp). For each kind of weapon three to choose from: as in 2006, deeper, deepest. tools/deep.py makes files to listen to
+ * out of this list and measures them: change a number, call it, listen.
+ *
+ *     KIND(name, "what the page says", "example", "its sound")
+ *         name     its number in feel.def: 0 as in 2006, 1 deeper, 2 deepest
+ *         example  what is heard when one tries it on the page, and in the file
+ *     HOLDS(item, name)            what she holds, and its kind. What isn't in the list (guns) sounds as in 2006
+ *     DEEP(name, step, own, own loud, "under", pitch, loud)
+ *         Two sounds lie under the one of 2006, each once for a hit:
+ *         own      its own sound again, so deep: 1 would be as high as it is
+ *         own loud beside the one of 2006: 1 as loud as that
+ *         under    a dull one for what is hit: somebody in clothes, wood, stone. Its pitch, and how loud beside the one of 2006
+ *     PART(name, number, "what it means") */
+KIND(hit_hands,   "Bare hands and feet",       "bare hands", "hand_flush_push")
+KIND(hit_small,   "Knives, scissors, fork",    "knife",      "knife_meat_hit")
+KIND(hit_blades,  "Sickle and rapier",         "rapier",     "rapier_meat_hit")
+KIND(hit_sticks,  "Broom, mop and stick",      "stick",      "meat_hit")
+KIND(hit_iron,    "Iron pipe and saw",         "iron pipe",  "pipe_hit")
+KIND(hit_hammers, "Hammers",                   "big hammer", "pipe_hit")
+KIND(hit_axes,    "Axes and shovel",           "ax",         "axe_hit")
+KIND(hit_wood,    "Any of them against wood",  "iron pipe",  "emy_z_drop_metal_w")
+KIND(hit_stone,   "Any of them against stone", "iron pipe",  "emy_z_drop_metal_c")
+
+HOLDS(1,     hit_hands)
+HOLDS(0xa41, hit_small)
+HOLDS(0xa40, hit_small)
+HOLDS(0xa2d, hit_small)
+HOLDS(0xa2e, hit_small)
+HOLDS(0xa36, hit_small)
+HOLDS(0xa37, hit_small)
+HOLDS(0xa38, hit_small)
+HOLDS(0xa2f, hit_blades)
+HOLDS(0xa34, hit_blades)
+HOLDS(0xa3b, hit_blades)
+HOLDS(0xa27, hit_sticks)
+HOLDS(0xa26, hit_sticks)
+HOLDS(0xa25, hit_sticks)
+HOLDS(0xa3d, hit_sticks)
+HOLDS(0xa39, hit_iron)
+HOLDS(0xa2a, hit_iron)
+HOLDS(0xa28, hit_hammers)
+HOLDS(0xa44, hit_hammers)
+HOLDS(0xa3a, hit_axes)
+HOLDS(0xa29, hit_axes)
+HOLDS(0xa3c, hit_axes)
+
+/* somebody in clothes: a kick into a body, deep and dull */
+DEEP(hit_hands,   1, 0.68f, 0.65f, "meat_kick_low", 0.45f, 0.35f)
+DEEP(hit_hands,   2, 0.50f, 0.90f, "meat_kick_low", 0.38f, 0.45f)
+DEEP(hit_small,   1, 0.72f, 0.45f, "meat_kick_low", 0.60f, 0.35f)
+DEEP(hit_small,   2, 0.55f, 0.55f, "meat_kick_low", 0.45f, 0.65f)
+DEEP(hit_blades,  1, 0.75f, 0.55f, "meat_kick_low", 0.60f, 0.30f)
+DEEP(hit_blades,  2, 0.58f, 0.75f, "meat_kick_low", 0.60f, 0.50f)
+DEEP(hit_sticks,  1, 0.72f, 0.60f, "meat_kick_low", 0.70f, 0.35f)
+DEEP(hit_sticks,  2, 0.55f, 0.75f, "meat_kick_low", 0.52f, 0.65f)
+DEEP(hit_iron,    1, 0.70f, 0.50f, "meat_kick_low", 0.60f, 0.35f)
+DEEP(hit_iron,    2, 0.52f, 0.60f, "meat_kick_low", 0.45f, 0.65f)
+DEEP(hit_hammers, 1, 0.64f, 0.55f, "meat_kick_low", 0.55f, 0.45f)
+DEEP(hit_hammers, 2, 0.46f, 0.65f, "meat_kick_low", 0.38f, 0.80f)
+DEEP(hit_axes,    1, 0.68f, 0.55f, "meat_kick_low", 0.55f, 0.45f)
+DEEP(hit_axes,    2, 0.50f, 0.65f, "meat_kick_low", 0.40f, 0.85f)
+/* a door or a wall of wood: a kick against a wall of boards; stone: a fist on a wall */
+DEEP(hit_wood,    1, 0.75f, 0.60f, "ev2_kick_wall", 0.90f, 0.40f)
+DEEP(hit_wood,    2, 0.55f, 0.80f, "ev2_kick_wall", 0.65f, 0.75f)
+DEEP(hit_stone,   1, 0.70f, 0.15f, "ev2_hit_wall",  0.90f, 0.60f)
+DEEP(hit_stone,   2, 0.50f, 0.20f, "ev2_hit_wall",  0.60f, 1.00f)
+
+PART(KILLS,       1.3f, "both are so much louder when the blow kills or was drawn back all the way")
+PART(WALLS_MOST, 80.0f, "of 127: against a wall they are reckoned from no louder a blow than that, or a big hammer would be more than the loudspeaker can do")
+PART(TRIED_WALL, 76.0f, "how loud the wall is on the page Feel: the iron pipe of clash.def")

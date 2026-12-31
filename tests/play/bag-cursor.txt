@@ -1,0 +1,25 @@
+# The bag remembers where the cursor stood when it was shut. The thirteenth place, beside the others, is only left with left and right: whoever chose something in the next test pressed up for ever (772).
+room 1 199 step 1001
+wait 0.5
+her has a2f
+press START 4
+wait 1.5
+press LEFT 2
+wait 0.5
+press DOWN 2
+wait 0.5
+press DOWN 2
+wait 0.5
+press RIGHT 2
+wait 0.5
+choose sickle
+press CIRCLE 3
+wait 1.5
+# and the next test begins with the first place again
+room 1 199 step 1001
+wait 0.5
+her has a2f
+press START 4
+wait 1.5
+choose sickle
+expect menu is 10000       # it was chosen, and she is still in the bag

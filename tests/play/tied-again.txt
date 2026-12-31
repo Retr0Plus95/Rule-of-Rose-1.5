@@ -1,0 +1,25 @@
+# Chapter 5 begins with her tied to a post, and while she calls, the buttons move Brown: the game's own "player" is the dog. A save from there had his number in
+# her place, and loading it stopped the game, not every time: only a copy of the game that watches its memory sees it always (872). This one shows that she still gets loose.
+room 4 54 step 4027
+touch b928
+on skip
+expect chapter is 5
+expect room is 193
+expect step is 5002
+wait 3
+reload
+wait 3
+on skip
+expect step is 5002
+wait 3
+press CIRCLE 3
+wait 9
+press CIRCLE 3
+wait 9
+press CIRCLE 3
+wait 9
+on skip
+expect step is 5003
+door to 191
+on skip
+expect room is 191

@@ -1,6 +1,7 @@
 /* The Build tab of the Play page: the game stands still, the camera flies with the mouse, and furniture is dragged from the strip of photos under the
  * picture into the room. What is in the room and the settings of the picked thing stand in the drawer. F4 goes between building and playing. Every change
  * that is good is written into the room's file at once (furnish.h). */
+#include "ror15/home.h"
 #include "ror15/debug.h"
 #include "ror15/feel.h"
 #include "ror15/furnish.h"
@@ -62,7 +63,7 @@ const std::vector<Known> &known()
     if (SDL_GetTicks() < s_looked + 2000 && s_looked != 0)
         return s_known;
     s_looked = SDL_GetTicks();
-    const char       *folder = std::getenv("ROR15_THINGS");
+    const char       *folder = home::setting("ROR15_THINGS");
     const std::string path = std::string(folder != nullptr ? folder : "") + "/list.tsv";
     std::error_code   ec;
     const auto        time = std::filesystem::last_write_time(path, ec);
@@ -88,7 +89,7 @@ std::string pictureOf(const std::string &what)
 {
     std::string name = what;
     std::replace(name.begin(), name.end(), '/', '_');
-    const char *folder = std::getenv("ROR15_THINGS");
+    const char *folder = home::setting("ROR15_THINGS");
     return std::string(folder != nullptr ? folder : "") + "/pictures/" + name + ".png";
 }
 

@@ -1,4 +1,10 @@
+#include "ror15/notice.h"
+#include "ror15/salon.h"
+#include "ror15/home.h"
+#include "ror15/tumble.h"
 #include "ror15/controls.h"
+#include "ror15/crouch.h"
+#include "ror15/markkey.h"
 #include "ror15/brawl.h"
 #include "ror15/blows.h"
 #include "ror15/tuned.h"
@@ -12,6 +18,7 @@
 #include "ror15/dens.h"
 #include "ror15/begs.h"
 #include "ror15/lastly.h"
+#include "ror15/launcher.h"
 #include "ror15/kept.h"
 #include "ror15/doorway.h"
 #include "ror15/feel.h"
@@ -25,6 +32,7 @@
 #include "ror15/ask.h"
 #include "ror15/swing.h"
 #include "ror15/sewing.h"
+#include "ror15/sick.h"
 #include "ror15/yard.h"
 
 #include <SDL3/SDL_keyboard.h>
@@ -160,6 +168,7 @@ float turned(int left)
 }
 float s_seen[3];        // where she was last frame: a jump means a new room or a scripted move
 int   s_settle;         // frames the view still follows her heading after one
+int   s_rests;          // for tests, viewRests(): pictures in which everything in the view is where it wants to be
 
 /* The dodge: STEP frames of moving, the first few of them untouchable, then a rest before she can act. A hit that
  * misses because of it takes the rest away: good timing earns the first strike. The numbers are in chain.def. */
@@ -232,7 +241,12 @@ namespace
 {
 Feel        s_feel, s_fileFeel;
 bool        s_testFeel;         // a test plays with its own numbers
-const char *s_feelPath = std::getenv("ROR15_FEEL");
+/* Asked when it is needed: before main the folders aren't known yet. */
+const char *feelPath()
+{
+    static const char *const s_path = home::setting("ROR15_FEEL");
+    return s_path;
+}
 }
 
 Feel presetFeel(bool modern, const Feel &now)
@@ -242,6 +256,9 @@ Feel presetFeel(bool modern, const Feel &now)
     out.endless_breath = now.endless_breath;
     out.record_sessions = now.record_sessions;          /* these two are tools, no part of how it plays */
     out.controls = now.controls;
+    out.controls_form = now.controls_form;
+    out.controls_size = now.controls_size;
+    out.controls_strength = now.controls_strength;
     for (const Number &n : NUMBERS)
         if (std::strncmp(n.name, "view_", 5) == 0)
             out.*n.value = now.*n.value;
@@ -309,11 +326,11 @@ void endTestFeel()
 
 void saveFeel()
 {
-    if (s_feelPath == nullptr || s_testFeel)
+    if (feelPath() == nullptr || s_testFeel)
         return;
     std::string           all;
     std::set<std::string> there;
-    std::ifstream         in(s_feelPath);
+    std::ifstream         in(feelPath());
     for (std::string line; std::getline(in, line);)
     {
         char name[64] = "";
@@ -353,15 +370,15 @@ void saveFeel()
         all += line + help + "\n";
     }
     /* whole or not at all: the game reads it while it runs */
-    const std::string fresh = std::string(s_feelPath) + ".new";
+    const std::string fresh = std::string(feelPath()) + ".new";
     std::ofstream     out(fresh);
     out << all;
     out.close();
     std::error_code ec;
     if (out)
-        std::filesystem::rename(fresh, s_feelPath, ec);
+        std::filesystem::rename(fresh, feelPath(), ec);
     if (!out || ec)
-        std::fprintf(stderr, "ror15: %s wasn't saved\n", s_feelPath);
+        std::fprintf(stderr, "ror15: %s wasn't saved\n", feelPath());
 }
 
 void nextView()
@@ -378,18 +395,18 @@ const Feel &feel()
     static Clock::time_point               s_next;
     static std::filesystem::file_time_type s_time;
 
-    if (s_feelPath != nullptr && !s_testFeel && Clock::now() >= s_next)
+    if (feelPath() != nullptr && !s_testFeel && Clock::now() >= s_next)
     {
         s_next = Clock::now() + std::chrono::seconds(1);
         std::error_code ec;
-        const auto      t = std::filesystem::last_write_time(s_feelPath, ec);
+        const auto      t = std::filesystem::last_write_time(feelPath(), ec);
         if (!ec && t != s_time)
         {
             s_time = t;
-            std::ifstream in(s_feelPath);
+            std::ifstream in(feelPath());
             std::set<std::string> named;                /* what it doesn't name is as in 1.5, and ROR writes it down there */
             s_feel = readFeel(in, presetFeel(true, Feel()), nullptr, &named);
-            static const bool s_station = std::getenv("ROR15_STATION") != nullptr;
+            static const bool s_station = home::setting("ROR15_STATION") != nullptr;
             if (s_station && !named.empty() && std::any_of(std::begin(NUMBERS), std::end(NUMBERS), [&](const Number &k) { return named.count(k.name) == 0; }))
                 saveFeel();
         }
@@ -397,12 +414,13 @@ const Feel &feel()
     return s_feel;
 }
 
+TUNED float DANGER_TURNS = 2.2f;          /* somebody is after her: turning right round she is as quick as before turn_even */
 float motionSpeed(const MagLifeControlChara *who, const char *name)
 {
     if (who != &g_magSystem.m_scene.m_pc)
         return 1.0f;
     if (std::strstr(name, "turn_r180") != nullptr)
-        return std::max(feel().turn_animation, 0.5f);
+        return std::max(feel().turn_animation, feel().turn_even != 0.0f && feel().turn_animation > 1.0f && notice::danger() ? DANGER_TURNS : 0.5f);
     if (std::strncmp(name, "run", 3) == 0)
         return feel().run_speed * moves::run();
     if (std::strncmp(name, "walk", 4) == 0)
@@ -439,7 +457,8 @@ void freshBreath()
     MagLifePC &pc = g_magSystem.m_scene.m_pc;
     pc.m_stamina = s_before = FULL;
     pc.m_stamina_tick = s_pause = 0;
-    s_part = 0.0f;
+    s_part = s_longer = 0.0f;
+    moves::tired({ false, 0 });
     s_fear = 0;
     s_calm = 1000;
 }
@@ -535,8 +554,7 @@ void breathe(MagLifePC *pc, BedPad *pad)
     moves::chosen(pad);
     s_controlFrame = gameStep();
     s_door = 0;                         /* she can move: whatever door it was, it's over */
-    if (pad->m_trig & 4)                /* R3, which the game itself has no use for */
-        nextView();
+    crouch::step(pc, (pad->m_trig & 4) != 0, !markkey::r3IsPad());       /* R3, which the game itself has no use for */
     const Feel &f = feel();
     moves::buttons(pc, pad, s_sprint);
     lowers(pc, pad);
@@ -637,9 +655,28 @@ bool turnAround(MagLifePC *pc, BedPad *pad)
     }
     if (s_left == 0)
     {
-        bool go = false;
+        if (!moves::taps() && s_held < 0 && about::thrown(pc, pad))
+            return true;
+        bool       go = false;
+        const bool here = about::mayHere(pc);
         if (moves::taps() && standing)
             go = true;
+        else if (moves::taps() && here)             /* she turns where she is, and then goes the other way. The classic view: the stick means that until it is let go */
+        {
+            const float faces = pc->m_actor->m_rotate[1], off = moves::freeEyes() ? 0.0f : wrap(moves::stickHeading(pc) - faces);
+            if (!s_active)
+            {
+                s_flip = !s_flip;
+                s_flipStick = std::atan2(pc->m_stick_x, pc->m_stick_y);
+                pc->m_stick_roty = wrap(pc->m_stick_roty + PI);
+                if (pc->m_stick_roty >= PI)
+                    pc->m_stick_roty = -PI;
+            }
+            else
+                s_flip = false;
+            about::here(pc, pad, PI + (std::fabs(off) < 1.0f ? off : 0.0f));       /* into the way she was turning to already */
+            return true;
+        }
         else if (moves::taps() && s_active)         /* she runs where the view looks: it turns, and she with it */
         {
             s_flip = false;
@@ -684,6 +721,11 @@ bool turnAround(MagLifePC *pc, BedPad *pad)
         }
         if (!go)
             return false;
+        if (here)
+        {
+            about::here(pc, pad, PI);
+            return true;
+        }
         note("turns around");
         controls::did(controls::TURN_DOES);
         lockon::turnsAway();
@@ -742,6 +784,8 @@ void viewAlone()
 
 float runsFrom(bool running)
 {
+    if (crouch::on())                   /* down there she only walks */
+        return 2.0f;
     const float from = feel().run_from;
     return from >= 0.97f ? 0x1.f0a3d6p-1f : running ? from - 0.1f : from;
 }
@@ -771,7 +815,9 @@ void leanTick()
         s_lean = 0.0f;
     s_who = she;
     const bool  runs = g_magSystem.m_scene.m_pc.m_state == 3 && gameStep() - s_steered <= 1;
-    const float want = runs ? std::clamp(s_rate * 0.75f, -0.13f, 0.13f) * feel().turn_lean : 0.0f;
+    const bool  calm = feel().turn_calm != 0.0f;
+    const float most = calm ? 0.13f + 0.08f * std::clamp((moves::run() - 1.0f) * 3.3f, 0.0f, 1.0f) : 0.13f;                /* sprinting she leans twelve degrees */
+    const float want = runs ? std::clamp(s_rate * (calm ? 0.75f + 1.6f * (most - 0.13f) / 0.08f : 0.75f), -most, most) * feel().turn_lean : 0.0f;
     if (she == nullptr || (want == 0.0f && s_lean == 0.0f))
         return;
     s_lean += (want - s_lean) * 0.22f;
@@ -780,6 +826,12 @@ void leanTick()
     she->m_rotate[2] = s_lean;
     she->m_dirty = 1;
 }
+
+TUNED float SPRINT_TURNS = 0.36f, RUN_TURNS = 0.36f, OLD_TURNS = 0.55f;          /* how fast she turns sprinting, and running; running before turn_even */
+TUNED float RUN_GAIN = 0.18f, SETS_TURNS = 0.85f, SETS_GAIN = 0.4f;      /* running: this part of what is left in each step, so that keys pressed one after the other make one even curve (932). Setting off she turns first, quickly (930) */
+TUNED float SHARPER = 1.2f;               /* a stick thrown far round asks for a tight turn, one led round for a wide one: sprinting, 140 degrees took her 175 cm aside, behind the furniture */
+TUNED float WALK_TURNS = 0.5f, SETS_WALKING = 0.9f, HARD_TURNS = 0.36f;        /* the same walking: at 15 degrees a step she spun on the spot while her legs walked (941); and sprinting */
+TUNED int   SETS_OFF_LONG = 9;                              /* steps */
 
 float turnLimit(float original, float d)
 {
@@ -791,11 +843,19 @@ float turnLimit(float original, float d)
         /* she gets into the turn and out of it again, and at a run it is a curve */
         const bool  runs = g_magSystem.m_scene.m_pc.m_state == 3;
         const bool  tight = moves::corners();
-        const float most = original * speed * (tight ? 1.25f : runs ? 0.55f : 0.9f), want = std::clamp(d * (tight ? 0.5f : 0.25f), -most, most);
+        /* sprinting she went round a corner of 60 degrees in seven steps, a quarter of a second, and hardly leant (920): the faster she is, the wider the curve */
+        const float hard = runs && !tight && feel().turn_calm != 0.0f && feel().sprint_speed > 1.0f ? std::clamp((moves::run() - 1.0f) / (feel().sprint_speed - 1.0f), 0.0f, 1.0f) : 0.0f;
+        const bool  even = !tight && feel().turn_even != 0.0f;
+        static int  s_setOff = -100;
         if (gameStep() - s_steered > 2)
-            s_rate = 0.0f;
+            s_rate = 0.0f, s_setOff = std::hypot(moves::pace()[0], moves::pace()[1]) < 4.0f ? gameStep() : -100;       /* out of a step aside she is on her way already */
+        const bool  sets = even && gameStep() - s_setOff < SETS_OFF_LONG;
+        const float run = even ? RUN_TURNS : OLD_TURNS, hardest = even ? HARD_TURNS : SPRINT_TURNS;
+        const float sharper = even && runs ? 1.0f + std::clamp((std::fabs(d) - 1.2f) * SHARPER, 0.0f, 0.6f) : 1.0f;
+        const float most = sharper * original * speed * (tight ? 1.25f : sets ? (runs ? SETS_TURNS : SETS_WALKING) : runs ? run - (run - hardest) * hard : even ? WALK_TURNS : 0.9f);
+        const float want = std::clamp(d * (tight ? 0.5f : sets ? SETS_GAIN : even ? RUN_GAIN : 0.25f - 0.07f * hard), -most, most);
         s_steered = gameStep();
-        s_rate += (want - s_rate) * (tight ? 0.8f : runs ? 0.4f : 0.55f);
+        s_rate += (want - s_rate) * (tight ? 0.8f : sets ? 0.6f : even ? 0.35f : runs ? 0.4f : 0.55f);
         s_sharp = runs && !tight ? std::clamp((std::fabs(d) - 0.5f) * 0.4f, 0.0f, 0.35f) : 0.0f;
         return s_rate * d <= 0.0f ? 0.0f : std::min(std::fabs(s_rate), std::fabs(d));
     }
@@ -808,6 +868,11 @@ void keepTime()
     static Clock::time_point s_due;
     constexpr auto           PERIOD = std::chrono::nanoseconds(1000000000 / 60);
     const auto               now = Clock::now();
+    if (hurries())                          /* nobody looks at an even beat then */
+    {
+        s_due = now;
+        return;
+    }
     /* a little earlier each time: after a late one, the beat finds back to as early as the game allows */
     s_due += PERIOD - std::chrono::microseconds(30);
     if (now < s_due && s_due - now < PERIOD)
@@ -1155,6 +1220,46 @@ void drawnAgain()
     s_again++;
 }
 
+static int s_begins;
+
+static std::vector<void (*)()> &forgotten()
+{
+    static std::vector<void (*)()> s_all;
+    return s_all;
+}
+
+int sinceBegin()
+{
+    return gameStep() - s_begins;
+}
+
+void stepsBegin()
+{
+    s_begins = gameStep();
+    for (void (*what)() : forgotten())
+        what();
+}
+
+Forgets::Forgets(void (*what)())
+{
+    forgotten().push_back(what);
+}
+
+/* Both counts, with and without the pictures of the same step once more; never back. */
+void stepsRound()
+{
+    constexpr int ROUND = 1440, SECONDS = 900;
+    s_again -= s_again % ROUND;
+    g_magSystem.m_frame += (ROUND - g_magSystem.m_frame % ROUND) % ROUND;
+    g_gamMan.m_vcount += (SECONDS - g_gamMan.m_vcount % SECONDS) % SECONDS;     /* the clock of the scripts and the enemies: every 25, 60 and 180 of them something is looked at */
+}
+
+void sameLuck()
+{
+    utlRandSeed(0x15151515);
+    std::srand(1515);
+}
+
 DogActor *doorOpener()
 {
     return s_door != 0 ? s_doorActor : nullptr;
@@ -1354,6 +1459,23 @@ void softStick(unsigned char *x, unsigned char *y)
     *y = (unsigned char)(FULL + std::trunc(down * part));
 }
 
+/* The game of 2006 takes a quarter away from each side of the stick by itself: a small push is nothing at all, and a push 20 degrees beside straight on
+ * becomes one of 8. Turning the stick evenly in a circle she stood still at each of the four sides and hurried across the slants between them. Here the
+ * whole push counts, not its two parts. From half way on it is as strong as it was, so she walks and runs where she did. */
+float stickRound(unsigned char x, unsigned char y, int which, float old)
+{
+    if (feel().stick_round == 0.0f)
+        return old;
+    constexpr float MIDDLE = 127.5f, REST = 0.14f, HALF = 0.5f;
+    const float     part[2] = { ((float)x - MIDDLE) / MIDDLE, ((float)y - MIDDLE) / MIDDLE };
+    const float     far = std::hypot(part[0], part[1]);
+    if (far <= REST)
+        return 0.0f;
+    const auto  was = [](float push) { return (push - 0.25f) / 0.75f; };
+    const float is = std::min(far >= HALF ? was(far) : was(HALF) * (far - REST) / (HALF - REST), 1.0f);
+    return part[which] / far * is;
+}
+
 int viewGone(bool again)
 {
     if (again)
@@ -1370,6 +1492,20 @@ bool wallBetween(const float *a, const float *b)
 {
     const float from[3] = { a[0], a[1] - 90.0f, a[2] }, to[3] = { b[0], b[1] - 90.0f, b[2] }, side[3] = {};
     return freeWay(&g_magSystem.m_scene, from, to, side, 1) < 1.0f;
+}
+
+bool seenOver(const float *a, const float *b, float highA, float highB)
+{
+    if (feel().crouch == 0.0f)
+        return false;
+    MagSceneRayHit hit = {};
+    const float    pos[4] = { a[0], a[1] - highA, a[2], 1.0f }, dir[4] = { b[0] - a[0], b[1] - highB - pos[1], b[2] - a[2], 1.0f };
+    if (const float t = g_magSystem.m_scene.castWalls(&hit, pos, dir); t >= 0.0f && t < 1.0f)       /* a door that is shut */
+        return false;
+    const float        far = std::sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+    const float        way[3] = { dir[0] / std::max(far, 1.0f), dir[1] / std::max(far, 1.0f), dir[2] / std::max(far, 1.0f) };
+    const furnish::Hit there = furnish::look(pos, way);
+    return there.kind == furnish::Hit::NOTHING || there.far > far - 25.0f;
 }
 
 float freeShare(const float *from, const float *to)
@@ -1395,6 +1531,28 @@ static float soft(float x)
 }
 
 /* The share of the way to go in one frame: all of it when nothing is to be smooth. */
+void viewBegins(int pictures)
+{
+    s_settle = std::max(s_settle, pictures);
+}
+
+void stepRests()
+{
+    acts::ends();
+    moves::rested();
+    about::rested();
+    tumble::rested();
+    s_step = -1;
+    s_row = 0;
+    s_since = PAUSE;
+}
+
+void viewRests()
+{
+    s_rests = 2;
+    s_idle = std::max(s_idle, 26);          /* and nobody has turned it for a while: it swings after her as soon as she goes */
+}
+
 static float share(float quick)
 {
     const float s = feel().view_smooth;
@@ -1410,11 +1568,68 @@ void moves::lookAsShe()
     s_glideTo = NAN;
 }
 
+/* ---- a film from another view than the one that was played (truth.h) ---- */
+
+struct Seeing                               /* all that belongs to one pair of eyes */
+{
+    float yaw, pitch, turn, tilt, swing, glide_to;
+    int   idle, left, settle;
+    bool  active, flip;
+};
+static Seeing s_others = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, NAN, 0, 0, 0, false, false }, s_theirs;
+static bool   s_other;                      /* the picture is seen from there just now: no hand turns that one */
+
+static Seeing seeing()
+{
+    return { s_yaw, s_pitch, s_turn, s_tilt, s_swing, s_glideTo, s_idle, s_viewLeft, s_settle, s_active, s_flip };
+}
+
+static void sees(const Seeing &its)
+{
+    s_yaw = its.yaw, s_pitch = its.pitch, s_turn = its.turn, s_tilt = its.tilt, s_swing = its.swing, s_glideTo = its.glide_to;
+    s_idle = its.idle, s_viewLeft = its.left, s_settle = its.settle, s_active = its.active, s_flip = its.flip;
+}
+
+int viewOther(MagScene *scene, int view)
+{
+    const int was = feel().view;
+    float     from[3];
+    std::copy_n(s_seen, 3, from);
+    {
+        const ViewGuard own(scene);         /* the one that was played goes on, whoever looks: the way she goes hangs on it */
+    }
+    if (std::hypot(from[0] - s_seen[0], from[1] - s_seen[1], from[2] - s_seen[2]) < 30.0f)
+        std::copy_n(from, 3, s_seen);       /* and both see her go. After a door she is counted from the other room, and only once */
+    s_theirs = seeing();
+    s_other = true;
+    editFeel().view = view;
+    const DogActor *she = scene->m_pc.m_actor != nullptr ? scene->m_pc.m_actor : s_door != 0 ? s_doorActor : nullptr;
+    if (view == VIEW_ORIGINAL || she == nullptr)
+        return was;
+    if (view == VIEW_BEHIND && was == VIEW_EYES)            /* behind her is where she looks to */
+        s_others.yaw = s_theirs.yaw, s_others.pitch = std::clamp(s_theirs.pitch, -0.6f, 0.6f);
+    else if (s_others.active)
+    {
+        s_others.yaw = wrap(s_others.yaw + wrap(she->m_rotate[1] - s_others.yaw) * (view == VIEW_EYES ? 0.35f : 0.07f));
+        s_others.pitch *= 0.9f;
+    }
+    sees(s_others);
+    return was;
+}
+
+void viewOwn(int was)
+{
+    s_others = seeing();
+    sees(s_theirs);
+    s_other = false;
+    editFeel().view = was;
+}
+
 ViewGuard::ViewGuard(MagScene *scene)
 {
     eyes::leaves();
     eyes::spins = 0.0f;
-    if (float eye[3], there[4] = { 0.0f, 0.0f, 0.0f, 1.0f }, lens = 0.72f; askStage(eye, there) || furnish::view(eye, there, &lens) || yard::view(eye, there, &lens) || dens::view(eye, there, &lens) || begs::view(eye, there, &lens) || lastly::view(eye, there, &lens) || kept::view(eye, there, &lens))      /* a test looks from a place of its own, and who builds */
+    if (float eye[3], there[4] = { 0.0f, 0.0f, 0.0f, 1.0f }, lens = 0.72f; askStage(eye, there) || salon::view(eye, there, &lens) || furnish::view(eye, there, &lens) || yard::view(eye, there, &lens) || dens::view(eye, there, &lens) || begs::view(eye, there, &lens) || lastly::view(eye, there, &lens) || kept::view(eye, there, &lens))      /* a test looks from a place of its own, and who builds */
     {
         DogCamera &cam = scene->m_camera_entity;
         std::memcpy(m_trans, cam.m_trans, sizeof(m_trans));
@@ -1428,7 +1643,7 @@ ViewGuard::ViewGuard(MagScene *scene)
         cam.transform();
         return;
     }
-    const int view = feel().view;
+    const int view = launcher::shows() ? VIEW_ORIGINAL : feel().view;         /* behind the start page she is to be seen */
     DogActor *pc = scene->m_pc.m_actor;
     float     way = 0.0f, over[3] = {};
     const bool opens = pc == nullptr && atDoor() && doorAhead(&way);        /* the game has taken her, to open a door */
@@ -1437,7 +1652,7 @@ ViewGuard::ViewGuard(MagScene *scene)
     if (view == VIEW_ORIGINAL || !(scene->getDrawFlags() & 1) || pc == nullptr || !pc->isAlive())
     {
         s_active = false;
-        if (float mouse[2]; view == VIEW_ORIGINAL)
+        if (float mouse[2]; view == VIEW_ORIGINAL && !s_other)
         {
             look::take(&mouse[0], &mouse[1]);
             lockon::pushed(mouse[0], mouse[1]);
@@ -1472,16 +1687,24 @@ ViewGuard::ViewGuard(MagScene *scene)
         s_settle = 20;              // starts looking where she looks, also in a new room
     s_active = true;
     const BedPad &pad = g_magSystem.m_pad[0];
-    const float   x = pad.getRightX(), y = pad.getRightY();
-    float         mouse[2];
-    look::take(&mouse[0], &mouse[1]);
+    const float   x = s_other ? 0.0f : pad.getRightX(), y = s_other ? 0.0f : pad.getRightY();
+    float         mouse[2] = {};
+    if (!s_other)
+        look::take(&mouse[0], &mouse[1]);
+    if (s_settle > 0 && (about::low() || (s_settle < 19 && feel().turn_even != 0.0f && g_magSystem.m_scene.m_pc.m_stick_mag > 0.0f)))        /* she turns round already, or is steered: the view stays where it is, not half round with her */
+        s_settle = 0;
     if (s_settle > 0)
     {
         s_settle--;
         s_yaw = pc->m_rotate[1];
         s_pitch = 0.0f;
     }
-    const bool   eyes = view == VIEW_EYES, jump = s_settle > 0;
+    const bool   rests = s_rests > 0;
+    s_rests -= rests;
+    const bool   eyes = view == VIEW_EYES, jump = s_settle > 0 || rests;
+    static bool  s_jumped;
+    const bool   fresh = !s_jumped || s_settle >= 19;       /* the first picture of these */
+    s_jumped = jump;
     float        foe[3];
     if (s_viewLeft > 0 && !about::on() && gameStep() - s_along < 100)      /* something ended her turning round: the view goes on alone */
         viewAlone();
@@ -1526,7 +1749,7 @@ ViewGuard::ViewGuard(MagScene *scene)
     {
         s_turn = jump ? 0.0f : s_turn + ((locked ? 0.0f : soft(x) * 0.1f * feel().view_speed) - s_turn) * share(0.4f);
         s_tilt = jump ? 0.0f : s_tilt + ((locked ? 0.0f : soft(y) * 0.055f * feel().view_speed) - s_tilt) * share(0.4f);
-        s_idle = soft(x) != 0.0f || soft(y) != 0.0f || mouse[0] != 0.0f || mouse[1] != 0.0f || jump || locked ? 0 : s_idle + 1;
+        s_idle = soft(x) != 0.0f || soft(y) != 0.0f || mouse[0] != 0.0f || mouse[1] != 0.0f || s_settle > 0 || locked ? 0 : s_idle + 1;
     }
     /* nobody turns it: it swings after her, most when she goes sideways, not at all when she comes toward it */
     const int   state = scene->m_pc.m_state;
@@ -1575,9 +1798,10 @@ ViewGuard::ViewGuard(MagScene *scene)
     /* in the first picture of another room her head is still counted from the one before: it threw the camera a metre away */
     const bool  lost = crossed && feel().door_one != 0.0f;
     const float to[3] = { lost ? s_lean[0] : head[0] - pc->m_trans[0], lost ? s_height : eyes ? head[1] : std::min(head[1], pc->m_trans[1] - 80.0f), lost ? s_lean[1] : head[2] - pc->m_trans[2] };    /* she lies there: the view stays over her */
-    s_height = jump ? to[1] : s_height + (to[1] - s_height) * share(eyes ? 0.3f : 0.16f);
+    s_height = jump ? to[1] : s_height + (to[1] - s_height) * share(eyes || tumble::overView() > 0.0f ? 0.3f : 0.16f);
+    const float along = !eyes && tumble::overView() > 0.0f ? 0.5f : 1.0f;         /* thrown to the ground, her head goes further than her feet: the picture goes along with the middle of her, for her head may be at a wall */
     for (int i = 0; i < 2; i++)
-        s_lean[i] = jump ? to[i * 2] : s_lean[i] + (to[i * 2] - s_lean[i]) * share(eyes ? 0.25f : 0.1f);
+        s_lean[i] = jump ? to[i * 2] : s_lean[i] + (to[i * 2] * along - s_lean[i]) * share(eyes ? 0.25f : along < 1.0f ? 0.3f : 0.1f);
     head[0] = pc->m_trans[0] + s_lean[0];
     head[1] = s_height;
     head[2] = pc->m_trans[2] + s_lean[1];
@@ -1588,13 +1812,13 @@ ViewGuard::ViewGuard(MagScene *scene)
     s_own += ((walks ? 1.0f : 0.0f) - s_own) * (jump ? 1.0f : 0.2f);
     if (eyes)
     {
-        const float lift = moves::lift(), over = pc->m_trans[1] - to[1] - lift;
+        const float lift = moves::lift(), over = pc->m_trans[1] - to[1] - lift + crouch::eyes();        /* crouched: as if she stood, and then as far down as she is */
         s_level = jump || s_level == 0.0f ? over : s_level + (over - s_level) * (std::fabs(over - s_level) > 14.0f ? 0.3f : 0.04f);
         const float right_of = runs[0] * std::cos(s_yaw) - runs[1] * std::sin(s_yaw);
         if (scene->m_pc.m_actor == pc)              /* a door has her: nobody to ask how she steps */
             sways = moves::sway(&scene->m_pc, std::hypot(runs[0], runs[1]), right_of);
         /* on her feet the view hangs on her neck, not on every nod of the motion: a little before her, always the same height */
-        const float neck[3] = { pc->m_trans[0] + std::sin(s_yaw) * 9.0f, pc->m_trans[1] - s_level - lift, pc->m_trans[2] + std::cos(s_yaw) * 9.0f };
+        const float neck[3] = { pc->m_trans[0] + std::sin(s_yaw) * 9.0f, pc->m_trans[1] - s_level - lift + crouch::eyes(), pc->m_trans[2] + std::cos(s_yaw) * 9.0f };
         for (int i = 0; i < 3; i++)
             head[i] += (neck[i] - head[i]) * s_own;
         /* a head has weight: it sets off and stops a little later than her feet */
@@ -1608,6 +1832,9 @@ ViewGuard::ViewGuard(MagScene *scene)
             head[i * 2] += s_trail[i];
         }
     }
+    static float s_sinks;                           /* she rolls: from behind her the camera goes down with her, or she would roll out of the picture below */
+    s_sinks = jump || eyes ? 0.0f : s_sinks + (tumble::overView() - s_sinks) * share(0.16f);
+    head[1] += s_sinks;
     if (!eyes)                                      /* and a little late, as somebody walking behind her would */
         for (int i = 0; i < 3; i += 2)
             head[i] = s_pivot[i] = jump ? head[i] : std::clamp(s_pivot[i] + (head[i] - s_pivot[i]) * share(0.45f), head[i] - 30.0f, head[i] + 30.0f);
@@ -1661,7 +1888,7 @@ ViewGuard::ViewGuard(MagScene *scene)
     {
         const float there[4] = { from[0] + (wanted[0] - from[0]) * free / std::max(whole, 1.0f), from[1] + (wanted[1] - from[1]) * free / std::max(whole, 1.0f), from[2] + (wanted[2] - from[2]) * free / std::max(whole, 1.0f), 1.0f };
         const float shown = painted::free(scene, from, there, side);
-        s_covered = shown < 1.0f ? std::min(s_covered + 1, 40) : std::max(s_covered - 2, 0);
+        s_covered = rests ? (shown < 1.0f ? 20 : 0) : shown < 1.0f ? std::min(s_covered + 1, 40) : std::max(s_covered - 2, 0);
         if (shown < 1.0f && (jump || s_covered > 8))
             free = std::max(free * shown - 12.0f, 0.0f);
     }
@@ -1684,7 +1911,7 @@ ViewGuard::ViewGuard(MagScene *scene)
             const float c = std::cos(turn), s = std::sin(turn), x = wanted[0] - from[0], z = wanted[2] - from[2];
             const float there[4] = { from[0] + x * c + z * s, wanted[1], from[2] - x * s + z * c, 1.0f };
             const float way = std::max(whole * freeWay(scene, from, there, side, 1, true) - 8.0f, 0.0f), far = std::fabs(turn) / 0.45f;
-            soon = std::min(soon, way + (whole - way) * far * 0.8f);
+            soon = std::min(soon, way + (whole - way) * far * (jump ? 0.4f : 0.8f));          /* the first pictures of a room: nothing can come closer little by little yet */
         }
     static float s_pace;                                            /* how fast it comes closer or goes away, cm a frame */
     if (crossing() && !eyes)        /* through the doorway behind her; it waits there while she stands, and comes closer when she goes aside */
@@ -1692,9 +1919,9 @@ ViewGuard::ViewGuard(MagScene *scene)
         s_reach = std::clamp(s_reach + (doorwayTight() ? -7.0f : s_reach < 110.0f ? 2.0f : 0.0f), 0.0f, whole);
         s_pace = 0.0f;
     }
-    else if (jump || eyes)
+    else if (eyes || (jump && (fresh || rests || free < s_reach)))      /* in a new room at once where it belongs; what gets free behind her after that is taken slowly, as always */
     {
-        s_reach = free;
+        s_reach = soon;                                             /* not just free: behind a door it stood back in the recess, and the wall beside that pushed it in by 28 cm in one picture */
         s_pace = 0.0f;
     }
     else
@@ -1739,7 +1966,8 @@ ViewGuard::ViewGuard(MagScene *scene)
         s_was[i] = cam.m_trans[i];
         target[i] = cam.m_trans[i] + ahead[i] * 300.0f;
     }
-    const float close = opens || eased > 0.0f ? std::hypot(cam.m_trans[0] - head[0], cam.m_trans[1] - head[1], cam.m_trans[2] - head[2]) : s_reach;
+    const bool  carried = std::hypot(s_carry[0], s_carry[1], s_carry[2]) > 6.0f;          /* still on its way through a door: it isn't where its reach says, and she was gone for three pictures after each door she ran through (915) */
+    const float close = opens || carried || eased > 0.0f ? std::hypot(cam.m_trans[0] - head[0], cam.m_trans[1] - head[1], cam.m_trans[2] - head[2]) : s_reach;
     const bool  inside = !eyes && close < (eased > 0.0f ? 30.0f : 45.0f);      /* so close that it would look into her head */
     if (s_log)
         std::fprintf(stderr, "ror15cam %d %.0f of %.0f at %.1f %.1f %.1f her %.1f %.1f%s looks %.4f %.4f%s\n", gameStep(), s_reach, whole, cam.m_trans[0],
@@ -1790,7 +2018,7 @@ ViewGuard::ViewGuard(MagScene *scene)
 /* It hangs on her, and isn't one of them that holds her. */
 static bool hangs(const DogActor *who, const DogActor *she)
 {
-    if (she == nullptr || who->getParent() != she)
+    if (she == nullptr || const_cast<DogActor *>(who)->getParent() != she)
         return false;
     for (EmyMain *emy : g_emyManager.m_emy)
         if (emy != nullptr && &g_magSystem.m_scene.m_actors[g_gamMan.getActorNo(emy->GetOid())] == who)
@@ -1828,13 +2056,36 @@ bool unseen(const DogActor *who)
         return true;
     if (mirror::on())
         return false;
-    if (sewing::unseen() || lastly::busy() || begs::busy())                     /* what is seen then is what she sees. Not with setHide: the game hides what hangs on her as well then, her brooch, the weapon in her hand, and never shows it again */
+    if (yard::unseen() || sick::unseen() || lastly::busy() || begs::busy())                     /* what is seen then is what she sees. Not with setHide: the game hides what hangs on her as well then, her brooch, the weapon in her hand, and never shows it again */
         return who == herself() || hangs(who, herself());
-    if (s_bodyOnly && eyes::away())
+    if (s_bodyOnly && (eyes::away() || tumble::rolls()))       /* rolling, her skirt would go over her eyes */
         return who == herself() || hangs(who, herself());
     if (s_bodyOnly)
         return eyes::noBody() && hangs(who, herself()) && !inHand(who);
     return s_unseen && (who == herself() || hangs(who, herself()));
+}
+
+int viewShows()
+{
+    const DogActor *she = herself();
+    if (she == nullptr || unseen(she))
+        return 0;
+    int all = 0;
+    for (const char *bone : { "Bip01 Head", "Bip01 Neck", "Bip01 Spine1", "Bip01 L Clavicle", "Bip01 R Clavicle", "Bip01 L UpperArm", "Bip01 R UpperArm", "Bip01 L Hand", "Bip01 R Hand" })
+    {
+        float at[4] = {}, c[4];
+        if (s_bodyOnly && bone[6] == 'H')                       /* through her own eyes her head is never drawn */
+            continue;
+        emyGetNodePos(g_magSystem.m_scene.m_pc_no, bone, at);
+        bool in = false;
+        for (float up = 0.0f; up < (bone[6] == 'H' ? 25.0f : 1.0f); up += 6.0f, at[1] -= 6.0f)     /* her head begins at the neck and is as high as that */
+        {
+            toClip(at, c);
+            in |= c[3] > 1.0f && std::fabs(c[0]) < c[3] && std::fabs(c[1]) < c[3];
+        }
+        all += in;
+    }
+    return all;
 }
 
 namespace

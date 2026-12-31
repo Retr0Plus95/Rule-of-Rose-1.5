@@ -1,0 +1,9 @@
+# A door with a dark picture in between, and she runs on at once: the view stood close behind her because of the wall there, and jumped 64 cm back in one picture as soon
+# as it was free (893). It goes back slowly now, as everywhere.
+room 10 98 step 10007
+set view = behind
+door to 103
+wait 0.5
+go to -2421 -700
+expect room is 103
+expect door.eye < 25

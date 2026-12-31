@@ -10,10 +10,12 @@
 #include "mag/magscene.h"
 #include "mag/magsystem.h"
 #include "ror15/fights.h"
+#include "ror15/launcher.h"
 #include "ror15/markkey.h"
 #include "ror15/ror15.h"
 #include "ror15/ask.h"
 #include "ror15/feel.h"
+#include "ror15/floorcut.h"
 #include "ror15/furnish.h"
 #include "ror15/hits.h"
 #include "ror15/ui/crayon.h"
@@ -368,6 +370,8 @@ void prepare()
         g_gamMan.equipItem(weapon);
     s_all.clear();
     s_numbers.clear();
+    sameLuck();                             /* F8 is the same fight once more: the same ones, in the same places */
+    stepsBegin();
     const int here = bringEnemies(s_fight.count, s_fight.who, s_fight.guard);
     say(OTHER, text("Fight %d begins: %d of %d came", s_fights, here, s_fight.count));
     if (full)
@@ -403,6 +407,7 @@ bool still()
     for (const auto &what : now)
         what();
     furnish::tick();
+    floorcut::watches();
     s_stands = false;
     if (s_slow > 1)                         /* a jump to a room or a new start: nobody remembers by then that it was on */
     {
@@ -419,6 +424,8 @@ bool still()
     if (s_asked)                            /* a test game: nobody asks for anything */
         return s_stands = true;
     if (markkey::stands())                  /* something was marked, and it asks what it was */
+        s_stands = true;
+    else if (launcher::stands())            /* the paper beside the picture is out */
         s_stands = true;
     else if (ui::filmsShown())              /* somebody looks at the film of a mark */
         s_stands = true;
@@ -798,7 +805,7 @@ const std::vector<std::pair<int, std::string>> &weapons()
     static const std::vector<std::pair<int, std::string>> s_weapons = {
         { 0xa00, "Bare hands" }, { 0xa36, "Knife" },  { 0xa39, "Iron pipe" }, { 0xa3d, "Stick" },    { 0xa40, "Ice pick" },
         { 0xa3a, "Shovel" },     { 0xa29, "Ax" },     { 0xa28, "Hammer" },    { 0xa2f, "Sickle" },   { 0xa2a, "Saw" },
-        { 0xa2e, "Scissors" },   { 0xa25, "Mop" },    { 0xa26, "Broom" },     { 0xa27, "Brush" },    { 0xa37, "Small knife" },
+        { 0xa2e, "Scissors" },   { 0xa25, "Dustpan" }, { 0xa26, "Broom" },    { 0xa27, "Deck brush" }, { 0xa37, "Small knife" },
     };
     return s_weapons;
 }

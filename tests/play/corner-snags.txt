@@ -1,0 +1,25 @@
+# From every place in two rooms the stick is pushed every way something is in the way: she hangs or trembles at next to none of them, and no step is one the game wouldn't allow.
+room 1 171
+snags
+expect snags.hangs < 15
+expect snags.trembles < 15
+expect snags.edge < 5
+expect snags.shut is 0
+expect snags.jumps is 0
+expect snags.through is 0
+# with a weapon up she is slower
+snags 6.4
+expect snags.hangs < 25
+expect snags.trembles < 25
+expect snags.shut is 0
+# sprinting
+snags 12
+expect snags.hangs < 25
+expect snags.trembles < 25
+expect snags.shut is 0
+room 1 202
+snags
+expect snags.hangs < 30
+expect snags.trembles < 20
+expect snags.shut is 0
+expect snags.jumps is 0

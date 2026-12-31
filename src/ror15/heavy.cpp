@@ -4,13 +4,15 @@
 #include "ror15/tuned.h"
 #include "ror15/ror15.h"
 #include "ror15/blows.h"
+#include "ror15/clash.h"
+#include "ror15/deep.h"
 #include "ror15/feel.h"
+#include "ror15/panic.h"
 
 #include "game/gamman.h"
 #include "mag/maglifepc.h"
 #include "mag/magscene.h"
 #include "mag/magsystem.h"
-#include "utl/utlgame.h"
 
 #include <algorithm>
 #include <cmath>
@@ -42,7 +44,7 @@ constexpr Weight WEIGHTS[] = {
 #undef PART
 #undef WEIGHT
 
-constexpr int HAND = 0, BLOW = 10, STOMP = 0x44;   /* the sound of her foot on somebody who lies */
+constexpr int HAND = 0, BLOW = 10;
 const bool    s_log = std::getenv("ROR15_LOG") != nullptr;
 float         s_left;                           /* cm the weapon still pulls her */
 int           s_last = -100, s_said = -1;
@@ -57,6 +59,8 @@ const Weight &held()
     return WEIGHTS[0];
 }
 } // namespace
+
+float weighs() { return held().pulls; }
 
 bool breaksOff(MagLifePC *pc)
 {
@@ -74,20 +78,20 @@ bool breaksOff(MagLifePC *pc)
 void pulls(MagLifePC *pc, float *move)
 {
     const int now = gameStep();
-    if (feel().blow_pull <= 0.0f || pc->m_state != BLOW || blows::shoves())
+    if (clash::going() || feel().blow_pull <= 0.0f || pc->m_state != BLOW || blows::shoves())
         return;
     float from, to;
     pc->getHitFrameRange(&from, &to);
     const float frame = pc->m_actor->getMotionFrame();
     if (frame < from)                           /* a new blow */
     {
-        s_left = held().pulls * feel().blow_pull * (1.0f + blows::charge());
+        s_left = held().pulls * panic::pulls() * feel().blow_pull * (1.0f + blows::charge());
         s_last = now;
         return;
     }
     if (s_left <= 0.0f || now < s_last || now - s_last > 60)
         return;
-    const float go = std::min(s_left, held().pulls * feel().blow_pull * (1.0f + blows::charge()) / PULL_LASTS), turn = pc->m_actor->m_rotate[1];
+    const float go = std::min(s_left, held().pulls * panic::pulls() * feel().blow_pull * (1.0f + blows::charge()) / PULL_LASTS), turn = pc->m_actor->m_rotate[1];
     s_left -= go;
     move[0] += std::sin(turn) * go;
     move[2] += std::cos(turn) * go;
@@ -105,20 +109,8 @@ float jolts()
 
 void sounds(bool kills, float charged)
 {
-    const float much = feel().hit_sound, jolt = held().jolts;
-    MagLifePC  &pc = g_magSystem.m_scene.m_pc;
-    if (much <= 0.0f || blows::shoves())
-        return;
-    const bool big = kills || charged > 0.9f;
-    const auto plays = [&](int se, float loud, float deep) {
-        const int volume = std::clamp((int)std::lround(loud * much), 0, 127);
-        const int id = se > 0 ? g_gamMan.m_sndMan.playSE(utlGetSoundSE((u_int)se), volume, volume, deep, 0, 0, 0) : -1;
-        if (s_log)
-            std::fprintf(stderr, "ror15sound %d hit %x loud %d deep %.2f as %d\n", gameStep(), (unsigned)se, volume, (double)deep, id);
-    };
-    plays(pc.getAttackSeNo(0, 0, 1), DEEP_LOUD * (0.4f + 0.6f * jolt) * (big ? DEEP_KILLS : 1.0f), DEEP);
-    if (jolt >= 1.0f || big)
-        plays(STOMP, THUD_LOUD * std::max(jolt, 0.7f), THUD);
+    if (!blows::shoves())
+        deep::hits(kills || charged > 0.9f);
 }
 
 int buzzes()

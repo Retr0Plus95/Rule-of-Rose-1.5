@@ -22,7 +22,12 @@ const I3dFog *fog(const I3dFog *its);                           /* the fog of th
 int  side(const void *root);                                    /* whose ground counts for this model; 0: it is none of these */
 /* A triangle of it, its corners in the room she is in. -1: left out. 0: drawn. Else so many planes it is clipped at; what is on their positive side stays. */
 int  cut(int side, const float corner[3][3], float planes[2][4]);
+int  changes();                                                 /* another number whenever other models stand there, or the line between them lies elsewhere */
+bool keeps();                                                   /* what they look like is kept from one picture to the next, as nothing of them moves */
+void worked(bool anew);                                         /* a piece of them was worked out anew, or was there from before */
+int  kept();                                                    /* for tests: so many in a hundred, lately, were there from before */
 int  count();                                                   /* for tests: how many of the others are there; how often one came or went; milliseconds a picture */
+int  under(float x, float z);                                   /* whose ground is drawn at this place of the room she is in; 0: none of it */
 int  loads();
 float cost();
 } // namespace ror15::outdoors

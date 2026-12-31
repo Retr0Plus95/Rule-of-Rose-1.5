@@ -6,6 +6,7 @@
 #include "ror15/moments.h"
 #include "ror15/tuned.h"
 #include "ror15/ror15.h"
+#include "ror15/carry.h"
 #include "ror15/yard.h"
 #include "ror15/block.h"
 #include "ror15/debug.h"
@@ -119,7 +120,7 @@ int kindOf(int id)
 std::string nameOf(int id)
 {
     static const std::map<int, const char *> NAMES = {
-        { 0xa25, "mop" },         { 0xa26, "broom" },       { 0xa27, "brush" },       { 0xa28, "hammer" },     { 0xa29, "ax" },
+        { 0xa25, "dustpan" },     { 0xa26, "broom" },       { 0xa27, "deck brush" },      { 0xa28, "hammer" },     { 0xa29, "ax" },
         { 0xa2a, "saw" },         { 0xa2d, "rusty scissors" }, { 0xa2e, "scissors" }, { 0xa2f, "sickle" },     { 0xa34, "sickle" },
         { 0xa36, "knife" },       { 0xa37, "small knife" }, { 0xa38, "knife" },       { 0xa39, "iron pipe" },  { 0xa3a, "shovel" },
         { 0xa3c, "ax" },          { 0xa3d, "stick" },       { 0xa40, "ice pick" },
@@ -169,6 +170,8 @@ void layDown()
         return;
     const float at[4] = { l.at[0], l.at[1] - 3.0f, l.at[2], 1.0f }, turn[4] = { 0.0f, 0.6f, 0.0f, 0.0f };
     s_object = chrCreateItemObj((short)l.id, at, turn);
+    if (const float size = carry::fits(l.id); size != 1.0f)
+        g_gamMan.setObjScale(s_object, size);           /* as large as it was in her hand */
     std::fprintf(stderr, "ror15cost %x lies at %.0f %.0f %.0f, object %x\n", (unsigned)l.id, at[0], at[1], at[2], s_object);
 }
 } // namespace

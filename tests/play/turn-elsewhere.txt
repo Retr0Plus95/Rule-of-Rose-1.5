@@ -1,0 +1,34 @@
+# A scene has set her down somewhere else, and she turns at once: her feet are where she is. They were taken from where she was last seen, and leaving a save place both legs flew out to the side (942)
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 1
+mark
+her unseen
+hold R2
+wait 0.067
+let go
+wait 0.6
+expect body.turned > 120
+expect her.jerk < 12
+expect body.crosses < 10
+# and the stick thrown back, as it was then
+let go
+room 1 168
+set stealth = 0
+set turn_even = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds bare hands
+wait 1
+mark
+her unseen
+hold LSDOWN
+wait 0.6
+expect her.jerk < 12
+expect body.crosses < 10
+let go

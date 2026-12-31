@@ -1,0 +1,117 @@
+# The roll of before (dive_roll = 2, for comparing; 838): out of a sprint Triangle throws her over her shoulder and she comes up running (723). Before, she fell on her face and lay there.
+room 1 168
+set dive_roll = 2
+set stealth = 0
+set view = behind
+her holds a00
+her at -700 1500 facing 1600 1500
+wait 0.5
+hold L3+LSUP
+wait 0.6
+mark
+press L3+LSUP+TRIANGLE 1
+hold L3+LSUP
+wait 0.1
+expect her.rolls is yes
+expect her.dodges is yes
+until her.rolls is no within 0.7
+expect her.dodges is no
+expect her.state is 3
+expect her.breath < 0.75
+wait 0.2
+expect her.moved > 200
+expect her.moved < 420
+expect her.hips < 45
+expect her.stood < 3
+expect her.floor is yes
+let go
+wait 1
+# with a weapon for both hands, and the stick let go: she comes to a stop
+her holds iron pipe
+her unhurt on
+her at -700 1500 facing 1600 1500
+wait 0.5
+hold L3+LSUP
+wait 0.6
+press L3+LSUP+TRIANGLE 1
+let go
+wait 0.1
+expect her.rolls is yes
+until her.state is 1 within 1
+wait 0.6
+expect her.floor is yes
+expect her.move has wait
+# into a wall: she stays on her side of it
+room 1 171
+set dive_roll = 2
+set stealth = 0
+set view = original
+her at -30 -100 facing -330 -100
+wait 0.5
+hold toward -1230 -100 sprint
+wait 0.35
+press L3+LSUP+TRIANGLE 1
+hold toward -1230 -100 sprint
+wait 0.7
+expect her.x > -275
+expect her.floor is yes
+let go
+wait 0.5
+hold toward 770 -100 run
+wait 0.6
+expect her.x > -200
+let go
+# through her own eyes the picture stays level and only sinks and comes up again
+room 1 168
+set dive_roll = 2
+set stealth = 0
+set view = eyes
+her at -700 1500 facing 1600 1500
+wait 0.5
+hold L3+LSUP
+wait 0.6
+press L3+LSUP+TRIANGLE 1
+hold L3+LSUP
+wait 0.25
+expect her.rolls is yes
+let go
+wait 1
+expect her.floor is yes
+# on stairs she would roll through the steps: there she runs on, up and down
+room 1 180 step 1014
+set dive_roll = 2
+set stealth = 0
+set view = behind
+her unhurt on
+her at 80 -200 facing 80 -700
+wait 0.5
+hold toward 80 -700 sprint
+wait 0.7
+press L3+LSUP+TRIANGLE 1
+hold toward 80 -700 sprint
+wait 0.1
+expect her.rolls is no
+expect her.state is 3
+expect her.y < -50
+let go
+wait 0.5
+expect her.floor is yes
+# somebody stands in her way: she stays on the floor beside or before him
+room 1 168
+set dive_roll = 2
+set stealth = 0
+set view = behind
+her unhurt on
+enemy 1 imp at -200 1500
+wait 0.3
+her at -700 1500 facing 1600 1500
+wait 0.1
+hold L3+LSUP
+wait 0.5
+press L3+LSUP+TRIANGLE 1
+hold L3+LSUP
+wait 0.1
+expect her.rolls is yes
+wait 0.7
+expect her.floor is yes
+let go

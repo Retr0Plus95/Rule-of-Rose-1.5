@@ -33,6 +33,14 @@ bool  ready();
 float unit(ImVec2 a, ImVec2 b);                 /* of the picture a..b */
 ImU32 faded(ImU32 color, float alpha);
 
+/* A picture of the menus as it is on the player's disc, for signs that are painted in the game's own layer (keysigns.cpp); w is 0 when it can't be read. */
+struct Pixels
+{
+    int                        w = 0, h = 0;
+    std::vector<unsigned char> rgba;
+};
+Pixels fromDisc(const char *pack, const char *name);
+
 /* ---- grounds and lines ---- */
 void board(ImDrawList *draw, ImVec2 a, ImVec2 b, float u, float alpha = 1.0f);
 void frame(ImDrawList *draw, ImVec2 a, ImVec2 b, float u, ImU32 color, int seed, bool lives = false);

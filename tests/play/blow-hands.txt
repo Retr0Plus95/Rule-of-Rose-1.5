@@ -1,0 +1,46 @@
+# With an ax or a hammer both her hands are on the handle while she strikes (725). The blows of 2006 are made for a long pipe: her left fist struck beside a short
+# handle, full of air, 13 to 15 cm away. At full stretch of the wide blow her arm is too short, there it slips off and comes back.
+let go
+room 1 168
+set stealth = 0
+set view = behind
+set weapon_low = 0
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds ax
+her measured on
+hold R1
+wait 1
+mark
+press R1+CROSS 2
+hold R1
+wait 0.9
+expect weapon.hand < 5
+expect arm.in < 1.5
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.45
+expect weapon.hand < 3
+wait 0.75
+expect arm.in < 3
+let go
+her holds hammer
+wait 0.3
+hold R1
+wait 1
+mark
+press R1+CROSS 2
+hold R1
+wait 0.9
+expect weapon.hand < 5
+expect arm.in < 1.5
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.45
+expect weapon.hand < 3
+wait 0.75
+expect arm.in < 3
+her measured off
+set weapon_low = 1

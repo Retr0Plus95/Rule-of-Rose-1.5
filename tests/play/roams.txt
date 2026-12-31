@@ -6,7 +6,7 @@ set enemies_follow = 1
 set enemies_roam = 1
 wait 0.3
 her at 113 1380
-enemy 1 imp at 113 1776
+enemy 1 imp at 113 1776 calm
 enemy life 77
 her at 1950 1150 facing 1950 1100
 wait 0.3
@@ -32,7 +32,7 @@ set enemies_follow = 1
 set enemies_roam = 1
 wait 0.3
 her at 113 1380
-enemy 1 imp at 113 1776
+enemy 1 imp at 113 1776 calm
 enemy life 77
 her at 1950 1150 facing 1950 1100
 wait 0.3
@@ -42,6 +42,11 @@ wait 0.5
 expect enemies is 0
 her at 1700 400
 wait 16
+# 36 steps in all she has to be that loud: she turns round on the spot between two ways, so four rounds
+walk to 1920 850 sprint
+walk to 1850 600 sprint
+walk to 1920 850 sprint
+walk to 1850 600 sprint
 walk to 1920 850 sprint
 walk to 1850 600 sprint
 walk to 1920 850 sprint
@@ -54,7 +59,7 @@ set enemies_follow = 1
 set enemies_roam = 0
 wait 0.3
 her at 113 1380
-enemy 1 imp at 113 1776
+enemy 1 imp at 113 1776 calm
 enemy life 77
 her at 1950 1150 facing 1950 1100
 wait 0.3

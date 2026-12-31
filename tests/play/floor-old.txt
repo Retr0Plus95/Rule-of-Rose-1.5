@@ -1,0 +1,18 @@
+# A chapter begins or a save is loaded while she is in a room where something of ours blocks the way (the kennel in the backyard; a chest somebody has put down): the floor map of that room
+# goes with it. It came back after its memory was given away, and whoever was set down in the next room before its own floor was there read it: once the game crashed (775).
+room 1 170
+expect room is 170
+reload
+expect room is 170
+expect floor.old is 0
+chapter 2
+expect floor.old is 0
+room 1 170
+room 1 165 step 1004
+expect room is 165
+expect floor.old is 0
+room 1 189
+build put chest 104 -90
+expect build.stands is 1
+room 1 165 step 1004
+expect floor.old is 0

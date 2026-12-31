@@ -1,0 +1,17 @@
+# Chapter 12: the mermaid climbs out of sight and hangs over another place then. How she is tilted there was never set: it was whatever had been in that piece of memory
+# before. Now and then a number so big that the game never came to its end with it, and everything stood still for good (902).
+room 12 101 step 12005
+litter
+door to 106
+on skip
+touch 8424
+on skip
+expect step is 12006
+expect enemies is 1
+her holds iron pipe
+her unhurt on
+lead fight
+wait 40
+lead off
+litter off
+expect enemies is 1

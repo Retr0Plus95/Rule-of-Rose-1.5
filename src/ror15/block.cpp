@@ -96,6 +96,12 @@ int      s_openUntil = -1000, s_pushedAt = -1000;
 unsigned s_from;                                /* whose blow the last one was */
 int      s_fromAt = -1000;
 
+const Forgets s_forgets([] {                    /* nobody pushes her, nobody is open */
+    s_push = 0.0f;
+    s_staggers = s_open = s_tooBig = s_from = 0;
+    s_pressed = s_aside = s_lowered = s_openUntil = s_pushedAt = s_fromAt = -1000;
+});
+
 const Weapon &weapon(int item)
 {
     for (const Weapon &w : WEAPONS)
@@ -160,7 +166,7 @@ void sound(MagLifePC *pc, bool aside)
      * In Hoffman's room none is: his steps on iron and on wood. */
     static constexpr u_int METAL[] = { 0x0c000376, 0x0c010445, 0x0c0204a7, 0x1f000549 }, WOOD[] = { 0x0c000373, 0x0c010442, 0x0c0204a4, 0x1f000547 };
     const int   item = pc->getEquipItem();
-    const bool  wood = item == 0xa3d || item == 0xa25 || item == 0xa26 || item == 0xa27;
+    const bool  wood = item == 0xa3d || item == 0xa26 || item == 0xa27;
     const int   blow = (int)g_gamMan.m_sndMan.playSE(utlGetSoundSE((u_int)pc->getAttackSeNo(0, 0, 1)), true, nullptr, 0);
     int         rings = -1;
     for (int i = 0; aside && i < 4 && rings < 0; i++)

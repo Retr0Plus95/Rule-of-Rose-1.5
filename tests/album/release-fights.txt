@@ -1,0 +1,94 @@
+title Release, fights
+about Fights for the pictures of the first version. To choose from.
+size 1920x1080
+set hints 0
+ask stage off
+ask close off
+ask let go
+ask room 3 3 step 3016
+ask on skip
+ask set view = behind
+ask her holds iron pipe
+ask her unhurt on
+ask enemy 3 imp
+ask hold R1
+ask wait 2.6
+ask press R1+CROSS 1
+ask hold R1
+ask wait 0.3
+ask close chest 200 30 260
+show Fight 1
+ask stage off
+ask close off
+ask let go
+ask room 3 3 step 3016
+ask on skip
+ask set view = behind
+ask her holds iron pipe
+ask her unhurt on
+ask enemy 3 imp
+ask hold R1
+ask wait 2.6
+ask press R1+CROSS 1
+ask hold R1
+ask wait 0.3
+ask close chest 270 30 260
+show Fight 2
+ask stage off
+ask close off
+ask let go
+ask room 3 3 step 3016
+ask on skip
+ask set view = behind
+ask her holds iron pipe
+ask her unhurt on
+ask enemy 3 imp
+ask hold R1
+ask wait 3.0
+ask press R1+CROSS 1
+ask hold R1
+ask wait 0.3
+ask close chest 200 30 260
+show Fight 3
+ask stage off
+ask close off
+ask let go
+ask room 3 3 step 3016
+ask on skip
+ask set view = behind
+ask her holds iron pipe
+ask her unhurt on
+ask enemy 3 imp
+ask hold R1
+ask wait 3.0
+ask press R1+CROSS 1
+ask hold R1
+ask wait 0.3
+ask close chest 270 30 260
+show Fight 4
+ask stage off
+ask close off
+ask let go
+ask room 3 3 step 3016
+ask on skip
+ask set view = behind
+ask her holds iron pipe
+ask her unhurt on
+ask enemy 3 imp
+ask hold R1
+ask wait 3.4
+ask close chest 200 30 260
+show Fight 5
+ask stage off
+ask close off
+ask let go
+ask room 3 3 step 3016
+ask on skip
+ask set view = behind
+ask her holds iron pipe
+ask her unhurt on
+ask enemy 3 imp
+ask hold R1
+ask wait 3.4
+ask close chest 270 30 260
+show Fight 6

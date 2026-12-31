@@ -1,0 +1,93 @@
+# Panicked blows (840): the first is as quick as ever, the next of a row comes about a tenth later, after the third she has to find her balance, a miss makes her stumble. On and on she gets weaker; a second of rest and she is good again. Off: as before
+room 1 168
+set stealth = 0
+set attack_turns = 0
+her even on
+her unhurt on
+her holds a00
+her at 900 1700 facing 900 1620
+hold R1
+wait 0.6
+enemy 1 goat at 900 1614
+enemy life 60000
+enemy plays 0
+press CROSS 1
+hold R1
+until her.beat > 0 within 0.1
+wait 0.3
+press CROSS 1
+hold R1
+wait 0.45
+expect blow.gap > 17
+expect blow.gap < 21
+expect blow.missed is no
+press CROSS 1
+hold R1
+until her.sways > 4 within 1
+until her.sways < 1.5 within 0.8
+let go
+wait 2
+# with the switch off the next one follows after 17 steps and her body stays in the motion
+set panic_blows = 0
+hold R1
+wait 0.6
+press CROSS 1
+hold R1
+wait 0.35
+press CROSS 1
+hold R1
+wait 0.45
+expect blow.gap is 17
+expect her.sways < 0.5
+let go
+# a pipe into the air
+room 1 168
+set stealth = 0
+her even on
+her holds iron pipe
+her at 900 1700 facing 900 1300
+hold R1
+wait 0.6
+mark
+press CROSS 1
+hold R1
+until blow.missed is yes within 0.6
+until her.sways > 1.5 within 0.4
+wait 0.6
+expect her.moved > 20
+expect her.tired is 0
+# on and on
+press CROSS 1
+hold R1
+wait 0.3
+press CROSS 1
+hold R1
+wait 0.5
+press CROSS 1
+hold R1
+wait 0.7
+press CROSS 1
+hold R1
+wait 0.5
+press CROSS 1
+hold R1
+wait 0.6
+press CROSS 1
+hold R1
+wait 0.6
+press CROSS 1
+hold R1
+wait 0.5
+press CROSS 1
+hold R1
+wait 0.6
+press CROSS 1
+hold R1
+wait 0.5
+expect her.tired > 60
+wait 1.6
+press CROSS 1
+hold R1
+wait 0.3
+expect her.tired < 20
+let go

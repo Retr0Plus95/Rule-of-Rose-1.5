@@ -9,6 +9,7 @@
 #include "ror15/ror15.h"
 #include "ror15/scare.h"
 #include "ror15/sewing.h"
+#include "ror15/soothes.h"
 
 #include "dog/dogactor.h"
 #include "emy/emy_main.h"
@@ -136,6 +137,24 @@ bool reads(std::istringstream &in)
 
 const std::vector<Den> &all() { return s_all; }
 bool used(int which) { return which >= 0 && ajar::flag(USED + which); }
+
+void worked(int which)
+{
+    ajar::flag(USED + which, true);
+    if ((soothes::word() >> soothes::HID_FIRST & 7u) == 0)
+        soothes::word(soothes::word() | (unsigned)(which + 1) << soothes::HID_FIRST);
+}
+
+int first()
+{
+    if (const int kept = (int)(soothes::word() >> soothes::HID_FIRST & 7u) - 1; used(kept))
+        return kept;
+    for (int i = 0; i < (int)s_all.size(); i++)                 /* a save from before it was written down */
+        if (used(i))
+            return i;
+    return -1;
+}
+
 bool busy() { return s_state != NOT; }
 int  hidden() { return s_state == SITS || (s_state == GOES && s_steps > IN / 2) ? s_which : -1; }
 
@@ -156,7 +175,7 @@ void works()
 {
     if (hidden() < 0 || used(s_which))
         return;
-    ajar::flag(USED + s_which, true);
+    worked(s_which);
     std::fprintf(stderr, "ror15den %d %s has worked: the next time it is looked at first\n", gameStep(), s_all[(std::size_t)s_which].name.c_str());
 }
 

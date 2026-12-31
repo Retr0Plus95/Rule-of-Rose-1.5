@@ -1,0 +1,41 @@
+# What a scene leaves behind is in her save: it plays once, its thing lies there after loading, dying and coming back, and is gone when the chapter begins anew.
+room 1 199
+tale folder tests/scenes/good
+tale ask marked
+wait 1
+expect tale is none
+tale mark seen-him on
+tale begins
+tale goes 0.8
+# dying in the middle: nothing has been left behind yet
+die
+free
+expect tale.marks is seen-him
+expect tale.things is none
+room 1 199
+tale folder tests/scenes/good
+tale mark seen-him on
+tale ask marked
+tale begins
+tale goes
+expect tale.marks is marked, leaves-it, seen-him
+expect tale.things is plane left
+picture tale-marks
+expect tale.touched is 0
+wait 2
+expect tale is none
+reload
+free
+expect tale.marks is marked, leaves-it, seen-him
+expect tale.things is plane left
+die
+free
+expect tale.marks is marked, leaves-it, seen-him
+expect tale is none
+# switched off, nothing of it is there; what she has seen is still known
+set own_scenes = 0
+wait 0.2
+expect tale.left is nothing
+set own_scenes = 1
+wait 0.2
+expect tale.things is plane left

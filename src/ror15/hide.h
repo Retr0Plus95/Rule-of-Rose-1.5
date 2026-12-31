@@ -20,6 +20,7 @@ void dies();                                                    /* she goes back
 bool order(const std::string &line, std::string *more);         /* "hide ..." in a test */
 void facts(std::map<std::string, std::string> *f);
 bool heard(int *room, float *at);                               /* where she last heard the one who seeks her: x z of that room. false: nowhere */
+bool nears(float *at);                                          /* where the one who seeks her is, or the door he is behind when he is next door; false: he isn't near */
 bool girlStays();                                               /* the game goes on, so the one who was comforted can stand there */
 DogActor *doorLeafOf(unsigned oid);                             /* the figure of that door's leaf; nullptr: it has none now */
 bool letIn();                                                   /* the door to its rooms has been opened for her */

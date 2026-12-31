@@ -1,0 +1,27 @@
+# With a weapon up, the view of 2006 and nobody near, she turns to where she goes (934): pulled round in a circle she turned her front, then her back, then her front
+let go
+room 1 168
+set stealth = 0
+set view = original
+her unhurt on
+her at 113 1960 facing 113 0
+her holds iron pipe
+wait 1
+hold R1+LSUP
+wait 0.7
+mark
+hold R1+LSUP+LSRIGHT
+wait 0.4
+hold R1+LSRIGHT
+wait 0.4
+hold R1+LSDOWN+LSRIGHT
+wait 0.4
+hold R1+LSDOWN
+wait 0.4
+expect her.turned > 120
+hold R1+LSDOWN+LSLEFT
+wait 0.4
+hold R1+LSLEFT
+wait 0.4
+expect her.slid < 8
+let go

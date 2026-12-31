@@ -1,0 +1,18 @@
+# A save loaded in the middle of a leap: she flew on in the other room, for more than a metre, and landed there (762). Now she stands where the save has her.
+room 1 168
+set view = behind
+her at 300 1500 facing 1600 1500
+wait 0.5
+moment keep stands
+hold toward 1600 1500 sprint
+wait 0.6
+press L1+L3+LSUP 1
+wait 0.1
+expect her.act is leap
+let go
+moment go stands
+free
+wait 0.3
+expect her.x < 306
+expect her.x > 294
+expect her.act isn't leap

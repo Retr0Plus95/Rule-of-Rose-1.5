@@ -1,0 +1,68 @@
+title A blow against a wall
+about A blow whose weapon meets a wall or a shut door sounds, stops there, swings back a little and costs her a moment: half a second with a big hammer, hardly anything with a knife. In a narrow hallway the narrow blow is the right one, the wide one hits the wall. Whoever stands before the wall is hit first. Nothing of the weapon goes through the wall any more.
+about Switch wall_blows under Feel. In 2006 the weapon went through the wall.
+size 1320x740
+ask let go
+ask room 1 183
+ask set stealth = 0
+ask set view = behind
+ask set wall_blows = 0
+ask her holds iron pipe
+ask her at 25 50 facing 500 50
+ask wait 0.3
+ask hold R1
+ask wait 0.8
+ask press R1+SQUARE 2
+ask hold R1
+ask wait 0.45
+show Before: the wide blow in a narrow hallway. The end of the pipe is in the wall
+ask let go
+ask room 1 183
+ask set stealth = 0
+ask set view = behind
+ask her holds iron pipe
+ask her at 25 50 facing 500 50
+ask wait 0.3
+ask hold R1
+ask wait 0.8
+ask mark
+ask press R1+SQUARE 2
+ask hold R1
+ask until wall.blows is 1 within 1
+show Now: it meets the wall, sounds and stands there
+ask wait 0.2
+show It swings back, and for a moment she can do nothing else
+ask wait 1
+ask press R1+CROSS 2
+ask hold R1
+ask wait 0.5
+show The narrow blow goes along the hallway and meets nothing
+ask let go
+ask room 1 183
+ask set stealth = 0
+ask set view = eyes
+ask her holds iron pipe
+ask her at 25 50 facing 500 50
+ask wait 0.3
+ask hold R1
+ask wait 0.8
+ask mark
+ask press R1+SQUARE 2
+ask hold R1
+ask until wall.blows is 1 within 1
+show The same through her own eyes
+ask let go
+ask room 1 183
+ask set stealth = 0
+ask set view = original
+ask her holds ax
+ask her at 25 80 facing 25 500
+ask wait 0.3
+ask hold R1
+ask wait 0.8
+ask mark
+ask press R1+CROSS 2
+ask hold R1
+ask until wall.blows is 1 within 1
+show The camera of 2006: an ax straight at the wall
+ask let go

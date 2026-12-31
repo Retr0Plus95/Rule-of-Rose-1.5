@@ -1,0 +1,92 @@
+# Nothing of ours turns her head in a scene of 2006 (mark 748). She walks up to the sign by the gate, her head goes to it, and Cross begins the scene: her head stayed bent to the side as long as
+# the scene ran. head.scene: the most degrees between how 2006 has her head and how it is drawn, over the whole scene; head.off: now. The light goes out for 20 steps first, until then it may go back.
+room 1 165 step 1004
+set stealth = 0
+set view = behind
+door to 168
+on skip
+walk to 60 2330
+walk to 700 2345
+walk to 1300 2345
+walk to 2100 2345
+walk to 2189 1900
+on skip
+expect room is 169
+walk to 2189 1500
+walk to 2250 900
+on skip
+walk to 2250 -100
+on skip
+walk to 2250 -900
+on skip
+walk to 2250 -1950
+walk to 1640 -1930
+touch 9364
+until scene is 1 within 2
+wait 1.7
+expect head.scene.steps < 6
+expect head.off < 2
+wait 2
+expect scene is 1
+expect head.off < 2
+expect head.scene.steps < 6
+room 1 165 step 1004
+set stealth = 0
+set view = original
+door to 168
+on skip
+walk to 60 2330
+walk to 700 2345
+walk to 1300 2345
+walk to 2100 2345
+walk to 2189 1900
+on skip
+expect room is 169
+walk to 2189 1500
+walk to 2250 900
+on skip
+walk to 2250 -100
+on skip
+walk to 2250 -900
+on skip
+walk to 2250 -1950
+walk to 1640 -1930
+touch 9364
+until scene is 1 within 2
+wait 1.7
+expect head.scene.steps < 6
+expect head.off < 2
+wait 2
+expect scene is 1
+expect head.off < 2
+expect head.scene.steps < 6
+room 1 165 step 1004
+set stealth = 0
+set view = eyes
+door to 168
+on skip
+walk to 60 2330
+walk to 700 2345
+walk to 1300 2345
+walk to 2100 2345
+walk to 2189 1900
+on skip
+expect room is 169
+walk to 2189 1500
+walk to 2250 900
+on skip
+walk to 2250 -100
+on skip
+walk to 2250 -900
+on skip
+walk to 2250 -1950
+walk to 1640 -1930
+touch 9364
+until scene is 1 within 2
+wait 1.7
+expect head.scene.steps < 6
+expect head.off < 2
+wait 2
+expect scene is 1
+expect head.off < 2
+expect head.scene.steps < 6

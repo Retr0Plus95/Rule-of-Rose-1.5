@@ -55,6 +55,13 @@ struct Stays                                                    /* somebody who 
     float       at[2] = {};
     yard::When  when;
 };
+struct Drew                                                     /* the poster remembers: this has happened to her, and somebody has drawn it on the map */
+{
+    std::string picture;
+    float       at[2] = {}, high = 0.1f;                        /* parts of the paper: its middle; how high it is */
+    yard::When  when;
+    bool        there = false;                                  /* since the papers came out */
+};
 struct Room                                                     /* every room counts from a zero of its own: where that lies in the house */
 {
     int   room = 0;
@@ -83,6 +90,7 @@ struct
     std::string              upstairs;                          /* their drawing, and where it lies on the paper */
     float                    lies[4] = {}, high = 0.07f;
     std::vector<Stays>       stays;
+    std::vector<Drew>        drew;
     std::vector<std::string> laughs;
     std::map<std::string, float> numbers = { { "giggle_first", 2.0f }, { "giggle_every", 20.0f }, { "giggle_until", 40.0f }, { "giggle_near", 150.0f }, { "giggle_far", 1700.0f }, { "giggle_sides", 14.0f }, { "giggle_behind", 5.0f } };
 } s_all;
@@ -228,6 +236,8 @@ void unfolds(const Map &map)
     s_map.himUp = false;
     if (int his = 0; s_map.up && hide::heard(&his, s_map.hisUp))
         s_map.himUp = upThere(his, s_map.hisUp[0], s_map.hisUp[1], s_map.hisUp);
+    for (Drew &d : s_all.drew)
+        d.there = feel().poster_remembers != 0.0f && yard::holds(d.when);
     const auto r = std::find_if(s_all.rooms.begin(), s_all.rooms.end(), [&](const Room &one) { return one.room == room; });
     s_map.she = she != nullptr && r != s_all.rooms.end();
     if (s_map.she)
@@ -267,6 +277,7 @@ void clears()
     s_all.attics.clear();
     s_all.upstairs.clear();
     s_all.stays.clear();
+    s_all.drew.clear();
     s_all.laughs.clear();
     s_all.numbers = s_none;
     s_giggle.from = nullptr;
@@ -329,6 +340,14 @@ bool reads(const std::string &kind, std::istringstream &in)
         s_all.stays.push_back(y);
         return true;
     }
+    if (kind == "drew")
+    {
+        Drew d;
+        if (!(in >> d.picture >> d.at[0] >> d.at[1] >> d.high) || !yard::when(in, &d.when))
+            return false;
+        s_all.drew.push_back(d);
+        return true;
+    }
     if (kind == "plan")
     {
         Room r;
@@ -378,11 +397,11 @@ void onPaper(ImDrawList *draw, const std::string &picture, const std::function<I
     if (!s_map.out)
         unfolds(*map);
     const bool over = std::any_of(s_all.stays.begin(), s_all.stays.end(), [](const Stays &one) { return yard::holds(one.when); });      /* the game is over: whoever is on it now stays where the child has drawn them */
-    const auto stands = [&](const char *name, const float *where) {
+    const auto stands = [&](const char *name, const float *where, float tall) {
         if (ImTextureData *t = ui::photo(yard::folder() + name + ".png"); t != nullptr)
         {
             const ImVec2 c = at(where[0], where[1]);
-            const float  y = high * s_all.high * 0.5f, x = y * (float)t->Width / (float)t->Height;
+            const float  y = high * tall * 0.5f, x = y * (float)t->Width / (float)t->Height;
             draw->AddImage(t->GetTexRef(), ImVec2(c.x - x, c.y - y), ImVec2(c.x + x, c.y + y), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(alpha * 255.0f)));
         }
     };
@@ -390,9 +409,12 @@ void onPaper(ImDrawList *draw, const std::string &picture, const std::function<I
         if (ImTextureData *t = ui::photo(yard::folder() + s_all.upstairs + ".png"); t != nullptr)
             draw->AddImage(t->GetTexRef(), at(s_all.lies[0], s_all.lies[2]), at(s_all.lies[1], s_all.lies[3]), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(alpha * 255.0f)));
     if (s_map.himUp)
-        stands("figure-boy", s_map.hisUp);
+        stands("figure-boy", s_map.hisUp, s_all.high);
     if (s_map.sheUp && !over)
-        stands("figure-she", s_map.herUp);
+        stands("figure-she", s_map.herUp, s_all.high);
+    for (const Drew &d : s_all.drew)
+        if (d.there)
+            stands(d.picture.c_str(), d.at, d.high);
     for (const Stays &s : s_all.stays)
         if (yard::holds(s.when))
             figure(draw, s.picture.c_str(), *map, s.at, at, high, alpha);
@@ -498,6 +520,11 @@ void facts(std::map<std::string, std::string> *f)
     (*f)["hunt.unfolded"] = std::to_string(s_map.times);
     const auto place = [](bool there, const float *at) { return there ? std::to_string((int)std::lround(at[0])) + " " + std::to_string((int)std::lround(at[1])) : std::string("nowhere"); };
     (*f)["hunt.stays"] = std::to_string(std::count_if(s_all.stays.begin(), s_all.stays.end(), [](const Stays &s) { return yard::holds(s.when); }));
+    std::string drew;
+    for (const Drew &d : s_all.drew)
+        if (d.there)
+            drew += (drew.empty() ? "" : " ") + d.picture;
+    (*f)["hunt.drew"] = drew.empty() ? "nothing" : drew;
     (*f)["hunt.she"] = place(s_map.she, s_map.her);
     (*f)["hunt.upstairs"] = s_map.up ? "drawn" : "no";
     const auto part = [](bool there, const float *at) { return there ? std::to_string((int)std::lround(at[0] * 1000.0f)) + " " + std::to_string((int)std::lround(at[1] * 1000.0f)) : std::string("nowhere"); };

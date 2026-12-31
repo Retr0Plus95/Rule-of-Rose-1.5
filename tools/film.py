@@ -2,20 +2,23 @@
 """A film of a test, and a sheet of its moments, from the pictures the game kept (tools/game.py run --film, or tools/shift.py).
 
     /usr/bin/python3 tools/film.py FOLDER NAME OUT [--every 6]
-    /usr/bin/python3 tools/film.py FOLDER NAME OUT --mark ID --log GAME.LOG [--since BYTES] [--words "Wrong: door"] [--reads 712] [--speeds 1 2 4]
+    /usr/bin/python3 tools/film.py FOLDER NAME PART --view-of ID --log GAME.LOG --reads 712 [--since BYTES]         # one view of a mark
+    /usr/bin/python3 tools/film.py - - OUT --join behind=PART original=PART eyes=PART [--words "Wrong: door"] [--near "..."] [--speeds 1 2 4]
     /usr/bin/python3 tools/film.py - - OUT --sheet 72 [--words "Wrong: door"]       # OUT.jpg anew from OUT.mp4: the fault was 72 steps before the press
 
 FOLDER has NAME-000006.png and so on, and NAME.txt: a line "STEP<tab>ORDER<tab>WRONG" for each picture. OUT.mp4 is the film at the pace of
 play, with the order under each picture, red from the one that went wrong; OUT.jpg shows the last picture of each order. It needs PIL and
 ffmpeg, which the system has.
 
-With --mark it runs beside the game that plays a mark again (tools/wrong.py): every step becomes a picture, goes into three films at once, at full, half
-and quarter speed, and is deleted. No picture is invented: a slower film shows each step longer. The game's log says where the mark begins and ends, and
-from which step on she went another way than then; the film says it from there on.
+With --view-of it runs beside the game that makes the film of a mark (tools/wrong.py), once for each view: every step becomes a picture, and is deleted. The game's log says
+which read of the pad each picture belongs to, so the three views never slip against each other, and whether it shows what was written down then or only the
+buttons played again. --join puts them beside each other, the view it was played in first, into three films at once, at full, half and quarter speed. No picture is
+invented: a slower film shows each step longer.
 """
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -92,42 +95,40 @@ def film(folder: Path, name: str, out: Path, every: int) -> int:
 # ---- a mark, every step of it ----
 
 LARGE, FOOT = 960, 30
-SPEEDS = {1: ("", "full speed"), 2: ("-half", "half speed"), 4: ("-quarter", "quarter speed")}
+SPEEDS = {1: "", 2: "-half", 4: "-quarter"}
 LAST = 2 * STEPS                # these are all on the sheet
 ACROSS, SMALL = 8, 320
 PATIENCE = 90.0                 # seconds without a word from the game
 
 
 class Films:
-    """The same pictures into one film for each speed."""
+    """One film for each speed, all of the same pictures: a slower one shows each of them longer, so it is the same film with another clock."""
 
     def __init__(self, out: Path, speeds: list[int]) -> None:
-        self.out, self.speeds, self.makers, self.size = out, speeds, {}, (0, 0)
-        self.small = font(15)
+        self.out, self.speeds = out, speeds
+        self.maker: subprocess.Popen[bytes] | None = None
 
     def path(self, speed: int, new: bool = False) -> Path:
-        return self.out.with_name(self.out.name + SPEEDS[speed][0] + (".new.mp4" if new else ".mp4"))
+        return self.out.with_name(self.out.name + SPEEDS[speed] + (".new.mp4" if new else ".mp4"))
 
     def add(self, image: Image.Image) -> None:
-        if not self.makers:
-            self.size = image.size
-            for speed in self.speeds:
-                self.makers[speed] = subprocess.Popen(
-                    ["nice", "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{image.width}x{image.height}", "-r", f"{STEPS}/{speed}", "-i", "-",
-                     "-c:v", "libx264", "-threads", "2", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(self.path(speed, True))],
-                    stdin=subprocess.PIPE)
-        for speed, maker in self.makers.items():
-            own = image.copy()
-            draw = ImageDraw.Draw(own, "RGBA")
-            wide = draw.textlength(SPEEDS[speed][1], font=self.small)
-            draw.rectangle((own.width - wide - 20, 6, own.width - 6, 30), fill=(*DARK, 190))
-            draw.text((own.width - wide - 13, 8), SPEEDS[speed][1], font=self.small, fill=CHALK)
-            maker.stdin.write(own.tobytes())
+        if self.maker is None:
+            self.maker = subprocess.Popen(
+                ["nice", "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{image.width}x{image.height}", "-r", str(STEPS), "-i", "-",
+                 "-c:v", "libx264", "-threads", "4", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(self.path(1, True))], stdin=subprocess.PIPE)
+        assert self.maker.stdin is not None
+        self.maker.stdin.write(image.tobytes())
 
     def done(self, good: bool) -> None:
-        for speed, maker in self.makers.items():
-            maker.stdin.close()
-            if maker.wait() == 0 and good:                      # it is there only when it is whole
+        if self.maker is None:
+            return
+        self.maker.stdin.close()
+        good = self.maker.wait() == 0 and good
+        for speed in self.speeds:
+            if good and speed != 1:
+                good = subprocess.run(["nice", "ffmpeg", "-y", "-loglevel", "error", "-itsscale", str(speed), "-i", str(self.path(1, True)), "-c", "copy", "-movflags", "+faststart", str(self.path(speed, True))], check=False).returncode == 0
+        for speed in self.speeds:                               # they are there only when they are whole
+            if good:
                 self.path(speed, True).replace(self.path(speed))
             self.path(speed, True).unlink(missing_ok=True)
 
@@ -147,6 +148,7 @@ def lines_as_they_come(log: Path, since: int):
                 return
             else:
                 time.sleep(0.03)
+                yield ""
 
 
 def picture_of(path: Path) -> Image.Image | None:
@@ -156,6 +158,8 @@ def picture_of(path: Path) -> Image.Image | None:
                 whole = image.convert("RGB")
             path.unlink()
             return whole
+        if not path.parent.is_dir():                            # the game is gone, and its folder with it
+            return None
         time.sleep(0.02)
     return None
 
@@ -193,65 +197,130 @@ def sheet_of(over: list[tuple[int, Image.Image]], count: int, title: str, near: 
     sheet.save(out.with_suffix(".jpg"), quality=85)
 
 
-def mark(folder: Path, name: str, out: Path, its: str, log: Path, since: int, title: str, reads: int, speeds: list[int], here: int = 0) -> int:
-    films, words = Films(out, speeds), font(16)
-    kept: list[tuple[int, Image.Image]] = []                    # for the sheet: every tenth step, and all of the newest ones
-    begun = ended = False
-    parted, near, count = "", "", 0
-    held: list[int] = []                                        # the newest step waits: when the mark is over, it is one too many
+# ---- one view: a picture for each read of the mark, in a film nobody sees ----
 
-    def take(step: int) -> None:
-        nonlocal count
-        image = picture_of(folder / f"{name}-{step:06d}.png")
-        if image is None:
+VIEWS = {"original": "the cameras of 2006", "behind": "from behind her", "eyes": "through her own eyes"}
+
+
+def view_of(folder: Path, name: str, out: Path, its: str, log: Path, since: int, reads: int) -> int:
+    """OUT.mp4 with one picture for each of the reads, and OUT.tsv: for each of them what it shows. "true": as it was written down then; "played": the buttons, played
+    again; "menu": her bag was open then and isn't now, or the other way round; "elsewhere": another room is loaded; "held": there was no picture for it, it is the one before.
+    A step the game drew no picture for, behind a door mostly, shows the one before."""
+    maker: subprocess.Popen[bytes] | None = None
+    size, last, at, over = (0, 0), b"", -1, False
+    states: list[str] = []
+    waiting = -1                                                # a picture is on its way, and nobody has said yet which read it belongs to
+
+    def put(image: Image.Image | None, number: int, state: str) -> None:
+        nonlocal maker, size, last
+        if image is None or number < len(states) or number >= reads:
             return
-        size = (LARGE, round(image.height * LARGE / image.width) // 2 * 2)
-        if films.makers:
-            size = (films.size[0], films.size[1] - FOOT)
-        image = ImageEnhance.Brightness(image.resize(size, Image.Resampling.LANCZOS)).enhance(1.5)      # most rooms are dark
-        whole = Image.new("RGB", (size[0], size[1] + FOOT), DARK)
-        whole.paste(image, (0, 0))
-        draw = ImageDraw.Draw(whole)
-        left = max(0, reads - 1 - count) / STEPS
-        clock = "the press" if left == 0 else f"{left:.1f} s before the press"
-        draw.text((10, size[1] + 5), parted or title, font=words, fill=RED if parted else CHALK)
-        draw.text((size[0] - 10 - draw.textlength(clock, font=words), size[1] + 5), clock, font=words, fill=SOFT)
-        films.add(whole)
-        kept.append((count, image.resize((SMALL * 2, round(image.height * SMALL * 2 / image.width)))))
-        if len(kept) > LAST and not on_sheet(kept[-LAST - 1][0], reads or count + 1, here):
-            kept.pop(-LAST - 1)
-        count += 1
+        if maker is None:
+            size = (LARGE, round(image.height * LARGE / image.width) // 2 * 2)
+            maker = subprocess.Popen(["nice", "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size[0]}x{size[1]}", "-r", str(STEPS), "-i", "-",
+                                      "-c:v", "libx264", "-threads", "2", "-preset", "ultrafast", "-crf", "10", "-pix_fmt", "yuv444p", str(out.with_suffix(".mp4"))], stdin=subprocess.PIPE)
+        raw = ImageEnhance.Brightness(image.resize(size, Image.Resampling.BICUBIC)).enhance(1.5).tobytes()           # most rooms are dark
+        while len(states) < number:                             # what lies between: the picture stood, or there was none
+            maker.stdin.write(last or raw)
+            states.append("held")
+        last = raw
+        maker.stdin.write(raw)
+        states.append(state)
 
+    whose = os.getppid()
     for line in lines_as_they_come(log, since):
-        if line is None:
+        if line is None or os.getppid() != whose or not folder.is_dir():            # nobody wants it any more
             break
-        if line.startswith("ror15film "):
-            step = int(line.split()[1])
-            if begun and not ended:
-                held.append(step)
-                if len(held) > 1:
-                    take(held.pop(0))
+        if re.match(r"ror15film \d", line):                      # and not "ror15film MV01_ANA.PSS": a film of the story begins
+            if waiting >= 0:
+                picture_of(folder / f"{name}-{waiting:06d}.png")
+            waiting = int(line.split()[1])
+        elif line.startswith("ror15true ") and waiting >= 0:
+            _, number, state = line.split()
+            put(picture_of(folder / f"{name}-{waiting:06d}.png"), int(number), state)
+            waiting = -1
+        elif line.startswith("ror15parts "):
+            at = len(states) if at < 0 else at
+        elif line == f"ror15play over {its}":
+            over = True
+        elif line == f"ror15play end {its}":
+            break
+    if maker is None:
+        return 0
+    while over and len(states) < reads:
+        maker.stdin.write(last)
+        states.append("held")
+    maker.stdin.close()
+    good = maker.wait() == 0 and over
+    out.with_suffix(".tsv").write_text(f"size\t{size[0]} {size[1]}\nparts\t{at}\n" + "".join(f"{state}\n" for state in states), encoding="utf-8")
+    for left in folder.glob(f"{name}-*.png"):                  # they are big, and nobody needs them any more
+        left.unlink(missing_ok=True)
+    return len(states) if good else 0
+
+
+class Part:
+    """What view_of() has made, read again one picture after the other."""
+
+    def __init__(self, out: Path, view: str, own: bool) -> None:
+        rows = out.with_suffix(".tsv").read_text(encoding="utf-8").splitlines()
+        self.wide, self.high = (int(v) for v in rows[0].split("\t")[1].split())
+        self.parts, self.states, self.view, self.own = int(rows[1].split("\t")[1]), rows[2:], view, own
+        self.maker = subprocess.Popen(["nice", "ffmpeg", "-v", "error", "-i", str(out.with_suffix(".mp4")), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+
+    def next(self) -> Image.Image | None:
+        raw = self.maker.stdout.read(self.wide * self.high * 3)
+        return Image.frombytes("RGB", (self.wide, self.high), raw) if len(raw) == self.wide * self.high * 3 else None
+
+    def says(self, at: int) -> str:
+        """What is wrong with this picture, in words; empty: nothing."""
+        state = next((s for s in reversed(self.states[:at + 1]) if s != "held"), "")
+        if state == "played" and 0 <= self.parts <= at:
+            return "She goes another way here than then: this is not what was seen"
+        return {"menu": "Her bag was open here, or not yet: the film doesn't know it", "elsewhere": "The room isn't there yet"}.get(state, "")
+
+
+def in_cell(images: list[Image.Image]) -> Image.Image:
+    """For the sheet: the view it was played in, and the others half as large under it."""
+    high = round(images[0].height * SMALL * 2 / images[0].width)
+    whole = Image.new("RGB", (SMALL * 2, high + (high // 2 if len(images) > 1 else 0)), DARK)
+    whole.paste(images[0].resize((SMALL * 2, high)), (0, 0))
+    for n, image in enumerate(images[1:]):
+        whole.paste(image.resize((SMALL, high // 2)), (n * SMALL, high))
+    return whole
+
+
+def join(out: Path, parts: list[Part], title: str, near: str, speeds: list[int], here: int, own: str = "Your view, ") -> int:
+    """All views beside each other in one film, the one it was played in first; own: what stands before its name."""
+    films, words, said = Films(out, speeds), font(16), title if len(title) < 64 else title[:63] + "\u2026"
+    kept: list[tuple[int, Image.Image]] = []
+    reads, bad = len(parts[0].states), any(p.parts >= 0 for p in parts)
+    for at in range(reads):
+        images = [p.next() for p in parts]
+        if any(image is None for image in images):
+            break
+        wide, high = images[0].size
+        whole = Image.new("RGB", (wide * len(parts), high + FOOT), DARK)
+        draw = ImageDraw.Draw(whole)
+        left = max(0, reads - 1 - at) / STEPS
+        clock = "the press" if left == 0 else f"{left:.1f} s before the press"
+        for n, (part, image) in enumerate(zip(parts, images)):
+            whole.paste(image if image.size == (wide, high) else image.resize((wide, high)), (n * wide, 0))
+            wrong = part.says(at)
+            if len(parts) > 1:
+                draw.text((n * wide + 10, high + 5), wrong or (f"{own}{VIEWS[part.view]}: {said}" if part.own else VIEWS[part.view][0].upper() + VIEWS[part.view][1:]), font=words, fill=RED if wrong else CHALK if part.own else SOFT)
             else:
-                picture_of(folder / f"{name}-{step:06d}.png")   # before it begins, and after the press
-        elif line == f"ror15play start {its}":
-            begun = True
-        elif begun and line.startswith("ror15parts "):
-            at, off = line.split()[1:3]
-            parted = f"From here on she went another way than then ({'another room' if int(off) >= 9999 else off + ' cm beside it'})"
-            near = f"From {at} s on she went another way than then: what comes after that isn't what was seen."
-        elif begun and line == f"ror15play over {its}":
-            ended = True
-            for step in held:                                   # the step that has just begun is after the press
-                picture_of(folder / f"{name}-{step:06d}.png")
-            held = []
-        elif begun and line.startswith(f"ror15again {its} "):
-            near = near or "She went the same way as then."
-        elif begun and line == f"ror15play end {its}":
-            break
-    films.done(ended and count > 0)
-    if count and ended:
-        sheet_of(kept, count, f"{title}, {count / STEPS:.1f} s", near or "Nobody can say whether she went the same way.", bool(parted), out, here)
-    return count if ended else 0
+                draw.text((10, high + 5), wrong or title, font=words, fill=RED if wrong else CHALK)
+            draw.text(((n + 1) * wide - 10 - draw.textlength(clock, font=words), high + 5), clock, font=words, fill=SOFT)
+        if len(parts) > 1:
+            draw.rectangle((0, 0, wide - 1, high - 1), outline=CHALK, width=2)
+        films.add(whole)
+        if on_sheet(at, reads, here):
+            kept.append((at, in_cell(images)))
+    films.done(len(kept) > 0 and at == reads - 1)
+    if kept and at == reads - 1:
+        sheet_of(kept, reads, f"{title}, {reads / STEPS:.1f} s", near, bad, out, here)
+        return reads
+    return 0
 
 
 def sheet_again(out: Path, here: int, title: str) -> int:
@@ -265,8 +334,8 @@ def sheet_again(out: Path, here: int, title: str) -> int:
             if len(raw := maker.stdout.read(wide * high * 3)) < wide * high * 3:
                 break
             if on_sheet(at, count, here):
-                image = Image.frombytes("RGB", (wide, high), raw).crop((0, 0, wide, high - FOOT))
-                kept.append((at, image.resize((SMALL * 2, round(image.height * SMALL * 2 / image.width)))))
+                image, many = Image.frombytes("RGB", (wide, high), raw), max(1, round(wide / LARGE))
+                kept.append((at, in_cell([image.crop((n * wide // many, 0, (n + 1) * wide // many, high - FOOT)) for n in range(many)])))
     told = out.with_suffix(".txt")
     near = next((line.split("\t", 1)[1] for line in told.read_text(encoding="utf-8").splitlines() if line.startswith("near\t")), "") if told.is_file() else ""
     sheet_of(kept, count, f"{title}, the moment {here / STEPS:.1f} s before the press", near, "another way" in near, out, here)
@@ -279,7 +348,10 @@ def main() -> int:
     parser.add_argument("name")
     parser.add_argument("out", type=Path)
     parser.add_argument("--every", type=int, default=6)
-    parser.add_argument("--mark", metavar="ID")
+    parser.add_argument("--view-of", metavar="ID")
+    parser.add_argument("--join", nargs="+", metavar="VIEW=PART", help="the first one is the view it was played in")
+    parser.add_argument("--near", default="")
+    parser.add_argument("--own", default="Your view, ", help="what is said of the first view")
     parser.add_argument("--log", type=Path)
     parser.add_argument("--since", type=int, default=0)
     parser.add_argument("--words", default="")
@@ -290,7 +362,13 @@ def main() -> int:
     args = parser.parse_args()
     if args.sheet is not None:
         return 0 if sheet_again(args.out, args.sheet, args.words) else 1
-    count = mark(args.folder, args.name, args.out, args.mark, args.log, args.since, args.words, args.reads, args.speeds, args.here) if args.mark else film(args.folder, args.name, args.out, args.every)
+    if args.join:
+        parts = [Part(Path(one.split("=", 1)[1]), one.split("=", 1)[0], n == 0) for n, one in enumerate(args.join)]
+        count = join(args.out, parts, args.words, args.near, args.speeds, args.here, args.own)
+    elif args.view_of:
+        count = view_of(args.folder, args.name, args.out, args.view_of, args.log, args.since, args.reads)
+    else:
+        count = film(args.folder, args.name, args.out, args.every)
     print(count)
     return 0 if count else 1
 

@@ -1,0 +1,14 @@
+# A jump to another room while the save page or the chest is open: the picture keeps its grain. It was off from then on, for as long as the game was open, in every game begun after it as well (778).
+room 1 199 step 1001
+wait 1
+expect options has noise on
+menu 10003
+until options has noise off within 20      # the page is read from the disc: how many steps that takes depends on the PC
+room 1 168
+expect options has noise on
+room 1 199 step 1001
+wait 1
+menu 10002
+until options has noise off within 20
+room 1 168
+expect options has noise on

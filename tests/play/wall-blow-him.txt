@@ -1,0 +1,116 @@
+# Somebody who stands before the wall is hit first: her weapon doesn't stop, it only slides along the wall (673). She has the weapon up before he is there, so
+# that her blow comes first; he has 819 of life.
+let go
+# he has his back to the wall, the narrow blow
+room 1 183
+set stealth = 0
+set view = behind
+set attack_turns = 4
+her unhurt on
+her at 25 25 facing 25 500
+her holds iron pipe
+hold R1
+wait 0.8
+enemy 1 imp at 25 95
+expect enemy.life is 819
+mark
+press R1+CROSS 2
+hold R1
+wait 0.9
+expect enemy.life < 600
+expect wall.blows is 0
+expect wall.in < 3
+let go
+# the wide blow with the ax, and he stands right at the wall
+room 1 183
+set stealth = 0
+set view = behind
+set attack_turns = 4
+her unhurt on
+her at 25 25 facing 25 500
+her holds ax
+hold R1
+wait 0.8
+enemy 1 imp at 25 105
+expect enemy.life is 819
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.9
+expect enemy.life < 600
+expect wall.blows is 0
+expect wall.in < 3
+let go
+# along the hallway: the wide blow meets the wall before it comes to him
+room 1 183
+set stealth = 0
+set view = behind
+set attack_turns = 4
+her unhurt on
+her at 25 50 facing 500 50
+her holds iron pipe
+hold R1
+wait 0.8
+enemy 1 imp at 115 50
+expect enemy.life is 819
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.9
+expect wall.blows is 1
+expect enemy.life is 819
+let go
+# and the narrow one hits him
+room 1 183
+set stealth = 0
+set view = behind
+set attack_turns = 4
+her unhurt on
+her at 25 50 facing 500 50
+her holds iron pipe
+hold R1
+wait 0.8
+enemy 1 imp at 115 50
+expect enemy.life is 819
+mark
+press R1+CROSS 2
+hold R1
+wait 0.9
+expect wall.blows is 0
+expect enemy.life < 600
+let go
+# a shut door is a wall too
+room 1 173
+set stealth = 0
+set view = original
+her unhurt on
+her at 185 0 facing 250 0
+her holds hammer
+hold R1
+wait 0.6
+mark
+press R1+CROSS 2
+hold R1
+wait 1
+expect wall.blows is 1
+expect wall.last has on a door
+expect wall.in < 3
+let go
+# the wall is at her back: the weapon is drawn back against it, and the blow comes all the same
+room 1 183
+set stealth = 0
+set view = behind
+her unhurt on
+her at 25 95 facing 25 -500
+her holds iron pipe
+hold R1
+wait 0.8
+enemy 1 imp at 25 15
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.9
+expect wall.blows is 0
+expect enemy.life < 600
+expect wall.in < 3
+let go

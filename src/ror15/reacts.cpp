@@ -8,13 +8,16 @@
 #include "ror15/feel.h"
 #include "ror15/fights.h"
 #include "ror15/hits.h"
+#include "ror15/poseorder.h"
 #include "ror15/ror15.h"
+#include "ror15/strays.h"
 
 #include "dog/dogactor.h"
 #include "emy/emy_main.h"
 #include "emy/emy_manager.h"
 #include "game/gamman.h"
 #include "game/gamstat.h"
+#include "i3d/i3mpose.h"
 #include "mag/maglifepc.h"
 #include "mag/magscene.h"
 #include "mag/magsystem.h"
@@ -74,6 +77,7 @@ struct Blow
     int        frame;
 };
 std::map<const DogActor *, Blow> s_blows;
+std::map<const DogActor *, float> s_turned;     /* for tests: how far the part that was struck really turned, degrees */
 
 DogActor *actorOf(unsigned oid)
 {
@@ -100,7 +104,7 @@ void pointsTo(DogActor *who, int node, const char *to, float *out)
 
 void struck(unsigned oid)
 {
-    const EmyMain    *emy = g_emyManager.findEmy(oid);
+    EmyMain          *emy = g_emyManager.findEmy(oid);
     const DogActor   *he = actorOf(oid), *she = g_magSystem.m_scene.m_pc.m_actor;
     const hits::Touch at = hits::touched(oid);
     if (feel().enemy_reacts == 0.0f || emy == nullptr || he == nullptr || she == nullptr || gameStep() - at.frame > 3)
@@ -129,6 +133,12 @@ float pace()
     return blows::shoves() ? PUSHED_PACE : 1.0f;
 }
 
+bool roomFor(unsigned oid, const float *from, float way, float far)
+{
+    float at[4] = { from[0] + std::sin(way) * far, from[1], from[2] + std::cos(way) * far, 1.0f };
+    return g_gamMan.pickSectaCell(at, 0) != nullptr && emyCanReach(from, at) != 0 && strays::mayGo(from, at) && !wallBetween(from, at) && g_gamMan.testHitAt(at, oid, 0, 0, nullptr) == 0;
+}
+
 int stumbles(unsigned oid, bool behind)
 {
     DogActor  *he = actorOf(oid);
@@ -145,7 +155,7 @@ int stumbles(unsigned oid, bool behind)
     /* where his feet will be (the numbers of 2006): is there a floor, and nobody and nothing on it? */
     const float dist = goes == BACK ? 60.6f : goes == FRONT ? 43.3f : 49.6f, side = goes == FRONT ? 0.0f : goes == BACK ? PI : goes == LEFT ? PI * 0.5f : -PI * 0.5f, a = faces + to;
     float       at[4] = { he->m_trans[0] + std::sin(a) * dist, he->m_trans[1], he->m_trans[2] + std::cos(a) * dist, 1.0f };
-    const bool  free = g_gamMan.pickSectaCell(at, 0) != nullptr && emyCanReach(he->m_trans, at) != 0 && !wallBetween(he->m_trans, at);
+    const bool  free = g_gamMan.pickSectaCell(at, 0) != nullptr && emyCanReach(he->m_trans, at) != 0 && strays::mayGo(he->m_trans, at) && !wallBetween(he->m_trans, at);
     static const bool s_log = std::getenv("ROR15_LOG") != nullptr;
     if (s_log)
         std::fprintf(stderr, "ror15stumbles %d %x weight %.2f, goes %d%s\n", gameStep(), oid, (double)heavy, goes, free ? "" : ", but something is in the way");
@@ -193,7 +203,70 @@ int bent(unsigned oid)
     return (int)std::lround(most);
 }
 
+int turned(unsigned oid)
+{
+    const auto it = s_turned.find(actorOf(oid));
+    return it != s_turned.end() ? (int)std::lround(it->second) : 0;
+}
+
+/* The angle between a bone before and after, by the matrices that are drawn. */
+static float angle(const sceVu0FMATRIX &a, const sceVu0FMATRIX &b)
+{
+    float trace = 0.0f;
+    for (int i = 0; i < 3; i++)
+        trace += (a[i][0] * b[i][0] + a[i][1] * b[i][1] + a[i][2] * b[i][2]) / std::max(std::hypot(a[i][0], a[i][1], a[i][2]) * std::hypot(b[i][0], b[i][1], b[i][2]), 0.01f);
+    return std::acos(std::clamp((trace - 1.0f) * 0.5f, -1.0f, 1.0f)) * 180.0f / PI;
+}
+
+static void bendNow(DogActor *who, unsigned char *poses, int count);
+
+/* His head goes to what he has noticed (stealth.cpp), the neck with it. */
+static void turnsHead(DogActor *who, unsigned char *poses, int count)
+{
+    const float way = headOf(who);
+    if (way == 0.0f || who->getNodeMatrixPtr(0) == nullptr)
+        return;
+    for (const auto &[bone, part] : { std::pair("Bip01 Neck", 0.4f), std::pair("Bip01 Head", 0.6f) })
+    {
+        const int node = who->getNodeIndexByName(bone), place = placeInPose(who, node, count);
+        if (place < 0)
+            continue;
+        sceVu0FMATRIX m;
+        who->getNodeWorldMatrix(m, node);
+        const float half = way * part * 0.5f, s = std::sin(half);
+        float       own[3];
+        for (int i = 0; i < 3; i++)
+            own[i] = m[i][1] / std::max(std::hypot(m[i][0], m[i][1], m[i][2]), 0.01f);
+        Q &turn = *reinterpret_cast<Q *>(poses + place * RECORD + TURN);
+        turn = times(turn, Q{ own[0] * s, own[1] * s, own[2] * s, std::cos(half) });
+    }
+}
+
 void bend(DogActor *who, unsigned char *poses, int count)
+{
+    turnsHead(who, poses, count);
+    static const bool s_tested = std::getenv("ROR15_ASK") != nullptr;
+    const auto        it = s_blows.find(who);
+    if (it == s_blows.end())
+        return;
+    if (!s_tested)
+    {
+        bendNow(who, poses, count);
+        return;
+    }
+    struct alignas(16) Bones { sceVu0FMATRIX m[256]; };
+    static Bones     s_before, s_after;
+    const hits::Part part = it->second.part;
+    i3mPoseToMatrices(poses, s_before.m, who->m_assign_tbl);
+    bendNow(who, poses, count);
+    i3mPoseToMatrices(poses, s_after.m, who->m_assign_tbl);
+    float &most = s_turned[who] = 0.0f;
+    for (const Bends &b : ALL)
+        if (const int node = b.part == part ? who->getNodeIndexByName(b.bone) : -1; node >= 0 && node < 256 && placeInPose(who, node, count) >= 0)
+            most = std::max(most, angle(s_before.m[node], s_after.m[node]));
+}
+
+static void bendNow(DogActor *who, unsigned char *poses, int count)
 {
     const auto it = s_blows.find(who);
     if (it == s_blows.end())
@@ -207,8 +280,8 @@ void bend(DogActor *who, unsigned char *poses, int count)
     }
     for (const Bends &b : ALL)
     {
-        const int node = b.part == blow.part ? who->getNodeIndexByName(b.bone) : -1;
-        if (node < 0 || node >= count)
+        const int node = b.part == blow.part ? who->getNodeIndexByName(b.bone) : -1, place = placeInPose(who, node, count);
+        if (place < 0)
             continue;
         float bone[3];
         pointsTo(who, node, b.to, bone);
@@ -223,7 +296,7 @@ void bend(DogActor *who, unsigned char *poses, int count)
         float       own[3];
         for (int i = 0; i < 3; i++)             /* the same axis, as the bone itself sees it */
             own[i] = (m[i][0] * axis[0] + m[i][1] * axis[1] + m[i][2] * axis[2]) / long_ / std::max(std::hypot(m[i][0], m[i][1], m[i][2]), 0.01f);
-        Q &turn = *reinterpret_cast<Q *>(poses + node * RECORD + TURN);
+        Q &turn = *reinterpret_cast<Q *>(poses + place * RECORD + TURN);
         turn = times(turn, Q{ own[0] * s, own[1] * s, own[2] * s, std::cos(half) });
     }
 }

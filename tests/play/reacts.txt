@@ -10,6 +10,8 @@ hold R1
 wait 0.4
 press R1+CROSS 2
 until enemy.bends > 4 within 1
+# the part itself turns, not another bone that has its number in the move (494): it was 0
+until enemy.turned > 4 within 0.5
 wait 0.5
 expect enemy.bends is 0
 expect enemy.z > 1590
@@ -22,6 +24,7 @@ hold R1
 wait 0.4
 press R1+SQUARE 2
 until enemy.bends > 14 within 1.5
+until enemy.turned > 8 within 0.5
 until enemy.z < 1588 within 1
 let go
 # the wall of the corridor

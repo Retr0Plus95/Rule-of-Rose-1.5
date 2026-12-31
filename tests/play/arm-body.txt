@@ -1,0 +1,56 @@
+# No arm of hers goes through her own body (marks 730 and 717): the hammer and the ax sunk and up, standing, on her way, backwards, and stopping.
+# Before, her left forearm went right through her waist while she stood with the hammer down, 5 to 7 cm deep in its middle, and with the weapon up her left sleeve
+# lay up to 3 cm in her chest. The whole table: python3 tools/carry.py --table, pictures: python3 tools/held.py ax
+let go
+room 1 168
+set stealth = 0
+set view = behind
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds hammer
+her measured on
+hold R1
+mark
+wait 3.2
+expect her.low is 1
+expect weapon.seen > 60
+expect arm.steps is 0
+mark
+wait 1.5
+hold R1+LSUP
+wait 0.8
+hold R1+LSDOWN
+wait 0.8
+let go
+wait 0.8
+expect arm.steps is 0
+her at 300 1500 facing 1600 1500
+her holds ax
+wait 0.3
+hold R1
+mark
+wait 3.2
+hold R1+LSUP
+wait 0.8
+hold R1+LSDOWN
+wait 0.8
+hold LSUP
+wait 0.8
+let go
+wait 0.8
+expect arm.steps is 0
+# the place of the mark
+room 1 180
+her at -51 -236 facing -400 -200
+her holds hammer
+hold R1
+wait 0.8
+mark
+wait 2.5
+expect arm.steps is 0
+wait 1
+mark
+wait 1
+expect her.low is 1
+expect arm.steps is 0
+her measured off

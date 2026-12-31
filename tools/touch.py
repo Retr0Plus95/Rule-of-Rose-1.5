@@ -32,6 +32,7 @@ OUT = playtest.HOME.parent / "touch"            # the counting program's parts, 
 MAP = OUT / "map.json"
 OURS = "src/ror15/"
 PROGRAM = "RosePan-touch"
+LAUNCHER = OURS + "launcher"                    # off in every test but its own, and those are click tests
 Lines = dict[str, set[int]]
 
 
@@ -76,7 +77,7 @@ def touched_by(where: Lines, tests: dict[str, dict[str, str]], counted: dict[str
     """The tests that run one of these lines (None: all of them have to be played), and what no test runs. Lines without code (a comment, a brace) don't count."""
     hit, reached = set(), collections.defaultdict(set)
     for file, lines in where.items():
-        if not file.startswith("src/"):
+        if not file.startswith("src/") or file.startswith(LAUNCHER):
             continue
         if not file.startswith(OURS) or 0 in lines or file not in counted:
             if file.startswith(OURS + "ui/"):               # the windows have click tests

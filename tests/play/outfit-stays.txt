@@ -1,0 +1,38 @@
+# An outfit is changed where she stands and stays on: through a door, after a save was loaded, mixed ones too. Brown has one of his own.
+room 4 100 step 4021
+outfit dress 2
+outfit sleeves 1
+outfit brown 1
+wait 1
+expect outfit is The school uniform
+expect outfit.body is The school uniform
+expect outfit.pieces is 1
+hold toward 0 0 walk
+wait 1
+let go
+door to 102
+wait 9
+expect outfit.body is The school uniform
+expect outfit.sleeves is White
+expect outfit.pieces is 1
+expect outfit.brown is A black coat
+moment keep dressed
+outfit dress -1
+outfit hair 1
+wait 1
+expect outfit.body is The black one
+expect outfit.hair is Pinned up
+moment go dressed
+wait 2
+expect outfit.body is The school uniform
+expect outfit.sleeves is White
+expect outfit.pieces is 1
+# the doll stays whole, and her own dress has nothing mixed
+outfit dress 2
+wait 1
+expect outfit.body is The doll
+expect outfit.hair is Belongs to it
+outfit dress 2
+wait 1
+expect outfit.body is Her own
+expect outfit.pieces is 0

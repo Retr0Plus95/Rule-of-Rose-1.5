@@ -7,6 +7,8 @@
     python3 tools/game.py try hits.REACH=40,55 dodge              # the test with other numbers, without building (src/ror15/tuned.h)
     python3 tools/game.py run --slow brown-scent                  # at the pace of play, to watch it in the test window
     python3 tools/game.py compare fight "set dodge = 0"           # plays it as it is and with this order: where do the two part?
+    python3 tools/game.py left yard-hunt text-windows             # what the first leaves behind in the game: where does the second go another way? --long: the shortest piece of the first that does it
+    python3 tools/game.py whose                                   # after a round, for each wrong test: was it wrong before the last change too? Names: only these (tools/whose.py)
     python3 tools/game.py rooms 1 2                               # goes to every room of these chapters: tests/standing.tsv
     python3 tools/game.py show dodge leap                         # for the television of the stream page: at the pace of play, only on a free place
     python3 tools/game.py stop
@@ -43,12 +45,16 @@ import films
 import gently
 import playtest
 import touch
+import tuned
+import watcher
+import whose
 
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests/play"
 GAMES = playtest.HOME / "games"         # NAME.sock and NAME.json for each open game
 STANDING = ROOT / "tests/standing.tsv"    # every room: how many good places, the best one, where she starts
 HERE, BOTH = threading.local(), threading.Lock()   # what one test says while two are played; one at a time in the files
+FEEL = "# Tests play with 1.5 as it is meant, not with the numbers ROR is set to.\nview = behind\nhints = 0\nrecord_sessions = 0\n"
 QUICK = playtest.HOME / "quick.tsv"      # name, how it went, seconds, what was wrong, when
 STARTS, LIMIT, TURN = 40, 170, 40                 # seconds: until it can be asked; for one call; for one turn of a round while somebody plays
 
@@ -58,11 +64,14 @@ def program() -> Path:
 
 
 class Game:
-    def __init__(self, name: str = "a") -> None:
+    def __init__(self, name: str = "a", its: Path | None = None, short: bool = False) -> None:
         name += playtest.suffix()           # every folder has games of its own
         self.socket, self.card = GAMES / f"{name}.sock", GAMES / f"{name}.json"
         self.name = name
+        self.its = its                      # another program than this folder's (tools/whose.py)
         self.patience: float = LIMIT        # seconds for one order
+        self.wrong = ""                     # the first wrong line of the last test
+        self.short, self.folders = short, set[str]()        # short: only for some pictures, so its folder goes when it is closed (gently.only_for_me)
 
     def known(self) -> dict:
         try:
@@ -72,7 +81,7 @@ class Game:
 
     def runs(self) -> bool:
         known = self.known()
-        return bool(known) and gently.is_game(known["pid"]) and self.reach() is not None
+        return bool(known) and gently.is_game(known["pid"], self.name) and self.reach() is not None
 
     def reach(self) -> socket.socket | None:
         line = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -85,30 +94,41 @@ class Game:
 
     def stop(self) -> None:
         known = self.known()
-        if known and gently.is_game(known["pid"]):
+        if known and gently.is_game(known["pid"], self.name):
             os.kill(known["pid"], signal.SIGTERM)       # playtest.py: it closes its game
             for _ in range(60):
-                if not gently.is_game(known["pid"]):
+                if not gently.is_game(known["pid"], self.name):
                     break
                 time.sleep(0.05)
         for path in (self.socket, self.card, playtest.feed_of(self.name)):
             path.unlink(missing_ok=True)
+        for folder in {*self.folders, *([known["folder"]] if known.get("folder") else [])}:
+            gently.clears(folder)               # only one that was short
+        self.folders.clear()
 
     def open(self) -> dict:
         """The open game; a new one when there is none, or when it isn't the newest build."""
-        built = program().stat().st_mtime
+        known = self._open()
+        if self.short and known["folder"] not in self.folders:
+            gently.only_for_me(known["folder"])
+            self.folders.add(known["folder"])
+        return known
+
+    def _open(self) -> dict:
+        built = (self.its or program()).stat().st_mtime
         known = self.known()
-        if known and known.get("built") == built and self.runs():
+        if known and known.get("built") == built and not known.get("tried") and self.runs():
             return known
         self.stop()
         GAMES.mkdir(parents=True, exist_ok=True)
         gently.make_room(self.name)             # only so many at a time, over all folders
         shutil.rmtree(GAMES / f"{self.name}-sessions", ignore_errors=True)
         said, feel = GAMES / f"{self.name}.txt", GAMES / "feel.txt"
-        feel.write_text("# Tests play with 1.5 as it is meant, not with the numbers ROR is set to.\nview = behind\nhints = 0\nrecord_sessions = 0\n", encoding="utf-8")
+        feel.write_text(FEEL, encoding="utf-8")
         env = {**os.environ, "ROR15_ASK": str(self.socket), "ROR15_FEEL": str(feel), "ROR15_LOG": "1", "ROSEPAN_SHOT_EVERY": "1000000000",
                "ROR15_STARTS": str(playtest.HOME / "starts"),       # the clean saves (tools/starts.py): only read
                "ROR15_SESSIONS": str(GAMES / f"{self.name}-sessions"),     # one test switches the recording on
+               **({"ROR15_PROGRAM": str(self.its)} if self.its else {}),
                "ROR15_FEED": str(playtest.feed_of(self.name))}       # ROR makes this file when somebody wants to look; until then nothing is copied
         with said.open("w", encoding="utf-8") as out:
             keeper = subprocess.Popen([sys.executable, str(ROOT / "tools/playtest.py"), "--pad", "", "--hidden", "86400", "--name", "a test game", *(["--size", os.environ["ROR15_TEST_SIZE"]] if "ROR15_TEST_SIZE" in os.environ else [])],
@@ -126,10 +146,15 @@ class Game:
             os.kill(keeper.pid, signal.SIGTERM)
         sys.exit(f"The game didn't open:\n{said.read_text(encoding='utf-8')[-600:]}")
 
-    def used_by(self, name: str) -> None:
-        """The last test that was played in it."""
+    def tried(self, on: bool) -> None:
+        """Other numbers are in it than in the source (tools/poses.py). Whoever opens it then, after somebody was stopped halfway, gets a fresh one."""
         if known := self.known():
-            self.card.write_text(json.dumps({**known, "used": name, "doing": name, "since": int(time.time()), "count": getattr(HERE, "count", "")}), encoding="utf-8")
+            self.card.write_text(json.dumps({**known, "tried": on}), encoding="utf-8")
+
+    def used_by(self, name: str) -> None:
+        """The last test that was played in it, and all before it."""
+        if known := self.known():
+            self.card.write_text(json.dumps({**known, "used": name, "played": [*known.get("played", []), name], "doing": name, "since": int(time.time()), "count": getattr(HERE, "count", "")}), encoding="utf-8")
 
     def asked_by_hand(self, orders: list[str]) -> None:
         """No test, single orders: ROR shows the first ones above the picture."""
@@ -194,38 +219,24 @@ def where_time_went(ways: list[str]) -> list[str]:
             + ["  With everything it calls:"] + [line(*x) for x in whole.most_common(45)])
 
 
-def tuned() -> dict[str, tuple[str, int]]:
-    """Every TUNED number of the program (src/ror15/tuned.h) as "file.NAME": where it lies and how many bytes it has."""
-    out, file = {}, ""
-    for line in subprocess.run(["readelf", "-sW", "--demangle", str(program())], capture_output=True, text=True, check=False).stdout.splitlines():
-        cell = line.split(None, 7)
-        if len(cell) < 8:
-            continue
-        if cell[3] == "FILE":
-            file = Path(cell[7]).stem
-        elif cell[3] == "OBJECT" and cell[2] in "48" and "ror15" in cell[7] and re.fullmatch(r"[A-Z][A-Z0-9_]*", name := cell[7].rsplit("::", 1)[-1]):
-            out[f"{file}.{name}"] = (cell[1], int(cell[2]))
-    return out
-
-
 def try_numbers(game: Game, words: list[str]) -> bool:
-    """Plays tests with other numbers, without building. "hits.REACH=40,55" plays them twice; what stands in the source is played first."""
-    known, tries, names = tuned(), [], []
-    for word in words:
-        name, _, values = word.partition("=")
-        if not values:
-            names.append(name)
-            continue
-        found = [one for one in known if one == name or one.split(".")[1] == name]
-        if len(found) != 1:
-            sys.exit(f"{name}: " + (f"which one? {', '.join(found)}" if found else "there is no TUNED number of that name. They are: " + ", ".join(sorted(known))))
-        tries.append((found[0], [float(value) for value in values.split(",")]))
-    if not tries or not names:
+    """Plays tests with other numbers, without building. "hits.REACH=40,55" plays them twice; what stands in the source is played first. How a change is written: tools/tuned.py."""
+    known = tuned.every(playtest.game_folder() / "src/ror15", program())
+    was = tuned.built(program(), known)
+    changes, names = [word for word in words if "=" in word or "*" in word], [word for word in words if "=" not in word and "*" not in word]
+    try:
+        wanted = [" ".join(row) for row in zip(*(tuned.tries(word, known) for word in changes))]
+        rows = [("As it was built", {}), *((words_, tuned.changes(words_, known, was)) for words_ in wanted)]
+    except tuned.Wrong as wrong:
+        sys.exit(str(wrong))
+    if not wanted or not names:
         sys.exit("try NAME=NUMBER[,NUMBER...] TEST...")
     good = True
-    for values in [(), *zip(*(values for _, values in tries))]:
-        orders = [f"number {known[name][0]} {known[name][1]} {value:g}" for (name, _), value in zip(tries, values)]
-        print(", ".join(f"{name} = {value:g}" for (name, _), value in zip(tries, values)) or "As it stands in the source")
+    before: dict[str, tuple[float, ...]] = {}
+    for words_, numbers in rows:
+        orders = tuned.orders(known, {**was, **before}, {**{name: was[name] for name in before}, **numbers})
+        before = numbers
+        print(words_)
         for name in names:
             good &= play(game, name, [*orders, *lines_of(TESTS / f"{name}.txt")], True, False)
     game.stop()                                     # the next test gets the numbers of the source again
@@ -243,6 +254,14 @@ def lines_of(path: Path) -> list[str]:
         elif line:
             found.append(line)
     return found
+
+
+def through(lines: list[str], view: str) -> list[str]:
+    """The same orders in another view: eyes, behind or original."""
+    out = []
+    for line in lines:
+        out += [f"set view = {view}"] if line.startswith("set view =") else [line, f"set view = {view}"] if line.startswith("room ") else [line]
+    return out
 
 
 def begins_with(path: Path, word: str) -> bool:
@@ -300,19 +319,29 @@ def judge(game: Game, path: Path, fast: bool, wordy: bool, light: float = 1.0) -
     others had used its game: right then, it is the others' fault, not the game's. That is said, for it is still something to repair."""
     if begins_with(path, "fresh"):          # what is tested happens only while the game starts
         game.stop()
-    used = game.known().get("used", "")
+    known, built = game.known(), program().stat().st_mtime
+    used = known.get("used", "")
     if play(game, path.stem, lines_of(path), fast, wordy, light):
+        whose.note(path.stem, True, [], "", built)
         return True
+    whose.note(path.stem, False, known.get("played", []), game.wrong, built)
     game.stop()
     if not used:
         return False
     say(f"  Once more in a fresh game (before it: {used})")
-    if play(game, path.stem, lines_of(path), fast, wordy, light):
+    good = play(game, path.stem, lines_of(path), fast, wordy, light)
+    whose.note(path.stem, good, [], game.wrong, built)
+    if good:
         remember(path.stem, "good", took().get(path.stem, 1.0), f"only in a fresh game, wrong after {used}")
         say(f"SHAKY {path.stem}: wrong after {used}, good in a fresh game")
         return True
     game.stop()
     return False
+
+
+def own_folder(lines: list[str], game: Game) -> list[str]:
+    """Two games at once would find each other's things in the room."""
+    return [line.replace("build folder /tmp/ror15-rooms-test", f"build folder /tmp/ror15-rooms-test/{game.name}") for line in lines]
 
 
 def about(name: str) -> str:
@@ -366,12 +395,18 @@ def play_now(game: Game, name: str, lines: list[str], fast: bool, wordy: bool, l
     log = log_of(known)
     read = log.stat().st_size if log.is_file() else 0
     wrong, first, pictures = 0, "", []
-    film = films.Film(game.name, name, about(name))
-    lines = [line.replace("build folder /tmp/ror15-rooms-test", f"build folder /tmp/ror15-rooms-test/{game.name}") for line in lines]       # two games at once would find each other's things in the room
+    # The first in a fresh game always: there a wrong one is played once more. At the pace of play it is for somebody who watches
+    film = films.Film(game.name, name, about(name)) if not fast or not known.get("used") or films.due(game.name) else films.NoFilm()
+    lines = own_folder(lines, game)
+    seen = Path(known["folder"]) / "watch.bin" if watcher.wanted(name) else None      # the watcher looks at every step meanwhile, and nothing goes another way by it
     if wordy:
         say(name)
     try:
-        for line, good, words, listed in game.ask([f"fast {'on' if fast else 'off'}", *lines]):
+        for line, good, words, listed in game.ask([*([f"watch begin {seen}"] if seen else []), f"fast {'on' if fast else 'off'}", *lines, *(["watch end"] if seen else [])]):
+            if line.startswith("watch ") and line not in lines:
+                if wordy and line == "watch end":
+                    say(f"      the watcher: {words}")
+                continue
             wrong += not good
             if good and line.startswith(("picture ", "strip ")):
                 pictures += [Path(words)] if line.startswith("picture ") else sorted(Path(words).parent.glob(Path(words).name + "-[0-9][0-9].png"))
@@ -386,10 +421,13 @@ def play_now(game: Game, name: str, lines: list[str], fast: bool, wordy: bool, l
         ended = not game.runs()
         say(f"{name}\n  NO  {error}\n{why_it_ended(known) if ended else 'It gave no answer in time. Log: ' + str(log_of(known))}")
         game.stop()
-        remember(name, "wrong", time.monotonic() - began, f"The game ended at: {error}")
+        game.wrong = f"The game ended at: {error}"
+        remember(name, "wrong", time.monotonic() - began, game.wrong)
         film.done("wrong", time.monotonic() - began, f"The game ended at: {error}")
         return False
     seconds = time.monotonic() - began
+    if seen:
+        watcher.keep(seen, name)
     for what, often in complaints(log, read).items():
         if often > FILLS:
             wrong += 1
@@ -402,6 +440,7 @@ def play_now(game: Game, name: str, lines: list[str], fast: bool, wordy: bool, l
         say(f"  NO  a sound: {what}")
     on_one_sheet(name, pictures, light)
     say(f"{'good ' if wrong == 0 else 'WRONG'} {name} ({seconds:.1f} s)")
+    game.wrong = first
     remember(name, "good" if wrong == 0 else "wrong", seconds, first)
     film.done("good" if wrong == 0 else "wrong", seconds, first)
     return wrong == 0
@@ -544,6 +583,81 @@ def all_of(paths: list[Path], args: argparse.Namespace) -> list[bool]:
     return [good[path] for path in paths]
 
 
+BEGINS = ("room ", "chapter ", "scene ", "click ")
+
+
+def left_behind(game: Game, names: list[str], shorten: bool) -> int:
+    """What the tests before leave behind for the last one. It is played twice, in a new game and in one where the others were played before it, and it is said what went another
+    way first. When it is wrong only then, the shortest piece of them is looked for after which it still is (--long)."""
+    *before, last = [lines_of(TESTS / f"{name}.txt") for name in names]
+    every = [line for one in before for line in one]
+    begin = next((n + 1 for n, line in enumerate(last) if line.startswith(BEGINS)), 0)
+
+    def played(orders: list[str], check: list[str], trace: bool = False) -> tuple[int, str, Steps]:
+        """The first line of the check that is wrong after these orders in a new game, or -1."""
+        game.stop()
+        log = log_of(game.open())
+        game.used_by(names[-1])
+        at, words, begun = -1, "", 0
+        try:
+            for _ in game.ask(["fast on", *orders]):
+                pass
+            begun = log.stat().st_size
+            if trace:
+                check = [*check[:begin], "trace on", *check[begin:], "trace off"]
+            for n, (line, good, said, _) in enumerate(game.ask(check)):
+                if not good and at < 0:
+                    at, words = n - (trace and n > begin), f"{line}: {said}"
+        except (ConnectionError, TimeoutError) as error:
+            at, words = len(check), f"The game ended at: {error}"
+        with log.open("rb") as f:
+            f.seek(begun)
+            return at, words, steps_of(f.read().decode("utf-8", "replace")) if trace else {}
+
+    alone, words, one = played([], last, True)
+    if alone >= 0:
+        print(f"{names[-1]} is wrong in a new game too, its line {alone + 1}: {words}")
+    at, words, two = played(every, last, True)
+    print(f"{names[-1]} is {'good' if at < 0 else 'WRONG'} after {', '.join(names[:-1])}{'' if at < 0 else f', its line {at + 1}: {words}'}", flush=True)
+    # what only counts on, costs time or tells of what was last says nothing about the play
+    if found := [row for row in differences(one, two) if not re.match(r"mark\.(cost|save|seconds|size)|yards\.|ears\.|controls\.|.*\.(ms|cost|part)$|stops$|session$|said$|fist\.|again\.|flags$|hide\.(creaked|steps)|yard\.(last|sound)|hunt\.last", row[1])]:
+        print(f"  The same until {found[0][0] / 30:.2f} s. What went another way (alone | after the others):")
+        for step, fact, a, b, gap, when in found[:12]:
+            print(f"    {step / 30:6.2f} s  {fact}: {a} | {b}" + (f"   (most apart: {gap:g} at {when / 30:.2f} s)" if gap and when != step else ""))
+    else:
+        print("  It goes the same way, step by step.")
+    if at < 0 or alone >= 0 or not shorten:
+        game.stop()
+        return int(at >= 0)
+    last = last[:at + 1]                            # what comes after it says nothing more
+    wrong = lambda orders, check=last, line=at: played(orders, check)[0] == line
+    starts = [n for n, line in enumerate(every) if line.startswith(BEGINS)]
+    kept = every
+    if len(starts) > 1 and wrong(every[starts[-1]:]):       # most often it is the end
+        kept = every[starts[-1]:]
+    low, high = 0, len(kept)                        # after "low" lines it is good, after "high" wrong
+    while high - low > 1:
+        half = (low + high) // 2
+        low, high = (low, half) if wrong(kept[:half]) else (half, high)
+    kept = kept[:high]
+    for start in reversed([n for n, line in enumerate(kept) if n and line.startswith(BEGINS)]):
+        if wrong(kept[start:]):
+            kept = kept[start:]
+            break
+    piece = len(kept) // 2                          # and lines in the middle that do nothing for it
+    while piece:
+        n = 1
+        while n < len(kept) - 1:
+            if wrong(fewer := kept[:n] + kept[min(n + piece, len(kept) - 1):]):
+                kept = fewer
+            else:
+                n += piece
+        piece //= 2
+    print("  The shortest that is wrong:\n    " + "\n    ".join([*kept, "# and then", *last]))
+    game.stop()
+    return 1
+
+
 def show(game: Game, names: list[str]) -> int:
     """Nobody waits for it, so it takes nothing from anybody: no place (3) is an answer too. The tester plays on, it isn't counted as a round, and there is
     no small film: the television makes its own."""
@@ -555,7 +669,9 @@ def show(game: Game, names: list[str]) -> int:
             for name in names:
                 game.used_by(name)
                 began, good = time.monotonic(), True
-                for _, one, _, _ in game.ask(["fast off", *lines_of(TESTS / f"{name}.txt")], 60.0):
+                test, _, view = name.partition("@")             # chain-whole@eyes: the same through her own eyes
+                orders = lines_of(TESTS / f"{test}.txt")
+                for _, one, _, _ in game.ask(["fast off", *(through(orders, view) if view else orders)], 60.0):
                     good &= one
                 if told := os.environ.get("ROR15_TV_VERDICT"):          # how it went: viewers guess it (tools/crowd.py)
                     with open(told, "a", encoding="utf-8") as file:
@@ -568,14 +684,17 @@ def show(game: Game, names: list[str]) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["ask", "run", "try", "compare", "rooms", "show", "stop", "log"])
+    parser.add_argument("what", choices=["ask", "run", "try", "compare", "left", "whose", "rooms", "show", "stop", "log"])
     parser.add_argument("words", nargs="*")
     parser.add_argument("--game", default="a", help="the name of the game to use, when two run at the same time")
     parser.add_argument("--slow", action="store_true", help="at the pace of play")
-    parser.add_argument("--long", action="store_true", help="run without names: the long ones as well")
+    parser.add_argument("--long", action="store_true", help="run without names: the long ones as well; left: look for the shortest piece")
     parser.add_argument("--changed", action="store_true", help="run only what touches the changes (tools/touch.py)")
     parser.add_argument("--all", action="store_true", help="say every line, not only the wrong ones")
     parser.add_argument("--light", type=float, default=1.0, help="the sheet of pictures lighter: 2 for a dark room")
+    parser.add_argument("--since", default="", metavar="COMMIT", help="whose: beside the kept program of this commit (python3 tools/whose.py lists them)")
+    parser.add_argument("--after", default="", metavar="TEST", help="whose: right after this test (or A,B,C), in the same game; \"round\": after all that were played before it in the round")
+    parser.add_argument("--times", type=int, default=whose.TIMES, help="whose: so often at most, for a test that is good and wrong by turns")
     args = parser.parse_args()
     game = Game(args.game)
     if args.what == "stop":
@@ -600,6 +719,17 @@ def main() -> int:
     if args.what == "try":
         tell_others("trying numbers")
         return 0 if try_numbers(game, args.words) else 1
+    if args.what == "left":
+        if len(args.words) < 2 or not all((TESTS / f"{name}.txt").is_file() for name in args.words):
+            sys.exit("left TEST [TEST...] TEST: what the ones before leave behind for the last")
+        tell_others(f"what {args.words[-2]} leaves behind")
+        with gently.alone("what a test leaves behind"):
+            return left_behind(game, args.words, args.long)
+    if args.what == "whose":
+        if missing := [name for name in [*args.words, *(args.after.split(",") if args.after not in ("", "round") else [])] if not (TESTS / f"{name}.txt").is_file()]:
+            sys.exit(f"No such test: {', '.join(missing)}")
+        tell_others("whose fault it is")
+        return whose.whose(args.words, args.since, args.after, args.times)
     if args.what == "show":
         return show(game, args.words)
     if args.what == "ask":
@@ -619,6 +749,8 @@ def main() -> int:
     good = all_of(paths, args)
     if len(good) > 1:
         print(f"{sum(good)} of {len(good)} tests are good")
+        if program().is_file() and {path.stem for path in paths} & whose.wrong_ones(program().stat().st_mtime).keys():
+            print("Whose fault is what was wrong? python3 tools/game.py whose")
     return 0 if all(good) else 1
 
 

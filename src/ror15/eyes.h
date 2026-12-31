@@ -34,6 +34,7 @@ extern float spins;                             /* how far the view turned in th
 void picture(float t, float geometry, float *view);
 float        before(int kind);                  /* how far ahead a wall is that her arms and what she holds have to be drawn before, cm; 0: none is near */
 const float *body(int kind);                    /* and her arms with it: a matrix after the model's own */
+bool placed();                   /* body() belongs to this step: a hidden game in a hurry doesn't draw each one */
 
 /* Her model: which bones belong to what. nullptr: these aren't her bones, or all of her is drawn. hasBones may move her arms. */
 void        hasBones(DogActor *her, float *nodes);
@@ -45,6 +46,9 @@ bool        noBody();                           /* only her arms */
 /* For tests, since mark(). */
 void  mark();
 int   openEnds();                               /* steps in which her neck or a shoulder stood open in the picture */
+float weaponSeen();                             /* of what she holds, from her hand to its tip, so much was in the picture in her blows, percent; -1: no blow */
+int   leftOver();                               /* steps of a blow in which her left arm lay over the middle of the picture */
+float offHandle();                              /* how far her left palm was from the handle in one, at most, cm; as it is drawn */
 float jolt();                                   /* the greatest change of the eye's speed from one step to the next, cm */
 
 extern int recording, drawing;                  /* a whole model that is hers: while its order is written, while it is carried out */

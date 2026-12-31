@@ -5,6 +5,8 @@
     python3 tools/build.py step-aside dive          # build, then these tests of tests/play
     python3 tools/build.py --changed                # build, then the tests that touch what has changed (tools/touch.py)
     python3 tools/build.py --all                    # build, then all quick tests
+    python3 tools/build.py --watched [TEST...]      # the program with the address sanitizer beside it, RosePan-watched, for a crash that comes once in a hundred rounds.
+                                                    # What it sees goes into watched.txt.NUMBER in build/watched; play with it yourself: ROR15_PROGRAM=RosePan-watched
 
 Rule-of-Rose-1.5 builds RosePan, Rule-of-Rose-1.5-NAME builds RosePan-NAME. New source files are found by themselves.
 Only errors are printed; everything the compiler said stands in ~/.local/share/rule-of-rose-1.5/build-logs/.
@@ -15,6 +17,7 @@ import argparse
 import contextlib
 import fcntl
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -24,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gently
 import playtest
+import whose
 
 TOOLS = Path.home() / ".local/share/ror-build/bin"
 LOGS = playtest.HOME.parent / "build-logs"
@@ -45,7 +49,7 @@ def waiting() -> list[tuple[str, int, int]]:
     return sorted(rows, key=lambda row: (row[2] == 0, row[1]))
 
 
-def build(folder: Path, jobs: int) -> bool:
+def build(folder: Path, jobs: int, watched: bool = False) -> bool:
     QUEUE.mkdir(parents=True, exist_ok=True)
     card, asked = QUEUE / str(os.getpid()), int(time.time())
 
@@ -56,7 +60,7 @@ def build(folder: Path, jobs: int) -> bool:
 
     write(0)
     try:
-        return build_now(folder, jobs, lambda: write(int(time.time())))
+        return build_now(folder, jobs, lambda: write(int(time.time())), watched)
     finally:
         card.unlink(missing_ok=True)
 
@@ -82,10 +86,14 @@ def version(folder: Path) -> None:
         (program.parent / "version.txt").write_text(f"{git('rev-parse', '--short', 'HEAD') or 'unknown'} {changed} {int(program.stat().st_mtime)}\n", encoding="utf-8")
 
 
-def build_now(folder: Path, jobs: int, begins) -> bool:
+WATCHED_FLAGS = "-fsanitize=address -fsanitize-recover=address -fno-omit-frame-pointer -g1"
+
+
+def build_now(folder: Path, jobs: int, begins, watched: bool = False) -> bool:
     env = {**os.environ, "PATH": f"{TOOLS}:{os.environ['PATH']}"}
     LOGS.mkdir(parents=True, exist_ok=True)
     log, cache = LOGS / f"{folder.name}.txt", TOOLS / "ror-ccache"
+    place = "build/watched" if watched else "build"
     with (LOGS / "one-at-a-time.lock").open("a", encoding="utf-8") as lock, contextlib.ExitStack() as held:
         asked = time.monotonic()
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -96,17 +104,25 @@ def build_now(folder: Path, jobs: int, begins) -> bool:
         began = time.monotonic()
         begins()
         with log.open("w", encoding="utf-8") as out:
-            configure = ["cmake", "-G", "Ninja", "-S", ".", "-B", "build", f"-DCMAKE_C_COMPILER_LAUNCHER={cache}", f"-DCMAKE_CXX_COMPILER_LAUNCHER={cache}"]
-            if not (folder / "build/CMakeCache.txt").is_file():
+            configure = ["cmake", "-G", "Ninja", "-S", ".", "-B", place, f"-DCMAKE_C_COMPILER_LAUNCHER={cache}", f"-DCMAKE_CXX_COMPILER_LAUNCHER={cache}"]
+            if not (folder / place / "CMakeCache.txt").is_file():
                 # the first time: as the main folder is built, with the libraries it has already fetched, so nothing is downloaded or built twice
                 main = playtest.main_folder() / "build"
                 known = [line.split("=", 1) for line in (main / "CMakeCache.txt").read_text(encoding="utf-8").splitlines() if "=" in line and ":" in line.split("=", 1)[0]]
                 configure += [f"-D{name}={value}" for name, value in known if name.startswith("CMAKE_BUILD_TYPE:") or (name.startswith("ROSEPAN_") and name.endswith(":BOOL"))]
                 configure += [f"-DFETCHCONTENT_SOURCE_DIR_{source.name.removesuffix('-src').upper()}={source}" for source in (main / "_deps").glob("*-src")]
+                if watched:
+                    configure += [f"-DCMAKE_{what}_FLAGS={WATCHED_FLAGS}" for what in ("C", "CXX")] + ["-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG", "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address"]
             good = all(run(command, folder, env, out)
-                       for command in (configure, ["nice", "ninja", "-k", "0", "-j", str(jobs or gently.jobs()), "-C", "build"]))
+                       for command in (configure, ["nice", "ninja", "-k", "0", "-j", str(jobs or gently.jobs()), "-C", place]))
+    if good and watched:
+        shutil.copy2(folder / place / "RosePan/RosePan", folder / "build/RosePan/RosePan-watched")
+        print(f"built {folder.name}, watched, in {time.monotonic() - began:.0f} s")
+        return True
     if good:
         version(folder)
+        if folder == playtest.main_folder():        # a joined state: tests can be played with it later (tools/game.py whose)
+            whose.keep(folder)
         print(f"built {folder.name} in {time.monotonic() - began:.0f} s")
         return True
     wrong = [line for line in log.read_text(encoding="utf-8", errors="replace").splitlines() if any(word in line for word in ("error", "FAILED", "undefined", "Error"))]
@@ -121,13 +137,18 @@ def main() -> int:
     parser.add_argument("--all", action="store_true", help="all quick tests afterwards")
     parser.add_argument("--changed", action="store_true", help="the tests that touch what has changed")
     parser.add_argument("--jobs", type=int, default=0, help="threads; without it 6, and 2 while somebody plays")
+    parser.add_argument("--watched", action="store_true", help="the program with the address sanitizer, in a folder of its own")
     args = parser.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))     # "timeout" asks like that: the build ends too
-    if not build(playtest.game_folder(), args.jobs):
+    if not build(playtest.game_folder(), args.jobs, args.watched):
         return 1
     if not args.tests and not args.all and not args.changed:
         return 0
-    return subprocess.run([sys.executable, str(Path(__file__).with_name("game.py")), "run", *(["--changed"] if args.changed else args.tests)], check=False).returncode
+    env = dict(os.environ)
+    if args.watched:            # it goes on after a fault, so one run tells all of them; the graphics driver needs the gap in the shadow
+        env |= {"ROR15_PROGRAM": "RosePan-watched", "ASAN_OPTIONS": "halt_on_error=0:detect_leaks=0:protect_shadow_gap=0:alloc_dealloc_mismatch=0:"
+                f"log_path={playtest.game_folder() / 'build/watched/watched.txt'}"}
+    return subprocess.run([sys.executable, str(Path(__file__).with_name("game.py")), "run", *(["--changed"] if args.changed else args.tests)], env=env, check=False).returncode
 
 
 if __name__ == "__main__":

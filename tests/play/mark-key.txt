@@ -50,7 +50,7 @@ wait 1
 expect her.moved < 1
 let go
 wait 0.2
-hold LSUP
+hold LSDOWN
 wait 1
 expect her.moved > 20
 # held all the time: she still runs when it goes on

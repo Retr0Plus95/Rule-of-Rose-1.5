@@ -1,0 +1,131 @@
+# Mark 728: thrown down, diving or tripping before a wall her head lay 30 cm in it, for up to three seconds. Now she comes to lie that much further back, in all three views, and stands there after it.
+# As in 2006, so that the measure is known to see it
+room 1 171
+set stealth = 0
+set head_room = 0
+set view = behind
+her at -225 -100 facing -330 -100
+wait 0.5
+mark
+her down face
+wait 7
+until her.state is 1 within 3
+expect head.in > 25
+expect head.in.steps > 60
+room 1 171
+set stealth = 0
+set head_room = 1
+set view = behind
+her at -225 -100 facing -330 -100
+wait 0.5
+mark
+her down face
+wait 7
+until her.state is 1 within 3
+expect head.gives > 1
+expect head.in < 1.5
+expect shoulders.in < 1.5
+expect her.floor is yes
+expect her.x > -250
+mark
+wait 1
+expect her.moved < 1
+# on her back, her head to the wall
+her at -230 -100 facing 770 -100
+wait 0.3
+mark
+her down back
+wait 7
+until her.state is 1 within 3
+expect head.in < 1.5
+expect shoulders.in < 1.5
+room 1 171
+set stealth = 0
+set head_room = 1
+set view = original
+her at -225 -100 facing -330 -100
+wait 0.5
+mark
+her down face
+wait 7
+until her.state is 1 within 3
+expect head.gives > 1
+expect head.in < 1.5
+expect shoulders.in < 1.5
+expect her.floor is yes
+expect her.x > -250
+mark
+wait 1
+expect her.moved < 1
+room 1 171
+set stealth = 0
+set head_room = 1
+set view = eyes
+her at -225 -100 facing -330 -100
+wait 0.5
+mark
+her down face
+wait 7
+until her.state is 1 within 3
+expect head.gives > 1
+expect head.in < 1.5
+expect shoulders.in < 1.5
+expect her.floor is yes
+expect her.x > -250
+mark
+wait 1
+expect her.moved < 1
+# the dive of before, out of a sprint
+room 1 171
+set stealth = 0
+set dive_roll = 0
+set view = behind
+her at -30 -100 facing -330 -100
+wait 0.5
+mark
+hold toward -1230 -100 sprint
+wait 0.35
+press L3+LSUP+TRIANGLE 1
+wait 0.4
+let go
+wait 3
+expect head.gives > 1
+expect head.in < 1.5
+expect shoulders.in < 1.5
+expect her.floor is yes
+# three steps in a row and she trips, as before the mark. Right after the dive, not after a roll: there she doesn't stay down (Tools)
+room 1 171
+set stealth = 0
+set view = behind
+her at -225 -100 facing -330 -100
+wait 1.2
+mark
+press L1+LSUP 1
+wait 0.45
+press L1+LSUP 1
+wait 0.45
+press L1+LSUP 1
+until her.move has dmgb within 1
+wait 0.5
+until her.state is 1 within 4
+expect head.gives > 1
+expect head.in < 1.5
+expect shoulders.in < 1.5
+# the roll, where the mark was made
+room 1 180
+set dive_roll = 1
+set stealth = 0
+set view = behind
+her at -123 -61 facing -971 -591
+wait 0.4
+mark
+hold toward -971 -591 sprint
+wait 0.3
+press L3+LSUP+TRIANGLE 1
+hold toward -971 -591 sprint
+wait 1
+let go
+wait 0.5
+expect head.in < 1.5
+expect shoulders.in < 1.5
+expect her.floor is yes

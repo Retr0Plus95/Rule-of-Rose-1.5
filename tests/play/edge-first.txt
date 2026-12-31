@@ -1,0 +1,80 @@
+# The edge of an ax, a saw and the sickles looks away from her, and goes first when she strikes (mark 717). Before, it looked at her own face and she struck with
+# the back of it: 130 to 175 degrees beside the way of the blow. And with nothing to do both her hands are on the handle: the left one was 6 cm beside it.
+let go
+room 1 168
+set stealth = 0
+set view = behind
+set weapon_low = 0
+her unhurt on
+her at 300 1500 facing 1600 1500
+her holds ax
+her measured on
+wait 1
+mark
+wait 0.3
+expect weapon.hand < 2
+hold LSUP*0.6
+wait 0.8
+expect weapon.hand < 2
+let go
+wait 0.5
+hold R1
+wait 0.8
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.9
+expect weapon.strikes >= 0
+expect weapon.strikes < 35
+mark
+press R1+CROSS 2
+hold R1
+wait 0.9
+expect weapon.strikes >= 0
+expect weapon.strikes < 35
+let go
+her holds a3c
+wait 0.3
+hold R1
+wait 0.8
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.9
+expect weapon.strikes >= 0
+expect weapon.strikes < 35
+let go
+her holds sickle
+wait 0.3
+hold R1
+wait 0.8
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.9
+expect weapon.strikes >= 0
+expect weapon.strikes < 35
+let go
+her holds a34
+wait 0.3
+hold R1
+wait 0.8
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.9
+expect weapon.strikes >= 0
+expect weapon.strikes < 35
+let go
+her holds saw
+wait 0.3
+hold R1
+wait 0.8
+mark
+press R1+SQUARE 2
+hold R1
+wait 0.9
+expect weapon.strikes >= 0
+expect weapon.strikes < 35
+her measured off
+set weapon_low = 1

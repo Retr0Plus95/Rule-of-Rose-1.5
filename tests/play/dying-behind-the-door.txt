@@ -1,0 +1,69 @@
+# Dying in 4:103 when she came there on foot, by the door from 4:102, as a player does (836). While a save is loaded she stood for a moment in the middle of the
+# room, on the very place that brings the four: they were there before she had taken a step, and dying once more she could walk on without them.
+room 4 100 step 4021
+door to 102
+on skip
+go to 2300 0
+on skip
+go to 2500 0
+on skip
+expect enemies is 3
+# loaded, all three stand and nobody holds her
+her unhurt on
+wait 1
+moment keep three
+moment go three
+her unhurt on
+enemy dies
+wait 9
+on skip
+go to -3121 3330
+hold toward -3121 3500 walk
+wait 1
+press CROSS 2
+wait 2
+let go
+on skip
+her unhurt off
+free
+expect room is 103
+expect enemies is 0
+# she dies on the way, before they come: back at the door, and nobody is there
+go to 200 3400
+die
+until loads is 2 within 20
+free
+wait 1
+expect enemies is 0
+expect her.z > 3300
+# now they come
+go to 0 0
+until enemies is 4 within 20
+free
+die
+until loads is 3 within 20
+free
+wait 1
+expect enemies is 0
+expect her.z > 3300
+# and they come again, every time
+go to 0 0
+until enemies is 4 within 20
+# the same in the next room, where five wait
+room 4 99 step 4024
+on skip
+free
+flag 8478 off
+door to 104
+on skip
+free
+expect room is 104
+expect enemies is 0
+mark
+die
+wait 6
+free
+wait 1
+expect room is 104
+expect enemies is 0
+expect her.moved < 100

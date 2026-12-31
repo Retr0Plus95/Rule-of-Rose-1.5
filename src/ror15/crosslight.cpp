@@ -3,6 +3,7 @@
 #include "ror15/crosslight.h"
 
 #include "ror15/feel.h"
+#include "ror15/launcher.h"
 #include "ror15/ror15.h"
 
 #include "dog/dogactor.h"
@@ -13,6 +14,7 @@
 #include "mag/magsystem.h"
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <vector>
 
@@ -37,7 +39,7 @@ std::map<int, Room> s_rooms;                                    /* as each one w
 Room                s_before, s_now;
 int                 s_since = -1, s_room = -1;
 unsigned            s_door;
-float               s_share = 1.0f;
+float               s_share = 1.0f, s_warm;                     /* s_warm: the lamp of the start page, 0 to 1 */
 I3dLayer           *s_layer[SETS];                              /* made when the first figure asks for it */
 i3dContext         *s_ctx;                                      /* of this picture, while the light goes over */
 const I3dView      *s_view;
@@ -90,13 +92,16 @@ void frame(i3dContext *ctx, I3dLight *const figures[], const I3dView *view, void
     for (int i = 0; i < SETS; i++)
         s_now.set[i] = lampsOf(*figures[i]);
     const float way = s_since < 0 ? 1.0f : std::clamp((float)(gameStep() - s_since) / STEPS, 0.0f, 1.0f);
+    s_warm = launcher::warmth();
     if (way >= 1.0f || room != s_room || feel().view == VIEW_ORIGINAL)
     {
         s_since = -1;
         s_rooms[room] = s_now;
-        return;
+        if (s_warm <= 0.0f)
+            return;
     }
-    s_share = way * way * (3.0f - 2.0f * way);
+    else
+        s_share = way * way * (3.0f - 2.0f * way);
     s_ctx = ctx;
     s_view = view;
     s_fog = fog;
@@ -104,18 +109,41 @@ void frame(i3dContext *ctx, I3dLight *const figures[], const I3dView *view, void
 
 namespace
 {
+/* The lamp of the start page: from beside the camera, on the side away from the words, and a little from above; so much of it as the room itself leaves her in the dark. */
+void warms(I3dLightDesc *desc, std::vector<I3dParallelLight> *far)
+{
+    constexpr float WARM[3] = { 1.0f, 0.80f, 0.56f }, ENOUGH = 1.2f, LEAST = 0.2f, MOST = 1.0f;
+    const MagScene &scene = g_magSystem.m_scene;
+    const DogActor *she = scene.m_pc.m_actor;
+    const float     how = std::clamp(ENOUGH - lightOnHer(), LEAST, MOST) * s_warm;
+    const float     x = scene.m_camera_entity.m_trans[0] - she->m_trans[0], z = scene.m_camera_entity.m_trans[2] - she->m_trans[2], far_ = std::max(1.0f, std::hypot(x, z));
+    const float     dx = x / far_, dz = z / far_;
+    I3dParallelLight lamp = {};
+    lamp.m_dir[0] = dx * 0.72f + dz * 0.55f, lamp.m_dir[1] = -0.42f, lamp.m_dir[2] = dz * 0.72f - dx * 0.55f;
+    for (int i = 0; i < 3; i++)
+    {
+        lamp.m_color[i] = WARM[i] * how;
+        desc->m_ambient[i] += WARM[i] * how * 0.28f;
+    }
+    far->insert(far->begin(), lamp);
+}
+
 I3dLayer *between(const Lamps &before, const Lamps &now)
 {
     std::vector<I3dParallelLight> far;
     std::vector<I3dPointLight>    near;
-    adds(far, before.far, 1.0f - s_share);
+    if (s_share < 1.0f)
+        adds(far, before.far, 1.0f - s_share);
     adds(far, now.far, s_share);
-    adds(near, before.near, 1.0f - s_share);
+    if (s_share < 1.0f)
+        adds(near, before.near, 1.0f - s_share);
     adds(near, now.near, s_share);
     I3dLightDesc desc;
     i3dLightDescInit(&desc);
     for (int i = 0; i < 3; i++)
-        desc.m_ambient[i] = before.ambient[i] + (now.ambient[i] - before.ambient[i]) * s_share;
+        desc.m_ambient[i] = s_share < 1.0f ? before.ambient[i] + (now.ambient[i] - before.ambient[i]) * s_share : now.ambient[i];
+    if (s_warm > 0.0f)
+        warms(&desc, &far);
     desc.m_ambient[3] = 1.0f;
     desc.m_parallel_count = std::min((int)far.size(), 8);
     desc.m_parallel = far.data();
@@ -143,7 +171,7 @@ I3dLayer *layerOf(DogActor *who, I3dLayer *own)
         return own;
     const DogActor *she = g_magSystem.m_scene.m_pc.m_actor;
     FCHRstat       *door = s_door != 0 ? g_gamMan.getFchr(s_door) : nullptr;
-    const bool      leaf = door != nullptr && door->m_actor >= 0 && who == &g_magSystem.m_scene.m_actors[door->m_actor];
+    const bool      leaf = door != nullptr && s_share < 1.0f && door->m_actor >= 0 && who == &g_magSystem.m_scene.m_actors[door->m_actor];
     const int       set = who->getLightID();
     if ((!leaf && who != she && (she == nullptr || who->m_parent != she)) || set < 0 || set >= SETS)
         return own;

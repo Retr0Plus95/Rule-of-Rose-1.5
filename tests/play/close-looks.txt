@@ -1,0 +1,128 @@
+# Whatever puzzle fills the picture, she doesn't stand in it, in none of the three views: the cabinet with the drawers, from where the player stood when her head was before it (mark 749), the drawing,
+# the bottles and the drawer in the Sick Bay, the cloth in the Sewing Room. From the first step to the last, and afterwards she is there again. eye.her: of nine places on her, how many are in the picture.
+room 1 177 step 1014
+yard new
+yard has poster corner
+set view = behind
+her at -214 -355 facing -264 -355
+wait 0.3
+expect eye.her > 0
+press CROSS 3
+wait 0.1
+expect eye.her is 0
+wait 0.8
+expect eye.her is 0
+press CIRCLE 1
+wait 0.5
+expect eye.her > 0
+set view = original
+wait 0.3
+press CROSS 3
+wait 0.8
+expect eye.her is 0
+press CIRCLE 3
+wait 0.5
+set view = eyes
+her at -214 -355 facing -264 -355
+wait 0.8
+press CROSS 3
+wait 0.8
+expect eye.her is 0
+press CIRCLE 3
+wait 0.5
+room 1 196 step 1014
+set sickroom = 1
+hide open
+hide new
+hide blind on
+hide at 197 100 -20
+set view = behind
+her at -810 -130 facing -780 -220
+wait 0.6
+press CROSS 3
+wait 0.5
+expect sick.shows is drawing
+expect eye.her is 0
+press CIRCLE 3
+wait 0.5
+set view = original
+wait 0.3
+press CROSS 3
+wait 0.5
+expect sick.shows is drawing
+expect eye.her is 0
+press CIRCLE 3
+wait 0.5
+set view = eyes
+her at -810 -130 facing -780 -220
+wait 0.8
+press CROSS 3
+wait 0.5
+expect sick.shows is drawing
+expect eye.her is 0
+press CIRCLE 3
+wait 0.5
+her at -648 300 facing -648 380
+wait 0.8
+press CROSS 3
+wait 0.5
+expect sick.shows is bottles
+expect eye.her is 0
+press CIRCLE 3
+wait 0.5
+set view = original
+her at -648 300 facing -648 380
+wait 0.5
+press CROSS 3
+wait 0.5
+expect sick.shows is bottles
+expect eye.her is 0
+press CIRCLE 3
+wait 0.5
+set view = behind
+her at -648 300 facing -648 380
+wait 0.5
+press CROSS 3
+wait 0.5
+expect sick.shows is bottles
+expect eye.her is 0
+press CIRCLE 3
+wait 0.5
+hide sick right
+her at -648 300 facing -648 380
+wait 0.4
+press CROSS 3
+wait 0.4
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press LEFT 3
+press CROSS 3
+wait 0.2
+press RIGHT 3
+press CROSS 3
+until sick.shows is drawer within 3
+expect eye.her is 0
+wait 0.5
+press CIRCLE 3
+wait 0.5
+expect sick.shows is nothing
+set view = original
+her at -648 330 facing -648 380
+wait 0.4
+press CROSS 3
+wait 0.5
+expect sick.shows is drawer
+expect eye.her is 0
+press CIRCLE 3
+wait 0.4
+room 1 200 step 1014
+yard new
+yard has sewkey cloth sewing draped
+set view = behind
+her at 990 196 facing 927 196
+wait 0.4
+press CROSS 3
+wait 0.5
+expect sew.shows is chooses
+expect eye.her is 0
