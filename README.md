@@ -138,6 +138,8 @@ In 2006 the picture went black at every door. Now she opens it, and you see wher
 
 <img alt="Two rows of three pictures. 2006: she opens a door, the picture goes black, she stands in the next room, seen from above. 1.5: she opens the same door, the Reception Room can be seen through it, and the camera follows her in." src="pictures/shots/doors.jpg" width="830">
 
+Four of the places you come through, in chapters 1 to 3:
+
 <img alt="Four pictures of Jennifer. She runs through a room with wooden walls. In the backyard, with washing on a line and Brown at the door. In a dark hall by the stairs, Brown beside her. In the hold of the airship, between stacks of crates." src="pictures/shots/places.jpg" width="830">
 
 *What you see in these pictures was made by Punchline. "2006" is the same game with everything of ours switched off, and the pictures are brighter than the game is.*
