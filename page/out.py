@@ -17,7 +17,7 @@ DAY = "2 January 2027, at midnight in Sweden"
 LINK = "https://github.com/Retr0Plus95/Rule-of-Rose-1.5/releases/latest"
 SENTENCES = {
     "README.md": (f'<div class="countdown">\n\n**Out on {DAY}**\n\nFor Linux, the Steam Deck and Windows, as an early version. You need your own original American disc (SLUS-21448): [how to play it](docs/play.md)\n\n</div>',
-                  f"**[Download the early version]({LINK})** for Linux, the Steam Deck or Windows. You need your own original American disc (SLUS-21448). Unpack it, start it, show it your disc: [how that goes](docs/play.md)"),
+                  f"**[Download the early version]({LINK})** for Linux, the Steam Deck or Windows. You need your own original American disc (SLUS-21448). Unpack it, start it, show it your disc: [how that goes](docs/play.md)."),
     "FAQ.md": (f"On {DAY}, as an early version. [How to play it](docs/play.md) is there already.", f"Now, as an early version. [How to play it](docs/play.md), and [the download]({LINK})."),
     "docs/play.md": (f"**The download will be here on {DAY}**,", f"**[Download it]({LINK})**"),
     "CHANGELOG.md": (f"It can be downloaded from {DAY}.", f"[The download]({LINK})."),
