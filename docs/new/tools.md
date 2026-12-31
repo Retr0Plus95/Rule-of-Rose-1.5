@@ -33,7 +33,6 @@ How we test with it: [The app, and how we test](../app.md).
 ## Still to come
 
 <!-- next: begin -->
-- A list of buttons that light up as you press them
 - Mods by others: our tools explained
 
 From the [roadmap](../../ROADMAP.md#10-tools).
