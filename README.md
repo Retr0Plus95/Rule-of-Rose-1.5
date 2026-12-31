@@ -5,9 +5,9 @@
   <img alt="Rule of Rose 1.5, a fan mod of the game from 2006. An open picture book. Left: a girl with a lantern and her dog walk up to an old house. Right: the title, and a rose that grows out of the page." src="pictures/title-light.svg" width="830">
 </picture>
 
-**Rule of Rose, running on your PC. No emulator, no console: you only need your own American disc.**
+**Rule of Rose as a native PC build. No emulator, no console: you only need your own American disc.**
 
-And the house has changed since 2006. This is possible because of [RosePan](https://github.com/wagrenier/RosePan) by [wagrenier](https://github.com/wagrenier), who rebuilt the whole game as a real PC program. **Thank you, wagrenier.**
+Based on the [RosePan](https://github.com/wagrenier/RosePan) decomp by [wagrenier](https://github.com/wagrenier), and modded even further. **Thank you, wagrenier.**
 
 <img alt="A short film without sound. Jennifer goes through a door and the next room is already there. She runs through the night. Somebody small steps out behind her. She swings a weapon in a big hall. She stands before Hoffman, the first boss." src="pictures/film.webp" width="830">
 
