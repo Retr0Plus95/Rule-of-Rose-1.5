@@ -7,7 +7,7 @@ import subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "pictures/shots/film.webp"
+OUT = ROOT / "pictures/film.webp"
 PIECES = [("Through the door", 0.0, 2.3), ("Out into the night", 0.3, 2.0), ("Somebody comes after her", 1.0, 2.2), ("Eight of them", 2.9, 2.2), ("Hoffman", 2.2, 2.2)]
 
 
@@ -16,7 +16,7 @@ def main():
     asks, parts = [], []
     for i, (name, start, long) in enumerate(PIECES):
         asks += ["-ss", str(start), "-t", str(long), "-i", str(next(films.glob(name + "*.mp4")))]
-        parts.append(f"[{i}:v]fps=12,scale=720:405:flags=lanczos,eq=gamma=1.25,fade=in:0:2,fade=out:st={long - 0.17}:d=0.17,setsar=1[p{i}]")
+        parts.append(f"[{i}:v]fps=12,scale=720:405:flags=lanczos,eq=gamma=1.25,{'fade=in:0:2,' if i else ''}fade=out:st={long - 0.17}:d=0.17,setsar=1[p{i}]")
     graph = ";".join(parts) + ";" + "".join(f"[p{i}]" for i in range(len(PIECES))) + f"concat=n={len(PIECES)}[v]"
     for quality in (60, 50, 42, 35, 28, 20):
         subprocess.run(["ffmpeg", "-v", "error", "-y", *asks, "-filter_complex", graph, "-map", "[v]", "-c:v", "libwebp_anim", "-quality", str(quality),
