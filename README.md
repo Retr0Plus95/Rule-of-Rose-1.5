@@ -7,6 +7,13 @@
 
 <div class="countdown">
 
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="pictures/midnight-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="pictures/midnight-phone-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/midnight-dark.svg">
+  <img alt="The moon over an old house is a clock, and it is five minutes to midnight. A girl with a lantern and her dog look up at it. A sign on a tree says: 2 January." src="pictures/midnight-light.svg" width="830">
+</picture>
+
 **Out on 2 January 2027, at midnight in Sweden**
 
 For Linux, the Steam Deck and Windows, as an early version. You need your own original American disc (SLUS-21448): [how to play it](docs/play.md)

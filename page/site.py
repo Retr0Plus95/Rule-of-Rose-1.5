@@ -225,7 +225,7 @@ li.done .box::after { content: ""; position: absolute; left: .24em; top: .02em; 
 .days { display: grid; gap: 2rem; margin: 1.4rem 0; min-width: 0; } .days tbody { display: contents; } .days tr { display: grid; grid-template-columns: 19rem 1fr; gap: 1.8rem; align-items: start; } .days td { display: block; width: auto; border: 0; padding: 0; max-width: 34rem; }
 .days picture { margin: 0; } .days img { width: 100%%; display: block; } .days h3 { font-size: 1.9rem; margin: 0 0 .2rem; } .days sub { display: block; font: 1.15rem/1.4 "Patrick Hand", cursive; margin-bottom: .6rem; } .days br { display: none; }
 .countdown { text-align: center; background: var(--soft); border: 2px solid var(--rose); border-radius: 14px 8px 12px 9px; padding: 1.1rem 1rem .8rem; margin: 1.8rem 0; } .countdown p { margin: .3rem auto .6rem; }
-.countdown > p:first-child { font: 1.7rem/1.2 "Patrick Hand", cursive; color: var(--link); } .countdown > p:first-child strong { font-weight: 400; }
+.countdown > p:has(> strong) { font: 1.7rem/1.2 "Patrick Hand", cursive; color: var(--link); } .countdown > p:has(> strong) strong { font-weight: 400; }
 .clock { display: flex; justify-content: center; gap: clamp(.8rem, 4vw, 2.4rem); min-height: 4.6rem; font: 1.7rem/1.2 "Patrick Hand", cursive; } .clock span { display: block; min-width: 3.4rem; } .clock b { display: block; font: 400 3.2rem/1 "Patrick Hand", cursive; font-variant-numeric: tabular-nums; } .clock small { font-size: 1.05rem; }
 summary { cursor: pointer; } details { margin: 0 0 1rem; }
 .draft { background: var(--rose); color: var(--paper); padding: .5rem 1rem; border-radius: 6px; }
@@ -273,7 +273,7 @@ const box = document.querySelector(".countdown"), end = Date.parse("WHEN"), row 
 row.className = "clock";
 row.setAttribute("role", "timer");
 row.setAttribute("aria-live", "off");
-box.querySelector("p").after(row);
+box.querySelector("p strong").parentElement.after(row);
 const tick = () => {
   const left = Math.floor((end - Date.now()) / 1000);
   if (left <= 0) {

@@ -15,6 +15,7 @@ import diary
 import draw
 import front
 import heads
+import midnight
 import news
 import topics
 from blocks import fill, pic, write
@@ -41,6 +42,7 @@ def main() -> None:
     draw.main()
     heads.main()
     topics.main()
+    midnight.main()
     sys.argv[1:] = []
     board.main()
     big_board()
