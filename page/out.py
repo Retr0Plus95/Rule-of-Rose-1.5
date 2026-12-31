@@ -21,8 +21,11 @@ SENTENCES = {
     "FAQ.md": (f"On {DAY}, as an early version. [How to play it](docs/play.md) is there already.", f"Now, as an early version. [How to play it](docs/play.md), and [the download]({LINK})."),
     "docs/play.md": (f"**The download will be here on {DAY}**,", f"**[Download it]({LINK})**"),
     "CHANGELOG.md": (f"It can be downloaded from {DAY}.", f"[The download]({LINK})."),
+    "CONTRIBUTING.md": (f"- The download comes on {DAY}. It will stand on the [front page](README.md).", f"- The game to play is [the download]({LINK})."),
+    "SECURITY.md": (f"The first download comes on {DAY}. If you find something in the code or in the checks of this repository that could harm somebody,", "If you find something in the game, in its code or in the checks of this repository that could harm somebody,"),
 }
-OLD = {"CHANGELOG.md": "Nothing of this can be downloaded yet."}
+OLD = {"CHANGELOG.md": "Nothing of this can be downloaded yet.", "CONTRIBUTING.md": "- There is no download yet. When there is one, it will stand on the [front page](README.md).",
+       "SECURITY.md": "There is no download yet, so nothing of ours runs on your computer today. If you still find something in the code or in the checks of this repository that could harm somebody,"}
 
 
 def state() -> str:

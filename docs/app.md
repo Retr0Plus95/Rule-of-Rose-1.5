@@ -32,7 +32,7 @@ You play, and something isn't right. Press **F12**. The game stands still at tha
 
 ## The games nobody sees
 
-- **More than 350 small tests** play the game by themselves, in hidden windows and without a sound: a door, a blow, a boss. The longest ones play chapters 1 to 3 from start to end.
+- **More than 350 small tests** play the game by themselves, in hidden windows and without a sound: a door, a blow, a boss. The longest ones play chapters 1 to 5 from start to end.
 - **An old television** in the app shows them while they run.
 - **What causes it?** For a reported moment a hidden game switches off what we have added, first everything, then half of it, and so on. That often shows which part changes the spot. Whether it is the fault, a person decides.
 - **Never again.** What you have called good is played again with every full round of tests. If it can be measured and it is back, we hear about it.

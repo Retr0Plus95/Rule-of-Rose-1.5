@@ -1,6 +1,6 @@
 # Security
 
-There is no download yet, so nothing of ours runs on your computer today. If you still find something in the code or in the checks of this repository that could harm somebody, please tell us in private and not in an issue:
+The first download comes on 2 January 2027, at midnight in Sweden. If you find something in the code or in the checks of this repository that could harm somebody, please tell us in private and not in an issue:
 
 **Security** tab → **Report a vulnerability**
 
