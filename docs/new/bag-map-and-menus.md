@@ -13,6 +13,7 @@ What she carries, where she finds her way, and the menus.
 
 ## 31 December 2026
 
+- Hold Start (Esc on the keyboard) in a scene: a storybook opens and its pages fly, with crayon drawings of what is skipped. A red thread pulls the last picture open when you can move again. Press it once, and the scene waits for you.
 - A start page: she waits in the Salon with Brown. Load Game is an album with photos, and the chapters stand in a storybook.
 
 ## 28 December 2026

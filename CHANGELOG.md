@@ -19,7 +19,7 @@ Written for players. How it came about is in the [diary](docs/diary/README.md). 
 - **[Movement](docs/new/movement.md)** Her turns are calmer. Sprinting she takes a wider curve, and thrown back she turns over her feet in two quick steps.
 - **[Doors and rooms](docs/new/doors-and-rooms.md)** Whoever follows her is seen in the room behind the door before he comes through it.
 - **[Models, light and sound](docs/new/models-light-and-sound.md)** Outfits: before a new game you choose what Jennifer and Brown wear, piece by piece.
-- **[Bag, map and menus](docs/new/bag-map-and-menus.md)** A start page: she waits in the Salon with Brown. Load Game is an album with photos, and the chapters stand in a storybook.
+- **[Bag, map and menus](docs/new/bag-map-and-menus.md)** Hold Start (Esc on the keyboard) in a scene: a storybook opens and its pages fly, with crayon drawings of what is skipped. A red thread pulls the last picture open when you can move again. Press it once, and the scene waits for you.
 - **[Tools](docs/new/tools.md)** The app and the game are one program now, with the Workshop behind F3.
 - **[RosePan and the release](docs/new/rosepan-and-the-release.md)** A form to tell us of a fault. The game fills in where it was and what was on; you look it through and send it yourself.
 
@@ -119,7 +119,7 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 </picture>
 <br><b>Bag, map and menus</b></a>
 <br>What she carries, where she finds her way, and the menus.
-<br><sub>5 changes · 31 December</sub>
+<br><sub>6 changes · 31 December</sub>
 </td>
 <td align="center" valign="top" width="33%">
 <a href="docs/new/tools.md">

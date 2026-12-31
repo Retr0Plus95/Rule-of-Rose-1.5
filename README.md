@@ -36,7 +36,7 @@ Her turns are calmer. Sprinting she takes a wider curve, and thrown back she tur
 
 A button to walk: Caps Lock. A stick that is only pushed a little is heard in all three views.
 
-New on this day: [Movement](docs/new/movement.md) · [Models, light and sound](docs/new/models-light-and-sound.md) · [Doors and rooms](docs/new/doors-and-rooms.md) · [Bag, map and menus](docs/new/bag-map-and-menus.md) · [Tools](docs/new/tools.md) · [RosePan and the release](docs/new/rosepan-and-the-release.md)
+New on this day: [Movement](docs/new/movement.md) · [Models, light and sound](docs/new/models-light-and-sound.md) · [Bag, map and menus](docs/new/bag-map-and-menus.md) · [Doors and rooms](docs/new/doors-and-rooms.md) · [Tools](docs/new/tools.md) · [RosePan and the release](docs/new/rosepan-and-the-release.md)
 
 [Everything that is new](CHANGELOG.md)
 
