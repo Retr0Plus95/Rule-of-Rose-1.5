@@ -81,11 +81,11 @@ New on this day: [Movement](docs/new/movement.md) · [Bag, map and menus](docs/n
 <td align="center" valign="top" width="33%">
 <a href="docs/diary/README.md">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="pictures/diary/2026-12-26-figure-dark.svg">
-  <img alt="Figure 1. A room upstairs, from above: the way of the child, what it sees, and a) what it does not." src="pictures/diary/2026-12-26-figure-light.svg" width="250">
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/diary/2026-12-31-figure-dark.svg">
+  <img alt="Figure 1. The same circle twice, from above. a) our short steps. b) full strides, as in 2006." src="pictures/diary/2026-12-31-figure-light.svg" width="250">
 </picture>
 <br><b>Diary</b></a>
-<br>The latest paper: On Hiding.
+<br>The latest paper: On Turning Round.
 </td>
 </tr>
 <tr>

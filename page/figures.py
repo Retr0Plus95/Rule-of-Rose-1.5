@@ -95,6 +95,52 @@ def day_2026_12_26(c):
     return "".join(out)
 
 
+def shoe(h, x, y, c, lift=0.0, colour=None):
+    """A leg and its shoe, from the side."""
+    leg = h.line(f"M{x - 6} {y - 118 - lift * .3} L{x - 5} {y - 20 - lift}", .5) + h.line(f"M{x + 9} {y - 118 - lift * .3} L{x + 8} {y - 20 - lift}", .5)
+    return stroke(leg, c["ink"], 1.9) + fill(h.shape("M-9 -22 C-3 -25 6 -25 11 -21 C13 -11 24 -11 35 -6 C39 -2 37 1 34 1 L-10 1 C-13 -6 -12 -15 -9 -22 Z", .3, 3, x=x, y=y - lift), colour or c["ink"])
+
+
+def day_2026_12_27(c):
+    """One foot stands, the other taps."""
+    h, ink = Hand(27), c["ink"]
+    out = [stroke(h.line("M44 206 L388 206", .7) + "".join(h.line(f"M{x} 207 L{x - 12} 220", .4) for x in range(64, 390, 26)), ink, 1.8), shoe(h, 138, 204, c), shoe(h, 268, 204, c, 26, c["red"])]
+    out += [stroke("".join(h.line(f"M{x} {204 - k * 9} C{x + 5} {200 - k * 9} {x + 5} {194 - k * 9} {x} {190 - k * 9}", .3) for k in range(3) for x in (318, 330)), c["soft"], 1.7)]
+    return "".join(out + [text("a", 96, 188, 22, c["red"]), text("b", 354, 180, 22, c["red"])])
+
+
+def day_2026_12_28(c):
+    """A barrel between two who don't meet."""
+    h, ink = Hand(28), c["ink"]
+    out = [stroke(h.line("M40 210 L392 210", .7), ink, 1.9), f'<path d="{h.shape("M184 208 C174 180 174 150 184 124 L240 124 C250 150 250 180 240 208 Z", .8, 5)}" fill="{c["page"]}" stroke="{ink}" stroke-width="2"/>',
+           stroke(h.line("M178 146 L246 146", .5) + h.line("M178 186 L246 186", .5) + h.line("M203 124 L201 208", .5) + h.line("M222 124 L223 208", .5), c["soft"], 1.5)]
+    # she, small behind it: hair, a bent back, a skirt on the floor
+    out += [fill(h.shape("M-16 0 C-20 -26 -8 -44 8 -42 C20 -34 22 -14 24 0 Z", .4, 3, x=130, y=208), c["red"]), fill(h.shape("M-11 0 C-11 -14 11 -14 11 0 C11 13 -11 13 -11 0 Z", .3, 3, x=142, y=158), ink)]
+    # he, with ears
+    out += [fill(h.shape("M-15 0 C-13 -34 -12 -50 0 -52 C12 -50 13 -34 15 0 Z", .4, 3, x=334, y=208), ink), fill(h.shape("M-14 0 C-14 -17 14 -17 14 0 C14 15 -14 15 -14 0 Z", .3, 3, x=334, y=146), ink)]
+    out += [fill(h.shape("M-4 0 C-9 -22 -6 -36 0 -38 C6 -34 6 -20 4 0 Z", .2, 3, x=334 + d, y=136, turn=d * .02), ink) for d in (-8, 8)]
+    out.append(stroke("".join(h.line(f"M316 {144 + k} L74 {y}", .6) for k, y in ((-3, 62), (2, 116))), c["soft"], 1.4, 'stroke-dasharray="5 6"'))
+    return "".join(out + [text("a", 94, 192, 22, c["red"]), text("b", 366, 164, 22, c["red"])])
+
+
+def day_2026_12_30(c):
+    """Blows along the time: even ones, and frightened ones."""
+    h, ink = Hand(30), c["ink"]
+    out = []
+    for y, beats in ((104, [(74 + 44 * k, 44) for k in range(7)]), (204, [(74, 44), (126, 38), (164, 66), (244, 30), (276, 40), (350, 24)])):
+        out.append(stroke(h.line(f"M52 {y} L384 {y}", .6) + h.line(f"M374 {y - 7} L386 {y} L374 {y + 7}", .4), ink, 1.8))
+        out += [stroke(h.line(f"M{x} {y - 2} L{x + (0 if y < 150 else (k % 3 - 1) * 5)} {y - tall}", .5), c["red"] if y > 150 else ink, 5) for k, (x, tall) in enumerate(beats)]
+    return "".join(out + [text("a", 32, 92, 22, c["red"]), text("b", 32, 192, 22, c["red"])])
+
+
+def day_2026_12_31(c):
+    """The same circle in short steps and in long ones."""
+    h, ink = Hand(31), c["ink"]
+    ring = lambda x: f"M{x - 62} 122 C{x - 62} 86 {x - 34} 60 {x} 60 C{x + 34} 60 {x + 62} 86 {x + 62} 122 C{x + 62} 158 {x + 34} 184 {x} 184 C{x - 26} 184 {x - 48} 170 {x - 57} 148"
+    out = [footprints(h, ring(122), c["soft"], .8, 10), footprints(h, ring(308), c["red"], 1.15, 25), girl_above(h, 122, 122, 0, c), girl_above(h, 308, 122, 0, c)]
+    return "".join(out + [text("a", 48, 60, 22, ink), text("b", 234, 60, 22, ink)])
+
+
 def figure(day: str):
     """The drawer of a day's figure, or None."""
     drawer = globals().get("day_" + day.replace("-", "_"))
