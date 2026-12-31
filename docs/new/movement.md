@@ -13,6 +13,7 @@ How she walks, runs and dodges, and how you look at her.
 
 ## 31 December 2026
 
+- A short push turns her as far as in 2006, so she looks at what she stands before. Coming away from a place to save, her legs stay under her.
 - Her turns are calmer. Sprinting she takes a wider curve, and thrown back she turns over her feet in two quick steps.
 - A button to walk: Caps Lock. A stick that is only pushed a little is heard in all three views.
 

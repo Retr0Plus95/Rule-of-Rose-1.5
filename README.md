@@ -38,11 +38,11 @@ Chapters 1 to 5 are the ones we work on. The later ones are there, but we haven'
 
 ## Movement
 
+A short push turns her as far as in 2006, so she looks at what she stands before. Coming away from a place to save, her legs stay under her.
+
 Her turns are calmer. Sprinting she takes a wider curve, and thrown back she turns over her feet in two quick steps.
 
-A button to walk: Caps Lock. A stick that is only pushed a little is heard in all three views.
-
-New on this day: [Movement](docs/new/movement.md) · [Models, light and sound](docs/new/models-light-and-sound.md) · [Bag, map and menus](docs/new/bag-map-and-menus.md) · [Doors and rooms](docs/new/doors-and-rooms.md) · [Tools](docs/new/tools.md) · [RosePan and the release](docs/new/rosepan-and-the-release.md)
+New on this day: [Movement](docs/new/movement.md) · [Bag, map and menus](docs/new/bag-map-and-menus.md) · [Models, light and sound](docs/new/models-light-and-sound.md) · [Doors and rooms](docs/new/doors-and-rooms.md) · [Tools](docs/new/tools.md) · [RosePan and the release](docs/new/rosepan-and-the-release.md)
 
 [Everything that is new](CHANGELOG.md)
 

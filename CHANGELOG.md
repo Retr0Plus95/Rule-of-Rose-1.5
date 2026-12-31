@@ -16,10 +16,10 @@ Written for players. How it came about is in the [diary](docs/diary/README.md). 
 
 **31 December 2026**
 
-- **[Movement](docs/new/movement.md)** Her turns are calmer. Sprinting she takes a wider curve, and thrown back she turns over her feet in two quick steps.
+- **[Movement](docs/new/movement.md)** A short push turns her as far as in 2006, so she looks at what she stands before. Coming away from a place to save, her legs stay under her.
 - **[Doors and rooms](docs/new/doors-and-rooms.md)** Whoever follows her is seen in the room behind the door before he comes through it.
 - **[Models, light and sound](docs/new/models-light-and-sound.md)** Outfits: before a new game you choose what Jennifer and Brown wear, piece by piece.
-- **[Bag, map and menus](docs/new/bag-map-and-menus.md)** Hold Start (Esc on the keyboard) in a scene: a storybook opens and its pages fly, with crayon drawings of what is skipped. A red thread pulls the last picture open when you can move again. Press it once, and the scene waits for you.
+- **[Bag, map and menus](docs/new/bag-map-and-menus.md)** What is new, in the game: a card with a drawing for each thing. By day it is new, by night as in 2006.
 - **[Tools](docs/new/tools.md)** The app and the game are one program now, with the Workshop behind F3.
 - **[RosePan and the release](docs/new/rosepan-and-the-release.md)** A form to tell us of a fault. The game fills in where it was and what was on; you look it through and send it yourself.
 
@@ -43,7 +43,7 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 </picture>
 <br><b>Movement</b></a>
 <br>How she walks, runs and dodges, and how you look at her.
-<br><sub>New · 14 changes · 31 December</sub>
+<br><sub>New · 15 changes · 31 December</sub>
 </td>
 </tr>
 <tr>
@@ -119,7 +119,7 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 </picture>
 <br><b>Bag, map and menus</b></a>
 <br>What she carries, where she finds her way, and the menus.
-<br><sub>6 changes · 31 December</sub>
+<br><sub>7 changes · 31 December</sub>
 </td>
 <td align="center" valign="top" width="33%">
 <a href="docs/new/tools.md">
