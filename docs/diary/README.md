@@ -18,7 +18,7 @@ Every day of work gets a page, written like a scientific paper and handed in to 
 </picture>
 </td>
 <td valign="top">
-<h3><a href="2026-12-31.md">On Turning Round</a> (draft)</h3>
+<h3><a href="2026-12-31.md">On Turning Round</a></h3>
 <sub>31 December 2026 · <a href="../new/movement.md">Movement</a></sub>
 <br><br>A player wrote that even turning and walking are bad. We laid three walks under each other, and the one of 2006 was better than ours.
 </td>
@@ -31,7 +31,7 @@ Every day of work gets a page, written like a scientific paper and handed in to 
 </picture>
 </td>
 <td valign="top">
-<h3><a href="2026-12-30.md">On Panic</a> (draft)</h3>
+<h3><a href="2026-12-30.md">On Panic</a></h3>
 <sub>30 December 2026 · <a href="../new/combat.md">Combat</a></sub>
 <br><br>She rolled like a knight and struck like a machine. We looked for the way a frightened girl of nineteen would do it, and it was on the disc.
 </td>
@@ -44,7 +44,7 @@ Every day of work gets a page, written like a scientific paper and handed in to 
 </picture>
 </td>
 <td valign="top">
-<h3><a href="2026-12-28.md">On Being Overlooked</a> (draft)</h3>
+<h3><a href="2026-12-28.md">On Being Overlooked</a></h3>
 <sub>28 December 2026 · <a href="../new/enemies.md">Enemies</a></sub>
 <br><br>She can crouch now. That helps only if somebody can fail to see her, and until this day nobody could.
 </td>
@@ -57,7 +57,7 @@ Every day of work gets a page, written like a scientific paper and handed in to 
 </picture>
 </td>
 <td valign="top">
-<h3><a href="2026-12-27.md">On a Foot That Tapped</a> (draft)</h3>
+<h3><a href="2026-12-27.md">On a Foot That Tapped</a></h3>
 <sub>27 December 2026 · <a href="../new/movement.md">Movement</a></sub>
 <br><br>A player saw her legs glitch when she sets off with a weapon in her hands. We measured sixty ways to walk and found a foot that never stood still.
 </td>
