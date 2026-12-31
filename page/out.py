@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Whether the game can be downloaded: every sentence about it, in both forms. The day and hour stand here and nowhere else.
+
+    python3 page/out.py soon    the pages count down to it
+    python3 page/out.py now     it is out: the download stands there
+    python3 page/out.py         say how it is; wrong when the pages disagree with each other
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WHEN = "2027-01-02" + "T" + ":".join(("00", "00", "00+01", "00"))          # midnight in Sweden
+DAY = "2 January 2027, at midnight in Sweden"
+LINK = "https://github.com/Retr0Plus95/Rule-of-Rose-1.5/releases/latest"
+SENTENCES = {
+    "README.md": (f'<div class="countdown">\n\n**Out on {DAY}**\n\nFor Linux, the Steam Deck and Windows, as an early version. You need your own original American disc (SLUS-21448): [how to play it](docs/play.md)\n\n</div>',
+                  f"**[Download the early version]({LINK})** for Linux, the Steam Deck or Windows. You need your own original American disc (SLUS-21448). Unpack it, start it, show it your disc: [how that goes](docs/play.md)"),
+    "FAQ.md": (f"On {DAY}, as an early version. [How to play it](docs/play.md) is there already.", f"Now, as an early version. [How to play it](docs/play.md), and [the download]({LINK})."),
+    "docs/play.md": (f"**The download will be here on {DAY}**,", f"**[Download it]({LINK})**"),
+    "CHANGELOG.md": (f"It can be downloaded from {DAY}.", f"[The download]({LINK})."),
+}
+OLD = {"CHANGELOG.md": "Nothing of this can be downloaded yet."}
+
+
+def state() -> str:
+    seen = {name: [form for form, words in zip(("soon", "now"), both) if words in (ROOT / name).read_text(encoding="utf-8")] for name, both in SENTENCES.items()}
+    forms = {tuple(s) for s in seen.values()}
+    if len(forms) != 1 or len(next(iter(forms))) != 1:
+        sys.exit(f"The pages disagree: {seen}")
+    return next(iter(forms))[0]
+
+
+def turn(to: str) -> None:
+    for name, both in SENTENCES.items():
+        file, new = ROOT / name, both[("soon", "now").index(to)]
+        text = file.read_text(encoding="utf-8")
+        if new in text:
+            continue
+        old = next((w for w in (*both, OLD.get(name)) if w and w in text), None)
+        if old is None:
+            sys.exit(f"{name}: the sentence about the download isn't there any more")
+        file.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        if sys.argv[1] not in ("soon", "now"):
+            sys.exit(__doc__)
+        turn(sys.argv[1])
+    print(state())

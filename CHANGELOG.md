@@ -7,7 +7,7 @@
   <img alt="The same old house, twice. On the left, under a sign that says 2006, it is dark. On the right, under a sign that says 1.5, there is light in its windows, roses bloom, and a girl with a lantern is on her way. A stem with thorns and roses grows between the two." src="pictures/changed-light.svg" width="830">
 </picture>
 
-Written for players. How it came about is in the [diary](docs/diary/README.md). Nothing of this can be downloaded yet. Every change can be switched off, and the game of 2006 is still there. For a feed reader: [feed.xml](https://retr0plus95.github.io/Rule-of-Rose-1.5/feed.xml).
+Written for players. How it came about is in the [diary](docs/diary/README.md). It can be downloaded from 2 January 2027, at midnight in Sweden. Every change can be switched off, and the game of 2006 is still there. For a feed reader: [feed.xml](https://retr0plus95.github.io/Rule-of-Rose-1.5/feed.xml).
 
 ## Latest
 

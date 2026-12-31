@@ -7,7 +7,7 @@
   <img alt="The door of an old house stands open. A girl stands in its light, her dog comes after her, and roses grow beside the door." src="../pictures/playing-light.svg" width="830">
 </picture>
 
-**[Download it](https://github.com/Retr0Plus95/Rule-of-Rose-1.5/releases/latest)** for Linux, the Steam Deck or Windows. You need your own original American disc of *Rule of Rose* (SLUS-21448).
+**The download will be here on 2 January 2027, at midnight in Sweden**, for Linux, the Steam Deck or Windows. You need your own original American disc of *Rule of Rose* (SLUS-21448).
 
 1. Unpack the file into a folder of its own.
 2. Start **RosePan** in it (on Windows **RosePan.exe**).

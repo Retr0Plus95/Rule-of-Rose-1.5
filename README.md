@@ -5,6 +5,8 @@
   <img alt="Rule of Rose 1.5, a fan mod of the game from 2006. An open picture book. Left: a girl with a lantern and her dog walk up to an old house. Right: the title, and a rose that grows out of the page." src="pictures/title-light.svg" width="830">
 </picture>
 
+**[Download the early version](https://github.com/Retr0Plus95/Rule-of-Rose-1.5/releases/latest)** for Linux, the Steam Deck or Windows. You need your own original American disc (SLUS-21448). Unpack it, start it, show it your disc: [how that goes](docs/play.md)
+
 **Rule of Rose 1.5** is a free, open source fan mod for *Rule of Rose*, the PlayStation 2 game from 2006. The story, the music and the mood stay as they are. This is new:
 
 - **She does what you want.** Jennifer walks, turns, dodges and fights faster, and you can look over her shoulder or through her eyes.
@@ -14,7 +16,13 @@
 
 > **Built on [RosePan](https://github.com/wagrenier/RosePan) by [wagrenier](https://github.com/wagrenier).** RosePan is *Rule of Rose* rebuilt as a real PC program. 1.5 is a mod on top of it, made with wagrenier's permission. Without RosePan there would be no 1.5. If you want to thank somebody, [thank wagrenier](https://github.com/sponsors/wagrenier).
 
-**[Download the early version](https://github.com/Retr0Plus95/Rule-of-Rose-1.5/releases/latest)** for Linux, the Steam Deck or Windows. You need your own original American disc (SLUS-21448). Unpack it, start it, show it your disc: [how that goes](docs/play.md).
+<div class="countdown">
+
+**Out on 2 January 2027, at midnight in Sweden**
+
+For Linux, the Steam Deck and Windows, as an early version. You need your own original American disc (SLUS-21448): [how to play it](docs/play.md)
+
+</div>.
 
 Chapters 1 to 5 are the ones we work on. The later ones are there, but we haven't tested them from start to end. To hear of the next version, choose **Watch**, **Custom**, **Releases** at the top of [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5). Without an account there: what is new also comes as a [feed](https://retr0plus95.github.io/Rule-of-Rose-1.5/feed.xml).
 

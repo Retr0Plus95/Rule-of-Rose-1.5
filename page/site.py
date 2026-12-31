@@ -20,6 +20,7 @@ from email.utils import format_datetime
 from pathlib import Path, PurePosixPath
 
 import news
+import out as out_
 from blocks import anchor
 from diary import FOLDER as DIARY, days, in_words, title as title_of
 from ink import DARK, LIGHT
@@ -223,6 +224,9 @@ li.done .box::after { content: ""; position: absolute; left: .24em; top: .02em; 
 .newest h2 ~ p { max-width: none; } .newest > p:first-of-type { font: 1.35rem/1.3 "Patrick Hand", cursive; color: var(--link); margin-bottom: 0; } .newest > p strong { font-weight: 400; }
 .days { display: grid; gap: 2rem; margin: 1.4rem 0; min-width: 0; } .days tbody { display: contents; } .days tr { display: grid; grid-template-columns: 19rem 1fr; gap: 1.8rem; align-items: start; } .days td { display: block; width: auto; border: 0; padding: 0; max-width: 34rem; }
 .days picture { margin: 0; } .days img { width: 100%%; display: block; } .days h3 { font-size: 1.9rem; margin: 0 0 .2rem; } .days sub { display: block; font: 1.15rem/1.4 "Patrick Hand", cursive; margin-bottom: .6rem; } .days br { display: none; }
+.countdown { text-align: center; background: var(--soft); border: 2px solid var(--rose); border-radius: 14px 8px 12px 9px; padding: 1.1rem 1rem .8rem; margin: 1.8rem 0; } .countdown p { margin: .3rem auto .6rem; }
+.countdown > p:first-child { font: 1.7rem/1.2 "Patrick Hand", cursive; color: var(--link); } .countdown > p:first-child strong { font-weight: 400; }
+.clock { display: flex; justify-content: center; gap: clamp(.8rem, 4vw, 2.4rem); min-height: 4.6rem; font: 1.7rem/1.2 "Patrick Hand", cursive; } .clock span { display: block; min-width: 3.4rem; } .clock b { display: block; font: 400 3.2rem/1 "Patrick Hand", cursive; font-variant-numeric: tabular-nums; } .clock small { font-size: 1.05rem; }
 summary { cursor: pointer; } details { margin: 0 0 1rem; }
 .draft { background: var(--rose); color: var(--paper); padding: .5rem 1rem; border-radius: 6px; }
 .bigger { display: block; margin: .6rem 0; cursor: zoom-in; } .bigger img { display: block; }
@@ -258,6 +262,30 @@ for (const link of document.querySelectorAll("a.bigger")) {
   });
 }
 """
+COUNT = """// Counts down to the release. Without this script the day stands there alone.
+const box = document.querySelector(".countdown"), end = Date.parse("WHEN"), row = document.createElement("p"), parts = ["days", "hours", "minutes", "seconds"].map((name) => {
+  const part = document.createElement("span"), number = document.createElement("b"), word = document.createElement("small");
+  word.textContent = name;
+  part.append(number, word);
+  row.append(part);
+  return number;
+});
+row.className = "clock";
+row.setAttribute("role", "timer");
+row.setAttribute("aria-live", "off");
+box.querySelector("p").after(row);
+const tick = () => {
+  const left = Math.floor((end - Date.now()) / 1000);
+  if (left <= 0) {
+    row.textContent = "Any moment now.";
+    clearInterval(beat);
+    return;
+  }
+  [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60].forEach((n, i) => { parts[i].textContent = String(n).padStart(2, "0"); });
+};
+const beat = setInterval(tick, 1000);
+tick();
+""".replace("WHEN", out_.WHEN)
 PAGE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -350,6 +378,8 @@ def page(name: str, text: str, pages: dict[str, str], at: str = "", base: str = 
     if name == "CHANGELOG.md":
         body = body.replace(HOUSE, news.house(news.all_topics(), none), 1)
     script = f"\n<script src=\"{up}bigger.js\" defer></script>" if 'class="bigger"' in body else ""
+    if 'class="countdown"' in body:
+        script += f"\n<script src=\"{up}countdown.js\" type=\"module\"></script>"
     return PAGE.format(title=html.escape(title if title == "Rule of Rose 1.5" else f"{title} · Rule of Rose 1.5"), about=html.escape(ABOUT), up=up, nav=nav, home=HOME, body=body, script=script,
                        site=SITE, address=SITE + ("" if at == "index.html" else at),
                        base=f"\n<base href=\"{base}\">" if base else "")
@@ -381,6 +411,7 @@ def build(out: Path = OUT) -> int:
     shutil.copytree(ROOT / "fonts", out / "fonts")
     (out / "style.css").write_text(STYLE % colours(), encoding="utf-8")
     (out / "bigger.js").write_text(SCRIPT, encoding="utf-8")
+    (out / "countdown.js").write_text(COUNT, encoding="utf-8")
     (out / "feed.xml").write_text(feed(), encoding="utf-8")
     for name, at in pages.items():
         (out / at).parent.mkdir(parents=True, exist_ok=True)
