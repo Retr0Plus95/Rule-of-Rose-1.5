@@ -33,6 +33,22 @@ What she carries, where she finds her way, and the menus.
 
 - With a full bag she can swap one thing for another on the spot.
 
+## A look at it
+
+**The start page.** She waits in the Salon, and Brown with her. The red thread lies under what you choose.
+
+<img alt="The start page. Jennifer stands in a dark saloon beside a green armchair and a gramophone, Brown before her. On the left the menu in chalk: Go on, New Game, Load Game, Chapters, What is new, Workshop, Settings, Quit." src="../../pictures/shots/start-page.jpg" width="830">
+
+**Two books.** A chapter is unwrapped when you have reached it. What is new has a card for each thing: by day it is new, by night it is as in 2006.
+
+<img alt="Two open picture books. Left: the chapters, two with a crayon drawing and eight still wrapped with a red ribbon. Right: nine cards, among them an open door, an eye, a dog and three dresses on a line." src="../../pictures/shots/books.jpg" width="830">
+
+**A scene you skip.** The game draws what you would have seen, and the pages fly past.
+
+<img alt="A storybook with a red thread for a bookmark, twice. A page turns. The drawings show somebody with a paper bag over the head, in a street of stone." src="../../pictures/shots/storybook.jpg" width="830">
+
+*What you see in these pictures, the girl, the dog and the house, was made by Punchline. See [LEGAL.md](../../LEGAL.md).*
+
 ## Still to come
 
 <!-- next: begin -->

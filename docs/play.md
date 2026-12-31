@@ -19,6 +19,8 @@ This is an early version. Chapters 1 to 5 are the ones we work on. The later one
 
 Jennifer waits for you in the Salon, with Brown and the gramophone.
 
+<img alt="The start page. Jennifer stands in a dark saloon beside a green armchair and a gramophone, Brown before her. On the left the menu in chalk: Go on, New Game, Load Game, Chapters, What is new, Workshop, Settings, Quit." src="../pictures/shots/start-page.jpg" width="830">
+
 - **Go on** leads back to where you were.
 - **Load Game** is an album: every save is a photo.
 - **Chapters** are ten storybooks. A book opens when you have reached it.
