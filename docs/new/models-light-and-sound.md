@@ -36,7 +36,11 @@ Four of those that lie on the disc. They can be mixed, piece by piece.
 
 <img alt="Four times the same place before a stack of crates. She wears a dark dress with lace, a white coat, her own grey coat, and last the ragged clothes of a scarecrow with a broom across its chest." src="../../pictures/shots/outfits.jpg" width="830">
 
-*What you see in this picture, the girl and the place, was made by Punchline. See [LEGAL.md](../../LEGAL.md).*
+**Her own coat, from close by.**
+
+<img alt="Jennifer from close by, in chapter 3. She stands before a stack of crates, her hands at the red brooch on her collar, and looks at something beside us." src="../../pictures/shots/face.jpg" width="830">
+
+*What you see in these pictures, the girl and the places, was made by Punchline. See [LEGAL.md](../../LEGAL.md).*
 
 ## Still to come
 

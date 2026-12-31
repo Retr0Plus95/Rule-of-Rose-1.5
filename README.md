@@ -31,7 +31,7 @@ For Linux, the Steam Deck and Windows, as an early version. You need your own or
 
 Chapters 1 to 5 are the ones we work on. The later ones are there, but we haven't tested them from start to end. To hear of the next version, choose **Watch**, **Custom**, **Releases** at the top of [the page on GitHub](https://github.com/Retr0Plus95/Rule-of-Rose-1.5). Without an account there: what is new also comes as a [feed](https://retr0plus95.github.io/Rule-of-Rose-1.5/feed.xml).
 
-<img alt="Jennifer from close by, in chapter 3. She stands before a stack of crates, her hands at the red brooch on her collar, and looks at something beside us." src="pictures/shots/face.jpg" width="830">
+<img alt="The Sewing Room at night. Jennifer stands before a high window, her hands at her chest, and the moonlight falls past her on the floor." src="pictures/shots/moonlight.jpg" width="830">
 
 <!-- newest: begin -->
 <div class="newest">
@@ -137,6 +137,8 @@ New on this day: [Movement](docs/new/movement.md) · [Bag, map and menus](docs/n
 In 2006 the picture went black at every door. Now she opens it, and you see where she is going. More pictures: [Movement](docs/new/movement.md#2006-and-now), [Combat](docs/new/combat.md#2006-and-now), [Doors and rooms](docs/new/doors-and-rooms.md#2006-and-now).
 
 <img alt="Two rows of three pictures. 2006: she opens a door, the picture goes black, she stands in the next room, seen from above. 1.5: she opens the same door, the Reception Room can be seen through it, and the camera follows her in." src="pictures/shots/doors.jpg" width="830">
+
+<img alt="Four pictures of Jennifer. She runs through a room with wooden walls. In the backyard, with washing on a line and Brown at the door. In a dark hall by the stairs, Brown beside her. In the hold of the airship, between stacks of crates." src="pictures/shots/places.jpg" width="830">
 
 *What you see in these pictures was made by Punchline. "2006" is the same game with everything of ours switched off, and the pictures are brighter than the game is.*
 

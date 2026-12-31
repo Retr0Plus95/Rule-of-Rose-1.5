@@ -21,7 +21,11 @@ What he finds for her, and what he still has to learn.
 
 <img alt="2006: the picture after dying, Brown beside her on black ground. 1.5: Brown stands in a classroom beside the iron pipe she lost, and she is behind him." src="../../pictures/shots/dying.jpg" width="830">
 
-*What you see in this picture, the girl, the dog and the house, was made by Punchline. See [LEGAL.md](../../LEGAL.md).*
+**The two of them.** On a bridge in chapter 4, and in the hold in chapter 3.
+
+<img alt="Two pictures of Jennifer and Brown. On a walkway in the airship, before two steel doors. In the hold, between crates and rolled cloth; Brown looks into the dark." src="../../pictures/shots/together.jpg" width="830">
+
+*What you see in these pictures, the girl, the dog and the house, was made by Punchline. See [LEGAL.md](../../LEGAL.md).*
 
 ## Still to come
 
