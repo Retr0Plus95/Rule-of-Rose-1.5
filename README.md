@@ -55,7 +55,7 @@ An early version for Linux and the Steam Deck, and a test version for Windows: n
 </tr>
 </table>
 
-**[See all of them, and vote for the ones you like](docs/before-and-now.md)**
+**[See more films and pictures, and vote for the ones you like](docs/before-and-now.md)**
 
 **Rule of Rose 1.5** is a free, open source fan mod. The story, the music and the mood stay as they are. This is new:
 
@@ -65,6 +65,10 @@ An early version for Linux and the Steam Deck, and a test version for Windows: n
 - **A start page of its own.** Your saves are photos in an album, and the chapters are storybooks.
 - **A Workshop inside the game.** Press F3 at any time and change how she moves, what you see, the buttons and the picture.
 - **Everything can be switched off.** The game of 2006 is still there.
+
+<img alt="Four pictures of the program. The start page with Jennifer and Brown in the Salon; an open storybook with the chapters; the book What is new, with nine cards; and the settings for the picture." src="pictures/shots/launcher.jpg" width="830">
+
+*The start page, the chapters, what is new, and the settings. It all works with a controller too: PlayStation, Xbox, Switch or Steam Deck.*
 
 > **Built on [RosePan](https://github.com/wagrenier/RosePan) by [wagrenier](https://github.com/wagrenier).** 1.5 is a mod on top of it, made with wagrenier's permission. Without RosePan there would be no 1.5. If you want to thank somebody, [thank wagrenier](https://github.com/sponsors/wagrenier).
 
@@ -119,7 +123,7 @@ New on this day: [Enemies](docs/new/enemies.md) · [Doors and rooms](docs/new/do
 <a href="ROADMAP.md">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/board-small-dark.svg">
-  <img alt="The roadmap on a small slate. Chapters: 3 of 9 done. Doors and rooms: 4 of 9 done. Puzzles: 4 of 10 done." src="pictures/board-small-light.svg" width="250">
+  <img alt="The roadmap on a small slate. Doors and rooms: 4 of 9 done. Puzzles: 4 of 10 done. Bag, map and menus: 5 of 8 done." src="pictures/board-small-light.svg" width="250">
 </picture>
 <br><b>Roadmap</b></a>
 <br>Now: a doll that turns its head, and a poster that remembers.
@@ -171,11 +175,7 @@ New on this day: [Enemies](docs/new/enemies.md) · [Doors and rooms](docs/new/do
   <img alt="" src="pictures/divider-light.svg" width="830">
 </picture>
 
-## 2006 and now
-
-In 2006 the picture went black at every door. Now she opens it, and you see where she is going. More pictures: [Movement](docs/new/movement.md#2006-and-now), [Combat](docs/new/combat.md#2006-and-now), [Doors and rooms](docs/new/doors-and-rooms.md#2006-and-now).
-
-<img alt="Two rows of three pictures. 2006: she opens a door, the picture goes black, she stands in the next room, seen from above. 1.5: she opens the same door, the Reception Room can be seen through it, and the camera follows her in." src="pictures/shots/doors.jpg" width="830">
+## Where it takes you
 
 Four of the places you come through, in chapters 1 to 3:
 

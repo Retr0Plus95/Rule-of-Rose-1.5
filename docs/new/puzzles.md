@@ -15,8 +15,6 @@ The games that the children play with her, and how they end.
 
 None of them is in the game of 2006. The story needs none of them either: whoever walks past misses a key, a dress and a fright, and never gets stuck.
 
-<img alt="Four pictures. The treasure hunt: a poster hangs on the wall beside a desk. Hide and seek: a boy with a cap stands at the end of a hallway. Locked in the Sickroom: Jennifer lies in a bed with stained sheets. The Sewing Room: a doll without a face stands beside a sewing machine." src="../../pictures/shots/puzzles.jpg" width="830">
-
 [The treasure hunt](#the-treasure-hunt) · [Hide and seek](#hide-and-seek) · [Locked in the Sickroom](#locked-in-the-sickroom) · [The Sewing Room](#the-sewing-room)
 
 **Spoilers are folded.** Each puzzle is told here without its answer. The answer opens when you tap the line below it.

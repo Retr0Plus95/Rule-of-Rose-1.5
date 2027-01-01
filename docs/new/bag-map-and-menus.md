@@ -36,9 +36,7 @@ What she carries, where she finds her way, and the menus.
 
 ## A look at it
 
-**The start page.** She waits in the Salon, and Brown with her. The red thread lies under what you choose.
-
-<img alt="The start page. Jennifer stands in a dark saloon beside a green armchair and a gramophone, Brown before her. On the left the menu in chalk: Go on, New Game, Load Game, Chapters, What is new, Workshop, Settings, Quit." src="../../pictures/shots/start-page.jpg" width="830">
+**The start page** and the settings stand under [how to play](../play.md#the-start-page).
 
 **Two books.** A chapter is unwrapped when you have reached it. What is new has a card for each thing: by day it is new, by night it is as in 2006.
 
@@ -53,9 +51,7 @@ What she carries, where she finds her way, and the menus.
 ## Still to come
 
 <!-- next: begin -->
-- Settings on the start page: how sharp the picture is, up to 8 times the size of 2006
-- Settings on the start page: the shape of the screen, up to ultrawide
-- Settings on the start page: smooth edges, light, shadows and HDR
+- Better shadows, and HDR
 - Bag, chest and map that are easy to use
 - Menus in the game's style, with help for everyone
 

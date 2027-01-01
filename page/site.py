@@ -226,7 +226,7 @@ li.done .box::after { content: ""; position: absolute; left: .24em; top: .02em; 
 .days { display: grid; gap: 2rem; margin: 1.4rem 0; min-width: 0; } .days tbody { display: contents; } .days tr { display: grid; grid-template-columns: 19rem 1fr; gap: 1.8rem; align-items: start; } .days td { display: block; width: auto; border: 0; padding: 0; max-width: 34rem; }
 .days picture { margin: 0; } .days img { width: 100%%; display: block; } .days h3 { font-size: 1.9rem; margin: 0 0 .2rem; } .days sub { display: block; font: 1.15rem/1.4 "Patrick Hand", cursive; margin-bottom: .6rem; } .days br { display: none; }
 .then, .then tbody { display: block; } .then tr { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.2rem; } .then td { display: block; width: auto; border: 0; padding: 0; text-align: center; } .then img { width: 100%%; height: auto; border-radius: 6px; }
-.then video { display: block; cursor: pointer; margin-bottom: .6rem; width: 100%%; height: auto; border-radius: 6px; background: #000; } .then i { font-style: normal; color: var(--link); } .onlythere { display: none; }
+video.film { display: block; cursor: pointer; max-width: 100%%; margin: .6rem 0; height: auto; border-radius: 6px; background: #000; } .then video.film { margin: 0 0 .6rem; width: 100%%; height: auto; border-radius: 6px; background: #000; } .then i { font-style: normal; color: var(--link); } .onlythere { display: none; }
 .vote { display: inline-block; margin-top: .5rem; text-decoration: none; padding: .15rem .8rem; border: 1.5px solid var(--rose); border-radius: 7px 4px 8px 5px; font: 1.15rem/1.5 "Patrick Hand", cursive; } .vote:hover { background: var(--soft); }
 .then b { font: 1.35rem/1.3 "Patrick Hand", cursive; } @media (max-width: 600px) { .then tr { grid-template-columns: 1fr; } }
 .countdown { text-align: center; background: var(--soft); border: 2px solid var(--rose); border-radius: 14px 8px 12px 9px; padding: 1.1rem 1rem .8rem; margin: 1.8rem 0; } .countdown p { margin: .3rem auto .6rem; }
@@ -234,7 +234,7 @@ li.done .box::after { content: ""; position: absolute; left: .24em; top: .02em; 
 .clock { display: flex; justify-content: center; gap: clamp(.8rem, 4vw, 2.4rem); min-height: 4.6rem; font: 1.7rem/1.2 "Patrick Hand", cursive; } .clock span { display: block; min-width: 3.4rem; } .clock b { display: block; font: 400 3.2rem/1 "Patrick Hand", cursive; font-variant-numeric: tabular-nums; } .clock small { font-size: 1.05rem; }
 summary { cursor: pointer; } details { margin: 0 0 1rem; }
 .draft { background: var(--rose); color: var(--paper); padding: .5rem 1rem; border-radius: 6px; }
-.bigger { display: block; margin: .6rem 0; cursor: zoom-in; } .bigger img { display: block; }
+.bigger { display: block; margin: .6rem 0; cursor: zoom-in; } .bigger img { display: block; } .then .bigger { margin: 0 0 .6rem; } .then .bigger + br { display: none; }
 .big { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; cursor: zoom-out; }
 .big::backdrop { background: rgb(12 9 7 / .92); }
 .big div { display: flex; width: 100%%; height: 100%%; overflow: auto; }
@@ -380,7 +380,7 @@ def page(name: str, text: str, pages: dict[str, str], at: str = "", base: str = 
         none = "None yet." in text
         text = re.sub(r"^## Categories$.*?(?=^## )", "", re.sub(r"<picture>.*?</picture>", HOUSE, text, count=1, flags=re.S), flags=re.M | re.S)
     body = bigger(turned(markdown(text), name, at, pages))
-    if name == "docs/before-and-now.md":
+    if name in ("docs/before-and-now.md", "README.md"):
         body = before.moving(body, up)
     if name == "CHANGELOG.md":
         body = body.replace(HOUSE, news.house(news.all_topics(), none), 1)

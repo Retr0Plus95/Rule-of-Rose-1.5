@@ -40,14 +40,7 @@ To play, no. RosePan is the game rebuilt as a real PC program, and 1.5 is a mod 
 
 With a controller or a keyboard, and always with your own original disc.
 
-| | Controller | Keyboard |
-|---|---|---|
-| Run | left stick | WASD |
-| Sprint | hold L3 | hold Shift |
-| Change the view | Select + R3 | V |
-| Strike | hold L2, R2 | hold F, Space |
-| Step aside | Circle + stick | R + WASD |
-| Push somebody away | Square | E |
+All keys and buttons stand under [how to play](docs/play.md#keys-and-buttons), and you can change each of them.
 
 The three views, and what else is new when she moves, stand under [Movement](docs/new/movement.md).
 

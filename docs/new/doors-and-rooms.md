@@ -48,9 +48,7 @@ What waits in these rooms stands on the page of the [puzzles](puzzles.md).
 
 <img alt="Two rows of three pictures. 2006: she opens a door, the picture goes black, she stands in the next room, seen from above. 1.5: she opens the same door, the Reception Room can be seen through it, and the camera follows her in." src="../../pictures/shots/doors.jpg" width="830">
 
-**Dying isn't the end of the evening.** In 2006 the game was over. Now she is back at the last door, and Brown leads her to what she dropped.
-
-<img alt="2006: the picture after dying, Brown beside her on black ground. 1.5: Brown stands in a classroom beside the iron pipe she lost, and she is behind him." src="../../pictures/shots/dying.jpg" width="830">
+Dying isn't the end of the evening any more either: that stands under [Brown](brown.md#2006-and-now).
 
 *What you see in these pictures, the girl, the dog and the house, was made by Punchline. See [LEGAL.md](../../LEGAL.md).*
 

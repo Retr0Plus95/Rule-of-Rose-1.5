@@ -1,17 +1,25 @@
 # The page "Before and now": one block for each film in pictures/before, newest day first. "vote" is the number of its issue on GitHub; page/before.py ask fills it in.
+# A line without "then" is a picture out of pictures/shots, and not a film. Behind the day stands the heading.
 # name | title | then | now | what one sees, for who can't see the film
-== 2026-12-30
-doors | Every door went black | A door, a black picture, and then the next room. | She opens it, and the next room is already there. | Side by side: in 2006 she goes into a dark doorway, in 1.5 she walks into the hallway and on
-run | She runs for her life | She ran as if she had all night. | The same start, and look where she is. | 2006 above, 1.5 below: both start at the same place, and in 1.5 she is far ahead
-lastmoment | The last moment | There was no way out of his blow. | She steps aside, he strikes the air, and she strikes back. | Side by side before a wall at night: in 1.5 she is beside him when his blow comes
-holding | Holding on | He hung on to her until she shook him off. | She takes it on her weapon, kicks him off, and strikes. | Side by side: a small figure with a rabbit's head goes for her, and in 1.5 her weapon is between them
-aside | His blow | He was heavy, and she stood in his way. | She turns his blow aside and strikes back. | Side by side: a big figure in a sack bends towards her, and in 1.5 her weapon meets him
-ringed | Ringed | Once they stood round her, there was no way out. | Over their heads, round, and the first one pays. | Side by side at the gate: in 2006 three rabbits stand round her, in 1.5 she is out of the ring and behind them
-crowd | Five against one | All of them at once. | One after the other, and you see who is next. | Side by side: five small figures with rabbit heads round her, in 1.5 most of them wait
-hunted | The hunted one | She could only run. | She throws herself between them, scrambles up, and a blow. | Side by side along the house: in 1.5 she dives past two of them and comes up with her weapon
-fists | No weapon | Without a weapon she could do very little. | A step, an elbow, a kick, and once more on the floor. | Side by side before the house: in 1.5 she brings a small figure down with her bare hands
-sneak | Behind his back | He hears her coming, and runs. | Crouch, be quiet, and he never knows. | Side by side: in 2006 he comes running, in 1.5 she creeps up behind him and he looks the other way
-axe | The axe | You saw the blow from far away. | The same blow, through her own eyes if you want. | Side by side: in 2006 from above, in 1.5 through her eyes, her hands on the axe
-cameras | One walk, three cameras | The camera hung on the wall. | You choose: the wall, behind her, or her own eyes. | The same walk up the stairs three times, next to each other
-breath | Her breath | A leap was nothing she could do. | A leap, a roll, and the chalk rose loses its petals. | Side by side: in 1.5 she rolls over the ground, and a rose drawn in chalk at the edge has fewer petals after it
-glass | Behind the glass | A painted picture hung behind the window. | It is the real yard, with its real wall and sky. | A window from inside: in 2006 a flat grey picture, in 1.5 the yard at night
+== 2027-01-01 | Pictures of 1.5
+costumes | Six dresses | | Choose before a new game. Hair, sleeves and shoes can be mixed. | Six pictures of Jennifer in the Salon: her own grey dress, a black one with lace, a red school uniform, a nurse, a ragged doll, and a sea creature with red scales | 1
+browns-clothes | And Brown has his own | | Just Brown, a black coat, a doll, or a crab. | Four times the menu What do they wear, and beside it Brown: as himself, in a black coat, as a doll, and as a big red crab | 2
+backyard | The backyard | | It was locked in chapter 1. Now a treasure hunt leads to its key. | She stands in a yard at night, seen from behind: a wall, a stove, and an empty kennel | 3
+sewing-room | The Sewing Room | | Nobody could get in here in chapter 1. Now a puzzle waits in it. | She stands before a high window with a plant on a small table, seen from behind | 4
+brown-at-the-door | At the back door | | Brown goes in first, or looks for what she lost. | She stands at the open back door at night, washing hangs on a line, and Brown sniffs at the step | 5
+she-runs-with-brown | Together | | She runs, and he runs with her. | She runs through a dark hall, and Brown comes after her | 6
+== 2026-12-30 | 2006 and now
+doors | Every door went black | A door, a black picture, and then the next room. | She opens it, and the next room is already there. | Side by side: in 2006 she goes into a dark doorway, in 1.5 she walks into the hallway and on | 7
+run | She runs for her life | She ran as if she had all night. | The same start, and look where she is. | 2006 above, 1.5 below: both start at the same place, and in 1.5 she is far ahead | 8
+lastmoment | The last moment | There was no way out of his blow. | She steps aside, he strikes the air, and she strikes back. | Side by side before a wall at night: in 1.5 she is beside him when his blow comes | 9
+holding | Holding on | He hung on to her until she shook him off. | She takes it on her weapon, kicks him off, and strikes. | Side by side: a small figure with a rabbit's head goes for her, and in 1.5 her weapon is between them | 10
+aside | His blow | He was heavy, and she stood in his way. | She turns his blow aside and strikes back. | Side by side: a big figure in a sack bends towards her, and in 1.5 her weapon meets him | 11
+ringed | Ringed | Once they stood round her, there was no way out. | Over their heads, round, and the first one pays. | Side by side at the gate: in 2006 three rabbits stand round her, in 1.5 she is out of the ring and behind them | 12
+crowd | Five against one | All of them at once. | One after the other, and you see who is next. | Side by side: five small figures with rabbit heads round her, in 1.5 most of them wait | 13
+hunted | The hunted one | She could only run. | She throws herself between them, scrambles up, and a blow. | Side by side along the house: in 1.5 she dives past two of them and comes up with her weapon | 14
+fists | No weapon | Without a weapon she could do very little. | A step, an elbow, a kick, and once more on the floor. | Side by side before the house: in 1.5 she brings a small figure down with her bare hands | 15
+sneak | Behind his back | He hears her coming, and runs. | Crouch, be quiet, and he never knows. | Side by side: in 2006 he comes running, in 1.5 she creeps up behind him and he looks the other way | 16
+axe | The axe | You saw the blow from far away. | The same blow, through her own eyes if you want. | Side by side: in 2006 from above, in 1.5 through her eyes, her hands on the axe | 17
+cameras | One walk, three cameras | The camera hung on the wall. | You choose: the wall, behind her, or her own eyes. | The same walk up the stairs three times, next to each other | 18
+breath | Her breath | A leap was nothing she could do. | A leap, a roll, and the chalk rose loses its petals. | Side by side: in 1.5 she rolls over the ground, and a rose drawn in chalk at the edge has fewer petals after it | 19
+glass | Behind the glass | A painted picture hung behind the window. | It is the real yard, with its real wall and sky. | A window from inside: in 2006 a flat grey picture, in 1.5 the yard at night | 20
