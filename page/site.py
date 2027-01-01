@@ -380,7 +380,7 @@ def page(name: str, text: str, pages: dict[str, str], at: str = "", base: str = 
     if name == "CHANGELOG.md":
         body = body.replace(HOUSE, news.house(news.all_topics(), none), 1)
     script = f"\n<script src=\"{up}bigger.js\" defer></script>" if 'class="bigger"' in body else ""
-    if 'class="countdown"' in body:
+    if 'class="countdown"' in body and out_.WHEN:
         script += f"\n<script src=\"{up}countdown.js\" type=\"module\"></script>"
     return PAGE.format(title=html.escape(title if title == "Rule of Rose 1.5" else f"{title} · Rule of Rose 1.5"), about=html.escape(ABOUT), up=up, nav=nav, home=HOME, body=body, script=script,
                        site=SITE, address=SITE + ("" if at == "index.html" else at),

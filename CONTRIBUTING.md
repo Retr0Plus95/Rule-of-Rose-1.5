@@ -13,7 +13,7 @@ You don't have to be an expert, and you don't have to write code. Telling us wha
 
 - You can read all of our own code in [src/ror15](src/ror15), and our tools in [tools](tools). The [guide to the code](docs/code.md) says what lies where.
 - **You can't build the game from this repository yet.** 1.5 also changes some of RosePan's own files, and that code is wagrenier's, so it isn't here. Three small tables taken from the game's data are missing as well.
-- The download comes on 2 January 2027, at midnight in Sweden. It will stand on the [front page](README.md).
+- The download comes soon. It will stand on the [front page](README.md).
 
 ## If something feels wrong
 

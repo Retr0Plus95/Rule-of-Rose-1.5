@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The picture above the countdown: the moon is a clock, five minutes before midnight, and she and Brown wait for it.
+"""The picture above the word "soon": the moon is a clock, five minutes before midnight, and she and Brown wait for it.
 
     python3 page/midnight.py
 """
@@ -12,7 +12,7 @@ from draw import framed, house
 from heads import SITS, SITS_EAR, girl, small_rose
 from ink import *
 
-WORDS = "The moon over an old house is a clock, and it is five minutes to midnight. A girl with a lantern and her dog look up at it. A sign on a tree says: 2 January."
+WORDS = "The moon over an old house is a clock, and it is five minutes to midnight. A girl with a lantern and her dog look up at it. A sign on a tree says: Soon."
 
 
 def clock(h, c, x, y, r):
@@ -43,7 +43,7 @@ def midnight(c, wide, high):
     edge = LIGHT["near"]
     board = h.shape(f"M{n(sx - half)} {n(sy - 19)} L{n(sx + half)} {n(sy - 23)} L{n(sx + half + 2)} {n(sy + 15)} L{n(sx - half + 2)} {n(sy + 18)} Z", 1.0, 6)
     inside.append(f'<path d="{board}" fill="{LIGHT["page"]}" stroke="{edge}" stroke-width="2"/>')
-    inside.append(text("2 January", sx + 1, sy + (6 if big else 5), 29 if big else 22, LIGHT["red"], middle=True))
+    inside.append(text("Soon", sx + 1, sy + (6 if big else 5), 29 if big else 22, LIGHT["red"], middle=True))
     inside.append(girl(c, X(.36 if big else .40), Y(47), 1.55 if big else 1.25))
     inside.append(fill(place(SITS, X(.645 if big else .66), Y(42), 1.35 if big else 1.05, True), c["near"]) + fill(place(SITS_EAR, X(.645 if big else .66), Y(42), 1.35 if big else 1.05, True), c["mid"]))
     for v in (.06, .24, .30, .45, .52, .58, .72, .80, .88, .95) if big else (.08, .26, .52, .80, .92):

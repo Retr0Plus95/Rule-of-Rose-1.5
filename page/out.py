@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Whether the game can be downloaded: every sentence about it, in both forms. The day and hour stand here and nowhere else.
+"""Whether the game can be downloaded: every sentence about it, in both forms. There is no day yet, so nothing counts down.
 
-    python3 page/out.py soon    the pages count down to it
+    python3 page/out.py soon    the pages say that it comes
     python3 page/out.py now     it is out: the download stands there
     python3 page/out.py         say how it is; wrong when the pages disagree with each other
 """
@@ -15,21 +15,20 @@ from blocks import pic
 from midnight import WORDS
 
 ROOT = Path(__file__).resolve().parent.parent
-WHEN = "2027-01-02" + "T" + ":".join(("00", "00", "00+01", "00"))          # midnight in Sweden
-DAY = "2 January 2027, at midnight in Sweden"
+WHEN = ""          # day and hour, as in "2030-05-01T18:00+02:00": then the front page counts down to it. Empty: no day is known, nothing counts
 LINK = "https://github.com/Retr0Plus95/Rule-of-Rose-1.5/releases/latest"
 PICTURE = pic("midnight", WORDS, True)
 DOOR = pic("playing", "The door of an old house stands open. A girl stands in its light, her dog comes after her, and roses grow beside the door.", True)
 COUNTER = "https://img.shields.io/github/downloads/Retr0Plus95/Rule-of-Rose-1.5/total?label=downloads&color=8b1e2d&style=for-the-badge"
 SENTENCES = {
-    "README.md": (f'<div class="countdown">\n\n{PICTURE}\n\n**Out on {DAY}**\n\nFor Linux, the Steam Deck and Windows, as an early version. You need your own original American disc (SLUS-21448): [how to play it](docs/play.md)\n\n</div>',
+    "README.md": (f'<div class="countdown">\n\n{PICTURE}\n\n**Coming soon**\n\nFor Linux, the Steam Deck and Windows, as an early version. You need your own original American disc (SLUS-21448): [how to play it](docs/play.md)\n\n</div>',
                   f'<div class="countdown out">\n\n<a href="{LINK}">\n{DOOR}\n</a>\n\n**[Download the early version]({LINK})**\n\n![How often it has been downloaded]({COUNTER})\n\n'
                   f"For Linux, the Steam Deck and Windows. You need your own original American disc (SLUS-21448). Unpack it, start it, show it your disc: [how that goes](docs/play.md)\n\n</div>"),
-    "FAQ.md": (f"On {DAY}, as an early version. [How to play it](docs/play.md) is there already.", f"Now, as an early version. [How to play it](docs/play.md), and [the download]({LINK})."),
-    "docs/play.md": (f"**The download will be here on {DAY}**,", f"**[Download it]({LINK})**"),
-    "CHANGELOG.md": (f"It can be downloaded from {DAY}.", f"[The download]({LINK})."),
-    "CONTRIBUTING.md": (f"- The download comes on {DAY}. It will stand on the [front page](README.md).", f"- The game to play is [the download]({LINK})."),
-    "SECURITY.md": (f"The first download comes on {DAY}. If you find something in the code or in the checks of this repository that could harm somebody,", "If you find something in the game, in its code or in the checks of this repository that could harm somebody,"),
+    "FAQ.md": ("Soon, as an early version. There is no day yet: first we play chapters 1 to 5 from start to end and mend what we find. [How to play it](docs/play.md) is there already.", f"Now, as an early version. [How to play it](docs/play.md), and [the download]({LINK})."),
+    "docs/play.md": ("**The download will be here soon**,", f"**[Download it]({LINK})**"),
+    "CHANGELOG.md": ("The download comes soon.", f"[The download]({LINK})."),
+    "CONTRIBUTING.md": ("- The download comes soon. It will stand on the [front page](README.md).", f"- The game to play is [the download]({LINK})."),
+    "SECURITY.md": ("The first download comes soon. If you find something in the code or in the checks of this repository that could harm somebody,", "If you find something in the game, in its code or in the checks of this repository that could harm somebody,"),
 }
 OLD = {"CHANGELOG.md": "Nothing of this can be downloaded yet.", "CONTRIBUTING.md": "- There is no download yet. When there is one, it will stand on the [front page](README.md).",
        "SECURITY.md": "There is no download yet, so nothing of ours runs on your computer today. If you still find something in the code or in the checks of this repository that could harm somebody,"}
