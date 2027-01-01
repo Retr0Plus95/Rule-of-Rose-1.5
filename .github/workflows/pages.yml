@@ -8,8 +8,11 @@ on:
     workflows: [draw]
     types: [completed]
   workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * *"                 # once a day, for the votes on the page "Before and now"
 permissions:
   contents: read
+  issues: read
   pages: write
   id-token: write
 concurrency:
@@ -17,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   site:
-    if: github.event_name == 'workflow_dispatch' || github.event.repository.has_pages
+    if: github.event_name != 'push' && github.event_name != 'workflow_run' || github.event.repository.has_pages
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -28,6 +31,9 @@ jobs:
         with:
           ref: main
       - run: python3 page/check.py
+      - run: python3 page/before.py votes
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: python3 page/site.py
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -11,6 +11,10 @@
 
 Doors to walk through, places to find, and where she wakes after dying.
 
+## 1 January 2027
+
+- A door sounds the way she opens it: gently, at a walk, at a run, or thrown open. It is heard again when it falls shut behind her: a click, a thud or a slam.
+
 ## 31 December 2026
 
 - Whoever follows her is seen in the room behind the door before he comes through it.

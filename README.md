@@ -22,7 +22,7 @@ Based on the [RosePan](https://github.com/wagrenier/RosePan) decomp by [wagrenie
 
 **Coming soon**
 
-For Linux, the Steam Deck and Windows, as an early version. You need your own original American disc (SLUS-21448): [how to play it](docs/play.md)
+An early version for Linux and the Steam Deck, and a test version for Windows: nobody has played that one through yet, so tell us how it runs. You need your own original American disc (SLUS-21448): [how to play it](docs/play.md)
 
 </div>
 
@@ -55,6 +55,8 @@ For Linux, the Steam Deck and Windows, as an early version. You need your own or
 </tr>
 </table>
 
+**[See all of them, and vote for the ones you like](docs/before-and-now.md)**
+
 **Rule of Rose 1.5** is a free, open source fan mod. The story, the music and the mood stay as they are. This is new:
 
 - **She does what you want.** Jennifer walks, turns, sprints, dodges, blocks and fights back, and you can look over her shoulder or through her eyes.
@@ -74,19 +76,19 @@ Chapters 1 to 5 are the ones we work on. The later ones are there, but we haven'
 <div class="newest">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/movement-dark.svg">
-  <img alt="A girl runs, and leaves fly round her" src="pictures/new/movement-light.svg" align="left" width="38%">
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/enemies-dark.svg">
+  <img alt="Three children with the heads of rabbits, their eyes alight" src="pictures/new/enemies-light.svg" align="left" width="38%">
 </picture>
 
-**31 December 2026**
+**1 January 2027**
 
-## Movement
+## Enemies
 
-Turning round at a run is one even curve, also with somebody close behind her.
+They hear how she opens a door. Whoever hears her come in looks at the door, not at where she is by then.
 
-With the weapon up she always goes at the same pace, whether she walked or ran before. Hold Ctrl for careful steps.
+Floors count: her steps are heard less far on a carpet and on grass, and further on iron and in water.
 
-New on this day: [Movement](docs/new/movement.md) · [Bag, map and menus](docs/new/bag-map-and-menus.md) · [Combat](docs/new/combat.md) · [Models, light and sound](docs/new/models-light-and-sound.md) · [Doors and rooms](docs/new/doors-and-rooms.md) · [Tools](docs/new/tools.md) · [RosePan and the release](docs/new/rosepan-and-the-release.md)
+New on this day: [Enemies](docs/new/enemies.md) · [Doors and rooms](docs/new/doors-and-rooms.md) · [Models, light and sound](docs/new/models-light-and-sound.md)
 
 [Everything that is new](CHANGELOG.md)
 

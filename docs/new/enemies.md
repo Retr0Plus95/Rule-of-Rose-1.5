@@ -11,6 +11,11 @@
 
 What they do when they see her, and how many dare at once.
 
+## 1 January 2027
+
+- They hear how she opens a door. Whoever hears her come in looks at the door, not at where she is by then.
+- Floors count: her steps are heard less far on a carpet and on grass, and further on iron and in water.
+
 ## 26 December 2026
 
 - While a few strike, the others stand close round her and wait for their turn.

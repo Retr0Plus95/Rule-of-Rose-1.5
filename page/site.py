@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path, PurePosixPath
 
+import before
 import news
 import out as out_
 from blocks import anchor
@@ -31,7 +32,7 @@ HOUSE = '<div class="house"></div>'                                       # wher
 HOME = "https://github.com/Retr0Plus95/Rule-of-Rose-1.5"
 BASE = f"/{HOME.rpartition('/')[2]}/"                                    # the folder GitHub Pages puts the site in
 SITE = f"https://retr0plus95.github.io{BASE}"
-NAV = (("index.html", "Home"), ("changelog.html", "What's new"), ("roadmap.html", "Roadmap"), ("diary/index.html", "Diary"), ("app.html", "The app"), ("faq.html", "Questions"), ("credits.html", "Credits"))
+NAV = (("index.html", "Home"), ("before-and-now.html", "Before and now"), ("changelog.html", "What's new"), ("roadmap.html", "Roadmap"), ("diary/index.html", "Diary"), ("app.html", "The app"), ("faq.html", "Questions"), ("credits.html", "Credits"))
 ABOUT = "A free fan mod for Rule of Rose (2006): the same story, a better way through it. Built on RosePan by wagrenier."
 
 
@@ -225,6 +226,8 @@ li.done .box::after { content: ""; position: absolute; left: .24em; top: .02em; 
 .days { display: grid; gap: 2rem; margin: 1.4rem 0; min-width: 0; } .days tbody { display: contents; } .days tr { display: grid; grid-template-columns: 19rem 1fr; gap: 1.8rem; align-items: start; } .days td { display: block; width: auto; border: 0; padding: 0; max-width: 34rem; }
 .days picture { margin: 0; } .days img { width: 100%%; display: block; } .days h3 { font-size: 1.9rem; margin: 0 0 .2rem; } .days sub { display: block; font: 1.15rem/1.4 "Patrick Hand", cursive; margin-bottom: .6rem; } .days br { display: none; }
 .then, .then tbody { display: block; } .then tr { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.2rem; } .then td { display: block; width: auto; border: 0; padding: 0; text-align: center; } .then img { width: 100%%; height: auto; border-radius: 6px; }
+.then video { display: block; cursor: pointer; margin-bottom: .6rem; width: 100%%; height: auto; border-radius: 6px; background: #000; } .then i { font-style: normal; color: var(--link); } .onlythere { display: none; }
+.vote { display: inline-block; margin-top: .5rem; text-decoration: none; padding: .15rem .8rem; border: 1.5px solid var(--rose); border-radius: 7px 4px 8px 5px; font: 1.15rem/1.5 "Patrick Hand", cursive; } .vote:hover { background: var(--soft); }
 .then b { font: 1.35rem/1.3 "Patrick Hand", cursive; } @media (max-width: 600px) { .then tr { grid-template-columns: 1fr; } }
 .countdown { text-align: center; background: var(--soft); border: 2px solid var(--rose); border-radius: 14px 8px 12px 9px; padding: 1.1rem 1rem .8rem; margin: 1.8rem 0; } .countdown p { margin: .3rem auto .6rem; }
 .countdown > p:has(> strong) { font: 1.7rem/1.2 "Patrick Hand", cursive; color: var(--link); } .countdown > p:has(> strong) strong { font-weight: 400; }
@@ -377,9 +380,13 @@ def page(name: str, text: str, pages: dict[str, str], at: str = "", base: str = 
         none = "None yet." in text
         text = re.sub(r"^## Categories$.*?(?=^## )", "", re.sub(r"<picture>.*?</picture>", HOUSE, text, count=1, flags=re.S), flags=re.M | re.S)
     body = bigger(turned(markdown(text), name, at, pages))
+    if name == "docs/before-and-now.md":
+        body = before.moving(body, up)
     if name == "CHANGELOG.md":
         body = body.replace(HOUSE, news.house(news.all_topics(), none), 1)
     script = f"\n<script src=\"{up}bigger.js\" defer></script>" if 'class="bigger"' in body else ""
+    if '<video' in body:
+        script += f"\n<script src=\"{up}films.js\" defer></script>"
     if 'class="countdown"' in body and out_.WHEN:
         script += f"\n<script src=\"{up}countdown.js\" type=\"module\"></script>"
     return PAGE.format(title=html.escape(title if title == "Rule of Rose 1.5" else f"{title} · Rule of Rose 1.5"), about=html.escape(ABOUT), up=up, nav=nav, home=HOME, body=body, script=script,
@@ -413,6 +420,7 @@ def build(out: Path = OUT) -> int:
     shutil.copytree(ROOT / "fonts", out / "fonts")
     (out / "style.css").write_text(STYLE % colours(), encoding="utf-8")
     (out / "bigger.js").write_text(SCRIPT, encoding="utf-8")
+    (out / "films.js").write_text(before.SCRIPT, encoding="utf-8")
     (out / "countdown.js").write_text(COUNT, encoding="utf-8")
     (out / "feed.xml").write_text(feed(), encoding="utf-8")
     for name, at in pages.items():

@@ -32,3 +32,6 @@
 - name: "good first step"
   color: "8fae7d"
   description: "Small and well described"
+- name: "before and now"
+  color: "a03c3c"
+  description: "A film of the page Before and now: a thumbs up is a vote"

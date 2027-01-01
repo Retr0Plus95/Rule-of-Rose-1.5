@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 _site/
+votes.json
 
 # nothing of the game, ever (tools/check_repo.py looks too)
 *.iso

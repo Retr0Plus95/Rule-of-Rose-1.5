@@ -11,6 +11,10 @@
 
 What you see and hear: the picture, the sky, the light.
 
+## 1 January 2027
+
+- Somebody behind a wall or round a corner sounds muffled, and gets clear when nothing stands between you any more.
+
 ## 31 December 2026
 
 - Outfits: before a new game you choose what Jennifer and Brown wear, piece by piece.

@@ -25,7 +25,7 @@ Your own original disc of *Rule of Rose*. The American one (SLUS-21448) is the o
 
 ## What does it run on?
 
-Linux, the Steam Deck and Windows. We build and play it on Linux. The Windows version is the one we have tested least: tell us how it goes.
+Linux, the Steam Deck and Windows. We build and play it on Linux. The Windows version is a test version: it builds and starts, but nobody has played it through yet. Tell us how it goes.
 
 ## Do I need a PlayStation 2 or an emulator?
 

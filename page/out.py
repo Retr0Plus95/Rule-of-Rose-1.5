@@ -21,9 +21,9 @@ PICTURE = pic("midnight", WORDS, True)
 DOOR = pic("playing", "The door of an old house stands open. A girl stands in its light, her dog comes after her, and roses grow beside the door.", True)
 COUNTER = "https://img.shields.io/github/downloads/Retr0Plus95/Rule-of-Rose-1.5/total?label=downloads&color=8b1e2d&style=for-the-badge"
 SENTENCES = {
-    "README.md": (f'<div class="countdown">\n\n{PICTURE}\n\n**Coming soon**\n\nFor Linux, the Steam Deck and Windows, as an early version. You need your own original American disc (SLUS-21448): [how to play it](docs/play.md)\n\n</div>',
+    "README.md": (f'<div class="countdown">\n\n{PICTURE}\n\n**Coming soon**\n\nAn early version for Linux and the Steam Deck, and a test version for Windows: nobody has played that one through yet, so tell us how it runs. You need your own original American disc (SLUS-21448): [how to play it](docs/play.md)\n\n</div>',
                   f'<div class="countdown out">\n\n<a href="{LINK}">\n{DOOR}\n</a>\n\n**[Download the early version]({LINK})**\n\n![How often it has been downloaded]({COUNTER})\n\n'
-                  f"For Linux, the Steam Deck and Windows. You need your own original American disc (SLUS-21448). Unpack it, start it, show it your disc: [how that goes](docs/play.md)\n\n</div>"),
+                  f"For Linux and the Steam Deck, and a test version for Windows: nobody has played that one through yet, so tell us how it runs. You need your own original American disc (SLUS-21448). Unpack it, start it, show it your disc: [how that goes](docs/play.md)\n\n</div>"),
     "FAQ.md": ("Soon, as an early version. There is no day yet: first we play chapters 1 to 5 from start to end and mend what we find. [How to play it](docs/play.md) is there already.", f"Now, as an early version. [How to play it](docs/play.md), and [the download]({LINK})."),
     "docs/play.md": ("**The download will be here soon**,", f"**[Download it]({LINK})**"),
     "CHANGELOG.md": ("The download comes soon.", f"[The download]({LINK})."),

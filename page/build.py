@@ -10,6 +10,7 @@ from __future__ import annotations
 import subprocess
 import sys
 
+import before as then_now
 import board
 import diary
 import draw
@@ -30,7 +31,7 @@ def big_board() -> None:
 
 def main() -> None:
     if sys.argv[1:] == ["check"]:
-        look = lambda: {p: p.read_bytes() for top in ("pictures", "docs/diary", "docs/new") for p in (ROOT / top).rglob("*") if p.is_file()} | {ROOT / n: (ROOT / n).read_bytes() for n in ("README.md", "ROADMAP.md", "CHANGELOG.md")}
+        look = lambda: {p: p.read_bytes() for top in ("pictures", "docs/diary", "docs/new") for p in (ROOT / top).rglob("*") if p.is_file()} | {ROOT / n: (ROOT / n).read_bytes() for n in ("docs/before-and-now.md", "README.md", "ROADMAP.md", "CHANGELOG.md")}
         before = look()
         subprocess.run([sys.executable, __file__], check=True)
         after = look()
@@ -48,6 +49,7 @@ def main() -> None:
     big_board()
     diary.main()
     news.main()
+    then_now.main()
     front.main()
 
 

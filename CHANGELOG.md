@@ -14,14 +14,17 @@ Written for players. How it came about is in the [diary](docs/diary/README.md). 
 <!-- latest: begin -->
 <div class="latest">
 
+**1 January 2027**
+
+- **[Enemies](docs/new/enemies.md)** They hear how she opens a door. Whoever hears her come in looks at the door, not at where she is by then.
+- **[Doors and rooms](docs/new/doors-and-rooms.md)** A door sounds the way she opens it: gently, at a walk, at a run, or thrown open. It is heard again when it falls shut behind her: a click, a thud or a slam.
+- **[Models, light and sound](docs/new/models-light-and-sound.md)** Somebody behind a wall or round a corner sounds muffled, and gets clear when nothing stands between you any more.
+
 **31 December 2026**
 
 - **[Combat](docs/new/combat.md)** In a crowd she strikes at the one beside her, not at the one she looked at first.
 - **[Movement](docs/new/movement.md)** Turning round at a run is one even curve, also with somebody close behind her.
-- **[Doors and rooms](docs/new/doors-and-rooms.md)** Whoever follows her is seen in the room behind the door before he comes through it.
-- **[Models, light and sound](docs/new/models-light-and-sound.md)** Outfits: before a new game you choose what Jennifer and Brown wear, piece by piece.
 - **[Bag, map and menus](docs/new/bag-map-and-menus.md)** Controllers for PlayStation, Xbox, Switch and the Steam Deck: the game shows the names that stand on yours. The keyboard shows the letters of your own.
-- **[Tools](docs/new/tools.md)** The app and the game are one program now, with the Workshop behind F3.
 
 </div>
 <!-- latest: end -->
@@ -34,16 +37,16 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 <table class="cards">
 <tr>
 <td class="wide" align="center" valign="top" colspan="3">
-<a href="docs/new/movement.md">
+<a href="docs/new/enemies.md">
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="pictures/new/movement-dark.svg">
-  <source media="(max-width: 600px)" srcset="pictures/new/movement-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/movement-wide-dark.svg">
-  <img alt="A girl runs, and leaves fly round her" src="pictures/new/movement-wide-light.svg" width="790">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="pictures/new/enemies-dark.svg">
+  <source media="(max-width: 600px)" srcset="pictures/new/enemies-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/enemies-wide-dark.svg">
+  <img alt="Three children with the heads of rabbits, their eyes alight" src="pictures/new/enemies-wide-light.svg" width="790">
 </picture>
-<br><b>Movement</b></a>
-<br>How she walks, runs and dodges, and how you look at her.
-<br><sub>New · 18 changes · 31 December</sub>
+<br><b>Enemies</b></a>
+<br>What they do when they see her, and how many dare at once.
+<br><sub>New · 6 changes · 1 January</sub>
 </td>
 </tr>
 <tr>
@@ -58,14 +61,14 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 <br><sub>15 changes · 31 December</sub>
 </td>
 <td align="center" valign="top" width="33%">
-<a href="docs/new/enemies.md">
+<a href="docs/new/movement.md">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/enemies-dark.svg">
-  <img alt="Three children with the heads of rabbits, their eyes alight" src="pictures/new/enemies-light.svg" width="250">
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/new/movement-dark.svg">
+  <img alt="A girl runs, and leaves fly round her" src="pictures/new/movement-light.svg" width="250">
 </picture>
-<br><b>Enemies</b></a>
-<br>What they do when they see her, and how many dare at once.
-<br><sub>4 changes · 26 December</sub>
+<br><b>Movement</b></a>
+<br>How she walks, runs and dodges, and how you look at her.
+<br><sub>18 changes · 31 December</sub>
 </td>
 <td align="center" valign="top" width="33%">
 <a href="docs/new/brown.md">
@@ -87,7 +90,7 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 </picture>
 <br><b>Doors and rooms</b></a>
 <br>Doors to walk through, places to find, and where she wakes after dying.
-<br><sub>10 changes · 31 December</sub>
+<br><sub>11 changes · 1 January</sub>
 </td>
 <td align="center" valign="top" width="33%">
 <a href="docs/new/puzzles.md">
@@ -107,7 +110,7 @@ Each one has a page of its own: what is new, day by day, and what is still to co
 </picture>
 <br><b>Models, light and sound</b></a>
 <br>What you see and hear: the picture, the sky, the light.
-<br><sub>7 changes · 31 December</sub>
+<br><sub>8 changes · 1 January</sub>
 </td>
 </tr>
 <tr>
