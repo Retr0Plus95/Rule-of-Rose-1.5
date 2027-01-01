@@ -15,7 +15,7 @@ from blocks import pic
 from midnight import WORDS
 
 ROOT = Path(__file__).resolve().parent.parent
-WHEN = ""          # day and hour, as in "2030-05-01T18:00+02:00": then the front page counts down to it. Empty: no day is known, nothing counts
+WHEN = ""          # day and hour with its zone, as the page's script reads them: then the front page counts down to it. Empty: no day is known, nothing counts
 LINK = "https://github.com/Retr0Plus95/Rule-of-Rose-1.5/releases/latest"
 PICTURE = pic("midnight", WORDS, True)
 DOOR = pic("playing", "The door of an old house stands open. A girl stands in its light, her dog comes after her, and roses grow beside the door.", True)
